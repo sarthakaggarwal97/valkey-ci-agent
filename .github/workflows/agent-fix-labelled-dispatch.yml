@@ -39,6 +39,11 @@ on:
         required: false
         type: boolean
         default: false
+      upkeep:
+        description: "Fork rehearsal only, do not merge: also look after the bot's pull requests now"
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -115,8 +120,9 @@ jobs:
   upkeep:
     name: "Look after the bot's pull requests"
     if: >-
-      github.repository == 'sarthakaggarwal97/valkey-ci-agent' && github.event_name == 'schedule'  # Fork rehearsal only, do not merge
-      && vars.AGENT_FIX_DISPATCH == 'true'
+      github.repository == 'sarthakaggarwal97/valkey-ci-agent'  # Fork rehearsal only, do not merge
+      && (github.event_name == 'schedule' && vars.AGENT_FIX_DISPATCH == 'true'
+      || github.event_name == 'workflow_dispatch' && inputs.upkeep)
     concurrency:
       group: agent-fix-labelled-upkeep
       cancel-in-progress: false
