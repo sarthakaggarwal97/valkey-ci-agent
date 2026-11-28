@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-11-28T19:34+00:00.
+Updated 2026-11-28T19:37+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2584 | 0 | #12477 (2023-08-14) | 0 | 2.6 |
+| valkey-io/valkey | 2585 | 0 | #12477 (2023-08-14) | 1 | 2.7 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 712 | 0 | f8106e72e984 (2024-11-27) | 0 | 4.7 |
@@ -13,8 +13,9 @@ Updated 2026-11-28T19:34+00:00.
 
 ### valkey-io/valkey
 
-[2026-11-28T18:52:48+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46178157566): 0 merge(s) tested, 0 without a code change.
+[2026-11-28T19:37:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46180874151): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5269](https://github.com/valkey-io/valkey/pull/5269) ([tests](tests/valkey/5269-a70408edf/)): Validate cluster module message lengths before allocation (#5269): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-11-28T19:34+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1015 of 1629 tested (62%)
-- Changed-line coverage: median 100% of 1091 merge(s) measured, 80 under 50%
+- Merges whose tests reached the change: 1016 of 1630 tested (62%)
+- Changed-line coverage: median 100% of 1092 merge(s) measured, 80 under 50%
 - Recall: 269 parents flagged of 421 fix merges
-- Claude: $0.00 in the last 24 hours, $100.79 in the last 7 days, $11836.98 in all
+- Claude: $1.25 in the last 24 hours, $102.04 in the last 7 days, $11838.22 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

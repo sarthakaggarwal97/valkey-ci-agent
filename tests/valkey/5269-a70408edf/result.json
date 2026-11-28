@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "a70408edf309cb27303fe91d7995cdbbdca7245e",
+  "parent": "b8d6a54e7a5eb2adf7e71a18a8731e83f548d767",
+  "pr": 5269,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Validate cluster module message lengths before allocation (#5269)",
+  "date": "2026-11-28",
+  "unstable": "a70408edf309cb27303fe91d7995cdbbdca7245e",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 4,
+    "executed": 4,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.2466,
+  "findings": [],
+  "recorded": []
+}

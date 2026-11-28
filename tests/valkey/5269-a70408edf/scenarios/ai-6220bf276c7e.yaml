@@ -1,0 +1,18 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b8d6a54e7a5e..a70408edf309.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-6220bf276c7e
+seed: 22
+experiment:
+  id: proposed.cluster-module-oversized-message
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    nodes: 2
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7100
