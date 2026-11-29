@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-11-29T21:25+00:00.
+Updated 2026-11-29T21:26+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-11-29T21:25+00:00.
 
 ### valkey-io/valkey
 
-[2026-11-29T21:25:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46306589015): 1 merge(s) tested, 0 without a code change.
+[2026-11-29T21:26:02+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46312052364): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5079](https://github.com/valkey-io/valkey/pull/5079) ([tests](tests/valkey/5079-bb94c2ebd/)): Count delete misses and expired-key deletes in hotkey tracking (#5079): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
