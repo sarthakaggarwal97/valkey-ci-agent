@@ -1,0 +1,52 @@
+extends: [valkey.liveness]
+id: proposed.hotkeys-delete-miss-expired
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    DEL/UNLINK of a missing key, DEL of a logically-expired key, and an internal dbDelete
+    miss (SINTERSTORE empty-result destination) are charged to hotkey tracking on
+    the change build and absent on the parent. Each phase resets hotkey stats so the
+    probed delete is the only charge in its window, then polls HOTKEYS GET until the
+    probed key name is reported; on the parent the final reply never contains it,
+    which is the required difference.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: hotdel
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      hotkeys-top-k: 16
+      hotkeys-sampling-percentage: 100
+      hotkeys-window-seconds: 5
+    resp: {$ref: inputs.resp}
+    timeout_s: 180
+    commands:
+    - {command: [DEBUG, SET-ACTIVE-EXPIRE, '0'], expect: {equals: OK}}
+    - {command: [HOTKEYS, RESET], expect: {equals: OK}}
+    - {command: [DEL, miss_probe], expect: {equals: 0}}
+    - {command: [HOTKEYS, GET], wait_s: 15, expect_difference: true, expect: {contains: miss_probe}}
+    - {command: [SET, exp_probe, v, PX, '1'], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, '0.1'], expect: {equals: OK}}
+    - {command: [HOTKEYS, RESET], expect: {equals: OK}}
+    - {command: [DEL, exp_probe], expect: {equals: 0}}
+    - {command: [HOTKEYS, GET], wait_s: 15, expect_difference: true, expect: {contains: exp_probe}}
+    - {command: [HOTKEYS, RESET], expect: {equals: OK}}
+    - {command: [SINTERSTORE, dst_sink, src_missing], expect: {equals: 0}}
+    - {command: [HOTKEYS, GET], wait_s: 15, expect_difference: true, expect: {contains: dst_sink}}
+    - {command: [HOTKEYS, RESET], expect: {equals: OK}}
+    - {command: [UNLINK, unlink_probe, unlink_probe, unlink_probe], expect: {equals: 0}}
+    - {command: [HOTKEYS, GET], wait_s: 15, expect_difference: true, expect: {contains: unlink_probe}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [hotdel.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: hotdel}

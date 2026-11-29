@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-11-29T21:04+00:00.
+Updated 2026-11-29T21:25+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2592 | 0 | #12477 (2023-08-14) | 7 | 2.7 |
+| valkey-io/valkey | 2593 | 0 | #12477 (2023-08-14) | 8 | 2.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 712 | 0 | f8106e72e984 (2024-11-27) | 0 | 0.6 |
@@ -13,8 +13,9 @@ Updated 2026-11-29T21:04+00:00.
 
 ### valkey-io/valkey
 
-[2026-11-29T19:57:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46303663831): 0 merge(s) tested, 0 without a code change.
+[2026-11-29T21:25:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46306589015): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5079](https://github.com/valkey-io/valkey/pull/5079) ([tests](tests/valkey/5079-bb94c2ebd/)): Count delete misses and expired-key deletes in hotkey tracking (#5079): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-11-29T21:04+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1018 of 1634 tested (62%)
-- Changed-line coverage: median 100% of 1096 merge(s) measured, 80 under 50%
+- Merges whose tests reached the change: 1019 of 1635 tested (62%)
+- Changed-line coverage: median 100% of 1097 merge(s) measured, 80 under 50%
 - Recall: 271 parents flagged of 423 fix merges
-- Claude: $21.82 in the last 24 hours, $92.64 in the last 7 days, $11860.04 in all
+- Claude: $25.96 in the last 24 hours, $96.78 in the last 7 days, $11864.18 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
