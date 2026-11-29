@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-11-29T02:53+00:00.
+Updated 2026-11-29T03:31+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2590 | 0 | #12477 (2023-08-14) | 6 | 3.4 |
+| valkey-io/valkey | 2592 | 0 | #12477 (2023-08-14) | 8 | 3.7 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 712 | 0 | f8106e72e984 (2024-11-27) | 0 | 4.3 |
@@ -13,11 +13,10 @@ Updated 2026-11-29T02:53+00:00.
 
 ### valkey-io/valkey
 
-[2026-11-29T02:53:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46207984375): 3 merge(s) tested, 1 without a code change.
+[2026-11-29T03:31:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46217843073): 2 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5476](https://github.com/valkey-io/valkey/pull/5476) ([tests](tests/valkey/5476-1eaf118fd/)): Fix RDB checker infinite loop on an RDB truncated inside a module value (#5476): 1 of 1 test(s) reached the change, coverage 60%
-- [valkey-io/valkey#5474](https://github.com/valkey-io/valkey/pull/5474) ([tests](tests/valkey/5474-5b4a77b88/)): Avoid an O(N) re-scan per element in ZPOPMAX on listpack sorted sets (#5474): 0 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5644](https://github.com/valkey-io/valkey/pull/5644) ([tests](tests/valkey/5644-28a074dd5/)): Prevent size_t underflow in used_memory_dataset calculation (#5644): 0 of 4 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5471](https://github.com/valkey-io/valkey/pull/5471) ([tests](tests/valkey/5471-7905f4443/)): Fix valkey-check-rdb --stats crash on keys before SELECTDB and huge DB IDs (#5471): 1 of 1 test(s) reached the change, coverage 100%; crash, fixed by #5471 (recorded)
+- [valkey-io/valkey#5463](https://github.com/valkey-io/valkey/pull/5463) ([tests](tests/valkey/5463-cab2e74f6/)): Keep HELLO AUTH without protover out of valkey-cli history (#5463): declined: The change is confined to valkey-cli's isSensitiveCommand() (src/valkey-cli.c:3289), whose only caller is the interactive repl's history-redaction path: it decides whether a typed line is written to the linenoise history file. That path is reachable only when valkey-cli's stdin is a tty — 
 
 ### valkey-io/valkey-bloom
 
@@ -36,10 +35,10 @@ Updated 2026-11-29T02:53+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1017 of 1633 tested (62%)
-- Changed-line coverage: median 100% of 1095 merge(s) measured, 80 under 50%
-- Recall: 270 parents flagged of 422 fix merges
-- Claude: $19.58 in the last 24 hours, $119.94 in the last 7 days, $11856.56 in all
+- Merges whose tests reached the change: 1018 of 1634 tested (62%)
+- Changed-line coverage: median 100% of 1096 merge(s) measured, 80 under 50%
+- Recall: 271 parents flagged of 423 fix merges
+- Claude: $23.06 in the last 24 hours, $123.42 in the last 7 days, $11860.04 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

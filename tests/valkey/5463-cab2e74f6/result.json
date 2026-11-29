@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "cab2e74f60ffa030d5b4b58d465e1ded48c98c39",
+  "parent": "7905f4443be9bb15100ed213f9fb8f79d67d55ea",
+  "pr": 5463,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Keep HELLO AUTH without protover out of valkey-cli history (#5463)",
+  "date": "2026-11-28",
+  "unstable": "cab2e74f60ffa030d5b4b58d465e1ded48c98c39",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 2.0084,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is confined to valkey-cli's isSensitiveCommand() (src/valkey-cli.c:3289), whose only caller is the interactive repl's history-redaction path: it decides whether a typed line is written to the linenoise history file. That path is reachable only when valkey-cli's stdin is a tty \u2014 repl() enables history and resolves the history file solely inside isatty(fileno(stdin)) (src/valkey-cli.c:3364-3373), and neither VALKEYCLI_HISTFILE nor FAKETTY bypasses that gate. The fuzzer's valkey.action.tools runs tools with piped stdin and no pseudo-terminal (its docs note interactive features need a t"
+}

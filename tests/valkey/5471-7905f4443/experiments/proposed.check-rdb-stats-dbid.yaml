@@ -1,0 +1,37 @@
+extends: [valkey.liveness]
+id: proposed.check-rdb-stats-dbid
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-rdb --stats on a key before SELECTDB and on huge DB IDs,
+    change vs parent
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: check-rdb
+  config:
+    compare_with: {$ref: inputs.parent}
+    files:
+      no-selectdb.rdb: !!binary 'UkVESVMwMDA5AAFrAXb/AAAAAAAAAAA='
+      huge-selectdb.rdb: !!binary 'UkVESVMwMDA5/oD/////AAFrAXb/AAAAAAAAAAA='
+      stats-limit.rdb: !!binary 'UkVESVMwMDA5/oAP////AAFrAXb/AAAAAAAAAAA='
+    ignore: ['^\d+:[A-Z] .*\n']
+    runs:
+    - {tool: valkey-check-rdb, args: [no-selectdb.rdb, --stats, --format, info], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "db.0.type.string.keys.total:1"}}}
+    - {tool: valkey-check-rdb, args: [huge-selectdb.rdb, --stats, --format, info],
+      expect_difference: true, expect: {exit: {equals: 1}, stdout: {contains: "Invalid\
+            \ DB ID 4294967295"}}}
+    - {tool: valkey-check-rdb, args: [stats-limit.rdb, --stats, --format, info], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "is too large for --stats (max\
+            \ 268435454)"}}}
+    - {tool: valkey-check-rdb, args: [stats-limit.rdb], expect: {exit: {equals: 0},
+        stdout: {contains: "RDB looks OK"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-rdb}
