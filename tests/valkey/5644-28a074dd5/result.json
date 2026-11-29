@@ -1,0 +1,45 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "28a074dd515b496e78f32cd787b57b42168c6e1c",
+  "parent": "5b4a77b88fa51f959b09f37af014e451e86bda12",
+  "pr": 5644,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Prevent size_t underflow in used_memory_dataset calculation (#5644)",
+  "date": "2026-11-28",
+  "unstable": "28a074dd515b496e78f32cd787b57b42168c6e1c",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 2,
+    "executed": 2,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 5.4724,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-353ff90b2e31",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'dataset' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (EVAL local s=redis.call('memory','stats') local d='missing' for i=1,#s-1,2 do if s[i]=='dataset.bytes' then d=tostring(s[i+1]) end en"
+    },
+    {
+      "scenario": "ai-6ea9b5864b18",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'dataset' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (EVAL local s=redis.call('memory','stats') local d='missing' for i=1,#s-1,2 do if s[i]=='dataset.bytes' then d=tostring(s[i+1]) end en"
+    }
+  ],
+  "recall_round": {
+    "tests": 2,
+    "recall": false
+  }
+}

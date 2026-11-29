@@ -1,0 +1,55 @@
+extends: [valkey.liveness]
+id: proposed.memory-dataset-underflow-pubsub
+deployment:
+  modes: [standalone]
+metadata:
+  description: used_memory_dataset does not underflow when shared pubsub channel robjs
+    are attributed to many clients
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: dataset
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {maxmemory-clients: "3mb"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, maxmemory-clients, "3mb"], expect: {equals: OK}}
+    - {connection: s0, command: [SUBSCRIBE, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      expect: {exists: true}}
+    - {connection: s1, command: [SUBSCRIBE, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      expect: {exists: true}}
+    - {connection: s2, command: [SUBSCRIBE, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      expect: {exists: true}}
+    - {connection: s3, command: [SUBSCRIBE, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      expect: {exists: true}}
+    - {connection: s4, command: [SUBSCRIBE, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      expect: {exists: true}}
+    - {connection: s5, command: [SUBSCRIBE, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      expect: {exists: true}}
+    - {connection: s6, command: [SUBSCRIBE, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      expect: {exists: true}}
+    - {connection: s7, command: [SUBSCRIBE, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      expect: {exists: true}}
+    - {command: [SET, k, v], expect: {equals: OK}}
+    - {command: [EVAL, "local s=redis.call('memory','stats') local d='missing' for\
+          \ i=1,#s-1,2 do if s[i]=='dataset.bytes' then d=tostring(s[i+1]) end end\
+          \ if d=='0' then return 'ok' else return 'bad:'..d end", "0"], expect_difference: true,
+      expect: {equals: ok}}
+    - {command: [EVAL, "local s=redis.call('memory','stats') local d='missing' for\
+          \ i=1,#s-1,2 do if s[i]=='keys.bytes-per-key' then d=tostring(s[i+1]) end\
+          \ end if d=='0' then return 'ok' else return 'bad:'..d end", "0"], expect_difference: true,
+      expect: {equals: ok}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [dataset.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: dataset}

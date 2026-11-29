@@ -1,0 +1,24 @@
+extends: [valkey.liveness]
+id: proposed.check-rdb-module-truncation
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-rdb on an RDB truncated (or with an undefined opcode)
+    inside a module value exits with an error instead of looping forever
+components:
+- use: valkey.action.tools
+  id: check-rdb
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    ignore: ['^\d+:[A-Z] .*\n']
+    timeout_s: 10
+    files:
+      truncated.rdb: !!binary 'UkVESVMwMDEx/gAHAWsAAgE='
+      badopcode.rdb: !!binary 'UkVESVMwMDEx/gAHAWsAAgEJ'
+    runs:
+    - {tool: valkey-check-rdb, args: [truncated.rdb], expect_difference: true, expect: {
+        exit: {equals: 1}, stdout: {contains: "Short read in module"}}}
+    - {tool: valkey-check-rdb, args: [badopcode.rdb], expect_difference: true, expect: {
+        exit: {equals: 1}, stdout: {contains: "Unknown opcode 9 in module"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-rdb}

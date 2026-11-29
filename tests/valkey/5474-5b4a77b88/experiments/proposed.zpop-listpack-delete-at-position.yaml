@@ -1,0 +1,78 @@
+extends: [valkey.liveness]
+id: proposed.zpop-listpack-delete-at-position
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    ZPOPMAX/ZPOPMIN/ZMPOP/BZPOPMAX on listpack sorted sets after the delete-at-known-position
+    change (zzlDelete at eptr instead of zsetDel): every popped member and score,
+    the surviving entries and the key's deletion when drained must match the parent
+    build exactly.
+components:
+- use: valkey.action.commands
+  id: zpop
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {zset-max-listpack-entries: 128, zset-max-listpack-value: 64}
+    resp: 2
+    timeout_s: 60
+    commands:
+    - {command: [ZADD, z, 0, ''], expect: {equals: 1}}
+    - {command: [ZADD, z, -1, !!binary 'YmluAG1lbWJlcg=='], expect: {equals: 1}}
+    - {command: [ZADD, z, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5], expect: {equals: 5}}
+    - {command: [ZADD, z, 6, m6, 7, m7, 8, m8], expect: {equals: 3}}
+    - {command: [ZADD, z, 1.5, half, inf, top, -inf, bottom], expect: {equals: 3}}
+    - {command: [ZADD, z, 8.5, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx], expect: {equals: 1}}
+    - {command: [ZCARD, z], expect: {equals: 14}}
+    - {command: [ZPOPMAX, z], expect: {equals: [top, inf]}}
+    - {command: [ZPOPMAX, z, 2], expect: {equals: [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,
+          "8.5", m8, "8"]}}
+    - {command: [ZPOPMIN, z], expect: {equals: [bottom, "-inf"]}}
+    - {command: [ZPOPMIN, z, 2], expect: {equals: [!!binary 'YmluAG1lbWJlcg==', "-1",
+          '', "0"]}}
+    - {command: [ZMPOP, 2, nosuchkey, z, MAX, COUNT, 3], expect: {equals: [z, [[m7,
+              "7"], [m6, "6"], ["5", "5"]]]}}
+    - {command: [BZPOPMAX, z, 0], expect: {equals: [z, "4", "4"]}}
+    - {command: [ZRANGE, z, 0, -1, WITHSCORES], expect: {equals: ["1", "1", half,
+          "1.5", "2", "2", "3", "3"]}}
+    - {command: [ZADD, z, 0.5, re], expect: {equals: 1}}
+    - {command: [ZPOPMIN, z], expect: {equals: [re, "0.5"]}}
+    - {command: [ZPOPMAX, z, 4294967296], expect: {equals: ["3", "3", "2", "2", half,
+          "1.5", "1", "1"]}}
+    - {command: [EXISTS, z], expect: {equals: 0}}
+    - {command: [ZPOPMAX, z], expect: {equals: []}}
+    - {command: [ZPOPMAX, z, 0], expect: {equals: []}}
+    - {command: [ZPOPMAX, z, -1], expect: {error: true}}
+    - {command: [ZADD, big, 1, n01, 2, n02, 3, n03, 4, n04, 5, n05, 6, n06, 7, n07,
+        8, n08], expect: {equals: 8}}
+    - {command: [ZADD, big, 9, n09, 10, n10, 11, n11, 12, n12, 13, n13, 14, n14, 15,
+        n15, 16, n16], expect: {equals: 8}}
+    - {command: [ZADD, big, 17, n17, 18, n18, 19, n19, 20, n20, 21, n21, 22, n22,
+        23, n23, 24, n24], expect: {equals: 8}}
+    - {command: [ZADD, big, 25, n25, 26, n26, 27, n27, 28, n28, 29, n29, 30, n30,
+        31, n31, 32, n32], expect: {equals: 8}}
+    - {command: [ZCARD, big], expect: {equals: 32}}
+    - {command: [ZPOPMAX, big, 8], expect: {equals: [n32, "32", n31, "31", n30, "30",
+          n29, "29", n28, "28", n27, "27", n26, "26", n25, "25"]}}
+    - {command: [ZPOPMIN, big, 8], expect: {equals: [n01, "1", n02, "2", n03, "3",
+          n04, "4", n05, "5", n06, "6", n07, "7", n08, "8"]}}
+    - {command: [ZMPOP, 1, big, MAX, COUNT, 8], expect: {equals: [big, [[n24, "24"],
+            [n23, "23"], [n22, "22"], [n21, "21"], [n20, "20"], [n19, "19"], [n18,
+              "18"], [n17, "17"]]]}}
+    - {command: [ZPOPMAX, big, 9223372036854775807], expect: {equals: [n16, "16",
+          n15, "15", n14, "14", n13, "13", n12, "12", n11, "11", n10, "10", n09, "9"]}}
+    - {command: [EXISTS, big], expect: {equals: 0}}
+    - {command: [ZCARD, big], expect: {equals: 0}}
+    - {command: [RPUSH, other, a], expect: {equals: 1}}
+    - {command: [ZPOPMAX, other], expect: {error: WRONGTYPE}}
+    - {command: [ZMPOP, 2, other, z, MIN], expect: {error: WRONGTYPE}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [zpop.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: zpop}

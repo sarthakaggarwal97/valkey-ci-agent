@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 3f81172dc1af..1eaf118fdfe2.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-7779fa519dbf
+seed: 7001
+experiment:
+  id: proposed.check-rdb-module-truncation
+deployment:
+  mode: standalone
+  base_port: 7000
+  replicas_per_primary: 0

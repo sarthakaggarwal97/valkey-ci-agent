@@ -1,0 +1,35 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "5b4a77b88fa51f959b09f37af014e451e86bda12",
+  "parent": "40cb4a8a4ff6b9332b7252184e3166c396a5a999",
+  "pr": 5474,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Avoid an O(N) re-scan per element in ZPOPMAX on listpack sorted sets (#5474)",
+  "date": "2026-11-28",
+  "unstable": "28a074dd515b496e78f32cd787b57b42168c6e1c",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 0,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.8609,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-ccb03c5ebf18",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'zpop' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (ZPOPMIN z 2)"
+    }
+  ]
+}

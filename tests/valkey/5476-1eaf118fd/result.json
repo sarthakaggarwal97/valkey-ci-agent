@@ -1,0 +1,31 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "1eaf118fdfe2ff9f33a3c0b467f456a237756009",
+  "parent": "3f81172dc1afb00a171bf74421726ecefcceec21",
+  "pr": 5476,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix RDB checker infinite loop on an RDB truncated inside a module value (#5476)",
+  "date": "2026-11-28",
+  "unstable": "28a074dd515b496e78f32cd787b57b42168c6e1c",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 1,
+  "proven": 1,
+  "hunted": 1,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 5,
+    "executed": 3,
+    "percent": 60,
+    "uncovered": [
+      "src/rdb.c:1989",
+      "src/rdb.c:1992"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 9.0047,
+  "findings": [],
+  "recorded": []
+}

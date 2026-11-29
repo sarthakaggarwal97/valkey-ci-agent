@@ -1,0 +1,9 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 40cb4a8a4ff6..5b4a77b88fa5.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ccb03c5ebf18
+seed: 547401
+experiment:
+  id: proposed.zpop-listpack-delete-at-position
+deployment:
+  mode: standalone
+  base_port: 7000

@@ -1,0 +1,63 @@
+extends: [valkey.liveness]
+id: proposed.memory-dataset-underflow
+deployment:
+  modes: [standalone]
+metadata:
+  description: used_memory_dataset clamps to 0 instead of size_t underflow when attributed
+    client overhead exceeds used_memory
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: dataset
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {maxmemory-clients: "100mb"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [SUBSCRIBE, &id001 "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"],
+      connection: s0, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s2, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s3, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s4, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s5, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s6, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s7, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s8, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s9, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s10, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s11, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s12, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s13, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s14, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s15, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s16, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s17, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s18, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s19, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s20, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s21, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s22, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s23, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s24, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s25, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s26, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s27, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s28, expect: {exists: true}}
+    - {command: [SUBSCRIBE, *id001], connection: s29, expect: {exists: true}}
+    - {command: [EVAL, "local s=redis.call('memory','stats') local v=0 for i=1,#s-1,2\
+          \ do if s[i]=='dataset.bytes' then v=s[i+1] end end if v>1000000000000 then\
+          \ return 'underflow' else return 'ok' end", "0"], expect_difference: true,
+      expect: {equals: ok}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: dataset}
