@@ -13,10 +13,8 @@ Updated 2026-11-29T03:31+00:00.
 
 ### valkey-io/valkey
 
-[2026-11-29T03:31:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46217843073): 2 merge(s) tested, 0 without a code change.
+[2026-11-29T03:31:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46220740053): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5471](https://github.com/valkey-io/valkey/pull/5471) ([tests](tests/valkey/5471-7905f4443/)): Fix valkey-check-rdb --stats crash on keys before SELECTDB and huge DB IDs (#5471): 1 of 1 test(s) reached the change, coverage 100%; crash, fixed by #5471 (recorded)
-- [valkey-io/valkey#5463](https://github.com/valkey-io/valkey/pull/5463) ([tests](tests/valkey/5463-cab2e74f6/)): Keep HELLO AUTH without protover out of valkey-cli history (#5463): declined: The change is confined to valkey-cli's isSensitiveCommand() (src/valkey-cli.c:3289), whose only caller is the interactive repl's history-redaction path: it decides whether a typed line is written to the linenoise history file. That path is reachable only when valkey-cli's stdin is a tty — 
 
 ### valkey-io/valkey-bloom
 
