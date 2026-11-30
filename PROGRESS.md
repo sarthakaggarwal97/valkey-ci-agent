@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-11-30T22:35+00:00.
+Updated 2026-11-30T22:36+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,13 +13,8 @@ Updated 2026-11-30T22:35+00:00.
 
 ### valkey-io/valkey
 
-[2026-11-30T22:35:18+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46501753549): 2 merge(s) tested, 0 without a code change.
+[2026-11-30T22:36:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46528589969): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5143](https://github.com/valkey-io/valkey/pull/5143) ([tests](tests/valkey/5143-ebfdf0af2/)): Keep slot imports loaded during a swapdb full sync (#5143): 2 of 9 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5534](https://github.com/valkey-io/valkey/pull/5534) ([tests](tests/valkey/5534-5804dbfa4/)): Fix slot export accepting a slot claim from a node other than the target (#5534): 1 of 6 test(s) reached the change, coverage 50%
-- model `replication` for [valkey-io/valkey#5143](https://github.com/valkey-io/valkey/pull/5143): no model change: The rule checked is the model's FullSync action (with LoadFails), the step that carries replicationAttachToNewPrimary — the one in-scope function the diff touches. model.tla states that entering a single-channel full sync the replica "drops its cached primary and backlog (replicatio
-- model `slot-migration` for [valkey-io/valkey#5143](https://github.com/valkey-io/valkey/pull/5143): no model change: Rule checked: the import-creation and import-finish steps that the touched in-scope functions carry — TEstablish ("T hides the slot's keys, propagates ESTABLISH, replies +OK", via clusterCommandSyncSlotsEstablish -> createSlotImportJob, modeled as hidden[T]' = TRUE, imp' = "receive"
-- model `slot-migration` for [valkey-io/valkey#5534](https://github.com/valkey-io/valkey/pull/5534): no model change: Rule checked: Deliver(n) in model.tla (lines 276–287), the model's rendering of clusterUpdateSlotsConfigWith, which claims.yaml's scope names. Its acceptance guard is `newer == Live(n) /\ m.epoch > view[n].epoch`: a node rebinds the slot only to a claim carrying a strictly higher co
 
 ### valkey-io/valkey-bloom
 
