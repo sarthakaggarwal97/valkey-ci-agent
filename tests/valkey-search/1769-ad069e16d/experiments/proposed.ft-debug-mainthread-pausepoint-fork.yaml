@@ -1,0 +1,46 @@
+extends: [valkey.liveness]
+id: proposed.ft-debug-mainthread-pausepoint-fork
+deployment:
+  modes: [standalone]
+metadata:
+  description: A MULTI/EXEC mutation draining on the main thread during a BGSAVE fork
+    with a set pause point crashed the parent via CHECK; the change drains without
+    aborting
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 90
+    commands:
+    - {command: [CONFIG, SET, search.max-worker-suspension-secs, "3600"], expect: {
+        equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "k:", SCHEMA, t, TAG], expect: {
+        equals: OK}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, mutation_processing], compare: skip}
+    - {command: [HSET, "pad:0", v, x], expect: {equals: 1}}
+    - {command: [HSET, "pad:1", v, x], expect: {equals: 1}}
+    - {command: [HSET, "pad:2", v, x], expect: {equals: 1}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, "1000000000"], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {contains: "saving started"}, compare: skip}
+    - {command: [INFO, persistence], wait_s: 30, expect: {contains: "rdb_bgsave_in_progress:1"},
+      compare: skip}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [HSET, "k:1", t, a], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect_difference: true, expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "@t:{a}"], wait_s: 30, compare: unordered, expect_difference: true,
+      expect: {contains: "k:1"}}
+    - {command: [PING], expect_difference: true, expect: {equals: PONG}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

@@ -1,0 +1,32 @@
+extends: [valkey.liveness]
+id: proposed.ft-debug-acl-search
+deployment:
+  modes: [standalone]
+metadata:
+  description: A user with only +@search can no longer run FT._DEBUG on the change;
+    on the parent it was permitted
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [ACL, SETUSER, u, on, ">p", "~*", "&*", "-@all", "+@search"], expect: {
+        equals: OK}}
+    - {command: [AUTH, u, p], connection: sub, expect: {equals: OK}}
+    - {command: [FT._DEBUG, SHOW_INDEXSCHEMAS], connection: sub, expect_difference: true,
+      expect: {error: "permissions"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-11-30T22:22+00:00.
+Updated 2026-11-30T22:25+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2594 | 0 | #12477 (2023-08-14) | 1 | 2.7 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 714 | 0 | f8106e72e984 (2024-11-27) | 2 | 0.4 |
+| valkey-io/valkey-search | 715 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.6 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-11-30T22:22+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-11-30T20:06:34+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46502379674): 0 merge(s) tested, 0 without a code change.
+[2026-11-30T22:25:45+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46507970363): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1769](https://github.com/valkey-io/valkey-search/pull/1769) ([tests](tests/valkey-search/1769-ad069e16d/)): Restrict FT._DEBUG to admin users and fix three FT._DEBUG crashes (#1769): 5 of 5 test(s) reached the change; crash, fixed by #1769 (recorded); crash, fixed by #1769 (recorded)
 
 ## Totals
 
-- Merges whose tests reached the change: 1022 of 1638 tested (62%)
+- Merges whose tests reached the change: 1023 of 1639 tested (62%)
 - Changed-line coverage: median 100% of 1098 merge(s) measured, 80 under 50%
-- Recall: 271 parents flagged of 423 fix merges
-- Claude: $18.50 in the last 24 hours, $96.40 in the last 7 days, $11882.68 in all
+- Recall: 272 parents flagged of 424 fix merges
+- Claude: $20.00 in the last 24 hours, $97.90 in the last 7 days, $11884.18 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

@@ -1,0 +1,32 @@
+extends: [valkey.liveness]
+id: proposed.ft-debug-textinfo-no-text
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT._DEBUG TEXTINFO on a TAG-only index returns an error on the change
+    where the parent null-dereferences and crashes
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, SCHEMA, t, TAG], expect: {equals: OK}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, a], expect_difference: true, expect: {
+        error: "no TEXT fields"}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, STEM, a], expect_difference: true, expect: {
+        error: "no TEXT fields"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

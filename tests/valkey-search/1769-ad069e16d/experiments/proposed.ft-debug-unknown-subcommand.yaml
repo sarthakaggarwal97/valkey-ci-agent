@@ -1,0 +1,31 @@
+extends: [valkey.liveness]
+id: proposed.ft-debug-unknown-subcommand
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT._DEBUG with an unknown subcommand names the keyword on the change
+    (parent echoed the wrong token) and does not crash on a bare unknown subcommand
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [FT._DEBUG, NOSUCH, extra], expect_difference: true, expect: {error: "Unknown\
+          \ subcommand: NOSUCH"}}
+    - {command: [FT._DEBUG, NOSUCH], expect_difference: true, expect: {error: "Unknown\
+          \ subcommand: NOSUCH"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

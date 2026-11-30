@@ -1,0 +1,79 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "ad069e16d9c61d01cae2a70b0464ba4fa93c3e2c",
+  "parent": "c33d8c3edbca8a1594cd30871a07383ee0898476",
+  "pr": 1769,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Restrict FT._DEBUG to admin users and fix three FT._DEBUG crashes (#1769)",
+  "date": "2026-11-30",
+  "unstable": "5804dbfa497feede7378d69d6e549774d30d185c",
+  "module_head": "ad069e16d9c61d01cae2a70b0464ba4fa93c3e2c",
+  "outcome": "tested",
+  "proposed": 5,
+  "proven": 5,
+  "hunted": 5,
+  "dropped": 0,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 1.5013,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 11",
+      "scenario": "ai-c0e978bd275c",
+      "seed": 1001,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #1769",
+      "fingerprint": "dd83aa3f66710e3f8986",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 11",
+      "scenario": "ai-c6b8556e5389",
+      "seed": 1002,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #1769",
+      "fingerprint": "dd83aa3f66710e3f8986",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 6 in pthread_kill",
+      "scenario": "ai-4815103d99d5",
+      "seed": 1003,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #1769",
+      "fingerprint": "582d3de9123b07058573",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 6 in pthread_kill",
+      "scenario": "ai-86da729dbdce",
+      "seed": 1005,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #1769",
+      "fingerprint": "582d3de9123b07058573",
+      "issue": null
+    }
+  ],
+  "recorded": [],
+  "coverage_reason": "not measured for modules yet"
+}
