@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey bb94c2ebd4ec..42985b7b1ffb.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-51d663b15c40
+seed: 1001
+experiment:
+  id: proposed.lua-debugger-nosession-io
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

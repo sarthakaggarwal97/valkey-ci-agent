@@ -1,0 +1,40 @@
+extends: [valkey.liveness]
+id: proposed.lua-debugger-client-isolation
+deployment:
+  modes: [standalone]
+metadata:
+  description: SCRIPT DEBUG armed on one client must not put another client's EVAL
+    under the debugger
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: ldb
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [SCRIPT, DEBUG, YES], connection: arm, expect: {equals: OK}}
+    - {command: [EVAL, "return tostring(server.breakpoint())", 0], expect_difference: true,
+      expect: {equals: "false"}}
+    - {command: [EVAL, "if server.breakpoint() then return server.call('set', KEYS[1],\
+          \ 'leaked') end return server.call('set', KEYS[1], 'clean')", 1, k], expect: {
+        equals: OK}}
+    - {command: [GET, k], expect_difference: true, expect: {equals: clean}}
+    - {command: [SCRIPT, DEBUG, SYNC], connection: arm, expect: {equals: OK}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ldb}

@@ -1,0 +1,110 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "42985b7b1ffb1713b0cfb23ce844c154e530595b",
+  "parent": "bb94c2ebd4ec7514414702b53f2dd76be0f24dac",
+  "pr": 5596,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Limit the Lua debugger to the client that runs the session (#5596)",
+  "date": "2026-11-30",
+  "unstable": "42985b7b1ffb1713b0cfb23ce844c154e530595b",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 5,
+  "proven": 3,
+  "hunted": 5,
+  "dropped": 2,
+  "recall": true,
+  "coverage": {
+    "lines": 16,
+    "executed": 13,
+    "percent": 81,
+    "uncovered": [
+      "src/scripting_engine.c:650",
+      "src/scripting_engine.c:652",
+      "src/scripting_engine.c:662"
+    ],
+    "unnoted": [],
+    "rounds": 2
+  },
+  "cost_usd": 8.1765,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "Node crash or assertion: crashed by signal: 11 in scriptingEngineDebuggerFlushLogs",
+      "scenario": "ai-426e2e02fd3a",
+      "seed": 7001,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5596",
+      "fingerprint": "dd49d27f44b0edbe8ce5",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "Node crash or assertion: crashed by signal: 11 in scriptingEngineDebuggerFlushLogs",
+      "scenario": "ai-e0425e10cbed",
+      "seed": 7002,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5596",
+      "fingerprint": "dd49d27f44b0edbe8ce5",
+      "issue": null
+    }
+  ],
+  "recorded": [
+    {
+      "scenario": "ai-78b1edd2cc02",
+      "build": "unstable",
+      "seed": 1,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-78b1edd2cc02",
+      "build": "unstable",
+      "seed": 2,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-78b1edd2cc02",
+      "build": "unstable",
+      "seed": 3,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-d41804a1335c",
+      "build": "unstable",
+      "seed": 2,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-d41804a1335c",
+      "build": "unstable",
+      "seed": 3,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-d41804a1335c",
+      "build": "unstable",
+      "seed": 4,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-426e2e02fd3a",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'dbg' returned ERROR: expectations both builds violate alike, so they are not about the change: 11 (read on connection victim)"
+    },
+    {
+      "scenario": "ai-e0425e10cbed",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'dbg' returned ERROR: expectations both builds violate alike, so they are not about the change: 11 (read on connection victim)"
+    }
+  ]
+}

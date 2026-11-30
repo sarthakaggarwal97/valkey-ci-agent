@@ -1,0 +1,29 @@
+extends: [valkey.liveness]
+id: proposed.lua-debugger-nosession-io
+deployment:
+  modes: [standalone]
+metadata:
+  description: The debugger FlushLogs and ProcessCommands APIs, called by a module
+    command outside any debugging session, must not touch a missing session connection
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: nosession
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [HELLO.DEBUGFLUSH], expect_difference: true, expect: {equals: OK}}
+    - {command: [HELLO.DEBUGREAD], expect_difference: true, expect: {equals: 1}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [nosession.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: nosession}

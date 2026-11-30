@@ -1,0 +1,40 @@
+extends: [valkey.liveness]
+id: proposed.lua-debugger-maxlen-carryover
+deployment:
+  modes: [standalone]
+metadata:
+  description: A new debugging session starts at the default maxlen even after another
+    client's session lowered it
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: dbg
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [SCRIPT, DEBUG, YES], connection: victim, expect: {equals: OK}}
+    - {command: [SCRIPT, DEBUG, SYNC], connection: sync, expect: {equals: OK}}
+    - {raw: "EVAL return(1) 0\r\n", connection: sync}
+    - {read: true, connection: sync, compare: skip}
+    - {raw: "*2\r\n$6\r\nmaxlen\r\n$2\r\n60\r\n", connection: sync}
+    - {read: true, connection: sync, compare: skip}
+    - {raw: "*1\r\n$8\r\ncontinue\r\n", connection: sync}
+    - {read: true, connection: sync, compare: skip}
+    - {raw: "EVAL return(1) 1 k xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\r\
+        \n", connection: victim}
+    - {read: true, connection: victim, compare: skip}
+    - {raw: "*2\r\n$5\r\nprint\r\n$4\r\nARGV\r\n", connection: victim}
+    - {read: true, connection: victim, expect_difference: true, expect: {contains: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}}
+    - {raw: "*1\r\n$8\r\ncontinue\r\n", connection: victim}
+    - {read: true, connection: victim, compare: skip}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [dbg.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: dbg}

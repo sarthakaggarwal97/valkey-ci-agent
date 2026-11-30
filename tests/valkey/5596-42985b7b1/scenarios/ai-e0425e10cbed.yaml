@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey bb94c2ebd4ec..42985b7b1ffb.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e0425e10cbed
+seed: 7002
+experiment:
+  id: proposed.lua-debugger-maxlen-carryover
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100
