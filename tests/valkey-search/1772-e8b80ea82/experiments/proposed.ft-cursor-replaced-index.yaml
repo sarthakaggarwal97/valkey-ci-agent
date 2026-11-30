@@ -1,0 +1,144 @@
+extends: [valkey.liveness]
+id: proposed.ft-cursor-replaced-index
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    FT.CURSOR checks a cursor only against the index it was created from. A cursor
+    left on a dropped-and-recreated index (a NOCONTENT FT.SEARCH paused at the module's
+    background_search_completing pausepoint while the index is replaced) must be discarded
+    by DEL instead of deleted through the new index, and the ACL check must no longer
+    run against the replacement. Cursor ids are random ((counter << 32) | crc32(run_id)),
+    so the probes recompute the id inside EVAL from INFO server's run_id, and a normal
+    cursor lifecycle captures its own id inside one script.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: cursor
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, search.debug-mode, "yes"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.info-developer-visible, "yes"], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "h:", SCHEMA, price, NUMERIC],
+      expect: {equals: OK}}
+    - {command: [HSET, "h:1", price, 10], expect: {equals: 1}}
+    - {command: [HSET, "h:2", price, 20], expect: {equals: 1}}
+    - {command: [HSET, "h:3", price, 30], expect: {equals: 1}}
+    - {command: [HSET, "h:4", price, 40], expect: {equals: 1}}
+    - {command: [HSET, "h:5", price, 50], expect: {equals: 1}}
+    - command:
+      - EVAL
+      - |
+        local r = redis.call('FT.INFO','idx')
+        for i = 1, #r - 1 do
+          if r[i] == 'num_docs' then return tostring(r[i+1]) end
+        end
+        return 'NA'
+      - 0
+      wait_s: 30
+      expect: {equals: "5"}
+    - {command: [FT.CURSOR, READ, idx, 0], expect: {error: "Cursor not found"}}
+    - {command: [FT.CURSOR, DEL, idx, 0], expect: {error: "Cursor does not exist"}}
+    - {command: [FT.CURSOR, READ, idx, "-1"], expect: {error: true}}
+    - {command: [FT.CURSOR, READ, idx, "18446744073709551616"], expect: {error: true}}
+    - {command: [FT.CURSOR, READ, nosuch, 1], expect: {error: true}}
+    - {command: [FT.CURSOR, PEEK, idx, 1], expect: {error: "Unknown subcommand"}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, background_search_completing], expect: {
+        equals: OK}}
+    - {raw: "FT.SEARCH idx \"@price:[-inf inf]\" NOCONTENT WITHCURSOR COUNT 1\r\n",
+      connection: bg, expect: {exists: false}}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, background_search_completing], wait_s: 30,
+      expect: {min: 1}}
+    - {command: [FT.DROPINDEX, idx], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "h:", SCHEMA, price, NUMERIC],
+      expect: {equals: OK}}
+    - command:
+      - EVAL
+      - |
+        local r = redis.call('FT.INFO','idx')
+        for i = 1, #r - 1 do
+          if r[i] == 'num_docs' then return tostring(r[i+1]) end
+        end
+        return 'NA'
+      - 0
+      wait_s: 30
+      expect: {equals: "5"}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, background_search_completing], expect: {
+        equals: OK}}
+    - {connection: bg, read: true, compare: skip}
+    - command:
+      - EVAL
+      - |
+        return string.match(redis.call('INFO','search'), 'search_num_cursors:(%d+)')
+      - 0
+      expect: {equals: "1"}
+    - command:
+      - EVAL
+      - |
+        local run_id = string.match(redis.call('INFO','server'), 'run_id:(%x+)')
+        local crc = 0xFFFFFFFF
+        for i = 1, #run_id do
+          crc = bit.bxor(crc, string.byte(run_id, i))
+          for j = 1, 8 do
+            local lsb = bit.band(crc, 1)
+            crc = bit.rshift(crc, 1)
+            if lsb == 1 then crc = bit.bxor(crc, 0xEDB88320) end
+          end
+        end
+        crc = bit.bxor(crc, 0xFFFFFFFF)
+        if crc < 0 then crc = crc + 4294967296 end
+        local id = tonumber(ARGV[1]) * 4294967296 + crc
+        local r = redis.pcall('FT.CURSOR', ARGV[2], 'idx', string.format('%.0f', id))
+        if type(r) == 'table' and r.err then return r.err end
+        if type(r) == 'table' and r.ok then return r.ok end
+        return cjson.encode(r)
+      - 0
+      - "1"
+      - DEL
+      expect_difference: true
+      expect: {contains: "Cursor does not exist"}
+    - command:
+      - EVAL
+      - |
+        return string.match(redis.call('INFO','search'), 'search_num_cursors:(%d+)')
+      - 0
+      expect: {equals: "0"}
+    - command:
+      - EVAL
+      - |
+        local agg = redis.call('FT.AGGREGATE','idx','@price:[-inf inf]','LOAD','1','@price','SORTBY','2','@price','ASC','MAX','1000','WITHCURSOR','COUNT','2')
+        local id = string.format('%.0f', agg[2])
+        local out = {}
+        table.insert(out, tostring(agg[1][1]))
+        local b = redis.call('FT.CURSOR','READ','idx', id, 'COUNT','2')
+        table.insert(out, cjson.encode(b[1]))
+        local d = redis.pcall('FT.CURSOR','DEL','idx', id)
+        if type(d) == 'table' and d.ok then table.insert(out, d.ok)
+        elseif type(d) == 'table' and d.err then table.insert(out, d.err)
+        else table.insert(out, 'BAD') end
+        local r2 = redis.pcall('FT.CURSOR','READ','idx', id)
+        if type(r2) == 'table' and r2.err then table.insert(out, 'ERR') else table.insert(out, 'NOERR') end
+        return table.concat(out, '|')
+      - 0
+      expect: {contains: "|OK|ERR"}
+    - command:
+      - EVAL
+      - |
+        return string.match(redis.call('INFO','search'), 'search_num_cursors:(%d+)')
+      - 0
+      expect: {equals: "0"}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [cursor.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: cursor}

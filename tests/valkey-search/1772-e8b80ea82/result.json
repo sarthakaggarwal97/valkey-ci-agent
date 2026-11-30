@@ -1,0 +1,35 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "e8b80ea828a95bbb2e6532d4465e0f0d81968ea6",
+  "parent": "a386f70600141c5d4959d6c54db84bb88ab3c412",
+  "pr": 1772,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "FT.CURSOR: check cursors only against the index they were created from (#1772)",
+  "date": "2026-11-29",
+  "unstable": "bb94c2ebd4ec7514414702b53f2dd76be0f24dac",
+  "module_head": "e8b80ea828a95bbb2e6532d4465e0f0d81968ea6",
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 3.8336,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-7cd5c7160327",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'cursor' returned ERROR: expectations both builds violate alike, so they are not about the change: 8 (EVAL local r = redis.call('FT.INFO','idx') for i = 1, #r - 1 do if r[i] == 'num_docs' then return tostring(r[i+1]) end end return 'NA' "
+    },
+    {
+      "scenario": "ai-b8c3c8794a18",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'cursor' returned ERROR: expectations both builds violate alike, so they are not about the change: 8 (EVAL local r = redis.call('FT.INFO','idx') for i = 1, #r - 1 do if r[i] == 'num_docs' then return tostring(r[i+1]) end end return 'NA' "
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
+}
