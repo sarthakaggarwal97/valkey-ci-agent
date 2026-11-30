@@ -1,0 +1,34 @@
+extends: [valkey.liveness]
+id: proposed.ft-internal-update-acl
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.INTERNAL_UPDATE is now only in @admin/@dangerous, so a non-admin
+    user with +@write/+@fast is denied where the parent allowed it
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: acl
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [ACL, SETUSER, lowpriv, "on", ">pw", "~*", "+@read", "+@write", "+@fast"],
+      expect: {equals: OK}}
+    - {command: [AUTH, lowpriv, pw], connection: sub, expect: {equals: OK}}
+    - {command: [FT.INTERNAL_UPDATE, idx, meta, hdr], connection: sub, expect_difference: true,
+      expect: {error: "no permissions"}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [acl.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: acl}
