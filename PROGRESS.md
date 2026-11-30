@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-11-30T19:31+00:00.
+Updated 2026-11-30T19:32+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-11-30T19:31+00:00.
 
 ### valkey-io/valkey
 
-[2026-11-30T19:31:36+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46475853774): 1 merge(s) tested, 0 without a code change.
+[2026-11-30T19:32:19+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46496197682): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5596](https://github.com/valkey-io/valkey/pull/5596) ([tests](tests/valkey/5596-42985b7b1/)): Limit the Lua debugger to the client that runs the session (#5596): 3 of 5 test(s) reached the change, coverage 81%; crash, fixed by #5596 (recorded)
 
 ### valkey-io/valkey-bloom
 
