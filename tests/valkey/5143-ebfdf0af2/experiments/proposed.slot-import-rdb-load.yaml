@@ -1,0 +1,56 @@
+extends: [valkey.liveness]
+id: proposed.slot-import-rdb-load
+deployment:
+  modes: [standalone]
+metadata:
+  description: A replica that full syncs (swapdb diskless load) from a primary with
+    an in-progress slot import must load the import from the RDB (RDB_OPCODE_SLOT_IMPORT
+    -> clusterRDBLoadSlotImport), keep it occurring-on-primary instead of failing
+    it, and mark the importing slots in the loaded temp db (keys hidden from DBSIZE)
+    rather than the discarded old db
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: swapdb
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 3
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 1], node: 0, expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 1], node: 1, expect: {equals: OK}}
+    - {command: [SET, "{foo}:k1", v1], node: 0, expect: {equals: OK}}
+    - {command: [SET, "{foo}:k2", v2], node: 0, expect: {equals: OK}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, 12182, 12182, NODE, "<node.1.id>"],
+      node: 0, expect: {equals: OK}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 12182], node: 1, wait_s: 20, expect: {
+        equals: 2}}
+    - {command: [CONFIG, SET, repl-diskless-sync, "yes"], node: 1, expect: {equals: OK}}
+    - {command: [CONFIG, SET, repl-diskless-sync-delay, "0"], node: 1, expect: {equals: OK}}
+    - {command: [CONFIG, SET, repl-diskless-load, swapdb], node: 2, expect: {equals: OK}}
+    - {command: [CLUSTER, REPLICATE, "<node.1.id>"], node: 2, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 2, wait_s: 30, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [DBSIZE], node: 2, expect_difference: true, expect: {equals: 0}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 12182], node: 2, expect: {equals: 2}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], node: 2, expect_difference: true, expect: {
+        contains: "occurring-on-primary"}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 0], node: 0, expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 0], node: 1, expect: {equals: OK}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 12182], node: 0, wait_s: 30, expect: {
+        equals: 0}}
+    - {command: [DBSIZE], node: 2, wait_s: 30, expect: {equals: 2}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [swapdb.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: swapdb}

@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-11-30T22:26+00:00.
+Updated 2026-11-30T22:35+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2594 | 0 | #12477 (2023-08-14) | 1 | 2.7 |
+| valkey-io/valkey | 2596 | 0 | #12477 (2023-08-14) | 3 | 3.0 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 715 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.6 |
@@ -13,8 +13,13 @@ Updated 2026-11-30T22:26+00:00.
 
 ### valkey-io/valkey
 
-[2026-11-30T19:32:19+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46496197682): 0 merge(s) tested, 0 without a code change.
+[2026-11-30T22:35:18+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46501753549): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5143](https://github.com/valkey-io/valkey/pull/5143) ([tests](tests/valkey/5143-ebfdf0af2/)): Keep slot imports loaded during a swapdb full sync (#5143): 2 of 9 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5534](https://github.com/valkey-io/valkey/pull/5534) ([tests](tests/valkey/5534-5804dbfa4/)): Fix slot export accepting a slot claim from a node other than the target (#5534): 1 of 6 test(s) reached the change, coverage 50%
+- model `replication` for [valkey-io/valkey#5143](https://github.com/valkey-io/valkey/pull/5143): no model change: The rule checked is the model's FullSync action (with LoadFails), the step that carries replicationAttachToNewPrimary — the one in-scope function the diff touches. model.tla states that entering a single-channel full sync the replica "drops its cached primary and backlog (replicatio
+- model `slot-migration` for [valkey-io/valkey#5143](https://github.com/valkey-io/valkey/pull/5143): no model change: Rule checked: the import-creation and import-finish steps that the touched in-scope functions carry — TEstablish ("T hides the slot's keys, propagates ESTABLISH, replies +OK", via clusterCommandSyncSlotsEstablish -> createSlotImportJob, modeled as hidden[T]' = TRUE, imp' = "receive"
+- model `slot-migration` for [valkey-io/valkey#5534](https://github.com/valkey-io/valkey/pull/5534): no model change: Rule checked: Deliver(n) in model.tla (lines 276–287), the model's rendering of clusterUpdateSlotsConfigWith, which claims.yaml's scope names. Its acceptance guard is `newer == Live(n) /\ m.epoch > view[n].epoch`: a node rebinds the slot only to a claim carrying a strictly higher co
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +38,10 @@ Updated 2026-11-30T22:26+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1023 of 1639 tested (62%)
-- Changed-line coverage: median 100% of 1098 merge(s) measured, 80 under 50%
-- Recall: 272 parents flagged of 424 fix merges
-- Claude: $20.00 in the last 24 hours, $97.90 in the last 7 days, $11884.18 in all
+- Merges whose tests reached the change: 1025 of 1641 tested (62%)
+- Changed-line coverage: median 100% of 1100 merge(s) measured, 80 under 50%
+- Recall: 273 parents flagged of 425 fix merges
+- Claude: $48.53 in the last 24 hours, $126.43 in the last 7 days, $11912.71 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -124,7 +129,7 @@ Updated 2026-11-30T22:26+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 4 asked for, 4 with no model change, 0 rejected, 0 failed; 0 pull request(s)
+- Model updates: 7 asked for, 7 with no model change, 0 rejected, 0 failed; 0 pull request(s)
 
 ## Retries
 

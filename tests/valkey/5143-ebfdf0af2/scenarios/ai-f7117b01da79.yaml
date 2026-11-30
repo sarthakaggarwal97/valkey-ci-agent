@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 42985b7b1ffb..ebfdf0af2580.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f7117b01da79
+seed: 51432
+experiment:
+  id: proposed.slot-import-rdb-load
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

@@ -1,0 +1,36 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 42985b7b1ffb..ebfdf0af2580.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-21ae3391ce7f
+seed: 51435
+experiment:
+  id: valkey.slot-migration-chaos
+  inputs:
+    waves:
+    - - op: migrate
+        key: '{s}'
+      - op: kill
+        target: replica
+        signal: SIGKILL
+        at: snapshot
+      - op: restart
+        target: killed
+        after: 1
+        delay_s: 0.5
+    - - op: migrate
+        key: '{s}'
+      - op: kill
+        target: target
+        signal: SIGKILL
+        at: handoff
+    - - op: migrate
+        key: '{s}'
+    keys_per_slot: 300
+deployment:
+  mode: cluster
+  primaries: 3
+  replicas_per_primary: 2
+  base_port: 7400
+  server_config:
+    repl-diskless-sync: 'yes'
+    repl-diskless-sync-delay: 0
+    repl-diskless-load: on-empty-db

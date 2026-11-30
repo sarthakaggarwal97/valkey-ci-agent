@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ebfdf0af2580..5804dbfa497f.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-0b4a65734b8d
+seed: 5535
+experiment:
+  id: valkey.slot-migration-spec
+  inputs:
+    kill_delay_s: 1
+    loss_window_s: 1.5
+    mutation_rate: 400
+    mutable_keys: 200
+deployment:
+  mode: cluster
+  primaries: 4
+  replicas_per_primary: 2
+  base_port: 7100
