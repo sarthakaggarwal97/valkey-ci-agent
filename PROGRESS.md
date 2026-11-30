@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-11-30T22:25+00:00.
+Updated 2026-11-30T22:26+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,9 +28,8 @@ Updated 2026-11-30T22:25+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-11-30T22:25:45+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46507970363): 1 merge(s) tested, 0 without a code change.
+[2026-11-30T22:26:52+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46527009069): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1769](https://github.com/valkey-io/valkey-search/pull/1769) ([tests](tests/valkey-search/1769-ad069e16d/)): Restrict FT._DEBUG to admin users and fix three FT._DEBUG crashes (#1769): 5 of 5 test(s) reached the change; crash, fixed by #1769 (recorded); crash, fixed by #1769 (recorded)
 
 ## Totals
 
