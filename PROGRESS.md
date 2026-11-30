@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-11-30T03:36+00:00.
+Updated 2026-11-30T03:37+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,9 +28,8 @@ Updated 2026-11-30T03:36+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-11-30T03:36:42+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46335106914): 1 merge(s) tested, 0 without a code change.
+[2026-11-30T03:37:32+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46348152555): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1770](https://github.com/valkey-io/valkey-search/pull/1770) ([tests](tests/valkey-search/1770-c33d8c3ed/)): Harden FT.INTERNAL_UPDATE and validate externally supplied metadata (#1770): 4 of 4 test(s) reached the change; crash, fixed by #1770 (recorded)
 
 ## Totals
 

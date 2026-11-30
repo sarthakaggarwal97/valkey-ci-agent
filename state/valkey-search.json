@@ -719,5 +719,5 @@
 },
 "failed": {
 },
-"last_run": {"at": "2026-11-30T03:36:42+00:00", "cost_usd": 6.4885, "merges": ["c33d8c3edbca8a1594cd30871a07383ee0898476"], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46335106914"}
+"last_run": {"at": "2026-11-30T03:37:32+00:00", "cost_usd": 0.0, "merges": [], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46348152555"}
 }
