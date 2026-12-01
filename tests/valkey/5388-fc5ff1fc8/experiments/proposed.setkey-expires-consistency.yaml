@@ -1,0 +1,186 @@
+extends: [valkey.liveness]
+id: proposed.setkey-expires-consistency
+deployment:
+  modes: [standalone]
+metadata:
+  description: Every setKey caller that overwrites a volatile key must still remove
+    its TTL and keep the expires table in sync with the embedded expire field, compared
+    against the parent build, across a restart, in standalone multi-DB and cluster
+    modes
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    server_config: {type: object, default: {}}
+components:
+- use: valkey.action.commands
+  id: plain
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {$ref: inputs.server_config}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [SET, vol1, short, EX, 100], expect: {equals: OK}}
+    - {command: [INFO, keyspace], compare: skip, expect: {contains: "db0:keys=1,expires=1"}}
+    - {command: [SET, vol1, short2], expect: {equals: OK}}
+    - {command: [PERSIST, vol1], expect: {equals: 0}}
+    - {command: [INFO, keyspace], compare: skip, expect: {contains: "db0:keys=1,expires=0"}}
+    - {command: [SET, vol1, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, EX,
+        100], expect: {equals: OK}}
+    - {command: [SET, vol1, yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy], expect: {
+        equals: OK}}
+    - {command: [PERSIST, vol1], expect: {equals: 0}}
+    - {command: [INFO, keyspace], compare: skip, expect: {contains: "db0:keys=1,expires=0"}}
+    - {command: [SET, vol1, 123, EX, 100], expect: {equals: OK}}
+    - {command: [SET, vol1, 456], expect: {equals: OK}}
+    - {command: [PERSIST, vol1], expect: {equals: 0}}
+    - {command: [GET, vol1], expect: {equals: "456"}}
+    - {command: [SET, vol1, vx, EX, 100], expect: {equals: OK}}
+    - {command: [SET, vol1, vy, KEEPTTL], expect: {equals: OK}}
+    - {command: [PERSIST, vol1], expect: {equals: 1}}
+    - {command: [SET, vol1, vz, XX, GET], expect: {equals: vy}}
+    - {command: [EXPIRE, vol1, 100], expect: {equals: 1}}
+    - {command: [GETSET, vol1, vw], expect: {equals: vz}}
+    - {command: [PERSIST, vol1], expect: {equals: 0}}
+    - {command: [RPUSH, list, 3, 1, 2], expect: {equals: 3}}
+    - {command: [SADD, seta, a, b, c], expect: {equals: 3}}
+    - {command: [SADD, setb, b, c, d], expect: {equals: 3}}
+    - {command: [ZADD, zset, 1, a, 2, b], expect: {equals: 2}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [SORT, list, STORE, dest], expect: {equals: 3}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [SUNIONSTORE, dest, seta, setb], expect: {equals: 4}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [SDIFFSTORE, dest, seta, setb], expect: {equals: 1}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [SINTERSTORE, dest, seta, setb], expect: {equals: 2}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [ZUNIONSTORE, dest, 2, zset, zset], expect: {equals: 2}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [ZRANGESTORE, dest, zset, 0, -1], expect: {equals: 2}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [BITOP, AND, dest, vol1], expect: {equals: 2}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [GEOADD, geo, 13.361389, 38.115556, palermo], expect: {equals: 1}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [GEOSEARCHSTORE, dest, geo, FROMMEMBER, palermo, BYRADIUS, 100, km,
+        ASC], expect: {equals: 1}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [MSET, dest, v1, other, v2], expect: {equals: OK}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [MSETNX, fresh, a, fresh, b], expect: {equals: 1}}
+    - {command: [GET, fresh], expect: {equals: b}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [MSETEX, 1, dest, v3], expect: {equals: 1}}
+    - {command: [PERSIST, dest], expect: {equals: 0}}
+    - {command: [SET, dest, q, EX, 100], expect: {equals: OK}}
+    - {command: [MSETEX, 1, dest, v4, KEEPTTL], expect: {equals: 1}}
+    - {command: [PERSIST, dest], expect: {equals: 1}}
+    - {command: [MSETEX, 2, dest, v5, other, w, EX, 100], expect: {equals: 1}}
+    - {command: [SET, gone, g, EXAT, 1], expect: {equals: OK}}
+    - {command: [EXISTS, gone], expect: {equals: 0}}
+    - {command: [SET, gone, g2], expect: {equals: OK}}
+    - {command: [PERSIST, gone], expect: {equals: 0}}
+    - {command: [GET, gone], expect: {equals: g2}}
+    - {command: [HSET, h, f1, v1, f2, v2], expect: {equals: 2}}
+    - {command: [HEXPIRE, h, 100, FIELDS, 1, f1], expect: {equals: [1]}}
+    - {command: [EXPIRE, h, 100], expect: {equals: 1}}
+    - {command: [SUNIONSTORE, h, seta, setb], expect: {equals: 4}}
+    - {command: [PERSIST, h], expect: {equals: 0}}
+    - {command: [SCARD, h], expect: {equals: 4}}
+    - {command: [SET, mv, m1, EX, 100], expect: {equals: OK}}
+    - {command: [MOVE, mv, 1], expect: {equals: 1}}
+    - {command: [SELECT, 1], expect: {equals: OK}}
+    - {command: [PERSIST, mv], expect: {equals: 1}}
+    - {command: [SET, mv, m2], expect: {equals: OK}}
+    - {command: [PERSIST, mv], expect: {equals: 0}}
+    - {command: [SET, mvr, dst, EX, 100], expect: {equals: OK}}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [SET, mvr, src], expect: {equals: OK}}
+    - {command: [MOVE, mvr, 1, REPLACE], expect: {equals: 1}}
+    - {command: [SELECT, 1], expect: {equals: OK}}
+    - {command: [PERSIST, mvr], expect: {equals: 0}}
+    - {command: [GET, mvr], expect: {equals: src}}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [SET, swapvol, s, EX, 100], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SELECT, 1], expect: {equals: OK}}
+    - {command: [SET, swapvol, over], expect: {equals: OK}}
+    - {command: [PERSIST, swapvol], expect: {equals: 0}}
+    - {command: [EXPIRE, vol1, 100], expect: {equals: 1}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, mv], expect: {equals: m2}}
+    - {command: [PERSIST, mv], expect: {equals: 0}}
+    - {command: [GET, mvr], expect: {equals: src}}
+    - {command: [PERSIST, mvr], expect: {equals: 0}}
+    - {command: [INFO, keyspace], compare: skip, expect: {contains: "db0:keys=2,expires=0"}}
+    - {command: [SELECT, 1], expect: {equals: OK}}
+    - {command: [INFO, keyspace], compare: skip, expect: {contains: "db1:keys=12,expires=3"}}
+    - {command: [PERSIST, vol1], expect: {equals: 1}}
+    - {command: [GET, vol1], expect: {equals: vw}}
+    - {command: [PERSIST, dest], expect: {equals: 1}}
+    - {command: [PERSIST, other], expect: {equals: 1}}
+    - {command: [PERSIST, swapvol], expect: {equals: 0}}
+    - {command: [GET, swapvol], expect: {equals: over}}
+    - {command: [GET, gone], expect: {equals: g2}}
+    - {command: [SCARD, h], expect: {equals: 4}}
+    - {command: [INFO, keyspace], compare: skip, expect: {contains: "db1:keys=12,expires=0"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: clustered
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {$ref: inputs.server_config}
+    resp: {$ref: inputs.resp}
+    cluster: true
+    timeout_s: 60
+    commands:
+    - {command: [SET, "k{t}", v1, EX, 100], expect: {equals: OK}}
+    - {command: [SET, "k{t}", v2], expect: {equals: OK}}
+    - {command: [PERSIST, "k{t}"], expect: {equals: 0}}
+    - {command: [SET, "k{t}", xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, EX,
+        100], expect: {equals: OK}}
+    - {command: [SET, "k{t}", yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy], expect: {
+        equals: OK}}
+    - {command: [PERSIST, "k{t}"], expect: {equals: 0}}
+    - {command: [SET, "k{t}", base, EX, 100], expect: {equals: OK}}
+    - {command: [EVAL, "return redis.call('SET', KEYS[1], ARGV[1])", 1, "k{t}", lua],
+      expect: {equals: OK}}
+    - {command: [PERSIST, "k{t}"], expect: {equals: 0}}
+    - {command: [GET, "k{t}"], expect: {equals: lua}}
+    - {command: [SADD, "s1{t}", a, b, c], expect: {equals: 3}}
+    - {command: [SET, "d{t}", q, EX, 100], expect: {equals: OK}}
+    - {command: [SUNIONSTORE, "d{t}", "s1{t}"], expect: {equals: 3}}
+    - {command: [PERSIST, "d{t}"], expect: {equals: 0}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, "k{t}", m1, EX, 100], expect: {equals: QUEUED}}
+    - {command: [SET, "k{t}", m2], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [OK, OK]}}
+    - {command: [PERSIST, "k{t}"], expect: {equals: 0}}
+    - {command: [DBSIZE], expect: {equals: 3}}
+    - {command: [INFO, keyspace], compare: skip, expect: {contains: "db0:keys=3,expires=0"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [plain.completed, clustered.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: plain}
+- {evidence_id: valkey.command.sequence, source: clustered}

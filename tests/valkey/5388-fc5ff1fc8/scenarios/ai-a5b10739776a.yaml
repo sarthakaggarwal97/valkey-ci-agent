@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 5804dbfa497f..fc5ff1fc89b8.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a5b10739776a
+seed: 5388001
+experiment:
+  id: proposed.setkey-expires-consistency
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

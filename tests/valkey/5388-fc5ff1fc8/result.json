@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "fc5ff1fc89b8a5d277cae8646db556e2832b3031",
+  "parent": "5804dbfa497feede7378d69d6e549774d30d185c",
+  "pr": 5388,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Skip the expires-table lookup in setKey for keys without a TTL (#5388)",
+  "date": "2026-12-01",
+  "unstable": "fc5ff1fc89b8a5d277cae8646db556e2832b3031",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 0,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 10.122,
+  "findings": [],
+  "recorded": []
+}
