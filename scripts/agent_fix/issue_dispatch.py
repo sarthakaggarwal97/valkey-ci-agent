@@ -308,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
     workflow = agent.get_workflow(name)
     # The other queue's runs hold runners from the same pool, and count.
     other = agent.get_workflow(WORKFLOW if args.queue == "labelled" else LABELLED_WORKFLOW)
-    bot_login = f"{APP_LOGIN}[bot]"
+    bot_login = os.environ.get("E2E_BOT_LOGIN") or f"{APP_LOGIN}[bot]"  # Fork rehearsal only, do not merge
 
     def start(issue: int, inputs: dict[str, str]) -> None:
         if args.dry_run:
