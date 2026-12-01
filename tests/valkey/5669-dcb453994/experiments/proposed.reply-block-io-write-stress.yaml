@@ -1,0 +1,42 @@
+extends: [valkey.base]
+id: proposed.reply-block-io-write-stress
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Pipelined deferred-length replies under IO threads; reply blocks must
+    survive until the IO write completion is processed, with no dropped or corrupt
+    replies and no acknowledged write lost
+inputs:
+  properties:
+    clients: {type: integer, minimum: 1, maximum: 256, default: 64}
+    pipeline: {type: integer, minimum: 1, maximum: 512, default: 64}
+    duration_s: {type: number, minimum: 2, maximum: 300, default: 25}
+    table_rate: {type: number, minimum: 0, maximum: 20000, default: 500}
+components:
+- use: valkey.workload.benchmark
+  id: scan-load
+  config:
+    clients: {$ref: inputs.clients}
+    pipeline: {$ref: inputs.pipeline}
+    command: [SCAN, "0", COUNT, "200"]
+- use: valkey.workload.benchmark
+  id: set-load
+  config:
+    clients: {$ref: inputs.clients}
+    pipeline: {$ref: inputs.pipeline}
+    command: [SET, "bench:__rand_int__", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
+- use: valkey.workload.command-table
+  id: table
+  config:
+    rate: {$ref: inputs.table_rate}
+    keys: 20
+- use: valkey.action.sleep
+  id: run
+  depends_on: [writes, scan-load, set-load, table]
+  config:
+    seconds: {$ref: inputs.duration_s}
+required_events: [run.completed]
+required_evidence:
+- {evidence_id: valkey.workload.benchmark, source: scan-load}
+- {evidence_id: valkey.workload.command-table, source: table}
