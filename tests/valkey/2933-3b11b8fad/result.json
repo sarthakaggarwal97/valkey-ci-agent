@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "3b11b8fad5366277ec14adbe6a768f64298e1758",
+  "parent": "fc5ff1fc89b8a5d277cae8646db556e2832b3031",
+  "pr": 2933,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Don't require node-id to be null terminated in VM_GetClusterNodeInfo (#2933)",
+  "date": "2026-12-01",
+  "unstable": "3b11b8fad5366277ec14adbe6a768f64298e1758",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 1.3821,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only alters moduleGetClusterNodeInfoForClient (backing VM_GetClusterNodeInfo / VM_GetClusterNodeInfoForClient), switching node lookup from strlen(node_id) to a fixed VALKEYMODULE_NODE_ID_LEN. This code path is reachable only from a module that calls that API. No loadable test module in tests/modules/ calls GetClusterNodeInfo[ForClient] (verified by grep); the only in-tree caller is src/modules/hellocluster.c, which the runner cannot build/load. valkey.action.commands and the installed cluster experiments cannot invoke this module function. With no reachable component and no ability "
+}

@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-01T11:07+00:00.
+Updated 2026-12-01T11:21+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2597 | 0 | #12477 (2023-08-14) | 4 | 3.0 |
+| valkey-io/valkey | 2598 | 0 | #12477 (2023-08-14) | 5 | 3.1 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 717 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.7 |
@@ -13,8 +13,9 @@ Updated 2026-12-01T11:07+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-01T10:41:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46628941344): 0 merge(s) tested, 0 without a code change.
+[2026-12-01T11:21:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46633990684): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2933](https://github.com/valkey-io/valkey/pull/2933) ([tests](tests/valkey/2933-3b11b8fad/)): Don't require node-id to be null terminated in VM_GetClusterNodeInfo (#2933): declined: The change only alters moduleGetClusterNodeInfoForClient (backing VM_GetClusterNodeInfo / VM_GetClusterNodeInfoForClient), switching node lookup from strlen(node_id) to a fixed VALKEYMODULE_NODE_ID_LEN. This code path is reachable only from a module that calls that API. No loadable test mo
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-01T11:07+00:00.
 - Merges whose tests reached the change: 1025 of 1644 tested (62%)
 - Changed-line coverage: median 100% of 1101 merge(s) measured, 80 under 50%
 - Recall: 273 parents flagged of 425 fix merges
-- Claude: $74.35 in the last 24 hours, $144.73 in the last 7 days, $11948.85 in all
+- Claude: $75.73 in the last 24 hours, $146.11 in the last 7 days, $11950.24 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
