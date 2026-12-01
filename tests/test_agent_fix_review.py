@@ -167,6 +167,18 @@ def test_only_a_fix_the_bot_opened_into_the_default_branch_is_revised(pr, reason
     assert bool(review_mod.not_revisable(pr, repo)) == bool(reason)
 
 
+def test_the_rehearsal_revises_a_fix_into_a_planted_trial_branch(monkeypatch) -> None:
+    # Fork rehearsal only, do not merge: the trial's CI-issue fixes are PRs into ci-trial/* branches.
+    repo = SimpleNamespace(full_name="valkey-io/valkey", default_branch="unstable")
+    planted = _pr(branch="agent/fix/ci-issue-601-99", base="ci-trial/lset-large-index")
+    assert "not into unstable" in review_mod.not_revisable(planted, repo)
+
+    monkeypatch.setenv("E2E_ACCEPT_DISPATCHED_DAILY", "1")
+
+    assert review_mod.not_revisable(planted, repo) == ""
+    assert "not into unstable" in review_mod.not_revisable(_pr(base="8.0"), repo)
+
+
 # --- the plan ----------------------------------------------------------------
 
 def _plan(monkeypatch, pr, threads, *, members=("alice",)):
