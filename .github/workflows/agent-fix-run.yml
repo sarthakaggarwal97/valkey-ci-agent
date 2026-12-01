@@ -47,9 +47,9 @@ on:
         default: valkey
     secrets:
       VALKEYRIE_BOT_APP_ID:
-        required: true
+        required: false  # Fork rehearsal only, do not merge
       VALKEYRIE_BOT_PRIVATE_KEY:
-        required: true
+        required: false  # Fork rehearsal only, do not merge
       AWS_ROLE_ARN:
         required: true
 
@@ -92,28 +92,11 @@ jobs:
 
       - name: Generate target repository token
         id: target-token
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: ${{ inputs.target_owner }}
-          repositories: ${{ inputs.target_repo }}
-          # The plan reads the PR, the run, its log and the workflow file,
-          # and reads target PR/issue state. It writes only comments and
-          # reactions: a refusal, the reaction to a maintainer's command, a
-          # publication recovered from an earlier attempt, or the note that
-          # review comments are being addressed; and for a
-          # labelled issue, the label it takes off a request it turns down.
-          # Looking after the bot's own pull requests marks one ready for
-          # review, and a labelled issue's plan opens the pull request an
-          # earlier attempt pushed a branch for: both need
-          # pull-requests: write.
-          permission-members: read
-          permission-actions: read
-          permission-contents: read
-          permission-pull-requests: ${{ (inputs.front_door == 'upkeep' || inputs.front_door == 'label') && 'write' || 'read' }}
-          permission-issues: write
-          permission-metadata: read
+        # Fork rehearsal only, do not merge: the PAT stands in for the App token.
+        shell: bash
+        env:
+          PAT: ${{ secrets.REHEARSAL_PAT }}
+        run: echo "token=${PAT}" >> "$GITHUB_OUTPUT"
 
       - name: Validate the request and plan its fix
         id: plan
@@ -121,6 +104,7 @@ jobs:
         env:
           TARGET_TOKEN: ${{ steps.target-token.outputs.token }}
           AGENT_TOKEN: ${{ github.token }}
+          E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
           FRONT_DOOR: ${{ inputs.front_door }}
           REQUEST: ${{ inputs.request }}
           KEY: ${{ inputs.key }}
@@ -200,15 +184,11 @@ jobs:
 
       - name: Generate target repository token
         id: target-token
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: ${{ inputs.target_owner }}
-          repositories: ${{ inputs.target_repo }}
-          # The default branch's tip, the failing test's file there, and its workflow file.
-          permission-contents: read
-          permission-metadata: read
+        # Fork rehearsal only, do not merge: the PAT stands in for the App token.
+        shell: bash
+        env:
+          PAT: ${{ secrets.REHEARSAL_PAT }}
+        run: echo "token=${PAT}" >> "$GITHUB_OUTPUT"
 
       - name: Download the plan
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
@@ -312,21 +292,11 @@ jobs:
       - name: Generate target repository token
         id: target-token
         if: needs.plan.outputs.ci_changes != 'true'
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: ${{ inputs.target_owner }}
-          repositories: ${{ inputs.target_repo }}
-          permission-actions: read
-          # A run whose plan pushes to the bot's fork (a labelled issue's
-          # change, or looking after or revising the pull request opened from
-          # it) needs no write access to the target's code: the plan says
-          # where the push goes, whatever the front door.
-          permission-contents: ${{ needs.plan.outputs.push_repo != '' && 'read' || 'write' }}
-          permission-pull-requests: write
-          permission-issues: write
-          permission-metadata: read
+        # Fork rehearsal only, do not merge: the PAT stands in for the App token.
+        shell: bash
+        env:
+          PAT: ${{ secrets.REHEARSAL_PAT }}
+        run: echo "token=${PAT}" >> "$GITHUB_OUTPUT"
 
       # The bot's own fork, for the branch of a labelled issue's change. A
       # pull request from it runs CI with an outside contributor's permissions.
@@ -345,19 +315,11 @@ jobs:
       - name: Generate the fork's token
         id: push-token
         if: steps.fork.outputs.owner != ''
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: ${{ steps.fork.outputs.owner }}
-          repositories: ${{ steps.fork.outputs.name }}
-          permission-contents: write
-          # The branch is built on the target's tip, which the fork may be
-          # behind: GitHub refuses a push that brings workflow files the
-          # fork lacks without this. The change itself never touches one
-          # (scripts/agent_fix/push.py).
-          permission-workflows: write
-          permission-metadata: read
+        # Fork rehearsal only, do not merge: the PAT stands in for the App token.
+        shell: bash
+        env:
+          PAT: ${{ secrets.REHEARSAL_PAT }}
+        run: echo "token=${PAT}" >> "$GITHUB_OUTPUT"
 
       # A bot-owned backport branch may take a CI change, often an upstream
       # one the release branch lacks (scripts/agent_fix/policy.py
@@ -365,24 +327,18 @@ jobs:
       - name: Generate target repository token with workflows
         id: ci-token
         if: needs.plan.outputs.ci_changes == 'true'
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: ${{ inputs.target_owner }}
-          repositories: ${{ inputs.target_repo }}
-          permission-actions: read
-          permission-contents: write
-          permission-workflows: write
-          permission-pull-requests: write
-          permission-issues: write
-          permission-metadata: read
+        # Fork rehearsal only, do not merge: the PAT stands in for the App token.
+        shell: bash
+        env:
+          PAT: ${{ secrets.REHEARSAL_PAT }}
+        run: echo "token=${PAT}" >> "$GITHUB_OUTPUT"
 
       - name: Publish the fix and report it
         id: publish
         shell: bash
         env:
           TARGET_TOKEN: ${{ steps.ci-token.outputs.token || steps.target-token.outputs.token }}
+          E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
           # Where a labelled issue's branch goes.
           AGENT_FIX_PUSH_REPO: ${{ vars.AGENT_FIX_PUSH_REPO }}
           PUSH_TOKEN: ${{ steps.push-token.outputs.token }}
