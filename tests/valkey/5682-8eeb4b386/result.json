@@ -1,0 +1,30 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "8eeb4b38666266cf26c306916b79c9fae721d7c7",
+  "parent": "25c212e05319cbb459449a6507543e542ee43ccc",
+  "pr": 5682,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Abort dual channel sync cleanly when main link write fails after $ENDOFF (#5682)",
+  "date": "2026-12-01",
+  "unstable": "8eeb4b38666266cf26c306916b79c9fae721d7c7",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 5,
+  "proven": 0,
+  "hunted": 5,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 2,
+    "executed": 1,
+    "percent": 50,
+    "uncovered": [
+      "src/replication.c:3734"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 3.9475,
+  "findings": [],
+  "recorded": []
+}

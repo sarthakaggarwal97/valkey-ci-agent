@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-01T16:47+00:00.
+Updated 2026-12-01T16:57+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2602 | 0 | #12477 (2023-08-14) | 9 | 3.6 |
+| valkey-io/valkey | 2603 | 0 | #12477 (2023-08-14) | 10 | 3.7 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 717 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.7 |
@@ -13,9 +13,10 @@ Updated 2026-12-01T16:47+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-01T16:19:54+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46682871950): 1 merge(s) tested, 0 without a code change.
+[2026-12-01T16:57:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46689881137): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5580](https://github.com/valkey-io/valkey/pull/5580) ([tests](tests/valkey/5580-25c212e05/)): Fuse bulk string replies into a single append (#5580): 0 of 1 test(s) reached the change, coverage 96%
+- [valkey-io/valkey#5682](https://github.com/valkey-io/valkey/pull/5682) ([tests](tests/valkey/5682-8eeb4b386/)): Abort dual channel sync cleanly when main link write fails after $ENDOFF (#5682): 0 of 5 test(s) reached the change, coverage 50%
+- model `replication` for [valkey-io/valkey#5682](https://github.com/valkey-io/valkey/pull/5682): no model change: The rule checked: Disconnect(r) with link[r] = "rdb" — the model's one atomic step for a dual-channel sync that fails between $ENDOFF (DualFork) and +CONTINUE: the link goes to "down", the snapshot (snap, Valkey's provisional primary) is cleared, and the replica keeps its data, repl
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +35,10 @@ Updated 2026-12-01T16:47+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1026 of 1647 tested (62%)
-- Changed-line coverage: median 100% of 1104 merge(s) measured, 80 under 50%
+- Merges whose tests reached the change: 1026 of 1648 tested (62%)
+- Changed-line coverage: median 100% of 1105 merge(s) measured, 80 under 50%
 - Recall: 273 parents flagged of 425 fix merges
-- Claude: $100.30 in the last 24 hours, $168.26 in the last 7 days, $11974.80 in all
+- Claude: $108.81 in the last 24 hours, $176.77 in the last 7 days, $11983.31 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -125,7 +126,7 @@ Updated 2026-12-01T16:47+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 8 asked for, 8 with no model change, 0 rejected, 0 failed; 0 pull request(s)
+- Model updates: 9 asked for, 9 with no model change, 0 rejected, 0 failed; 0 pull request(s)
 
 ## Retries
 
