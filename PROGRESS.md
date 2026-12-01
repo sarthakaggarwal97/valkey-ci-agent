@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-01T04:56+00:00.
+Updated 2026-12-01T05:01+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,9 +28,8 @@ Updated 2026-12-01T04:56+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-01T04:56:43+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46563915126): 1 merge(s) tested, 0 without a code change.
+[2026-12-01T05:01:42+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46579384196): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1782](https://github.com/valkey-io/valkey-search/pull/1782) ([tests](tests/valkey-search/1782-2c9dc0482/)): Defer vector unshares of busy keys instead of dropping them (#1782): 0 of 2 test(s) reached the change
 
 ## Totals
 
