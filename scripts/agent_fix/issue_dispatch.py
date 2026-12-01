@@ -290,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
     name = LABELLED_WORKFLOW if args.queue == "labelled" else WORKFLOW
     agent = Github(auth=Auth.Token(os.environ["GITHUB_TOKEN"])).get_repo(agent_repo)
     workflow = agent.get_workflow(name)
-    bot_login = f"{APP_LOGIN}[bot]"
+    bot_login = os.environ.get("E2E_BOT_LOGIN") or f"{APP_LOGIN}[bot]"  # Fork rehearsal only, do not merge
 
     def start(issue: int, inputs: dict[str, str]) -> None:
         if args.dry_run:
