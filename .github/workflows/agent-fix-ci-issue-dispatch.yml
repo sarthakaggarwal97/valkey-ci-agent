@@ -33,7 +33,7 @@ jobs:
   dispatch:
     name: "Dispatch detector issue fixes"
     if: >-
-      github.repository == 'valkey-io/valkey-ci-agent'
+      github.repository == 'sarthakaggarwal97/valkey-ci-agent'
       && (github.event_name == 'workflow_dispatch' || vars.AGENT_FIX_DISPATCH == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -77,7 +77,7 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           set -euo pipefail
-          args=(--repo valkey-io/valkey)
+          args=(--repo sarthakaggarwal97/valkey)  # Fork rehearsal only
           if [[ -n "${MAX_RUNS}" ]]; then
             args+=(--max-runs "${MAX_RUNS}")
           fi
