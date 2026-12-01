@@ -106,6 +106,7 @@ jobs:
           AGENT_TOKEN: ${{ github.token }}
           E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
           AGENT_FIX_AUTH_ALLOWLIST: sarthakaggarwal97  # Fork rehearsal only: a personal account has no team
+          E2E_ACCEPT_DISPATCHED_DAILY: "1"  # Fork rehearsal only: the fork's Daily runs nothing on schedule
           FRONT_DOOR: ${{ inputs.front_door }}
           REQUEST: ${{ inputs.request }}
           KEY: ${{ inputs.key }}
