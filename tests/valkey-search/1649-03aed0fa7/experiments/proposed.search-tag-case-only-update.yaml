@@ -1,0 +1,80 @@
+extends: [valkey.liveness]
+id: proposed.search-tag-case-only-update
+deployment:
+  modes: [standalone]
+metadata:
+  description: Case-only TAG updates keep key searchable on case-insensitive indexes;
+    FT.SEARCH replies compared across the module builds
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: tagcase
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, '1', 'k:', SCHEMA, color, TAG],
+      expect: {equals: OK}}
+    - {command: [HSET, 'k:1', color, Red], expect: {equals: 1}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx, '@color:{red}', NOCONTENT], wait_s: 10, compare: unordered,
+      expect: {contains: 'k:1'}}
+    - {command: [HSET, 'k:1', color, red], expect: {equals: 0}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx, '@color:{red}', NOCONTENT], wait_s: 5, compare: unordered,
+      expect_difference: true, expect: {contains: 'k:1'}}
+    - {command: [HSET, 'k:1', color, RED], expect: {equals: 0}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx, '@color:{RED}', NOCONTENT], wait_s: 5, compare: unordered,
+      expect_difference: true, expect: {contains: 'k:1'}}
+    - {command: [HSET, 'k:2', color, 'Red,red'], expect: {equals: 1}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [HSET, 'k:2', color, RED], expect: {equals: 0}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx, '@color:{red}', NOCONTENT], wait_s: 5, compare: unordered,
+      expect_difference: true, expect: {contains: 'k:2'}}
+    - {command: [HSET, 'k:3', color, 'Red,red,blue'], expect: {equals: 1}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [HSET, 'k:3', color, 'RED,green'], expect: {equals: 0}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx, '@color:{green}', NOCONTENT], wait_s: 10, compare: unordered,
+      expect: {contains: 'k:3'}}
+    - {command: [FT.SEARCH, idx, '@color:{blue}', NOCONTENT], wait_s: 5, expect: {
+        equals: [0]}}
+    - {command: [FT.SEARCH, idx, '@color:{red}', NOCONTENT], wait_s: 5, compare: unordered,
+      expect_difference: true, expect: {contains: 'k:3'}}
+    - {command: [FT.CREATE, idx3, ON, HASH, PREFIX, '1', 'p:', SCHEMA, color, TAG,
+        SEPARATOR, ';'], expect: {equals: OK}}
+    - {command: [HSET, 'p:1', color, ' Red ; BLUE '], expect: {equals: 1}}
+    - {command: [FT.INFO, idx3], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [HSET, 'p:1', color, 'red;Blue'], expect: {equals: 0}}
+    - {command: [FT.INFO, idx3], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx3, '@color:{red}', NOCONTENT], wait_s: 5, compare: unordered,
+      expect_difference: true, expect: {contains: 'p:1'}}
+    - {command: [FT.SEARCH, idx3, '@color:{blue}', NOCONTENT], wait_s: 5, compare: unordered,
+      expect_difference: true, expect: {contains: 'p:1'}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, '1', 's:', SCHEMA, color, TAG,
+        CASESENSITIVE], expect: {equals: OK}}
+    - {command: [HSET, 's:1', color, Red], expect: {equals: 1}}
+    - {command: [FT.INFO, idx2], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx2, '@color:{Red}', NOCONTENT], wait_s: 10, compare: unordered,
+      expect: {contains: 's:1'}}
+    - {command: [HSET, 's:1', color, red], expect: {equals: 0}}
+    - {command: [FT.INFO, idx2], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx2, '@color:{red}', NOCONTENT], wait_s: 10, compare: unordered,
+      expect: {contains: 's:1'}}
+    - {command: [FT.SEARCH, idx2, '@color:{Red}', NOCONTENT], wait_s: 10, expect: {
+        equals: [0]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [tagcase.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: tagcase}

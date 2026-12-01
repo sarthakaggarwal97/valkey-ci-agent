@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-01T22:56+00:00.
+Updated 2026-12-01T22:59+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2608 | 0 | #12477 (2023-08-14) | 12 | 4.3 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 717 | 0 | f8106e72e984 (2024-11-27) | 2 | 0.7 |
+| valkey-io/valkey-search | 718 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.9 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-01T22:56+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-01T20:54:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46742879841): 0 merge(s) tested, 0 without a code change.
+[2026-12-01T22:59:18+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46748558613): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1649](https://github.com/valkey-io/valkey-search/pull/1649) ([tests](tests/valkey-search/1649-03aed0fa7/)): Keep TAG membership on case-only updates (#1649): 2 of 2 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1027 of 1649 tested (62%)
+- Merges whose tests reached the change: 1028 of 1650 tested (62%)
 - Changed-line coverage: median 100% of 1106 merge(s) measured, 80 under 50%
 - Recall: 273 parents flagged of 425 fix merges
-- Claude: $117.59 in the last 24 hours, $222.04 in the last 7 days, $12030.30 in all
+- Claude: $120.64 in the last 24 hours, $225.09 in the last 7 days, $12033.35 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
