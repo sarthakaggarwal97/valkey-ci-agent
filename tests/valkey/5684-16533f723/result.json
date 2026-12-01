@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "16533f723c621392988db1037df6ccfb9e0a55a1",
+  "parent": "3b11b8fad5366277ec14adbe6a768f64298e1758",
+  "pr": 5684,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix wrong maxlen value in the script debugger on 32-bit builds (#5684)",
+  "date": "2026-12-01",
+  "unstable": "16533f723c621392988db1037df6ccfb9e0a55a1",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.3954,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only casts a size_t to unsigned long long before passing it through varargs to sdscatfmt's %U in the script debugger's maxlen command. The bug it fixes (reading 8 bytes from a 4-byte vararg) exists only on 32-bit builds; on the 64-bit builds the fuzzer runs, size_t and unsigned long long are the same width and the parent and fixed builds produce byte-identical debugger output. No compared sequence can show a difference (an expect_difference command with equal replies is an error, not a finding), and no fault or deployment reaches a 32-bit-only varargs mismatch, so no scenario can te"
+}
