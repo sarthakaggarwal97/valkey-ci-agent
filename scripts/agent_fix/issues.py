@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -166,6 +167,10 @@ def validate_issue(
 def _validate_scheduled_run(run: Any, repo_full_name: str, failure: IssueFailure) -> tuple[Source | None, str]:
     """The run's source, and why it cannot be fixed ("" when it can)."""
     source = source_for_run(run)
+    # Fork rehearsal only, do not merge: the fork's Daily runs nothing on
+    # schedule, so a Daily started by hand stands in for the scheduled one.
+    if source is None and os.environ.get("E2E_ACCEPT_DISPATCHED_DAILY") and str(getattr(run, "event", "") or "") == "workflow_dispatch":
+        source = source_for_run(run, scheduled_only=False)
     if source is None:
         started = source_for_run(run, scheduled_only=False)
         if started is not None:
