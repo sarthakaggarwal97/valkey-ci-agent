@@ -1,0 +1,102 @@
+extends: [valkey.liveness]
+id: proposed.ft-search-reply-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    FT.SEARCH replies are byte-identical before and after the preallocated reply-length
+    change (#1669), across every row shape the new RowElementCount/CollectReturnFields
+    logic must count: RETURN with the score alias, AS aliases, repeated and missing
+    fields, the raw vector, RETURN 0, NOCONTENT, WITHSCORES, WITHSORTKEYS with numeric,
+    vector-score and vector-range SORTBY (null sort keys included), a VECTOR_RANGE
+    OR-branch row with no yielded distance, LIMIT windows, and WITHCURSOR.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: search
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - command: [HSET, "doc:1", vec, !!binary "AACAPwAAAAA=", tag, alpha, n, 10]
+      expect: {equals: 3}
+    - command: [HSET, "doc:2", vec, !!binary "AAAAAAAAgD8=", tag, beta, n, 20]
+      expect: {equals: 3}
+    - command: [HSET, "doc:3", vec, !!binary "AAAAQAAAAAA=", tag, alpha, n, 30]
+      expect: {equals: 3}
+    - command: [HSET, "doc:4", vec, !!binary "AABAQAAAAAA=", tag, gamma]
+      expect: {equals: 2}
+    - command: [HSET, "doc:5", vec, !!binary "AAAgQQAAIEE=", tag, solo, n, 50]
+      expect: {equals: 3}
+    - command: [HSET, "doc:6", vec, !!binary "AAAAPwAAAD8="]
+      expect: {equals: 1}
+    - command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, vec, VECTOR,
+        FLAT, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2, tag, TAG, n, NUMERIC]
+      expect: {equals: OK}
+    - command: [FT.INFO, idx]
+      wait_s: 30
+      compare: skip
+      expect: {contains: ready}
+    - command: [FT.SEARCH, idx, "*=>[KNN 10 @vec $BLOB AS score]", NOCONTENT, PARAMS,
+        2, BLOB, !!binary "AACAPwAAAAA=", DIALECT, 2]
+      wait_s: 30
+      compare: unordered
+      expect: {contains: "doc:5"}
+    - command: [FT.SEARCH, idx, "*=>[KNN 1 @vec $BLOB AS score]", PARAMS, 2, BLOB,
+        !!binary "AAAAPwAAAD8=", DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "*=>[KNN 3 @vec $BLOB AS score]", RETURN, 2, score,
+        tag, PARAMS, 2, BLOB, !!binary "AACAPwAAAAA=", DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "*=>[KNN 3 @vec $BLOB AS score]", RETURN, 3, n, AS,
+        renamed, PARAMS, 2, BLOB, !!binary "AACAPwAAAAA=", DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "*=>[KNN 1 @vec $BLOB AS score]", RETURN, 1, vec,
+        PARAMS, 2, BLOB, !!binary "AAAAPwAAAD8=", DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "@tag:{alpha}", RETURN, 1, nosuchfield, DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "@tag:{beta}", RETURN, 6, tag, tag, tag, n, n, n,
+        DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "@tag:{alpha}", RETURN, 0, DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "*=>[KNN 3 @vec $BLOB AS score]", NOCONTENT, WITHSCORES,
+        PARAMS, 2, BLOB, !!binary "AACAPwAAAAA=", DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "@tag:{alpha|beta|gamma|solo}", WITHSCORES, WITHSORTKEYS,
+        SORTBY, n, ASC, RETURN, 2, n, tag, DIALECT, 2]
+    - command: [FT.SEARCH, idx, "*=>[KNN 4 @vec $BLOB AS score]", WITHSCORES, WITHSORTKEYS,
+        SORTBY, score, ASC, RETURN, 1, tag, PARAMS, 2, BLOB, !!binary "AACAPwAAAAA=",
+        DIALECT, 2]
+    - command: [FT.SEARCH, idx, "(@tag:{solo} | @vec:[VECTOR_RANGE 2.5 $BLOB]=>{$yield_distance_as:\
+          \ dist})", WITHSORTKEYS, SORTBY, dist, ASC, RETURN, 2, dist, tag, PARAMS,
+        2, BLOB, !!binary "AACAPwAAAAA=", DIALECT, 2]
+    - command: [FT.SEARCH, idx, "(@tag:{solo} | @vec:[VECTOR_RANGE 2.5 $BLOB]=>{$yield_distance_as:\
+          \ dist})", RETURN, 2, dist, tag, PARAMS, 2, BLOB, !!binary "AACAPwAAAAA=",
+        DIALECT, 2]
+      compare: unordered
+    - command: [FT.SEARCH, idx, "*", LIMIT, 0, 0, DIALECT, 2]
+    - command: [FT.SEARCH, idx, "*=>[KNN 4 @vec $BLOB AS score]", NOCONTENT, LIMIT,
+        1, 2, PARAMS, 2, BLOB, !!binary "AACAPwAAAAA=", DIALECT, 2]
+    - command: [FT.SEARCH, idx, "@tag:{alpha|beta|gamma|solo}", NOCONTENT, SORTBY,
+        n, ASC, WITHCURSOR, COUNT, 100, DIALECT, 2]
+    - command: [FT.SEARCH, idx, "@tag:{alpha|beta|gamma|solo}", WITHSCORES, WITHSORTKEYS,
+        SORTBY, n, ASC, RETURN, 2, n, tag, WITHCURSOR, COUNT, 100, DIALECT, 2]
+    - command: [FT.SEARCH, idx, "@tag:{alpha|beta|gamma|solo}", NOCONTENT, SORTBY,
+        n, ASC, WITHCURSOR, COUNT, 2, DIALECT, 2]
+      compare: skip
+      expect: {exists: true}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [search.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: search}

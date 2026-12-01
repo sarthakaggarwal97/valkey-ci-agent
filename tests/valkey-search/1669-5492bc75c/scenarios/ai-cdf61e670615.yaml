@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search ad069e16d9c6..5492bc75ccbb.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-cdf61e670615
+seed: 12
+experiment:
+  id: proposed.ft-search-reply-compare
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100
