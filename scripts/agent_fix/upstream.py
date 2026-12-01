@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 from dataclasses import replace
 from itertools import islice
 from typing import Any, Callable
@@ -47,7 +48,7 @@ BRANCH_PREFIX = f"{FIX_BRANCH_PREFIX}upstream/"
 # from there still answers for its test: open, merged or turned down.
 _EARLIER_BRANCH_PREFIX = "agent/ci-fix/upstream/"
 # Whose pull requests ``bot_pulls`` lists.
-BOT_LOGIN = f"{APP_LOGIN}[bot]"
+BOT_LOGIN = os.environ.get("E2E_BOT_LOGIN") or f"{APP_LOGIN}[bot]"  # Fork rehearsal only, do not merge
 
 # Open pull requests the fix agent is shown, and how much of each diff.
 _MAX_OPEN_FIXES = 5
