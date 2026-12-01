@@ -1,0 +1,38 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "9dd480bd0233637874fad556510a5e35213ae1ff",
+  "parent": "16533f723c621392988db1037df6ccfb9e0a55a1",
+  "pr": 5660,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Purge hot-key state only when a slot leaves this node's shard (#5660)",
+  "date": "2026-12-01",
+  "unstable": "9dd480bd0233637874fad556510a5e35213ae1ff",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 1,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 13,
+    "executed": 11,
+    "percent": 84,
+    "uncovered": [
+      "src/cluster_legacy.c:3473",
+      "src/cluster_legacy.c:8933"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 8.3343,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-dc1fecc291a4",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'purge' returned ERROR: expectations both builds violate alike, so they are not about the change: 51 (CLUSTER BUMPEPOCH on node 2)"
+    }
+  ]
+}

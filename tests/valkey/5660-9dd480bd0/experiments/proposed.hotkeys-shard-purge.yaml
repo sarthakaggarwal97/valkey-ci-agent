@@ -1,0 +1,94 @@
+extends: [valkey.liveness]
+id: proposed.hotkeys-shard-purge
+deployment:
+  modes: [standalone, cluster]
+metadata:
+  description: Hot-key state survives an intra-shard failover on every node of the
+    shard (parent purges it), and a slot moved to another shard still has its entries
+    purged on the owner and, via gossip, on its replica
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: purge
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 3
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    server_config:
+      hotkeys-top-k: 16
+      hotkeys-sampling-percentage: 100
+      hotkeys-window-seconds: 10
+    commands:
+    - {command: [SET, foo, v], expect: {equals: OK}}
+    - {command: [SET, bar, v], expect: {equals: OK}}
+    - {command: [CLUSTER, REPLICATE, <node.0.id>], node: 1, wait_s: 30, expect: {
+        equals: OK}}
+    - {command: [READONLY], node: 1, expect: {equals: OK}}
+    - {command: [GET, foo], node: 1, wait_s: 30, expect: {equals: v}}
+    - {command: [GET, bar], node: 1, wait_s: 30, expect: {equals: v}}
+    - {command: [ROLE], node: 1, wait_s: 30, compare: skip, expect: {contains: connected}}
+    - {command: [GET, foo], expect: {equals: v}}
+    - {command: [GET, bar], expect: {equals: v}}
+    - {command: [GET, foo], expect: {equals: v}}
+    - {command: [GET, bar], expect: {equals: v}}
+    - {command: [GET, foo], expect: {equals: v}}
+    - {command: [GET, bar], expect: {equals: v}}
+    - {command: [GET, foo], node: 1, expect: {equals: v}}
+    - {command: [GET, bar], node: 1, expect: {equals: v}}
+    - {command: [GET, foo], node: 1, expect: {equals: v}}
+    - {command: [GET, bar], node: 1, expect: {equals: v}}
+    - {command: [GET, foo], node: 1, expect: {equals: v}}
+    - {command: [GET, bar], node: 1, expect: {equals: v}}
+    - {command: [HOTKEYS, GET], wait_s: 30, compare: skip, expect: {contains: foo}}
+    - {command: [CONFIG, SET, hotkeys-window-seconds, 300], expect: {equals: OK}}
+    - {command: [HOTKEYS, GET], wait_s: 10, compare: skip, expect: {contains: bar}}
+    - {command: [HOTKEYS, GET], node: 1, wait_s: 30, compare: skip, expect: {contains: foo}}
+    - {command: [CONFIG, SET, hotkeys-window-seconds, 300], node: 1, expect: {equals: OK}}
+    - {command: [HOTKEYS, GET], node: 1, wait_s: 10, compare: skip, expect: {contains: bar}}
+    - {command: [CLUSTER, FAILOVER], node: 1, expect: {equals: OK}}
+    - {command: [ROLE], node: 1, wait_s: 60, compare: skip, expect: {contains: master}}
+    - {command: [ROLE], node: 0, wait_s: 60, compare: skip, expect: {contains: slave}}
+    - {command: [HOTKEYS, GET], node: 1, expect_difference: true, expect: {contains: foo}}
+    - {command: [HOTKEYS, GET], node: 1, expect_difference: true, expect: {contains: bar}}
+    - {command: [HOTKEYS, GET], node: 0, expect_difference: true, expect: {contains: foo}}
+    - {command: [READONLY], node: 0, expect: {equals: OK}}
+    - {command: [HOTKEYS, RESET], node: 1, expect: {equals: OK}}
+    - {command: [HOTKEYS, RESET], node: 0, expect: {equals: OK}}
+    - {command: [CONFIG, SET, hotkeys-window-seconds, 10], node: 1, expect: {equals: OK}}
+    - {command: [CONFIG, SET, hotkeys-window-seconds, 10], node: 0, expect: {equals: OK}}
+    - {command: [GET, bar], node: 1, expect: {equals: v}}
+    - {command: [GET, bar], node: 1, expect: {equals: v}}
+    - {command: [GET, bar], node: 1, expect: {equals: v}}
+    - {command: [GET, bar], node: 0, expect: {equals: v}}
+    - {command: [GET, bar], node: 0, expect: {equals: v}}
+    - {command: [GET, bar], node: 0, expect: {equals: v}}
+    - {command: [HOTKEYS, GET], node: 1, wait_s: 30, compare: skip, expect: {contains: bar}}
+    - {command: [CONFIG, SET, hotkeys-window-seconds, 300], node: 1, expect: {equals: OK}}
+    - {command: [HOTKEYS, GET], node: 0, wait_s: 30, compare: skip, expect: {contains: bar}}
+    - {command: [CONFIG, SET, hotkeys-window-seconds, 300], node: 0, expect: {equals: OK}}
+    - {command: [DEL, bar], node: 1, expect: {equals: 1}}
+    - {command: [CLUSTER, SETSLOT, 5061, NODE, <node.2.id>], node: 1, expect: {equals: OK}}
+    - {command: [HOTKEYS, GET], node: 1, expect: {equals: []}}
+    - {command: [CLUSTER, BUMPEPOCH], node: 2, compare: skip, expect: {contains: BUMPED}}
+    - {command: [CLUSTER, SETSLOT, 5061, NODE, <node.2.id>], node: 2, expect: {equals: OK}}
+    - {command: [CLUSTER, BUMPEPOCH], node: 2, compare: skip, expect: {contains: BUMPED}}
+    - {command: [HOTKEYS, GET], node: 0, wait_s: 60, expect: {equals: []}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [purge.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: purge}

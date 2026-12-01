@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-01T14:12+00:00.
+Updated 2026-12-01T14:25+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2599 | 0 | #12477 (2023-08-14) | 6 | 3.1 |
+| valkey-io/valkey | 2600 | 0 | #12477 (2023-08-14) | 7 | 3.3 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 717 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.7 |
@@ -13,8 +13,10 @@ Updated 2026-12-01T14:12+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-01T13:02:40+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46652095659): 0 merge(s) tested, 0 without a code change.
+[2026-12-01T14:25:03+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46657479921): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5660](https://github.com/valkey-io/valkey/pull/5660) ([tests](tests/valkey/5660-9dd480bd0/)): Purge hot-key state only when a slot leaves this node's shard (#5660): 1 of 3 test(s) reached the change, coverage 84%
+- model `slot-migration` for [valkey-io/valkey#5660](https://github.com/valkey-io/valkey/pull/5660): no model change: Rule checked: Deliver(n), the model's rendering of clusterUpdateSlotsConfigWith — the only function in claims.yaml's scope this change touches. Deliver says a bus message bearing a newer config epoch rebinds the node's view of the slot's owner (view'), a primary that thereby loses t
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +35,10 @@ Updated 2026-12-01T14:12+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1025 of 1644 tested (62%)
-- Changed-line coverage: median 100% of 1101 merge(s) measured, 80 under 50%
+- Merges whose tests reached the change: 1026 of 1645 tested (62%)
+- Changed-line coverage: median 100% of 1102 merge(s) measured, 80 under 50%
 - Recall: 273 parents flagged of 425 fix merges
-- Claude: $76.13 in the last 24 hours, $144.09 in the last 7 days, $11950.63 in all
+- Claude: $87.54 in the last 24 hours, $155.49 in the last 7 days, $11962.04 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -124,7 +126,7 @@ Updated 2026-12-01T14:12+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 7 asked for, 7 with no model change, 0 rejected, 0 failed; 0 pull request(s)
+- Model updates: 8 asked for, 8 with no model change, 0 rejected, 0 failed; 0 pull request(s)
 
 ## Retries
 
