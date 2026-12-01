@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "2c9dc04824e7c9fd24f42e168fbcdf7f24801a70",
+  "parent": "5492bc75ccbb219d3cbbf59c45ad92304ffd96fe",
+  "pr": 1782,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Defer vector unshares of busy keys instead of dropping them (#1782)",
+  "date": "2026-11-30",
+  "unstable": "5804dbfa497feede7378d69d6e549774d30d185c",
+  "module_head": "2c9dc04824e7c9fd24f42e168fbcdf7f24801a70",
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 0,
+  "hunted": 2,
+  "dropped": 2,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 17.7861,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "not measured for modules yet"
+}

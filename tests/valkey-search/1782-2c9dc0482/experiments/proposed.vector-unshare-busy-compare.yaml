@@ -1,0 +1,66 @@
+extends: [valkey.liveness]
+id: proposed.vector-unshare-busy-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Unshares queued for keys busy in a forkless save are deferred and drain
+    after the save, not dropped; the parent drops them and retains the registry entries
+    forever
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    unshare_batch: {type: string, default: "10240"}
+    save_delay_us: {type: string, default: "100"}
+components:
+- use: valkey.action.commands
+  id: unshare
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    server_config:
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, SET, rdb-key-save-delay, {$ref: inputs.save_delay_us}], expect: {
+        equals: OK}}
+    - {command: [CONFIG, SET, search.vector-unshare-batch-size, {$ref: inputs.unshare_batch}],
+      expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "d:", SCHEMA, v, VECTOR, FLAT,
+        "6", TYPE, FLOAT32, DIM, "2", DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [HSET, "d:1", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:2", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:3", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:4", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:5", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:6", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:7", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:8", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:9", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:10", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:11", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:12", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:13", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:14", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:15", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [HSET, "d:16", v, !!binary "AACAPwAAAEA="], expect: {equals: 1}}
+    - {command: [FT._DEBUG, VECTOR_SHARING_STATS], wait_s: 30, expect: {equals: [
+          entry_cnt, 16, hash_sharing_errors, 0, hash_sharing_hits, 16, pending_unshare_cnt,
+          0]}}
+    - {command: [DEBUG, POPULATE, "60000", "fill:"], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {error: false}}
+    - {command: [FT.DROPINDEX, idx], expect: {equals: OK}}
+    - {command: [INFO, persistence], compare: skip}
+    - {command: [FT._DEBUG, VECTOR_SHARING_STATS], wait_s: 120, expect_difference: true,
+      expect: {equals: [entry_cnt, 0, hash_sharing_errors, 0, hash_sharing_hits, 16,
+          pending_unshare_cnt, 0]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [unshare.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: unshare}

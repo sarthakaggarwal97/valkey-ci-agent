@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 5492bc75ccbb..2c9dc04824e7.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8be999565a49
+seed: 202
+experiment:
+  id: proposed.vector-unshare-busy-compare
+  inputs:
+    resp: 3
+    unshare_batch: '3'
+    save_delay_us: '250'
+deployment:
+  mode: standalone
+  base_port: 7100
