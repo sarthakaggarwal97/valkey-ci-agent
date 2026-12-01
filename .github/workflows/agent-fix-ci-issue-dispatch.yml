@@ -56,22 +56,18 @@ jobs:
 
       - name: Generate target repository token
         id: target-token
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: valkey-io
-          repositories: valkey
-          # Read issues, their timelines and comments; nothing is written.
-          permission-issues: read
-          permission-pull-requests: read
-          permission-metadata: read
+        # Fork rehearsal only, do not merge: the PAT stands in for the App token.
+        shell: bash
+        env:
+          PAT: ${{ secrets.REHEARSAL_PAT }}
+        run: echo "token=${PAT}" >> "$GITHUB_OUTPUT"
 
       - name: Dispatch
         shell: bash
         env:
           TARGET_TOKEN: ${{ steps.target-token.outputs.token }}
           GITHUB_TOKEN: ${{ github.token }}
+          E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
           MAX_RUNS: ${{ inputs.max_runs || vars.AGENT_FIX_CI_ISSUES_MAX_RUNS || '2' }}
           # A scheduled run has no inputs and dispatches for real.
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}

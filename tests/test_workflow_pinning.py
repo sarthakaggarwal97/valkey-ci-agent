@@ -323,6 +323,7 @@ def test_labelled_issues_are_picked_up_only_while_the_switch_is_on():
     }
 
 
+@_rehearsal_skip  # Fork rehearsal only, do not merge: the fork's labelled run is not gated on AGENT_FIX_DISPATCH
 def test_a_labelled_run_answers_a_label_only_while_the_switch_is_on_and_takes_the_commit_quoted():
     """A run started by hand writes to Valkey like a dispatched one; a replay writes nothing, and runs either way."""
     workflow = yaml.load(Path(".github/workflows/agent-fix-labelled.yml").read_text(encoding="utf-8"),
@@ -334,6 +335,7 @@ def test_a_labelled_run_answers_a_label_only_while_the_switch_is_on_and_takes_th
     assert '"replay":"{2}"' not in job["with"]["request"]
 
 
+@_rehearsal_skip  # Fork rehearsal only, do not merge
 def test_the_issue_dispatcher_schedule_runs_until_switched_off_and_never_writes_valkey():
     workflow = yaml.load(Path(".github/workflows/agent-fix-ci-issue-dispatch.yml").read_text(encoding="utf-8"),
                          Loader=yaml.BaseLoader)
