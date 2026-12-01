@@ -63,6 +63,21 @@ def test_valkey_registry_installs_dependencies_for_cpp_unit_validation():
     assert "libgmock-dev" in setup
 
 
+def test_the_rehearsal_reads_the_fork_as_valkeys_registry_entry():
+    # Fork rehearsal only, do not merge: the detector and the CI-issue fix read
+    # the fork's ignored jobs from Valkey's entry.
+    project_root = Path(__file__).resolve().parents[1]
+    registry = load_registry(str(project_root / "repos.yml"))
+
+    fork = registry.get_repo("sarthakaggarwal97/valkey")
+    valkey = registry.get_repo("valkey-io/valkey")
+
+    assert fork.repo == "sarthakaggarwal97/valkey"
+    assert fork.ci_followup_ignored_jobs == valkey.ci_followup_ignored_jobs
+    with pytest.raises(KeyError):
+        registry.get_repo("someone-else/valkey")
+
+
 def test_valkey_registry_pins_clang_format_from_pypi():
     project_root = Path(__file__).resolve().parents[1]
     registry = load_registry(str(project_root / "repos.yml"))
