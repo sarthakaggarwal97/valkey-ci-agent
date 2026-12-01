@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import os
 from dataclasses import replace
 from itertools import islice
 from typing import Any, Callable
@@ -51,7 +52,7 @@ _EARLIER_BRANCH_PREFIX = "agent/ci-fix/upstream/"
 MAX_OPEN = 3
 MAX_OPEN_ENV = "AGENT_FIX_UPSTREAM_MAX_OPEN_PRS"
 # Whose pull requests into the default branch count against ``MAX_OPEN``.
-BOT_LOGIN = f"{APP_LOGIN}[bot]"
+BOT_LOGIN = os.environ.get("E2E_BOT_LOGIN") or f"{APP_LOGIN}[bot]"  # Fork rehearsal only, do not merge
 
 # Open pull requests the fix agent is shown, and how much of each diff.
 _MAX_OPEN_FIXES = 5
