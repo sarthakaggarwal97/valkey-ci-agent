@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-01T16:57+00:00.
+Updated 2026-12-01T16:58+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-01T16:57+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-01T16:57:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46689881137): 1 merge(s) tested, 0 without a code change.
+[2026-12-01T16:58:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46697402710): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5682](https://github.com/valkey-io/valkey/pull/5682) ([tests](tests/valkey/5682-8eeb4b386/)): Abort dual channel sync cleanly when main link write fails after $ENDOFF (#5682): 0 of 5 test(s) reached the change, coverage 50%
-- model `replication` for [valkey-io/valkey#5682](https://github.com/valkey-io/valkey/pull/5682): no model change: The rule checked: Disconnect(r) with link[r] = "rdb" — the model's one atomic step for a dual-channel sync that fails between $ENDOFF (DualFork) and +CONTINUE: the link goes to "down", the snapshot (snap, Valkey's provisional primary) is cleared, and the replica keeps its data, repl
 
 ### valkey-io/valkey-bloom
 
