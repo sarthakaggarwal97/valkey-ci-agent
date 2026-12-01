@@ -60,6 +60,10 @@ logger = logging.getLogger(__name__)
 
 # agent-fix-review.yml's App token covers this repository only.
 _SCOPE = "valkey-io/valkey"
+# Fork rehearsal only, do not merge: one account plays the bot and the reviewer, so
+# the bot's own reply in a thread would read as the reviewer asking again. The
+# harness marks the bot's replies, and a thread ending on one is answered.
+_E2E_REPLY_MARKER = "<!-- fork rehearsal: the bot's own reply -->\n"
 
 # The comment to address is shown whole, up to this; a longer one is taken up cut to it.
 _COMMENT_CHARS = 12_000
@@ -138,7 +142,13 @@ def select_unanswered(
     selected: list[ReviewThread] = []
     for thread in threads:
         last = thread.comments[-1]
-        if thread.resolved or not last.is_human or not last.body.strip() or not authorized(last.author_login):
+        if (
+            thread.resolved
+            or not last.is_human
+            or last.body.startswith(_E2E_REPLY_MARKER.strip())  # Fork rehearsal only, do not merge
+            or not last.body.strip()
+            or not authorized(last.author_login)
+        ):
             continue
         selected.append(ReviewThread(
             node_id=thread.node_id,
@@ -242,7 +252,7 @@ def plan_request(
     """
     repo_full_name = str(request.get("repo") or "")
     pr_number = int(request.get("pr") or 0)
-    if repo_full_name != _SCOPE:
+    if repo_full_name not in (_SCOPE, "sarthakaggarwal97/valkey"):  # Fork rehearsal only, do not merge
         raise ValueError(f"agent-fix-review.yml is scoped to {_SCOPE} (got {repo_full_name!r})")
     if pr_number <= 0:
         raise ValueError("a review request needs a positive PR number")
@@ -286,7 +296,7 @@ def answer_threads(gh: Any, task: FixTask, result: FixResult) -> None:
             continue
         try:
             retry_github_call(
-                lambda: pr.create_review_comment_reply(thread.comment_id, thread_reply(thread, result)),
+                lambda: pr.create_review_comment_reply(thread.comment_id, _marked(thread_reply(thread, result))),
                 retries=3,
                 description=f"reply to review comment {thread.comment_id}",
             )
@@ -372,6 +382,11 @@ def thread_reply(thread: ReviewThread, result: FixResult) -> str:
         return "No change was made for it."
     # Why is said once, in the pull request's own comment (``comment.render_revision``).
     return "No change was made for this comment. The bot's comment on this pull request says why."
+
+
+def _marked(body: str) -> str:
+    """Fork rehearsal only, do not merge: the bot's own reply carries the marker select_unanswered skips."""
+    return _E2E_REPLY_MARKER + body if os.environ.get("E2E_BOT_LOGIN") else body
 
 
 def _addressing(count: int) -> str:
