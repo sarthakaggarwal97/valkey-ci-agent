@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -73,6 +73,8 @@ class Registry:
         for entry in self.repos:
             if entry.repo == repo_full_name:
                 return entry
+        if repo_full_name == "sarthakaggarwal97/valkey":  # Fork rehearsal only, do not merge: the fork as Valkey
+            return replace(self.get_repo("valkey-io/valkey"), repo=repo_full_name)
         raise KeyError(f"Repository '{repo_full_name}' not found in registry")
 
     def get_branch(self, repo_full_name: str, branch: str) -> tuple[RepoEntry, BranchEntry]:
