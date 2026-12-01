@@ -42,7 +42,4 @@ jobs:
       front_door: issue
       request: ${{ format('{{"repo":"sarthakaggarwal97/valkey","issue":{0}}}', inputs.issue) }}  # Fork rehearsal only
       key: issue-${{ inputs.issue }}
-    secrets:
-      VALKEYRIE_BOT_APP_ID: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-      VALKEYRIE_BOT_PRIVATE_KEY: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+    secrets: inherit  # Fork rehearsal only, do not merge: the PAT stands in for the App
