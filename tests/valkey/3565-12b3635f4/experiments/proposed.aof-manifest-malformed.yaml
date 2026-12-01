@@ -1,0 +1,40 @@
+extends: [valkey.liveness]
+id: proposed.aof-manifest-malformed
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-aof rejects manifests with malformed integrity values,
+    file checksums and manifest checksums; the parent ignores them
+components:
+- use: valkey.action.tools
+  id: aofcheck
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    ignore: ['^\d+:[A-Z] .*\n']
+    files:
+      m1.manifest: "file m1.aof seq 1 type i integrity 2\n"
+      m1.aof: ""
+      m2.manifest: "file m2.aof seq 1 type i checksum 12a\n"
+      m2.aof: ""
+      m3.manifest: "file m3.aof seq 1 type i\n# manifest-checksum: 99x9\n"
+      m3.aof: ""
+      m4.manifest: "file b.aof seq 1 type i\n# manifest-checksum: 1\nfile c.aof seq\
+        \ 2 type i\n"
+      b.aof: ""
+      c.aof: ""
+      m5.manifest: "file a.aof seq 1 type i\n# manifest-checksum: 1\n\n"
+      a.aof: ""
+    runs:
+    - {tool: valkey-check-aof, args: [m1.manifest], expect_difference: true, expect: {
+        exit: {equals: 1}, stdout: {contains: "Invalid integrity value"}}}
+    - {tool: valkey-check-aof, args: [m2.manifest], expect_difference: true, expect: {
+        exit: {equals: 1}, stdout: {contains: "Invalid checksum in AOF manifest"}}}
+    - {tool: valkey-check-aof, args: [m3.manifest], expect_difference: true, expect: {
+        exit: {equals: 1}, stdout: {contains: "Invalid AOF manifest checksum"}}}
+    - {tool: valkey-check-aof, args: [--fix, m4.manifest], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "Unexpected content after the\
+            \ AOF manifest checksum"}}}
+    - {tool: valkey-check-aof, args: [--fix, m5.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "Aborting"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: aofcheck}

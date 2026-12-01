@@ -1,0 +1,17 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ea8f21a73eb0..12b3635f4e21.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-921226937584
+seed: 108
+experiment:
+  id: valkey.save-crash-points
+  inputs:
+    trigger_command:
+    - BGREWRITEAOF
+    nth: 9
+    when: after
+deployment:
+  mode: standalone
+  base_port: 7700
+  syscall_faults: true
+  server_config:
+    aof-integrity-check: 'yes'

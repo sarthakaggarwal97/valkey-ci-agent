@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ea8f21a73eb0..12b3635f4e21.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-fefea0e8c90f
+seed: 102
+experiment:
+  id: proposed.aof-integrity-lifecycle
+  inputs:
+    resp: 3
+    rdb_preamble: 'no'
+    timestamps: 'yes'
+    rdb_checksum: 'yes'
+deployment:
+  mode: standalone
+  base_port: 7100

@@ -1,0 +1,85 @@
+extends: [valkey.liveness]
+id: proposed.aof-integrity-lifecycle
+deployment:
+  modes: [standalone]
+metadata:
+  description: Enable aof-integrity-check at runtime, rewrite, restart and reload
+    the verified chain, then disable it and reload again, replies compared with the
+    parent build
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    rdb_preamble: {type: string, enum: ["yes", "no"], default: "yes"}
+    timestamps: {type: string, enum: ["yes", "no"], default: "no"}
+    rdb_checksum: {type: string, enum: ["yes", "no"], default: "yes"}
+components:
+- use: valkey.action.commands
+  id: lifecycle
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    server_config:
+      appendonly: "yes"
+      auto-aof-rewrite-percentage: 0
+      aof-use-rdb-preamble: {$ref: inputs.rdb_preamble}
+      aof-timestamp-enabled: {$ref: inputs.timestamps}
+      rdbchecksum: {$ref: inputs.rdb_checksum}
+    commands:
+    - {command: [SET, k1, v1], expect: {equals: OK}}
+    - {command: [RPUSH, biglist, a, b, c, "", c], expect: {equals: 5}}
+    - {command: [HSET, fields, fields, fields, f2, v2], expect: {equals: 2}}
+    - {command: [SET, hdrlike, "#HDR:v1;len:0;checksum:1;\r\n*2\r\n$3\r\nDEL\r\n"],
+      expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [INCR, ctr], expect: {equals: QUEUED}}
+    - {command: [SET, t1, x], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [1, OK]}}
+    - {command: [CONFIG, SET, aof-integrity-check, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_pending_rewrite:0"}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [SET, k2, v2], expect: {equals: OK}}
+    - {command: [DEL, k1], expect: {equals: 1}}
+    - {command: [APPEND, k2, "-more"], expect: {equals: 7}}
+    - {command: [BGREWRITEAOF], expect: {contains: "started"}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [SET, k3, v3], expect: {equals: OK}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, k2], expect: {equals: "v2-more"}}
+    - {command: [GET, k3], expect: {equals: v3}}
+    - {command: [GET, k1], expect: {exists: false}}
+    - {command: [LRANGE, biglist, 0, -1], expect: {equals: [a, b, c, "", c]}}
+    - {command: [HGETALL, fields], compare: unordered-pairs}
+    - {command: [GET, ctr], expect: {equals: "1"}}
+    - {command: [GET, t1], expect: {equals: x}}
+    - {command: [GET, hdrlike], expect: {equals: "#HDR:v1;len:0;checksum:1;\r\n*2\r\
+          \n$3\r\nDEL\r\n"}}
+    - {command: [CONFIG, SET, aof-integrity-check, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [SET, k4, v4], expect: {equals: OK}}
+    - {command: [CONFIG, SET, aof-integrity-check, "no"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_pending_rewrite:0"}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [SET, k5, v5], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, k5], expect: {equals: v5}}
+    - {command: [GET, k4], expect: {equals: v4}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_pending_rewrite:0"}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [SET, k6, v6], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, k6], expect: {equals: v6}}
+    - {command: [DBSIZE], expect: {equals: 10}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [lifecycle.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: lifecycle}

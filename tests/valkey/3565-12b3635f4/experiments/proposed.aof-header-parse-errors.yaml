@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.aof-header-parse-errors
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-aof of the change and its parent on AOF manifests whose
+    INCR file, marked integrity, begins with a malformed
+components:
+- use: valkey.action.tools
+  id: check-aof
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    ignore: ['^\d+:[A-Z] .*\n']
+    files:
+      m1.manifest: "file h1.incr.aof seq 1 type i integrity 1\n"
+      h1.incr.aof: "#HDR:v1;len:5;checksum:1;\n*1\r\n$4\r\nPING\r\n"
+      m2.manifest: "file h2.incr.aof seq 1 type i integrity 1\n"
+      h2.incr.aof: "#HDR:v1;foo\r\n*1\r\n$4\r\nPING\r\n"
+      m3.manifest: "file h3.incr.aof seq 1 type i integrity 1\n"
+      h3.incr.aof: "#HDR:v1;len:5\r\n*1\r\n$4\r\nPING\r\n"
+      m4.manifest: "file h4.incr.aof seq 1 type i integrity 1\n"
+      h4.incr.aof: "#HDR:v1;len:5;len:6;\r\n*1\r\n$4\r\nPING\r\n"
+      m5.manifest: "file h5.incr.aof seq 1 type i integrity 1\n"
+      h5.incr.aof: "#HDR:v1;len:abc;\r\n*1\r\n$4\r\nPING\r\n"
+      m6.manifest: "file h6.incr.aof seq 1 type i integrity 1\n"
+      h6.incr.aof: "#HDR:v1;len:5;checksum:1;checksum:2;\r\n*1\r\n$4\r\nPING\r\n"
+      m7.manifest: "file h7.incr.aof seq 1 type i integrity 1\n"
+      h7.incr.aof: "#HDR:v1;len:5;checksum:xyz;\r\n*1\r\n$4\r\nPING\r\n"
+      m8.manifest: "file h8.incr.aof seq 1 type i integrity 1\n"
+      h8.incr.aof: "#HDR:v1;checksum:1;\r\n*1\r\n$4\r\nPING\r\n"
+      m9.manifest: "file h9.incr.aof seq 1 type i integrity 1\n"
+      h9.incr.aof: "#HDR:v1;len:5;\r\n*1\r\n$4\r\nPING\r\n"
+    runs:
+    - {tool: valkey-check-aof, args: [--fix, m1.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "malformed header line"}}}
+    - {tool: valkey-check-aof, args: [--fix, m2.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "malformed field"}}}
+    - {tool: valkey-check-aof, args: [--fix, m3.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "malformed field"}}}
+    - {tool: valkey-check-aof, args: [--fix, m4.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "duplicate len field"}}}
+    - {tool: valkey-check-aof, args: [--fix, m5.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "invalid len"}}}
+    - {tool: valkey-check-aof, args: [--fix, m6.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "duplicate checksum field"}}}
+    - {tool: valkey-check-aof, args: [--fix, m7.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "invalid checksum"}}}
+    - {tool: valkey-check-aof, args: [--fix, m8.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "missing len field"}}}
+    - {tool: valkey-check-aof, args: [--fix, m9.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "lacks a checksum"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-aof}

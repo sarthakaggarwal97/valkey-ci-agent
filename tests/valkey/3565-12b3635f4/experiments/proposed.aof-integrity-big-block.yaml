@@ -1,0 +1,46 @@
+extends: [valkey.liveness]
+id: proposed.aof-integrity-big-block
+deployment:
+  modes: [standalone]
+metadata:
+  description: aof-integrity-check enabled at runtime, a >1MB block written in one
+    flush, reloaded verified after a restart
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: bigblock
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", appendfsync: everysec}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, SET, aof-integrity-check, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {command: [INFO, persistence], wait_s: 30, expect: {contains: "aof_rewrite_scheduled:0"},
+      compare: skip}
+    - {command: [INFO, persistence], wait_s: 30, expect: {contains: "aof_rewrite_in_progress:0"},
+      compare: skip}
+    - {command: [EVAL, "for i=1,24 do redis.call('SET', KEYS[1]..i, string.rep('x',100000))\
+          \ end return redis.call('DBSIZE')", 1, big], expect: {equals: 24}}
+    - {command: [SET, small, v], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [CONFIG, GET, aof-integrity-check], expect_difference: true, expect: {
+        exists: true}}
+    - {command: [STRLEN, big24], expect: {equals: 100000}}
+    - {command: [STRLEN, big1], expect: {equals: 100000}}
+    - {command: [GET, small], expect: {equals: v}}
+    - {command: [DBSIZE], expect: {equals: 25}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [bigblock.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: bigblock}

@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ea8f21a73eb0..12b3635f4e21.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-fc2309a3ed21
+seed: 102
+experiment:
+  id: proposed.aof-integrity-big-block
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

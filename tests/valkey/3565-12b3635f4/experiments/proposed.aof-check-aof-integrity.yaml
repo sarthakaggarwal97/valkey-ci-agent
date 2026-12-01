@@ -1,0 +1,38 @@
+extends: [valkey.liveness]
+id: proposed.aof-check-aof-integrity
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-aof manifest checksum enforcement, --fix of an edited
+    manifest, and integrity header validation, compared with the parent's tool
+components:
+- use: valkey.action.tools
+  id: checkaof
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    ignore: ['^\d+:[A-Z] .*\n']
+    files:
+      m1.manifest: "file inc1.aof seq 1 type i integrity 1\n"
+      inc1.aof: "*1\r\n$4\r\nPING\r\n"
+      m2.manifest: "file inc2.aof seq 1 type i\n# manifest-checksum: 42\n"
+      inc2.aof: "*1\r\n$4\r\nPING\r\n"
+      m3.manifest: "file inc3.aof seq 1 type i\n# manifest-checksum: 42\n"
+      inc3.aof: "*1\r\n$4\r\nPING\r\n"
+      m4.manifest: "file inc4.aof seq 1 type i integrity 1\n"
+      inc4.aof: "*1\r\n$4\r\nPING\r\n"
+      m5.manifest: "file inc5.aof seq 1 type i integrity 1\n"
+      inc5.aof: "#HDR:v1;len:16;\r\n*1\r\n$4\r\nPING\r\n"
+    runs:
+    - {tool: valkey-check-aof, args: [m1.manifest], expect_difference: true, expect: {
+        exit: {equals: 1}, stdout: {contains: "Missing AOF manifest checksum"}}}
+    - {tool: valkey-check-aof, args: [m2.manifest], expect_difference: true, expect: {
+        exit: {equals: 1}, stdout: {contains: "AOF manifest checksum mismatch"}}}
+    - {tool: valkey-check-aof, args: ["--fix", m3.manifest], stdin: "y\n", expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "Updated the AOF manifest checksum"}}}
+    - {tool: valkey-check-aof, args: [m3.manifest], expect: {exit: {equals: 0}}}
+    - {tool: valkey-check-aof, args: ["--fix", m4.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "lacks an integrity header"}}}
+    - {tool: valkey-check-aof, args: ["--fix", m5.manifest], stdin: "n\n", expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "lacks a checksum"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: checkaof}
