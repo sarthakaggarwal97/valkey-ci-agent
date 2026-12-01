@@ -128,6 +128,20 @@ def test_a_last_comment_longer_than_the_bot_reads_is_taken_up_cut_to_it() -> Non
     assert len(selected.comments[0].body) == review_mod._COMMENT_CHARS
 
 
+def test_the_rehearsal_marks_the_bots_own_reply_so_one_account_can_play_both(monkeypatch) -> None:
+    # Fork rehearsal only, do not merge: the reviewer and the bot are the same user.
+    monkeypatch.setenv("E2E_BOT_LOGIN", "alice")
+    marked = review_mod._marked("Because.")
+    assert marked.startswith(review_mod._E2E_REPLY_MARKER) and marked.endswith("Because.")
+    threads = (
+        _thread("answered", _comment(2, "alice", "Why?"), _comment(3, "alice", marked)),
+        _thread("asked-again", _comment(4, "alice", "Why?"), _comment(5, "alice", marked),
+                _comment(6, "alice", "Then say so.")),
+    )
+
+    assert [thread.node_id for thread in review_mod.select_unanswered(threads, _members("alice"))] == ["asked-again"]
+
+
 def test_one_revision_takes_up_a_bounded_number_of_threads() -> None:
     threads = tuple(_thread(f"T{n:02}", _comment(n, "alice", "Fix.")) for n in range(1, MAX_REVIEW_THREADS + 5))
 
