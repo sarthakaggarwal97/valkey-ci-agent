@@ -94,7 +94,12 @@ def not_revisable(pr: Any, repo: Any) -> str:
     )
     if not bot_owned or is_backport_branch(branch):
         return "the pull request is not a fix the bot opened"
-    if str(getattr(getattr(pr, "base", None), "ref", "") or "") != repo.default_branch:
+    base = str(getattr(getattr(pr, "base", None), "ref", "") or "")
+    # Fork rehearsal only, do not merge: the trial's Daily runs test ci-trial/*
+    # branches, so the bot's CI-issue fixes are pull requests into them.
+    if os.environ.get("E2E_ACCEPT_DISPATCHED_DAILY") and base.startswith("ci-trial/"):
+        return ""
+    if base != repo.default_branch:
         return f"the pull request is not into {repo.default_branch}"
     return ""
 
