@@ -4,7 +4,7 @@ Updated 2026-12-01T20:31+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2605 | 0 | #12477 (2023-08-14) | 11 | 3.9 |
+| valkey-io/valkey | 2607 | 0 | #12477 (2023-08-14) | 13 | 4.1 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 717 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.7 |
@@ -13,10 +13,8 @@ Updated 2026-12-01T20:31+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-01T20:31:01+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46703502114): 1 merge(s) tested, 1 without a code change.
+[2026-12-01T20:31:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46738607856): 0 merge(s) tested, 2 without a code change.
 
-- [valkey-io/valkey#3565](https://github.com/valkey-io/valkey/pull/3565) ([tests](tests/valkey/3565-12b3635f4/)): Implement AOF data integrity check support. (#3565): 7 of 20 test(s) reached the change, coverage 71%
-- model `persistence` for [valkey-io/valkey#3565](https://github.com/valkey-io/valkey/pull/3565): no model change: The model models AOF persistence ordering with `aof-integrity-check` at its default (`0`, off). The PR's new behavior is either gated on that config being on — which no safe config or bound sets — or falls in the short-write / write-error / torn-write space the exclusions already le
 
 ### valkey-io/valkey-bloom
 
