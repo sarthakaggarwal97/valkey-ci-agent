@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "dd1319747479addc4aac97ce6ddf68c07eb5011f",
+  "parent": "03aed0fa7b9f6fd6de5019bf194f4f12d9e68ba2",
+  "pr": 1766,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "fix(cursor): cap default WITHCURSOR COUNT by search.cursor-max-count (#1766)",
+  "date": "2026-12-01",
+  "unstable": "5e4d16331244b17f184217b656eae7345da16865",
+  "module_head": "dd1319747479addc4aac97ce6ddf68c07eb5011f",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 3,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 11.3269,
+  "findings": [],
+  "recorded": [],
+  "reason": "no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'cursorcap': components.cursorcap.config.commands[9].expect.not_equals must be a string or an integer or a number or a boolean, got list"
+}

@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-02T00:08+00:00.
+Updated 2026-12-02T01:18+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2608 | 0 | #12477 (2023-08-14) | 12 | 4.3 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 718 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.9 |
+| valkey-io/valkey-search | 719 | 0 | f8106e72e984 (2024-11-27) | 4 | 1.0 |
 
 ## Last runs
 
@@ -28,16 +28,16 @@ Updated 2026-12-02T00:08+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-01T22:59:18+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46748558613): 1 merge(s) tested, 0 without a code change.
+[2026-12-02T01:18:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46765371339): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1649](https://github.com/valkey-io/valkey-search/pull/1649) ([tests](tests/valkey-search/1649-03aed0fa7/)): Keep TAG membership on case-only updates (#1649): 2 of 2 test(s) reached the change
+- [valkey-io/valkey-search#1766](https://github.com/valkey-io/valkey-search/pull/1766) ([tests](tests/valkey-search/1766-dd1319747/)): fix(cursor): cap default WITHCURSOR COUNT by search.cursor-max-count (#1766): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'cursorcap': components.cursorcap.config.commands[9].expect.not_equals must be a string or an integer or a number or a boolean, got list
 
 ## Totals
 
 - Merges whose tests reached the change: 1028 of 1650 tested (62%)
 - Changed-line coverage: median 100% of 1106 merge(s) measured, 80 under 50%
 - Recall: 273 parents flagged of 425 fix merges
-- Claude: $120.64 in the last 24 hours, $225.09 in the last 7 days, $12033.35 in all
+- Claude: $131.96 in the last 24 hours, $236.42 in the last 7 days, $12044.67 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
