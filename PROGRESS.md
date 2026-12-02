@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-02T23:41+00:00.
+Updated 2026-12-02T23:49+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2624 | 0 | #12477 (2023-08-14) | 16 | 5.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 721 | 1 | f8106e72e984 (2024-11-27) | 3 | 1.3 |
+| valkey-io/valkey-search | 722 | 0 | f8106e72e984 (2024-11-27) | 4 | 1.4 |
 
 ## Last runs
 
@@ -28,16 +28,16 @@ Updated 2026-12-02T23:41+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-02T22:17:43+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46965046035): 1 merge(s) tested, 0 without a code change.
+[2026-12-02T23:49:28+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46983496829): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787): to retry, Claude Code failed (rc=1): API Error: {"message":"Bedrock is unable to process your request."}
+- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787): Initialize FT._DEBUG SHOW_INFO metadata flag (#1787): error: Claude Code failed (rc=1): API Error: 503 Bedrock is unable to process your request. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your Amazon Bedrock service status.
 
 ## Totals
 
 - Merges whose tests reached the change: 1039 of 1664 tested (62%)
 - Changed-line coverage: median 100% of 1118 merge(s) measured, 81 under 50%
 - Recall: 277 parents flagged of 430 fix merges
-- Claude: $85.31 in the last 24 hours, $284.45 in the last 7 days, $12118.66 in all
+- Claude: $85.71 in the last 24 hours, $284.84 in the last 7 days, $12119.05 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -129,10 +129,11 @@ Updated 2026-12-02T23:41+00:00.
 
 ## Retries
 
-- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787): attempt 2 of 3, Claude Code failed (rc=1): API Error: {"message":"Bedrock is unable to process your request."}
+None.
 
 ## Given up
 
 - [valkey-io/valkey-search#68](https://github.com/valkey-io/valkey-search/pull/68): Claude Code failed (rc=1): timeout after 600s
+- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787): Claude Code failed (rc=1): API Error: 503 Bedrock is unable to process your request. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your Amazon Bedrock s
 - [valkey-io/valkey#3362](https://github.com/valkey-io/valkey/pull/3362): Claude Code failed (rc=1): timeout after 600s
 - [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): Claude Code failed (rc=1): API Error: Claude's response exceeded the 64000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
