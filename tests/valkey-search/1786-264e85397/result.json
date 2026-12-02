@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "264e85397d7d85c3caa49e61c8f77160d6bc2e4f",
+  "parent": "202962c8333bd38b0a4527912c038dc74d466171",
+  "pr": 1786,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Avoid TAG copies for case-sensitive updates (#1786)",
+  "date": "2026-12-01",
+  "unstable": "c0e9bcc3e9c5a4394de0fa8ab30ca5fd2e952e4b",
+  "module_head": "264e85397d7d85c3caa49e61c8f77160d6bc2e4f",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.6198,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is a pure performance refactor of Tag::ModifyRecord: it factors the tag insert/remove diff into a templated ApplyTagDiff and, for case-sensitive TAG indexes, diffs the raw parsed string_view sets instead of first copying every tag into normalized std::string sets. For a case-sensitive index Normalize is the identity, so the old and new diff inputs are byte-identical sets, and IndexTagForKey/DeindexTagForKey still normalize internally before mutating the rax tree \u2014 the index mutations are provably the same. The case-insensitive path still normalizes and runs the identical diff. No co"
+}

@@ -1,0 +1,35 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "202962c8333bd38b0a4527912c038dc74d466171",
+  "parent": "dd1319747479addc4aac97ce6ddf68c07eb5011f",
+  "pr": 1613,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Fix Drop KNN results with missing or invalid current vectors (#1613)",
+  "date": "2026-12-01",
+  "unstable": "c0e9bcc3e9c5a4394de0fa8ab30ca5fd2e952e4b",
+  "module_head": "264e85397d7d85c3caa49e61c8f77160d6bc2e4f",
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 2.1768,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-c729602c3434",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'knn' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (FT.SEARCH idx @price:[0 100]=>[KNN 4 @vec $q AS dist] RETURN 2 dist vec DIALECT 2 PARAMS 2 q <binary>), 20 (FT.AGGREGATE idx @price:[0 10"
+    },
+    {
+      "scenario": "ai-ef516a4e10d9",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'knn' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (FT.SEARCH idx @price:[0 100]=>[KNN 4 @vec $q AS dist] RETURN 2 dist vec DIALECT 2 PARAMS 2 q <binary>), 20 (FT.AGGREGATE idx @price:[0 10"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
+}

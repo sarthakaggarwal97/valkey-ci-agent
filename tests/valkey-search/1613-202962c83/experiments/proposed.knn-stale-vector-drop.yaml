@@ -1,0 +1,84 @@
+extends: [valkey.liveness]
+id: proposed.knn-stale-vector-drop
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    A KNN result whose document was mutated while the query ran must be dropped when
+    its current vector is missing or has the wrong length, instead of being returned
+    with the stale pre-mutation distance. Parks a write at the module's mutation_processing
+    pausepoint so the index still offers the old document while the database has moved
+    on, then runs FT.SEARCH (both the path where the reply content carries the vector
+    and the RETURN path that re-fetches it) and FT.AGGREGATE inside that window, compared
+    across the two module builds.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: knn
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'd:', SCHEMA, price, NUMERIC,
+        vec, VECTOR, FLAT, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [HSET, 'd:1', price, 1, vec, !!binary 'AACAPwAAAAA='], expect: {equals: 2}}
+    - {command: [HSET, 'd:2', price, 2, vec, !!binary 'AAAAQAAAAAA='], expect: {equals: 2}}
+    - {command: [HSET, 'd:3', price, 3, vec, !!binary 'AABAQAAAAAA='], expect: {equals: 2}}
+    - {command: [HSET, 'd:4', price, 4, vec, !!binary 'AACAQAAAAAA='], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, '@price:[0 100]=>[KNN 4 @vec $q AS dist]', RETURN,
+        1, dist, DIALECT, 2, PARAMS, 2, q, !!binary 'AAAAAAAAAAA='], wait_s: 30, expect: {
+        equals: [4, 'd:1', [dist, '1'], 'd:2', [dist, '4'], 'd:3', [dist, '9'], 'd:4',
+          [dist, '16']]}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, mutation_processing], expect: {equals: OK}}
+    - {raw: "HDEL d:1 vec\r\n", connection: writer}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, mutation_processing], wait_s: 15, expect: {
+        min: 1}}
+    - {command: [FT.SEARCH, idx, '@price:[0 100]=>[KNN 4 @vec $q AS dist]', RETURN,
+        2, dist, price, DIALECT, 2, PARAMS, 2, q, !!binary 'AAAAAAAAAAA='], expect_difference: true,
+      expect: {equals: [3, 'd:2', [dist, '4', price, '2'], 'd:3', [dist, '9', price,
+            '3'], 'd:4', [dist, '16', price, '4']]}}
+    - {command: [FT.SEARCH, idx, '@price:[0 100]=>[KNN 4 @vec $q AS dist]', RETURN,
+        2, dist, vec, DIALECT, 2, PARAMS, 2, q, !!binary 'AAAAAAAAAAA='], expect_difference: true,
+      expect: {equals: [3, 'd:2', [dist, '4', vec, !!binary 'AAAAQAAAAAA='], 'd:3',
+          [dist, '9', vec, !!binary 'AABAQAAAAAA='], 'd:4', [dist, '16', vec, !!binary 'AACAQAAAAAA=']]}}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, mutation_processing], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, '@price:[0 100]=>[KNN 4 @vec $q AS dist]', RETURN,
+        1, dist, DIALECT, 2, PARAMS, 2, q, !!binary 'AAAAAAAAAAA='], wait_s: 30, expect: {
+        equals: [3, 'd:2', [dist, '4'], 'd:3', [dist, '9'], 'd:4', [dist, '16']]}}
+    - {read: true, connection: writer, expect: {equals: [1]}}
+    - {command: [HSET, 'd:1', vec, !!binary 'AACAPwAAAAA='], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, '@price:[0 100]=>[KNN 4 @vec $q AS dist]', RETURN,
+        1, dist, DIALECT, 2, PARAMS, 2, q, !!binary 'AAAAAAAAAAA='], wait_s: 30, expect: {
+        equals: [4, 'd:1', [dist, '1'], 'd:2', [dist, '4'], 'd:3', [dist, '9'], 'd:4',
+          [dist, '16']]}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, mutation_processing], expect: {equals: OK}}
+    - {raw: "HSET d:1 vec x\r\n", connection: writer}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, mutation_processing], wait_s: 15, expect: {
+        min: 1}}
+    - {command: [FT.SEARCH, idx, '@price:[0 100]=>[KNN 4 @vec $q AS dist]', RETURN,
+        2, dist, price, DIALECT, 2, PARAMS, 2, q, !!binary 'AAAAAAAAAAA='], expect_difference: true,
+      expect: {equals: [3, 'd:2', [dist, '4', price, '2'], 'd:3', [dist, '9', price,
+            '3'], 'd:4', [dist, '16', price, '4']]}}
+    - {command: [FT.AGGREGATE, idx, '@price:[0 100]=>[KNN 4 @vec $q AS dist]', LOAD,
+        2, '@__key', '@dist', DIALECT, 2, PARAMS, 2, q, !!binary 'AAAAAAAAAAA='],
+      expect_difference: true, expect: {equals: [3, ['__key', 'd:2', dist, '4'], [
+            '__key', 'd:3', dist, '9'], ['__key', 'd:4', dist, '16']]}}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, mutation_processing], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, '@price:[0 100]=>[KNN 4 @vec $q AS dist]', RETURN,
+        1, dist, DIALECT, 2, PARAMS, 2, q, !!binary 'AAAAAAAAAAA='], wait_s: 30, expect: {
+        equals: [3, 'd:2', [dist, '4'], 'd:3', [dist, '9'], 'd:4', [dist, '16']]}}
+    - {read: true, connection: writer, expect: {equals: [0]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [knn.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: knn}

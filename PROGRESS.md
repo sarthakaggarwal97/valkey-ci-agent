@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-02T05:22+00:00.
+Updated 2026-12-02T05:32+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2618 | 0 | #12477 (2023-08-14) | 22 | 5.7 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 719 | 0 | f8106e72e984 (2024-11-27) | 2 | 1.0 |
+| valkey-io/valkey-search | 721 | 0 | f8106e72e984 (2024-11-27) | 4 | 1.3 |
 
 ## Last runs
 
@@ -28,15 +28,17 @@ Updated 2026-12-02T05:22+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-02T01:25:41+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46786207587): 0 merge(s) tested, 0 without a code change.
+[2026-12-02T05:32:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46791104033): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1613](https://github.com/valkey-io/valkey-search/pull/1613) ([tests](tests/valkey-search/1613-202962c83/)): Fix Drop KNN results with missing or invalid current vectors (#1613): 2 of 2 test(s) reached the change
+- [valkey-io/valkey-search#1786](https://github.com/valkey-io/valkey-search/pull/1786) ([tests](tests/valkey-search/1786-264e85397/)): Avoid TAG copies for case-sensitive updates (#1786): declined: The change is a pure performance refactor of Tag::ModifyRecord: it factors the tag insert/remove diff into a templated ApplyTagDiff and, for case-sensitive TAG indexes, diffs the raw parsed string_view sets instead of first copying every tag into normalized std::string sets. For a case-sen
 
 ## Totals
 
-- Merges whose tests reached the change: 1035 of 1657 tested (62%)
+- Merges whose tests reached the change: 1036 of 1658 tested (62%)
 - Changed-line coverage: median 100% of 1113 merge(s) measured, 81 under 50%
-- Recall: 274 parents flagged of 426 fix merges
-- Claude: $156.50 in the last 24 hours, $286.97 in the last 7 days, $12095.23 in all
+- Recall: 275 parents flagged of 427 fix merges
+- Claude: $159.29 in the last 24 hours, $289.77 in the last 7 days, $12098.03 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
