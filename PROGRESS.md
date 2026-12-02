@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-02T20:22+00:00.
+Updated 2026-12-02T20:35+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2624 | 0 | #12477 (2023-08-14) | 21 | 5.9 |
+| valkey-io/valkey | 2624 | 0 | #12477 (2023-08-14) | 17 | 5.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 721 | 0 | f8106e72e984 (2024-11-27) | 4 | 1.3 |
+| valkey-io/valkey-search | 721 | 1 | f8106e72e984 (2024-11-27) | 4 | 1.3 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-02T20:22+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-02T18:25:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46939718042): 0 merge(s) tested, 0 without a code change.
+[2026-12-02T20:35:29+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46945399764): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787): to retry, Claude Code failed (rc=1): API Error: {"message":"Bedrock is unable to process your request."}
 
 ## Totals
 
 - Merges whose tests reached the change: 1039 of 1664 tested (62%)
 - Changed-line coverage: median 100% of 1118 merge(s) measured, 81 under 50%
 - Recall: 277 parents flagged of 430 fix merges
-- Claude: $135.35 in the last 24 hours, $284.45 in the last 7 days, $12118.66 in all
+- Claude: $88.36 in the last 24 hours, $284.45 in the last 7 days, $12118.66 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -128,7 +129,7 @@ Updated 2026-12-02T20:22+00:00.
 
 ## Retries
 
-None.
+- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787): attempt 1 of 3, Claude Code failed (rc=1): API Error: {"message":"Bedrock is unable to process your request."}
 
 ## Given up
 

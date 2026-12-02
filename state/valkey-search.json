@@ -1,6 +1,6 @@
 {
 "repo": "valkey-io/valkey-search",
-"pointer": {"cursor": "f8106e72e984983b3f534a5873ec65949da6f3e2", "cursor_date": "2024-11-27", "cursor_pr": null, "end": "f8106e72e984983b3f534a5873ec65949da6f3e2", "head": "264e85397d7d85c3caa49e61c8f77160d6bc2e4f", "remaining": 0},
+"pointer": {"cursor": "f8106e72e984983b3f534a5873ec65949da6f3e2", "cursor_date": "2024-11-27", "cursor_pr": null, "end": "f8106e72e984983b3f534a5873ec65949da6f3e2", "head": "111615004f2030c388b28121f4ce699118f182bc", "remaining": 0},
 "done": {
   "ec01f05a1ef46a6db55c732da57f5516ce440bac": {"at": "2026-11-05T06:22:48+00:00", "outcome": "no-code-change", "pr": 1483, "pr_repo": "valkey-io/valkey-search", "repo": "valkey-io/valkey-search", "subject": "Scoring compatibility tests CME (#1483)"},
   "6d1eb2667d214c4841a8c5c59b249b02bbbdd7b8": {"at": "2026-11-05T06:22:48+00:00", "outcome": "no-code-change", "pr": 1446, "pr_repo": "valkey-io/valkey-search", "repo": "valkey-io/valkey-search", "subject": "Remove stale local copy of the benchmark configs (#1446)"},
@@ -725,6 +725,7 @@
   "264e85397d7d85c3caa49e61c8f77160d6bc2e4f": {"at": "2026-12-02T05:32:11+00:00", "cost_usd": 0.6198, "coverage": null, "findings": [], "folder": "tests/valkey-search/1786-264e85397", "hunted": 0, "outcome": "declined", "pr": 1786, "pr_repo": "valkey-io/valkey-search", "proposed": 0, "proven": 0, "reason": "The change is a pure performance refactor of Tag::ModifyRecord: it factors the tag insert/remove diff into a templated ApplyTagDiff and, for case-sensitive TAG indexes, diffs the raw parsed string_view sets instead of first copying every tag into normalized std::string sets. For a case-sensitive index Normalize is the identity, so the old and new diff inputs are byte-identical sets, and IndexTagForKey/DeindexTagForKey still normalize internally before mutating the rax tree \u2014 the index mutations are provably the same. The case-insensitive path still normalizes and runs the identical diff. No co", "recall": false, "repo": "valkey-io/valkey-search", "subject": "Avoid TAG copies for case-sensitive updates (#1786)"}
 },
 "failed": {
+  "111615004f2030c388b28121f4ce699118f182bc": {"attempts": 1, "cost_usd": 0.0724, "date": "2026-12-02", "error": "Claude Code failed (rc=1): API Error: {\"message\":\"Bedrock is unable to process your request.\"}", "misses": 0, "parent": "264e85397d7d85c3caa49e61c8f77160d6bc2e4f", "pr": 1787, "pr_repo": "valkey-io/valkey-search", "repo": "valkey-io/valkey-search", "sha": "111615004f2030c388b28121f4ce699118f182bc", "subject": "Initialize FT._DEBUG SHOW_INFO metadata flag (#1787)"}
 },
-"last_run": {"at": "2026-12-02T18:25:49+00:00", "cost_usd": 0.0, "merges": [], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46939718042"}
+"last_run": {"at": "2026-12-02T20:35:29+00:00", "cost_usd": 0.0724, "merges": ["111615004f2030c388b28121f4ce699118f182bc"], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46945399764"}
 }
