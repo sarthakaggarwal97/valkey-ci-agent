@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-02T08:05+00:00.
+Updated 2026-12-02T08:07+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -29,9 +29,8 @@ Updated 2026-12-02T08:05+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-02T08:05:50+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46817831926): 1 merge(s) tested, 0 without a code change.
+[2026-12-02T08:07:02+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46838209911): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1766](https://github.com/valkey-io/valkey-search/pull/1766) ([tests](tests/valkey-search/1766-dd1319747/)): fix(cursor): cap default WITHCURSOR COUNT by search.cursor-max-count (#1766): 2 of 2 test(s) reached the change
 
 ## Totals
 
