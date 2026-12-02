@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "e3a958b50161899382be7438dedf14149131a9f6",
+  "parent": "50110639f615043d8b91f90d82b338441d300830",
+  "pr": 5718,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Use the compiler CTZ builtin directly in HyperLogLog (#5718)",
+  "date": "2026-12-02",
+  "unstable": "e3a958b50161899382be7438dedf14149131a9f6",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.3995,
+  "findings": [],
+  "recorded": [],
+  "reason": "Pure refactor with no behaviour change: the deleted intrinsics.h wrapper builtin_ctzll returned 64 for zero and __builtin_ctzll otherwise on GCC/Clang, and the new inline expression `hash ? __builtin_ctzll(hash) : 64` is semantically identical; the zero branch is additionally unreachable because the preceding line sets bit HLL_Q, so hash is never zero. HyperLogLog register counts (and hence PFADD/PFCOUNT/PFMERGE replies and encodings) are bit-for-bit identical between parent and change on the fuzzer's GCC/Clang builds, so a compared sequence would be guaranteed to find no difference and any ex"
+}
