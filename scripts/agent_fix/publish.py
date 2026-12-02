@@ -20,7 +20,7 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import replace
-from typing import Any
+from typing import Any, Callable
 
 from github.GithubException import GithubException
 
@@ -104,11 +104,15 @@ def publish_candidate(
     *,
     git_env: dict[str, str],
     issue_publication: IssuePublication = IssuePublication.DRAFT_PR,
+    pre_push_check: Callable[[], str] | None = None,
 ) -> FixResult:
     """Publish ``candidate`` according to ``task.target``.
 
     ``issue_publication`` applies to a detector issue's fix: as a draft PR,
     or as a patch posted on the issue, which pushes nothing.
+    ``pre_push_check`` is the front door's own reason not to push an update
+    to a pull request, asked right before the push with the target's own
+    recheck; "" lets it through.
     """
     secret = leaked_secret(candidate)
     if secret:
@@ -162,7 +166,7 @@ def publish_candidate(
             )
         return _publish_suggestion(gh, task, candidate)
     if target.kind is TargetKind.UPDATE_PR:
-        return _publish_update(gh, task, candidate, git_env=git_env)
+        return _publish_update(gh, task, candidate, git_env=git_env, pre_push_check=pre_push_check)
     if issue_publication is IssuePublication.COMMENT:
         return _publish_issue_comment(gh, task, candidate)
     return _publish_draft(gh, task, candidate, git_env=git_env)
@@ -222,12 +226,14 @@ def _publish_update(
     candidate: FixCandidate,
     *,
     git_env: dict[str, str],
+    pre_push_check: Callable[[], str] | None = None,
 ) -> FixResult:
     if task.target.fix_branch:
         return _publish_ci_sweep(gh, task, candidate, git_env=git_env)
 
     def check() -> str:
-        return _validate_pr_target(gh, task, require_bot=True)
+        # The target's own recheck first; then the front door's, right before the push like it.
+        return _validate_pr_target(gh, task, require_bot=True) or (pre_push_check() if pre_push_check else "")
 
     try:
         commit_sha = push_candidate(
