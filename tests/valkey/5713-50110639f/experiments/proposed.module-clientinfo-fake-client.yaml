@@ -1,0 +1,33 @@
+extends: [valkey.liveness]
+id: proposed.module-clientinfo-fake-client
+deployment:
+  modes: [standalone]
+metadata:
+  description: VM_GetClientInfoById on a fake script client (no connection) must return
+    empty addr and port 0 instead of crashing
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: ci
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [SET, probe, alive], expect: {equals: OK}}
+    - command: [EVAL, "local r = server.call('test.clientinfo'); return {r[6], r[8]}",
+        "0"]
+      expect_difference: true
+      expect: {equals: ["", 0]}
+    - {command: [PING], expect_difference: true, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [ci.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ci}
