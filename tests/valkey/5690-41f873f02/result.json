@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "41f873f020e99d3990e8319b44f3a7dad8458de5",
+  "parent": "d5c4b28033e8d798bf67bd4032aa303f19f10315",
+  "pr": 5690,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Send tracking invalidation on SWAPDB (#5690)",
+  "date": "2026-12-01",
+  "unstable": "0110a68368c06507581d1d3262c597270de98b94",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 2,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 2.8208,
+  "findings": [],
+  "recorded": [],
+  "reason": "no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'swapdb-tracking': commands[8] needs one of command, raw, read, and restart"
+}

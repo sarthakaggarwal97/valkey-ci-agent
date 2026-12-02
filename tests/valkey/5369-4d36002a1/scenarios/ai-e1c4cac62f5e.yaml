@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 5e4d16331244..4d36002a1a87.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e1c4cac62f5e
+seed: 2
+experiment:
+  id: proposed.function-list-error-crlf-injection
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

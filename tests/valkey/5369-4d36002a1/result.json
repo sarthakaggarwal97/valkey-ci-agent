@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "4d36002a1a8738aeef7a7b5a090054893f008f08",
+  "parent": "5e4d16331244b17f184217b656eae7345da16865",
+  "pr": 5369,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Sanitize FUNCTION LIST error replies (#5369)",
+  "date": "2026-12-01",
+  "unstable": "0110a68368c06507581d1d3262c597270de98b94",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 0.8981,
+  "findings": [],
+  "recorded": []
+}

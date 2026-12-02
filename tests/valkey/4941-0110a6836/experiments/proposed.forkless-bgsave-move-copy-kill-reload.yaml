@@ -1,0 +1,56 @@
+extends: [valkey.base]
+id: proposed.forkless-bgsave-move-copy-kill-reload
+deployment:
+  modes: [standalone]
+metadata:
+  description: Forkless BGSAVE with concurrent MOVE/COPY of post-snapshot keys, then
+    SIGKILL the primary and restart it from the snapshot it wrote; the reload must
+    succeed and lose no drained write
+components:
+- use: valkey.workload.key-value
+  id: writes
+  config:
+    drain_on_stop: true
+    max_ops: 2000
+    rate: 2000
+    mutable_keys: 200
+    stable_keys: 1500
+    value_size: 64
+- use: valkey.action.wait-event
+  id: drained
+  config: {event: writes.drained, timeout_s: 120}
+- use: valkey.action.commands
+  id: churn
+  depends_on: [drained]
+  config:
+    instances: primaries
+    timeout_s: 60
+    commands:
+    - {command: [SET, 'mcx:pre', before-save], expect: {equals: OK}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 1000], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {contains: started}}
+    - {command: [DEL, 'mcx:pre'], expect: {equals: 1}}
+    - {command: [SET, 'mcx:pre', recreated], expect: {equals: OK}}
+    - {command: [MOVE, 'mcx:pre', 1], expect: {equals: 1}}
+    - {command: [SET, 'mcx:new', created-after], expect: {equals: OK}}
+    - {command: [COPY, 'mcx:new', 'mcx:copy'], expect: {equals: 1}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 0], expect: {equals: OK}}
+    - {command: [INFO, persistence], wait_s: 60, expect: {contains: "rdb_bgsave_in_progress:0"}}
+    - {command: [INFO, persistence], expect: {contains: "rdb_last_bgsave_status:ok"}}
+- use: valkey.fault.process-signal
+  id: kill-primary
+  config:
+    when_event: churn.completed
+    instance: primary
+    signal: SIGKILL
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [churn, kill-primary]
+  config: {seconds: 5}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [writes.drained, churn.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-primary}

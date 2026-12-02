@@ -1,0 +1,41 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "386650d045f5bf516619f96000e365f3fabeef5b",
+  "parent": "4d36002a1a8738aeef7a7b5a090054893f008f08",
+  "pr": 5398,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Free a stream node when XTRIM leaves it with no live entries (#5398)",
+  "date": "2026-12-01",
+  "unstable": "0110a68368c06507581d1d3262c597270de98b94",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 4,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 4,
+    "executed": 4,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 12.8389,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-3529e267093a",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'trim-aof' returned ERROR: expectations both builds violate alike, so they are not about the change: 20 (XTRIM s MINID 7-0)"
+    },
+    {
+      "scenario": "ai-d7883254636b",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'trim-aof' returned ERROR: expectations both builds violate alike, so they are not about the change: 20 (XTRIM s MINID 7-0)"
+    }
+  ]
+}

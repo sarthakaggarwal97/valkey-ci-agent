@@ -1,0 +1,54 @@
+extends: [valkey.liveness]
+id: proposed.string2ull-negative-reject
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    The Sentinel epoch fix changed the shared string2ull() helper to reject negative
+    numbers below LLONG_MIN instead of letting strtoull() wrap them to huge positive
+    values. The same helper parses SCAN cursors and the sequence part of stream IDs,
+    so the wrap bug and its fix are observable on a plain server: the parent accepts
+    the wrapped value, the change rejects it.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [SCAN, "-9223372036854775809"], expect_difference: true, expect: {
+        error: "invalid cursor"}}
+    - {command: [SCAN, "-18446744073709551615"], expect_difference: true, expect: {
+        error: "invalid cursor"}}
+    - {command: [SCAN, " -18446744073709551615"], expect_difference: true, expect: {
+        error: "invalid cursor"}}
+    - {command: [SCAN, "+5"], expect: {exists: true}}
+    - {command: [SCAN, " 5"], expect: {exists: true}}
+    - {command: [SCAN, "18446744073709551615"], expect: {exists: true}}
+    - {command: [SCAN, "18446744073709551616"], expect: {error: "invalid cursor"}}
+    - {command: [XADD, s, "5--9223372036854775809", f, v], expect_difference: true,
+      expect: {error: "Invalid stream ID"}}
+    - {command: [XLEN, s], expect_difference: true, expect: {equals: 0}}
+    - {command: [XRANGE, s, "-", "+"], expect_difference: true, expect: {equals: []}}
+    - {command: [XADD, t, "1-1", f, v], expect: {equals: "1-1"}}
+    - {command: [XSETID, t, "7--18446744073709551615"], expect_difference: true, expect: {
+        error: "Invalid stream ID"}}
+    - {command: [XADD, t, "2-2", f, v], expect_difference: true, expect: {equals: "2-2"}}
+    - {command: [XLEN, t], expect_difference: true, expect: {equals: 2}}
+    - {command: [HSET, h, f, v], expect: {equals: 1}}
+    - {command: [HSCAN, h, "-9223372036854775809"], expect_difference: true, expect: {
+        error: "invalid cursor"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

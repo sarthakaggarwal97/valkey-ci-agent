@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 386650d045f5..3eb5754f8478.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-3f1310eede75
+seed: 54923
+experiment:
+  id: proposed.string2ull-negative-reject
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

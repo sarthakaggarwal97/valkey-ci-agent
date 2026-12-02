@@ -1,0 +1,62 @@
+extends: [valkey.liveness]
+id: proposed.xtrim-partial-node-trim
+deployment:
+  modes: [standalone]
+metadata:
+  description: Exact XTRIM MINID/MAXLEN and XADD-with-MINID trims inside a listpack
+    node that leave live entries (the raxInsert path), plus a tombstone-at-boundary
+    MINID trim that empties the node, compared across builds and an AOF restart
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: xtrim
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {stream-node-max-entries: 3, appendonly: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [XADD, s, 1-0, f, v], expect: {equals: "1-0"}}
+    - {command: [XADD, s, 2-0, f, v], expect: {equals: "2-0"}}
+    - {command: [XADD, s, 3-0, f, v], expect: {equals: "3-0"}}
+    - {command: [XADD, s, 4-0, f, v], expect: {equals: "4-0"}}
+    - {command: [XTRIM, s, MINID, 3-0], expect: {equals: 2}}
+    - {command: [XRANGE, s, "-", "+"], expect: {equals: [["3-0", [f, v]], ["4-0",
+            [f, v]]]}}
+    - {command: [XINFO, STREAM, s], expect: {contains: radix-tree-keys}}
+    - {command: [XTRIM, s, MINID, 4-0], expect: {equals: 1}}
+    - {command: [XRANGE, s, "-", "+"], expect: {equals: [["4-0", [f, v]]]}}
+    - {command: [XADD, u, 1-0, f, v], expect: {equals: "1-0"}}
+    - {command: [XADD, u, 2-0, f, v], expect: {equals: "2-0"}}
+    - {command: [XADD, u, 3-0, f, v], expect: {equals: "3-0"}}
+    - {command: [XTRIM, u, MAXLEN, 1], expect: {equals: 2}}
+    - {command: [XRANGE, u, "-", "+"], expect: {equals: [["3-0", [f, v]]]}}
+    - {command: [XADD, v, 1-0, f, v], expect: {equals: "1-0"}}
+    - {command: [XADD, v, 2-0, f, v], expect: {equals: "2-0"}}
+    - {command: [XADD, v, 3-0, f, v], expect: {equals: "3-0"}}
+    - {command: [XADD, v, MINID, 3-0, 4-0, f, v], expect: {equals: "4-0"}}
+    - {command: [XRANGE, v, "-", "+"], expect: {equals: [["3-0", [f, v]], ["4-0",
+            [f, v]]]}}
+    - {command: [XADD, t, 1-0, f, v], expect: {equals: "1-0"}}
+    - {command: [XADD, t, 2-0, f, v], expect: {equals: "2-0"}}
+    - {command: [XADD, t, 3-0, f, v], expect: {equals: "3-0"}}
+    - {command: [XDEL, t, 3-0], expect: {equals: 1}}
+    - {command: [XTRIM, t, MINID, 3-0], expect: {equals: 2}}
+    - {command: [XINFO, STREAM, t], expect_difference: true, expect: {contains: radix-tree-keys}}
+    - {command: [XTRIM, t, MINID, 4-0], expect: {equals: 0}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [XINFO, STREAM, t], expect_difference: true, expect: {contains: radix-tree-keys}}
+    - {command: [XADD, t, 5-0, f, v], expect: {equals: "5-0"}}
+    - {command: [XRANGE, t, "-", "+"], expect: {equals: [["5-0", [f, v]]]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [xtrim.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: xtrim}

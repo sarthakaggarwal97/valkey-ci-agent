@@ -1,0 +1,37 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "3eb5754f84782f7984b7517165f9a66941b121f7",
+  "parent": "386650d045f5bf516619f96000e365f3fabeef5b",
+  "pr": 5492,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Reject invalid epochs in Sentinel hello messages and config (#5492)",
+  "date": "2026-12-01",
+  "unstable": "0110a68368c06507581d1d3262c597270de98b94",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 11,
+    "executed": 3,
+    "percent": 27,
+    "uncovered": [
+      "src/sentinel.c:1928",
+      "src/sentinel.c:1938",
+      "src/sentinel.c:1939",
+      "src/sentinel.c:1949",
+      "src/sentinel.c:1950",
+      "src/sentinel.c:2831",
+      "src/sentinel.c:2832",
+      "src/sentinel.c:2833"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 4.3289,
+  "findings": [],
+  "recorded": []
+}

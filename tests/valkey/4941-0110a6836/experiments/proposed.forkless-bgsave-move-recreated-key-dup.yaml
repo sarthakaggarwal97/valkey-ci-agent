@@ -1,0 +1,46 @@
+extends: [valkey.liveness]
+id: proposed.forkless-bgsave-move-recreated-key-dup
+deployment:
+  modes: [standalone]
+metadata:
+  description: MOVE of a key deleted and recreated during a forkless BGSAVE must not
+    write the key twice into the snapshot (the parent produces an RDB that panics
+    on load)
+components:
+- use: valkey.action.commands
+  id: dup
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    timeout_s: 60
+    server_config:
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+      save: ""
+      appendonly: "no"
+      enable-debug-command: "yes"
+    commands:
+    - {command: [DEBUG, POPULATE, 2000], expect: {equals: OK}}
+    - {command: [SET, k, before-save], expect: {equals: OK}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 1000], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {contains: started}}
+    - {command: [DEL, k], expect: {equals: 1}}
+    - {command: [SET, k, recreated], expect: {equals: OK}}
+    - {command: [MOVE, k, 1], expect: {equals: 1}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 0], expect: {equals: OK}}
+    - {command: [INFO, persistence], wait_s: 30, expect: {contains: "rdb_bgsave_in_progress:0"},
+      compare: skip}
+    - {command: [INFO, persistence], expect: {contains: "rdb_last_bgsave_status:ok"},
+      compare: skip}
+    - {restart: true, expect_difference: true, expect: {equals: OK}}
+    - {command: [DBSIZE], expect_difference: true, expect: {equals: 2001}}
+    - {command: [GET, k], expect_difference: true, expect: {equals: before-save}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [dup.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: dup}

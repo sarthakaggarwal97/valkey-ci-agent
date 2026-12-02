@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 4d36002a1a87..386650d045f5.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-d7883254636b
+seed: 12
+experiment:
+  id: proposed.xtrim-empty-node
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

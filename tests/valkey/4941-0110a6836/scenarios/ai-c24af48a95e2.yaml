@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 55eebf210f8b..0110a68368c0.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-c24af48a95e2
+seed: 4943
+experiment:
+  id: proposed.forkless-bgsave-move-copy-kill-reload
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200
+  server_config:
+    forkless-infrastructure-enabled: 'yes'
+    forkless-policy: prefer-forkless
+    save: ''
+    appendonly: 'no'

@@ -1,0 +1,57 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "0110a68368c06507581d1d3262c597270de98b94",
+  "parent": "55eebf210f8b0712d83e76fd6ea20f19260284b8",
+  "pr": 4941,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Skip post-snapshot keys when expediting for MOVE and COPY in forkless BGSAVE (#4941)",
+  "date": "2026-12-01",
+  "unstable": "0110a68368c06507581d1d3262c597270de98b94",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 2,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 4,
+    "executed": 4,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 8.6847,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: Duplicated key found in RDB file #rdb.c:4197",
+      "scenario": "ai-44ab6dbe257e",
+      "seed": 4942,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #4941",
+      "fingerprint": "2834af404e5a231f35c3",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: Duplicated key found in RDB file #rdb.c:4197",
+      "scenario": "ai-c24af48a95e2",
+      "seed": 4943,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #4941",
+      "fingerprint": "2834af404e5a231f35c3",
+      "issue": null
+    }
+  ],
+  "recorded": []
+}

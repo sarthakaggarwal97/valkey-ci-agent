@@ -1,0 +1,62 @@
+extends: [valkey.liveness]
+id: proposed.forkless-bgsave-move-copy-post-snapshot
+deployment:
+  modes: [standalone]
+metadata:
+  description: MOVE/COPY of keys created after a forkless BGSAVE started must not
+    inject them into the snapshot
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: movecopy
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    server_config:
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+      save: ""
+      appendonly: "no"
+      enable-debug-command: "yes"
+    commands:
+    - {command: [DEBUG, POPULATE, 2000], expect: {equals: OK}}
+    - {command: [SET, k, before-save], expect: {equals: OK}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 1000], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {contains: started}}
+    - {command: [SET, n, created-after-bgsave], expect: {equals: OK}}
+    - {command: [MOVE, n, 1], expect: {equals: 1}}
+    - {command: [SET, f, v1], expect: {equals: OK}}
+    - {command: [DEL, f], expect: {equals: 1}}
+    - {command: [SET, f, v2], expect: {equals: OK}}
+    - {command: [COPY, f, f2], expect: {equals: 1}}
+    - {command: [SET, g, v1], expect: {equals: OK}}
+    - {command: [DEL, g], expect: {equals: 1}}
+    - {command: [SET, g, v2], expect: {equals: OK}}
+    - {command: [MOVE, g, 1], expect: {equals: 1}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 0], expect: {equals: OK}}
+    - {command: [INFO, persistence], wait_s: 30, expect: {contains: "rdb_bgsave_in_progress:0"},
+      compare: skip}
+    - {command: [INFO, persistence], expect: {contains: "rdb_last_bgsave_status:ok"},
+      compare: skip}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [DBSIZE], expect_difference: true, expect: {equals: 2001}}
+    - {command: [EXISTS, n], expect_difference: true, expect: {equals: 0}}
+    - {command: [EXISTS, f], expect_difference: true, expect: {equals: 0}}
+    - {command: [EXISTS, g], expect_difference: true, expect: {equals: 0}}
+    - {command: [GET, k], expect: {equals: before-save}}
+    - {command: [EXISTS, f2], expect: {equals: 0}}
+    - {command: [SELECT, 1], expect: {equals: OK}}
+    - {command: [DBSIZE], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [movecopy.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: movecopy}

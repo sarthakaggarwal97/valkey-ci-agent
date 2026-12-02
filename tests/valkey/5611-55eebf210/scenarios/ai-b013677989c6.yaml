@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 41f873f020e9..55eebf210f8b.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b013677989c6
+seed: 561103
+experiment:
+  id: proposed.bitfield-overflow-fail-propagation
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7100

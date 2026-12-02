@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 55eebf210f8b..0110a68368c0.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8f58a5d9ff84
+seed: 4941
+experiment:
+  id: proposed.forkless-bgsave-move-copy-post-snapshot
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
