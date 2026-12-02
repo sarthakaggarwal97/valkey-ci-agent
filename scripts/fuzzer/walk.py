@@ -356,13 +356,24 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         explained = UNSTARTED in reason or bool(module_file and f"left no {module_file}" in reason)
         return explained and "gave_up" not in entry
 
+    def declined_on_the_validator_bug(entry: dict[str, Any]) -> bool:
+        # Declined because the validator refused every proposal on a bug since fixed (valkey-search #1766:
+        # expect.not_equals takes a list now): nothing of the merge was tested. One more walk each: a fixed
+        # validator leaves the reason out of any later decline, so none is re-queued twice.
+        return (entry.get("outcome") == "declined"
+                and "expect.not_equals must be a string" in str(entry.get("reason") or ""))
+
     # A merge given up with an error before a skip rule learnt its cause (valkey-search's pre-CMake window ran
     # out of attempts before ``buildable`` landed) stays an error in the state, behind the cursor, forever: it
     # is re-done without a job here, so "Given up" keeps only the failures no rule explains. One whose error a
     # later fix addressed instead gets one more walk, after the run's own merges.
     redo: list[dict[str, Any]] = []
     for sha, entry in state["done"].items():
-        if entry.get("outcome") != "error" or sha not in index:
+        if sha not in index:
+            continue
+        if entry.get("outcome") != "error":
+            if declined_on_the_validator_bug(entry) and sha not in state["failed"]:
+                redo.append(history[index[sha]])
             continue
         merge = history[index[sha]]
         if stub_parent(merge):

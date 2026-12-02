@@ -243,6 +243,31 @@ def test_a_merge_given_up_on_an_error_since_fixed_gets_one_more_walk(json_repo):
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == [3]
 
 
+def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
+    # valkey-search #1766 was declined because validation refused expect.not_equals with a list, a fuzzer bug
+    # since fixed: nothing of the merge was tested. It is walked once more; a fixed validator never says that
+    # reason again, so a later decline of the same merge stays done.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "declined",
+                              "reason": "no proposed test validated: Error: scenario validation failed: component "
+                                        "'valkey.action.commands' rejected 'cursorcap': "
+                                        "components.cursorcap.config.commands[9].expect.not_equals must be a string "
+                                        "or an integer or a number or a boolean, got list"}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "declined", "reason": "a comment-only change"}
+    planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
+    assert _jobs(planned) == [4]
+
+    # Declined again, without the bug's reason, the merge is done and the next plan leaves it alone.
+    redone = planned["merges"][0]
+    result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
+              "hunted": 0, "recall": False, "cost_usd": 0.1, "reason": "no proposed test validated"}
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now=NOW)
+    assert after["done"][redone["sha"]]["outcome"] == "declined"
+    assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
+
+
 def test_a_pointer_off_the_history_stops_the_plan(json_repo):
     state = initial_state(JSON)
     state["pointer"] = {"head": "0" * 40, "cursor": _shas(json_repo)[0], "end": _shas(json_repo)[-1]}
