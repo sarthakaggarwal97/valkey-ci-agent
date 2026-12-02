@@ -649,6 +649,14 @@ def test_a_log_names_its_crash_by_summary_assertion_or_signal():
         "assertion failed: ==> t_list.c:10 'x' is not true"
     assert log_cause("valkey crashed by signal: 11, si_code: 1\nEIP:\n./valkey-server *:7000(lsetCommand+0x1a)[0x5]\n") \
         == "crashed by signal: 11 in lsetCommand"
+    # An abort's EIP is pthread_kill (or raise/abort) on every build: the frame past the machinery names it,
+    # so two aborts elsewhere are two findings (fuzzer-walk #87).
+    abort = ("valkey crashed by signal: 6, si_code: -6\nEIP:\nlibc.so.6(pthread_kill+0x11c) [0x7f1]\n\n"
+             "libc.so.6(raise+0x16) [0x7f2]\nlibc.so.6(abort+0xd3) [0x7f3]\n"
+             "libsearch.so(FTDebugCmd+0x34) [0x7f4]\n")
+    assert log_cause(abort) == "crashed by signal: 6 in FTDebugCmd"
+    machinery = "valkey crashed by signal: 6, si_code: -6\nEIP:\nlibc.so.6(pthread_kill+0x11c) [0x7f1]\n"
+    assert log_cause(machinery) == "crashed by signal: 6 in pthread_kill"
     assert log_cause("nothing\n") is None
 
 

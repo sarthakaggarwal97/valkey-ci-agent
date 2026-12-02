@@ -208,6 +208,11 @@ _SIGNAL_RE = re.compile(r"crashed by signal[^\n]*")
 _FRAME_RE = re.compile(r"#\d+ 0x[0-9a-f]+ in (\S+)")
 _LIBRARY_FRAME_RE = re.compile(r"alloc|Alloc|operator new|^rapidjson::|^std::|^__|^_Z")
 _EIP_RE = re.compile(r"EIP:\s*\n[^\n(]*\((\w+)")
+# backtrace_symbols' frames ("...(pthread_kill+0x11c) [0x7f..]"), and the machinery that delivers an abort
+# (pthread_kill, raise, abort, an assert's __assert_fail), the same for every abort: the first frame past it
+# says where the abort came from, so two aborts elsewhere are two findings (fuzzer-walk #87).
+_TRACE_FRAME_RE = re.compile(r"\((\w+)\+0x[0-9a-fA-F]+\) \[0x[0-9a-fA-F]+\]")
+_ABORT_MACHINERY_RE = re.compile(r"^(pthread_kill|raise|gsignal|abort|__assert\w*)$")
 _FIX_RE = re.compile(r"\bfix", re.IGNORECASE)
 # A subject that names a bug without the word "fix" ("Avoid double close on repl_transfer_fd", "Reject integer
 # overflow of length fields"): the merges the recall round is for.
@@ -792,7 +797,13 @@ def log_cause(text: str) -> str | None:
     signal = _SIGNAL_RE.search(text)
     if signal:
         eip = _EIP_RE.search(text, signal.end())
-        return signal.group(0).split(",")[0] + (f" in {eip.group(1)}" if eip else "")
+        frame = eip.group(1) if eip else None
+        if eip and frame and _ABORT_MACHINERY_RE.match(frame):
+            # An abort's EIP is the machinery that delivered it, the same for every abort: the first frame
+            # of the trace past it says where it came from.
+            frame = next((f for f in _TRACE_FRAME_RE.findall(text[eip.end():])
+                          if not _ABORT_MACHINERY_RE.match(f)), frame)
+        return signal.group(0).split(",")[0] + (f" in {frame}" if frame else "")
     return None
 
 
