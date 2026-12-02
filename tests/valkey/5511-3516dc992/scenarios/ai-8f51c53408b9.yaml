@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey e31eb85a2b9f..3516dc9920a0.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8f51c53408b9
+seed: 2
+experiment:
+  id: proposed.hincrby-bigint-replica-propagation
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7100

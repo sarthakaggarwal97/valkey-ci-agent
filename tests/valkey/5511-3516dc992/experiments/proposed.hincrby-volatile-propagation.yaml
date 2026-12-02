@@ -1,0 +1,73 @@
+extends: [valkey.liveness]
+id: proposed.hincrby-volatile-propagation
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    HINCRBY on a hash with volatile fields rewrites itself as HSET/HSETEX for propagation;
+    the rewritten value must keep full 64-bit integer precision through the replication
+    stream and the AOF. Exercises both propagation paths at the 2^53 and INT64 boundaries,
+    reads the values back from a replica that only ever saw the rewritten commands,
+    and restarts the primary from its AOF. No expect_difference: on Linux the parent's
+    long-double formatting is lossless for int64, so replies are equal on both builds;
+    the sequence guards the new code path's correctness.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    hash_max_listpack_entries: {type: integer, minimum: 0, maximum: 1024, default: 128}
+components:
+- use: valkey.action.commands
+  id: hincrby
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    server_config:
+      appendonly: "yes"
+      appendfsync: always
+      auto-aof-rewrite-percentage: 0
+      hash-max-listpack-entries: {$ref: inputs.hash_max_listpack_entries}
+    timeout_s: 15
+    commands:
+    - {command: [REPLICAOF, <node.0.host>, <node.0.port>], node: 1, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 1, wait_s: 30, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [HSET, h, expiring, 9007199254740992, persistent, 9007199254740992],
+      expect: {equals: 2}}
+    - {command: [HPEXPIREAT, h, 33177600000000, FIELDS, 1, expiring], expect: {equals: [
+          1]}}
+    - {command: [HINCRBY, h, expiring, 1], expect: {equals: 9007199254740993}}
+    - {command: [HINCRBY, h, persistent, 1], expect: {equals: 9007199254740993}}
+    - {command: [HINCRBY, h, big, 9223372036854775807], expect: {equals: 9223372036854775807}}
+    - {command: [HINCRBY, h, neg, -9223372036854775808], expect: {equals: -9223372036854775808}}
+    - {command: [HSET, h2, f, 1], expect: {equals: 1}}
+    - {command: [HPEXPIREAT, h2, 33177600000000, FIELDS, 1, f], expect: {equals: [
+          1]}}
+    - {command: [HINCRBY, h2, f, 4], expect: {equals: 5}}
+    - {command: [HINCRBY, h2, zero, 0], expect: {equals: 0}}
+    - {command: [HMGET, h2, f, zero], node: 1, wait_s: 30, expect: {equals: ["5",
+          "0"]}}
+    - {command: [HMGET, h, expiring, persistent, big, neg], node: 1, expect: {equals: [
+          "9007199254740993", "9007199254740993", "9223372036854775807", "-9223372036854775808"]}}
+    - {command: [HPEXPIRETIME, h, FIELDS, 2, expiring, persistent], node: 1, expect: {
+        equals: [33177600000000, -1]}}
+    - {command: [HPEXPIRETIME, h2, FIELDS, 2, f, zero], node: 1, expect: {equals: [
+          33177600000000, -1]}}
+    - {restart: true, node: 0}
+    - {command: [HMGET, h, expiring, persistent, big, neg], expect: {equals: ["9007199254740993",
+          "9007199254740993", "9223372036854775807", "-9223372036854775808"]}}
+    - {command: [HPEXPIRETIME, h, FIELDS, 2, expiring, persistent], expect: {equals: [
+          33177600000000, -1]}}
+    - {command: [HMGET, h2, f, zero], expect: {equals: ["5", "0"]}}
+    - {command: [HPEXPIRETIME, h2, FIELDS, 2, f, zero], expect: {equals: [33177600000000,
+          -1]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [hincrby.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: hincrby}

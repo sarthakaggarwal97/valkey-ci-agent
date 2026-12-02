@@ -1,0 +1,32 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "3516dc9920a027e838ba81422e7feb980ed01ca9",
+  "parent": "e31eb85a2b9f265942ec4f7593a0b497a8debfe0",
+  "pr": 5511,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix integer precision loss in HINCRBY propagation (#5511)",
+  "date": "2026-12-02",
+  "unstable": "3516dc9920a027e838ba81422e7feb980ed01ca9",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 0,
+  "hunted": 3,
+  "dropped": 2,
+  "recall": false,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 10.4202,
+  "findings": [],
+  "recorded": [],
+  "recall_round": {
+    "tests": 1,
+    "recall": false
+  }
+}

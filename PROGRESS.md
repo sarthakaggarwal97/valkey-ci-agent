@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-02T08:31+00:00.
+Updated 2026-12-02T08:32+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2619 | 0 | #12477 (2023-08-14) | 23 | 5.7 |
+| valkey-io/valkey | 2621 | 0 | #12477 (2023-08-14) | 25 | 6.0 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 721 | 0 | f8106e72e984 (2024-11-27) | 4 | 1.3 |
@@ -13,9 +13,11 @@ Updated 2026-12-02T08:31+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-02T07:40:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46829662878): 1 merge(s) tested, 0 without a code change.
+[2026-12-02T08:32:30+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46834547411): 2 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4541](https://github.com/valkey-io/valkey/pull/4541) ([tests](tests/valkey/4541-664d9db94/)): Reject module cross-slot BlockClientOnKeys in cluster mode (#4541): 4 of 4 test(s) reached the change, coverage 87%
+- [valkey-io/valkey#5446](https://github.com/valkey-io/valkey/pull/5446) ([tests](tests/valkey/5446-e31eb85a2/)): Don't let a retried election demote a primary others see as up (#5446): 0 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5511](https://github.com/valkey-io/valkey/pull/5511) ([tests](tests/valkey/5511-3516dc992/)): Fix integer precision loss in HINCRBY propagation (#5511): 0 of 3 test(s) reached the change, coverage 100%
+- model `cluster-election` for [valkey-io/valkey#5446](https://github.com/valkey-io/valkey/pull/5446): no model change: The rule checked is the claims.yaml assumption "The failed primary is already marked FAIL; failure detection is not modeled" (with the exclusion "Replica ranking delays and the election timeout and retry"), together with the two model actions the touched function feeds: StartElectio
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +36,10 @@ Updated 2026-12-02T08:31+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1038 of 1660 tested (63%)
-- Changed-line coverage: median 100% of 1114 merge(s) measured, 81 under 50%
-- Recall: 276 parents flagged of 428 fix merges
-- Claude: $158.65 in the last 24 hours, $289.12 in the last 7 days, $12097.38 in all
+- Merges whose tests reached the change: 1038 of 1662 tested (62%)
+- Changed-line coverage: median 100% of 1116 merge(s) measured, 81 under 50%
+- Recall: 276 parents flagged of 429 fix merges
+- Claude: $174.09 in the last 24 hours, $304.57 in the last 7 days, $12112.82 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -125,7 +127,7 @@ Updated 2026-12-02T08:31+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 10 asked for, 10 with no model change, 0 rejected, 0 failed; 0 pull request(s)
+- Model updates: 11 asked for, 11 with no model change, 0 rejected, 0 failed; 0 pull request(s)
 
 ## Retries
 

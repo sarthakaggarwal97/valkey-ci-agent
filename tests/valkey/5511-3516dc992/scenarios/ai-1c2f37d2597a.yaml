@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey e31eb85a2b9f..3516dc9920a0.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-1c2f37d2597a
+seed: 5511
+experiment:
+  id: proposed.hincrby-volatile-propagation
+  inputs:
+    resp: 2
+    hash_max_listpack_entries: 128
+deployment:
+  mode: standalone
+  base_port: 7000
