@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey c2ed7cb9f2d7..c0e9bcc3e9c5.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-509a94df4751
+seed: 4974
+experiment:
+  id: proposed.stream-pel-xclaim-deleted-claim
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100
+  server_config:
+    appendonly: 'yes'
+    aof-use-rdb-preamble: 'no'

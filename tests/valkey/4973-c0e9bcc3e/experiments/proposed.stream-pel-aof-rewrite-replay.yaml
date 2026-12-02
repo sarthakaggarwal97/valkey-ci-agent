@@ -1,0 +1,66 @@
+extends: [valkey.liveness]
+id: proposed.stream-pel-aof-rewrite-replay
+deployment:
+  modes: [standalone, cluster]
+metadata:
+  description: AOF rewrite emits XCLAIM FORCE JUSTID for PEL entries of XDEL'd stream
+    IDs; replay across a restart must restore them, including for a fully emptied
+    stream
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: pel
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", appendfsync: everysec, aof-use-rdb-preamble: "no"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 180
+    commands:
+    - {command: [XADD, mystream, "0-3", f, v], expect: {equals: "0-3"}}
+    - {command: [XADD, mystream, "0-4", f, w], expect: {equals: "0-4"}}
+    - {command: [XGROUP, CREATE, mystream, mygroup, "0"], expect: {equals: OK}}
+    - {command: [XREADGROUP, GROUP, mygroup, consumer1, COUNT, 10, STREAMS, mystream,
+        ">"], expect: {exists: true}}
+    - {command: [XDEL, mystream, "0-3"], expect: {equals: 1}}
+    - {command: [XADD, emptys, "1-1", f, v], expect: {equals: "1-1"}}
+    - {command: [XGROUP, CREATE, emptys, g2, "0"], expect: {equals: OK}}
+    - {command: [XREADGROUP, GROUP, g2, c2, COUNT, 10, STREAMS, emptys, ">"], expect: {
+        exists: true}}
+    - {command: [XDEL, emptys, "1-1"], expect: {equals: 1}}
+    - {command: [XPENDING, mystream, mygroup], expect: {equals: [2, "0-3", "0-4",
+          [[consumer1, "2"]]]}}
+    - {command: [XPENDING, emptys, g2], expect: {equals: [1, "1-1", "1-1", [[c2, "1"]]]}}
+    - {command: [BGREWRITEAOF], expect: {error: false}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 60, expect: {contains: "aof_rewrite_scheduled:0"}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 60, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [XLEN, mystream], expect: {equals: 1}}
+    - {command: [XLEN, emptys], expect: {equals: 0}}
+    - {command: [XPENDING, mystream, mygroup], expect_difference: true, expect: {
+        equals: [2, "0-3", "0-4", [[consumer1, "2"]]]}}
+    - {command: [XPENDING, emptys, g2], expect_difference: true, expect: {equals: [
+          1, "1-1", "1-1", [[c2, "1"]]]}}
+    - {command: [BGREWRITEAOF], expect: {error: false}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 60, expect: {contains: "aof_rewrite_scheduled:0"}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 60, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [XPENDING, mystream, mygroup], expect_difference: true, expect: {
+        equals: [2, "0-3", "0-4", [[consumer1, "2"]]]}}
+    - {command: [XACK, mystream, mygroup, "0-3"], expect_difference: true, expect: {
+        equals: 1}}
+    - {command: [XACK, mystream, mygroup, "0-4"], expect: {equals: 1}}
+    - {command: [XPENDING, emptys, g2], expect_difference: true, expect: {equals: [
+          1, "1-1", "1-1", [[c2, "1"]]]}}
+    - {command: [XACK, emptys, g2, "1-1"], expect_difference: true, expect: {equals: 1}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [pel.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: pel}

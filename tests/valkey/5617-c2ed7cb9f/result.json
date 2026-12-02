@@ -1,0 +1,30 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "c2ed7cb9f2d7d18261496d7e12c5d9d48613942b",
+  "parent": "0110a68368c06507581d1d3262c597270de98b94",
+  "pr": 5617,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Accept RDB_OPCODE_UPDATE in valkey-check-rdb (#5617)",
+  "date": "2026-12-01",
+  "unstable": "c0e9bcc3e9c5a4394de0fa8ab30ca5fd2e952e4b",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 1,
+  "proven": 1,
+  "hunted": 1,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 17,
+    "executed": 16,
+    "percent": 94,
+    "uncovered": [
+      "src/valkey-check-rdb.c:869"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 2.7092,
+  "findings": [],
+  "recorded": []
+}

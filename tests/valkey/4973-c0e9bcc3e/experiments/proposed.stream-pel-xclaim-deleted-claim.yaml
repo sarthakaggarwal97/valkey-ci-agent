@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.stream-pel-xclaim-deleted-claim
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    After an AOF rewrite and restart keeps a PEL entry whose stream ID was XDEL'd
+    (the parent drops it), a plain non-JUSTID XCLAIM of the deleted ID plus a live
+    ID drives the stale-NACK removal continue and the serverAssert(exists) reply path;
+    FORCE and FORCE JUSTID from a normal client on a deleted ID must stay no-ops.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: xclaim
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", aof-use-rdb-preamble: "no"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [XADD, s, 0-3, f, v], expect: {equals: 0-3}}
+    - {command: [XADD, s, 0-4, f, w], expect: {equals: 0-4}}
+    - {command: [XADD, s, 0-5, f, x], expect: {equals: 0-5}}
+    - {command: [XGROUP, CREATE, s, g, 0], expect: {equals: OK}}
+    - {command: [XREADGROUP, GROUP, g, c1, COUNT, 10, STREAMS, s, ">"], expect: {
+        exists: true}}
+    - {command: [XDEL, s, 0-3], expect: {equals: 1}}
+    - {command: [XPENDING, s, g], expect: {equals: [3, 0-3, 0-5, [[c1, "3"]]]}}
+    - {command: [BGREWRITEAOF], expect: {contains: rewriting}}
+    - {command: [INFO, persistence], wait_s: 30, compare: skip, expect: {contains: "aof_rewrite_scheduled:0"}}
+    - {command: [INFO, persistence], wait_s: 30, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [XPENDING, s, g], expect_difference: true, expect: {equals: [3, 0-3,
+          0-5, [[c1, "3"]]]}}
+    - {command: [XCLAIM, s, g, c2, 0, 0-3, 0-4], expect: {equals: [[0-4, [f, w]]]}}
+    - {command: [XCLAIM, s, g, c2, 0, 0-3, FORCE], expect: {equals: []}}
+    - {command: [XCLAIM, s, g, c2, 0, 0-3, FORCE, JUSTID], expect: {equals: []}}
+    - {command: [XCLAIM, s, g, c2, 0, 18446744073709551615-18446744073709551615, FORCE],
+      expect: {equals: []}}
+    - {command: [XPENDING, s, g], expect: {equals: [2, 0-4, 0-5, [[c1, "1"], [c2,
+              "1"]]]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [xclaim.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: xclaim}

@@ -1,0 +1,51 @@
+extends: [valkey.base]
+id: proposed.stream-pel-aof-crash
+deployment:
+  modes: [standalone]
+metadata:
+  description: SIGKILL the primary after an AOF rewrite of a stream with a deleted-but-pending
+    PEL entry; the restart must replay XCLAIM FORCE JUSTID and keep the entry, with
+    no acknowledged write lost
+components:
+- use: valkey.action.commands
+  id: seed-stream
+  config:
+    timeout_s: 120
+    commands:
+    - {command: [XADD, mystream, "0-3", f, v], expect: {equals: "0-3"}}
+    - {command: [XADD, mystream, "0-4", f, w], expect: {equals: "0-4"}}
+    - {command: [XGROUP, CREATE, mystream, mygroup, "0"], expect: {equals: OK}}
+    - {command: [XREADGROUP, GROUP, mygroup, consumer1, COUNT, 10, STREAMS, mystream,
+        ">"], expect: {exists: true}}
+    - {command: [XDEL, mystream, "0-3"], expect: {equals: 1}}
+    - {command: [BGREWRITEAOF], expect: {error: false}}
+    - {command: [INFO, persistence], wait_s: 60, expect: {contains: "aof_rewrite_scheduled:0"}}
+    - {command: [INFO, persistence], wait_s: 60, expect: {contains: "aof_rewrite_in_progress:0"}}
+- use: valkey.fault.process-signal
+  id: crash-primary
+  config:
+    when_event: seed-stream.completed
+    instance: primary
+    signal: SIGKILL
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [seed-stream, crash-primary]
+  config: {seconds: 3}
+- use: valkey.action.commands
+  id: verify
+  depends_on: [settle]
+  config:
+    timeout_s: 120
+    commands:
+    - {command: [PING], wait_s: 60, expect: {equals: PONG}}
+    - {command: [XLEN, mystream], wait_s: 30, expect: {equals: 1}}
+    - {command: [XACK, mystream, mygroup, "0-3"], expect: {equals: 1}}
+    - {command: [XACK, mystream, mygroup, "0-4"], expect: {equals: 1}}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [seed-stream.completed, verify.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: crash-primary}
+- {evidence_id: valkey.command.sequence, source: verify}

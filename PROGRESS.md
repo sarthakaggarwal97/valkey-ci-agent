@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-02T02:14+00:00.
+Updated 2026-12-02T02:31+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2615 | 0 | #12477 (2023-08-14) | 19 | 5.3 |
+| valkey-io/valkey | 2617 | 0 | #12477 (2023-08-14) | 21 | 5.6 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 719 | 0 | f8106e72e984 (2024-11-27) | 3 | 1.0 |
@@ -13,15 +13,10 @@ Updated 2026-12-02T02:14+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-02T01:35:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46776063382): 7 merge(s) tested, 0 without a code change.
+[2026-12-02T02:31:33+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46788512875): 2 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5369](https://github.com/valkey-io/valkey/pull/5369) ([tests](tests/valkey/5369-4d36002a1/)): Sanitize FUNCTION LIST error replies (#5369): 2 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5398](https://github.com/valkey-io/valkey/pull/5398) ([tests](tests/valkey/5398-386650d04/)): Free a stream node when XTRIM leaves it with no live entries (#5398): 4 of 4 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5492](https://github.com/valkey-io/valkey/pull/5492) ([tests](tests/valkey/5492-3eb5754f8/)): Reject invalid epochs in Sentinel hello messages and config (#5492): 2 of 2 test(s) reached the change, coverage 27%
-- [valkey-io/valkey#5360](https://github.com/valkey-io/valkey/pull/5360) ([tests](tests/valkey/5360-d5c4b2803/)): Parse numkeys strictly in genericGetKeys (#5360): declined: no proposed test validated: Error: scenario validation failed: deployment mode 'cluster' is not supported by experiment 'proposed.numkeys-strict-getkeys'
-- [valkey-io/valkey#5690](https://github.com/valkey-io/valkey/pull/5690) ([tests](tests/valkey/5690-41f873f02/)): Send tracking invalidation on SWAPDB (#5690): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'swapdb-tracking': commands[8] needs one of command, raw, read, and restart
-- [valkey-io/valkey#5611](https://github.com/valkey-io/valkey/pull/5611) ([tests](tests/valkey/5611-55eebf210/)): Propagate BITFIELD when OVERFLOW FAIL only creates or grows the key (#5611): 2 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#4941](https://github.com/valkey-io/valkey/pull/4941) ([tests](tests/valkey/4941-0110a6836/)): Skip post-snapshot keys when expediting for MOVE and COPY in forkless BGSAVE (#4941): 2 of 3 test(s) reached the change, coverage 100%; crash, fixed by #4941 (recorded)
+- [valkey-io/valkey#5617](https://github.com/valkey-io/valkey/pull/5617) ([tests](tests/valkey/5617-c2ed7cb9f/)): Accept RDB_OPCODE_UPDATE in valkey-check-rdb (#5617): 1 of 1 test(s) reached the change, coverage 94%
+- [valkey-io/valkey#4973](https://github.com/valkey-io/valkey/pull/4973) ([tests](tests/valkey/4973-c0e9bcc3e/)): Fix AOF/slot-migration dropping deleted stream PEL entries (#4973): 4 of 5 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -40,10 +35,10 @@ Updated 2026-12-02T02:14+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1033 of 1655 tested (62%)
-- Changed-line coverage: median 100% of 1111 merge(s) measured, 81 under 50%
-- Recall: 273 parents flagged of 425 fix merges
-- Claude: $161.21 in the last 24 hours, $273.90 in the last 7 days, $12082.15 in all
+- Merges whose tests reached the change: 1035 of 1657 tested (62%)
+- Changed-line coverage: median 100% of 1113 merge(s) measured, 81 under 50%
+- Recall: 274 parents flagged of 426 fix merges
+- Claude: $174.28 in the last 24 hours, $286.97 in the last 7 days, $12095.23 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
