@@ -1,0 +1,31 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "664d9db94522bbbbf56dc3217324054493180c38",
+  "parent": "4b41ec7fd6e6c4b6c4ab19bf111f5de3526899a0",
+  "pr": 4541,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Reject module cross-slot BlockClientOnKeys in cluster mode (#4541)",
+  "date": "2026-12-02",
+  "unstable": "664d9db94522bbbbf56dc3217324054493180c38",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 4,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 16,
+    "executed": 14,
+    "percent": 87,
+    "uncovered": [
+      "src/module.c:8696",
+      "src/module.c:8700"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 4.286,
+  "findings": [],
+  "recorded": []
+}

@@ -1,0 +1,46 @@
+extends: [valkey.liveness]
+id: proposed.module-block-aborted-handle
+deployment:
+  modes: [standalone]
+metadata:
+  description: Aborted module blocked-client handles are released without crashing
+    when BlockClientOnKeys gives up after allocating the handle
+inputs:
+  required: [parent, module, module_parent]
+  properties:
+    parent: {type: environment_reference, reference_kinds: [artifacts], description: "the\
+        \ parent build, {$ref: artifacts.parent.binary}"}
+    module: {type: environment_reference, reference_kinds: [artifacts], description: "the\
+        \ module under test, {$ref: artifacts.module.path}"}
+    module_parent: {type: environment_reference, reference_kinds: [artifacts], description: "the\
+        \ parent module, {$ref: artifacts.module_parent.path}"}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: abort
+  config:
+    compare_with: {$ref: inputs.parent}
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [SET, k, v], expect: {equals: OK}}
+    - {command: [blockonkeys.block_and_unblock, k, 9223372036854775807], expect_difference: true,
+      expect: {error: "timeout is out of range"}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [blockonkeys.block_and_unblock_no_timeout_cb, k, 9223372036854775807],
+      expect_difference: true, expect: {error: "timeout is out of range"}}
+    - {command: [blockonkeys.aborted_handle_freed_count], wait_s: 5, expect_difference: true,
+      expect: {min: 1}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [EVAL, "return redis.call('blockonkeys.block_and_unblock', KEYS[1],\
+          \ '0')", 1, k], expect_difference: true, expect: {error: "Lua script"}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [abort.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: abort}

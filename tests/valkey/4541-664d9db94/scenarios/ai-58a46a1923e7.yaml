@@ -1,0 +1,17 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 4b41ec7fd6e6..664d9db94522.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-58a46a1923e7
+seed: 4
+experiment:
+  id: proposed.module-block-aborted-handle
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7300

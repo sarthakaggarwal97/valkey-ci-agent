@@ -1,0 +1,46 @@
+extends: [valkey.liveness]
+id: proposed.module-block-cross-slot
+deployment:
+  modes: [standalone, cluster]
+metadata:
+  description: Module BlockClientOnKeys on keys outside the command slot is rejected
+    in cluster mode, and allowed under NO_REDIRECTION
+inputs:
+  required: [parent, module, module_parent]
+  properties:
+    parent: {type: environment_reference, reference_kinds: [artifacts], description: "the\
+        \ parent build, {$ref: artifacts.parent.binary}"}
+    module: {type: environment_reference, reference_kinds: [artifacts], description: "the\
+        \ module under test, {$ref: artifacts.module.path}"}
+    module_parent: {type: environment_reference, reference_kinds: [artifacts], description: "the\
+        \ parent module, {$ref: artifacts.module_parent.path}"}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: block
+  config:
+    compare_with: {$ref: inputs.parent}
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    cluster: true
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [blockonkeys.block_multi_slot, "{a}declared", "{b}blocked1", "{c}blocked2"],
+      expect_difference: true, expect: {error: "outside the command slot"}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [blockonkeys.block_undeclared_key, "{a}key"], expect_difference: true,
+      expect: {error: "outside the command slot"}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [blockonkeys.set_no_redirection], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [blockonkeys.block_multi_slot_wait, "{a}declared", "{b}blocked1",
+        "{c}blocked2"], expect_difference: true, expect: {equals: TIMEOUT}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [block.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: block}
