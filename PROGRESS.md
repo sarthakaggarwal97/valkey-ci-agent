@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-02T13:29+00:00.
+Updated 2026-12-02T13:31+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2621 | 0 | #12477 (2023-08-14) | 22 | 5.7 |
+| valkey-io/valkey | 2622 | 0 | #12477 (2023-08-14) | 23 | 5.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 721 | 0 | f8106e72e984 (2024-11-27) | 4 | 1.3 |
@@ -13,8 +13,9 @@ Updated 2026-12-02T13:29+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-02T12:40:29+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46883360536): 0 merge(s) tested, 0 without a code change.
+[2026-12-02T13:31:45+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46888694175): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5689](https://github.com/valkey-io/valkey/pull/5689) ([tests](tests/valkey/5689-f19e92349/)): Read replica compression state only when the IO write is idle (#5689): 0 of 4 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-02T13:29+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1038 of 1662 tested (62%)
-- Changed-line coverage: median 100% of 1116 merge(s) measured, 81 under 50%
+- Merges whose tests reached the change: 1038 of 1663 tested (62%)
+- Changed-line coverage: median 100% of 1117 merge(s) measured, 81 under 50%
 - Recall: 276 parents flagged of 429 fix merges
-- Claude: $162.19 in the last 24 hours, $296.70 in the last 7 days, $12112.82 in all
+- Claude: $165.03 in the last 24 hours, $299.54 in the last 7 days, $12115.66 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

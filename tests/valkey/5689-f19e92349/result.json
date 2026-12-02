@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "f19e92349baa5b6c72678c6b12958e077fd37c0b",
+  "parent": "3516dc9920a027e838ba81422e7feb980ed01ca9",
+  "pr": 5689,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Read replica compression state only when the IO write is idle (#5689)",
+  "date": "2026-12-02",
+  "unstable": "f19e92349baa5b6c72678c6b12958e077fd37c0b",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 2.8397,
+  "findings": [],
+  "recorded": []
+}
