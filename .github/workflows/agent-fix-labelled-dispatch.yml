@@ -78,7 +78,6 @@ jobs:
           E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
           MAX_RUNS: ${{ inputs.max_runs || vars.AGENT_FIX_MAX_RUNS || '2' }}
           AGENT_FIX_PUBLISH: ${{ vars.AGENT_FIX_PUBLISH }}
-          AGENT_FIX_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_MAX_OPEN_PRS }}
           AGENT_FIX_REVIEWED_THROUGH: ${{ vars.AGENT_FIX_REVIEWED_THROUGH }}
           # A scheduled run has no inputs and dispatches for real.
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
