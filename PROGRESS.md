@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-02T18:38+00:00.
+Updated 2026-12-02T18:40+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2623 | 0 | #12477 (2023-08-14) | 20 | 5.7 |
+| valkey-io/valkey | 2623 | 1 | #12477 (2023-08-14) | 20 | 5.7 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 721 | 0 | f8106e72e984 (2024-11-27) | 4 | 1.3 |
@@ -13,8 +13,9 @@ Updated 2026-12-02T18:38+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-02T17:56:34+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46935071414): 0 merge(s) tested, 0 without a code change.
+[2026-12-02T18:40:37+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46940155378): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5718](https://github.com/valkey-io/valkey/pull/5718): to retry, Claude Code failed (rc=1): API Error: 503 Bedrock is unable to process your request. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your Amazon Bedrock s
 
 ### valkey-io/valkey-bloom
 
@@ -128,7 +129,7 @@ Updated 2026-12-02T18:38+00:00.
 
 ## Retries
 
-None.
+- [valkey-io/valkey#5718](https://github.com/valkey-io/valkey/pull/5718): attempt 1 of 3, Claude Code failed (rc=1): API Error: 503 Bedrock is unable to process your request. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your Amazon Bedrock s
 
 ## Given up
 
