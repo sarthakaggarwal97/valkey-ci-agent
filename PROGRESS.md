@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-02T18:55+00:00.
+Updated 2026-12-02T18:56+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-02T18:55+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-02T18:55:34+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46942944030): 1 merge(s) tested, 0 without a code change.
+[2026-12-02T18:56:44+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46945353489): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5718](https://github.com/valkey-io/valkey/pull/5718) ([tests](tests/valkey/5718-e3a958b50/)): Use the compiler CTZ builtin directly in HyperLogLog (#5718): declined: Pure refactor with no behaviour change: the deleted intrinsics.h wrapper builtin_ctzll returned 64 for zero and __builtin_ctzll otherwise on GCC/Clang, and the new inline expression `hash ? __builtin_ctzll(hash) : 64` is semantically identical; the zero branch is additionally unreachable b
 
 ### valkey-io/valkey-bloom
 
