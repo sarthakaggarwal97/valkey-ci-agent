@@ -412,7 +412,7 @@ def revise(
     loops = plan.loops
     logger.info("Verification plan: %s", plan.command(loops))
     context = FixContext(
-        revision_diff=diff,
+        revision_diff=_capped_diff(diff, revision.base_sha),
         revision_threads=review_threads_json(revision),
         verification=" ".join([
             f"Code checks your change with `{plan.command(loops)}`: the build must pass and the tests this "
@@ -434,6 +434,21 @@ def revise(
     return replace(candidate, replies=tuple(
         replace(reply, addressed=reply.addressed and patched) for reply in candidate.replies if reply.node_id in shown
     ))
+
+
+# The most of the pull request's own diff the agent is given, as every other field has its cap.
+_REVISION_DIFF_CHARS = 120_000
+
+
+def _capped_diff(diff: str, base_sha: str) -> str:
+    """``diff`` cut to ``_REVISION_DIFF_CHARS``, saying so and where the whole is: the checkout has it."""
+    if len(diff) <= _REVISION_DIFF_CHARS:
+        return diff
+    return (
+        diff[:_REVISION_DIFF_CHARS].rsplit("\n", 1)[0]
+        + f"\n\n[cut here: {len(diff) - _REVISION_DIFF_CHARS:,} more characters; `git diff {base_sha[:12]}...HEAD` in the "
+        "checkout shows the whole change]\n"
+    )
 
 
 def changed_tests(repo_dir: str, patch: str) -> tuple[FailedTest, ...]:

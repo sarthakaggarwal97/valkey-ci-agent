@@ -284,6 +284,10 @@ class ThreadComment:
 
     author: str
     body: str
+    # Whether its author is someone whose word the bot takes on this pull
+    # request (:func:`scripts.agent_fix.review.authorizer`): only such a
+    # comment is a request; any other is context, and asks for nothing.
+    authorized: bool = False
 
 
 @dataclass(frozen=True)

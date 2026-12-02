@@ -2207,6 +2207,22 @@ def test_only_the_tests_a_patch_changes_are_the_ones_to_run(tmp_path):
     assert engine_mod.changed_tests(str(tmp_path), "--- a/src/a.c\n+++ b/src/a.c\n@@ -1 +1 @@\n-a\n+b\n") == ()
 
 
+def test_the_pull_requests_diff_the_agent_is_given_has_a_cap_like_every_other_field(tmp_path, monkeypatch):
+    task = _reviewed_pr(tmp_path, monkeypatch)
+    monkeypatch.setattr(engine_mod, "plan_for", lambda repo_dir, tests, **kwargs: VerifyPlan(build="true", test="true", tests=tests))
+    monkeypatch.setattr(engine_mod, "_REVISION_DIFF_CHARS", 60)
+    seen: dict = {}
+
+    engine_mod.prepare_revision(task, agent_func=_revising_agent(seen), test_func=_ran)
+
+    diff = seen["context"].revision_diff
+    assert diff.startswith("diff --git") and len(diff) < 60 + 200
+    assert "more characters; `git diff" in diff and "...HEAD` in the checkout shows the whole change]" in diff
+    # Cut on a line, so that what is shown is whole lines of the diff.
+    assert "[cut here:" in diff.split("\n\n", 1)[1]
+    assert engine_mod._capped_diff("short", "b" * 40) == "short"
+
+
 def test_a_revision_is_made_on_the_pull_requests_head_and_run_with_the_tests_it_changes(tmp_path, monkeypatch):
     task = _reviewed_pr(tmp_path, monkeypatch)
     planned: dict = {}
