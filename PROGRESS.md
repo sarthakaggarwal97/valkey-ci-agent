@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-02T13:31+00:00.
+Updated 2026-12-02T13:32+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-02T13:31+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-02T13:31:45+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46888694175): 1 merge(s) tested, 0 without a code change.
+[2026-12-02T13:32:39+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46892468549): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5689](https://github.com/valkey-io/valkey/pull/5689) ([tests](tests/valkey/5689-f19e92349/)): Read replica compression state only when the IO write is idle (#5689): 0 of 4 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
