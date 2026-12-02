@@ -1,0 +1,58 @@
+extends: [valkey.liveness]
+id: proposed.cursor-default-count-cap
+deployment:
+  modes: [standalone]
+metadata:
+  description: Default WITHCURSOR COUNT is capped by search.cursor-max-count; under
+    a low max the first batch shrinks and a live cursor remains where the parent returned
+    everything with cursor 0
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: cursor
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "h:", SCHEMA, name, TAG, price,
+        NUMERIC], expect: {equals: OK}}
+    - {command: [HSET, "h:1", name, n1, price, "10"], expect: {equals: 2}}
+    - {command: [HSET, "h:2", name, n2, price, "20"], expect: {equals: 2}}
+    - {command: [HSET, "h:3", name, n3, price, "30"], expect: {equals: 2}}
+    - {command: [HSET, "h:4", name, n4, price, "40"], expect: {equals: 2}}
+    - {command: [HSET, "h:5", name, n5, price, "50"], expect: {equals: 2}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: ready}, compare: skip}
+    - {command: [FT.AGGREGATE, idx, "@price:[-inf inf]", LOAD, "1", "@price", SORTBY,
+        "2", "@price", ASC, WITHCURSOR], wait_s: 30, expect: {contains: "50"}}
+    - {command: [FT._DEBUG, SHOW_CURSORS], expect: {equals: []}}
+    - {command: [CONFIG, SET, search.cursor-max-count, "3"], expect: {equals: OK}}
+    - {command: [FT.AGGREGATE, idx, "@price:[-inf inf]", LOAD, "1", "@price", SORTBY,
+        "2", "@price", ASC, WITHCURSOR, COUNT, "4"], expect: {error: "COUNT must be\
+          \ between 1 and 3"}}
+    - {command: [FT.AGGREGATE, idx, "@price:[-inf inf]", LOAD, "1", "@price", SORTBY,
+        "2", "@price", ASC, WITHCURSOR], expect_difference: true, expect: {contains: "30"}}
+    - {command: [FT._DEBUG, SHOW_CURSORS], expect_difference: true, expect: {not_equals: []}}
+    - {command: [FT.SEARCH, idx, "@price:[-inf inf]", NOCONTENT, SORTBY, price, ASC,
+        WITHCURSOR], expect_difference: true, expect: {contains: "h:3"}}
+    - {command: [FT.DROPINDEX, idx], expect: {equals: OK}}
+    - {command: [FT._DEBUG, SHOW_CURSORS], expect: {equals: []}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "h:", SCHEMA, name, TAG, price,
+        NUMERIC], expect: {equals: OK}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: ready}, compare: skip}
+    - {command: [CONFIG, SET, search.cursor-max-count, "1"], expect: {equals: OK}}
+    - {command: [FT.AGGREGATE, idx, "@price:[-inf inf]", LOAD, "1", "@price", SORTBY,
+        "2", "@price", ASC, WITHCURSOR], expect_difference: true, expect: {contains: "10"}}
+    - {command: [FT._DEBUG, SHOW_CURSORS], expect_difference: true, expect: {not_equals: []}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [cursor.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: cursor}

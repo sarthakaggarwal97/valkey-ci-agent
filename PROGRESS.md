@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-02T08:00+00:00.
+Updated 2026-12-02T08:05+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -29,17 +29,16 @@ Updated 2026-12-02T08:00+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-02T05:32:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46791104033): 2 merge(s) tested, 0 without a code change.
+[2026-12-02T08:05:50+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46817831926): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1613](https://github.com/valkey-io/valkey-search/pull/1613) ([tests](tests/valkey-search/1613-202962c83/)): Fix Drop KNN results with missing or invalid current vectors (#1613): 2 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1786](https://github.com/valkey-io/valkey-search/pull/1786) ([tests](tests/valkey-search/1786-264e85397/)): Avoid TAG copies for case-sensitive updates (#1786): declined: The change is a pure performance refactor of Tag::ModifyRecord: it factors the tag insert/remove diff into a templated ApplyTagDiff and, for case-sensitive TAG indexes, diffs the raw parsed string_view sets instead of first copying every tag into normalized std::string sets. For a case-sen
+- [valkey-io/valkey-search#1766](https://github.com/valkey-io/valkey-search/pull/1766) ([tests](tests/valkey-search/1766-dd1319747/)): fix(cursor): cap default WITHCURSOR COUNT by search.cursor-max-count (#1766): 2 of 2 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1037 of 1659 tested (63%)
+- Merges whose tests reached the change: 1038 of 1660 tested (63%)
 - Changed-line coverage: median 100% of 1114 merge(s) measured, 81 under 50%
-- Recall: 275 parents flagged of 427 fix merges
-- Claude: $163.58 in the last 24 hours, $294.06 in the last 7 days, $12102.31 in all
+- Recall: 276 parents flagged of 428 fix merges
+- Claude: $158.65 in the last 24 hours, $289.12 in the last 7 days, $12097.38 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
