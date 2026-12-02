@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-02T01:20+00:00.
+Updated 2026-12-02T01:25+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,9 +28,8 @@ Updated 2026-12-02T01:20+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-02T01:18:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46765371339): 1 merge(s) tested, 0 without a code change.
+[2026-12-02T01:25:41+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46786207587): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1766](https://github.com/valkey-io/valkey-search/pull/1766) ([tests](tests/valkey-search/1766-dd1319747/)): fix(cursor): cap default WITHCURSOR COUNT by search.cursor-max-count (#1766): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'cursorcap': components.cursorcap.config.commands[9].expect.not_equals must be a string or an integer or a number or a boolean, got list
 
 ## Totals
 
