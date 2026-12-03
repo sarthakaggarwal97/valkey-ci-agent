@@ -62,6 +62,7 @@ jobs:
           TARGET_REPO: ${{ inputs.repo || 'sarthakaggarwal97/valkey' }}  # Fork rehearsal only, do not merge
           RUN_ID: ${{ inputs.run_id || '' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true && 'true' || 'false' }}
+          E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
         run: |
           set -euo pipefail
           args=(

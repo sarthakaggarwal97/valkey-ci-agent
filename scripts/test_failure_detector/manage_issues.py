@@ -16,6 +16,7 @@ of that pull request that the failure came back.
 from __future__ import annotations
 
 import logging
+import os
 from datetime import datetime, timedelta, timezone
 from functools import partial
 from typing import Any, Callable
@@ -72,7 +73,7 @@ def process_failures(
         filter_label=issue_renderer.LABEL_NAME,
     )
     idempotency_key = str(run_id) if run_id is not None else None
-    bot_login = f"{APP_LOGIN}[bot]"
+    bot_login = os.environ.get("E2E_BOT_LOGIN") or f"{APP_LOGIN}[bot]"  # Fork rehearsal only, do not merge
 
     summary = {"created": 0, "updated": 0, "skipped": 0, "skipped_closed": 0, "errors": 0}
 
@@ -163,7 +164,10 @@ def note_recurrence(gh: Any, repo_full_name: str, issue_number: int, run_id: int
             lambda: repo.get_issue(issue_number), retries=2, description=f"get issue #{issue_number}",
         )
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        for number in open_linked_prs(issue, by=bot_login):
+        linked = open_linked_prs(issue, by=bot_login)
+        if not linked:
+            logger.info("No open fix of %s links issue #%d; run %d is noted on the issue only", bot_login, issue_number, run_id)
+        for number in linked:
             # A pull request's comments are an issue's, to the API.
             pull = retry_github_call(lambda: repo.get_issue(number), retries=2, description=f"get #{number}")
             comments = retry_github_call(
