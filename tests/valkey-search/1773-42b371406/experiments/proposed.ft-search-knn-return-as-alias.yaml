@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.ft-search-knn-return-as-alias
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH RETURN <field> AS <alias> on the KNN distance field replies
+    the alias, not the identifier, compared across the module change and its parent
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: knn-alias
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, vec, VECTOR,
+        FLAT, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2, n, NUMERIC], expect: {
+        equals: OK}}
+    - {command: [HSET, "doc:1", vec, !!binary "AAAAAAAAAAA=", n, 1], expect: {equals: 2}}
+    - {command: [HSET, "doc:2", vec, !!binary "AACAPwAAAAA=", n, 2], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, "*", NOCONTENT], wait_s: 30, expect: {contains: "doc:1"},
+      compare: skip}
+    - {command: [FT.SEARCH, idx, "*", NOCONTENT], wait_s: 30, expect: {contains: "doc:2"},
+      compare: skip}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $B AS score]", PARAMS, 2, B, !!binary "AAAAAAAAAAA=",
+        RETURN, 3, score, AS, dist, DIALECT, 2], expect_difference: true, expect: {
+        contains: dist}, compare: unordered}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $B]", PARAMS, 2, B, !!binary "AAAAAAAAAAA=",
+        RETURN, 3, __vec_score, AS, mydist, DIALECT, 2], expect_difference: true,
+      expect: {contains: mydist}, compare: unordered}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $B AS score]", PARAMS, 2, B, !!binary "AAAAAAAAAAA=",
+        RETURN, 6, score, AS, dist, n, AS, num, DIALECT, 2], expect_difference: true,
+      expect: {contains: dist}, compare: unordered}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $B AS score]", PARAMS, 2, B, !!binary "AAAAAAAAAAA=",
+        RETURN, 1, score, DIALECT, 2], expect: {contains: score}, compare: unordered}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $B AS score]", PARAMS, 2, B, !!binary "AAAAAAAAAAA=",
+        RETURN, 3, score, AS, "", DIALECT, 2], expect_difference: true, expect: {
+        exists: true}, compare: unordered}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [knn-alias.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: knn-alias}

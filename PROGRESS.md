@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-03T04:00+00:00.
+Updated 2026-12-03T04:14+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2624 | 0 | #12477 (2023-08-14) | 7 | 5.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 723 | 0 | f8106e72e984 (2024-11-27) | 5 | 1.6 |
+| valkey-io/valkey-search | 724 | 0 | f8106e72e984 (2024-11-27) | 6 | 1.7 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-03T04:00+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-03T01:58:02+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47015333703): 0 merge(s) tested, 0 without a code change.
+[2026-12-03T04:14:01+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47019929957): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1773](https://github.com/valkey-io/valkey-search/pull/1773) ([tests](tests/valkey-search/1773-42b371406/)): fix(search): honor RETURN AS alias for KNN distance field (#1773): 3 of 3 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1039 of 1664 tested (62%)
+- Merges whose tests reached the change: 1040 of 1665 tested (62%)
 - Changed-line coverage: median 100% of 1118 merge(s) measured, 81 under 50%
-- Recall: 277 parents flagged of 430 fix merges
-- Claude: $38.75 in the last 24 hours, $288.44 in the last 7 days, $12122.65 in all
+- Recall: 278 parents flagged of 431 fix merges
+- Claude: $43.98 in the last 24 hours, $293.68 in the last 7 days, $12127.89 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
