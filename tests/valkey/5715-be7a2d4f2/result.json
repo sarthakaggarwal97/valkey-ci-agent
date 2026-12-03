@@ -1,0 +1,32 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "be7a2d4f2bd12ea51c7904c9421fd51b01f62c5e",
+  "parent": "02c3eebc73642e6a4b1705d8a4d9933a31cae9e1",
+  "pr": 5715,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix AOF timestamp formatting on 32-bit builds (#5715)",
+  "date": "2026-12-03",
+  "unstable": "be7a2d4f2bd12ea51c7904c9421fd51b01f62c5e",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 0,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 2.3073,
+  "findings": [],
+  "recorded": [],
+  "recall_round": {
+    "tests": 0,
+    "recall": false
+  }
+}
