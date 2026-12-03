@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "6597ebbc2210ca035994a7c2b2ffedf7e01b6c58",
+  "parent": "111615004f2030c388b28121f4ce699118f182bc",
+  "pr": 1746,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "fix: give DB 0 names with a numeric hash tag their own metadata id (#1746)",
+  "date": "2026-12-02",
+  "unstable": "e3a958b50161899382be7438dedf14149131a9f6",
+  "module_head": "6597ebbc2210ca035994a7c2b2ffedf7e01b6c58",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 3.5971,
+  "findings": [],
+  "recorded": [],
+  "reason": "Every behavioral path the change touches (coordinator::ObjName::Encode/Decode, ParseDbTag, SchemaManager::ValidateMetadata) runs only in valkey-search's coordinator/CME metadata reconciliation, which is instantiated only when use-coordinator is enabled in cluster mode (src/valkey_search.cc:1241-1250, src/schema_manager.cc:134-144). use-coordinator is a hidden config that is never registered with Valkey (vmsdk/src/module_config.cc:135) and can be set only as the --use-coordinator module load argument (docs/topics/search-configurables.md:65). The fuzzer loads modules with a bare path and cannot "
+}
