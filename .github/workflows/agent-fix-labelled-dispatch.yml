@@ -100,8 +100,9 @@ jobs:
   # backport follow-up; every green draft of either kind is marked ready.
   upkeep:
     name: "Look after the bot's pull requests"
+    # Fork rehearsal only, do not merge: the repository gate names the fork.
     if: >-
-      github.repository == 'sarthakaggarwal97/valkey-ci-agent'  # Fork rehearsal only, do not merge
+      github.repository == 'sarthakaggarwal97/valkey-ci-agent'
       && (github.event_name == 'schedule' && vars.AGENT_FIX_DISPATCH == 'true'
       || github.event_name == 'workflow_dispatch' && inputs.upkeep)
       && (vars.AGENT_FIX_PUBLISH == 'draft-pr' || vars.AGENT_FIX_CI_ISSUES_PUBLISH == 'draft-pr')
