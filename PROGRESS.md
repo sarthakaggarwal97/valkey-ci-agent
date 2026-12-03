@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-03T08:11+00:00.
+Updated 2026-12-03T08:25+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,15 +28,16 @@ Updated 2026-12-03T08:11+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-03T06:24:34+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47049687140): 0 merge(s) tested, 0 without a code change.
+[2026-12-03T08:25:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47053669865): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787) ([tests](tests/valkey-search/1787-111615004/)): Initialize FT._DEBUG SHOW_INFO metadata flag (#1787): 0 of 2 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1040 of 1665 tested (62%)
+- Merges whose tests reached the change: 1040 of 1666 tested (62%)
 - Changed-line coverage: median 100% of 1118 merge(s) measured, 81 under 50%
 - Recall: 278 parents flagged of 431 fix merges
-- Claude: $30.51 in the last 24 hours, $293.68 in the last 7 days, $12127.89 in all
+- Claude: $32.93 in the last 24 hours, $296.10 in the last 7 days, $12130.31 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -133,6 +134,5 @@ None.
 ## Given up
 
 - [valkey-io/valkey-search#68](https://github.com/valkey-io/valkey-search/pull/68): Claude Code failed (rc=1): timeout after 600s
-- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787): Claude Code failed (rc=1): API Error: 503 Bedrock is unable to process your request. This is a server-side issue, usually temporary — try again in a moment. If it persists, check your Amazon Bedrock s
 - [valkey-io/valkey#3362](https://github.com/valkey-io/valkey/pull/3362): Claude Code failed (rc=1): timeout after 600s
 - [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): Claude Code failed (rc=1): API Error: Claude's response exceeded the 64000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.

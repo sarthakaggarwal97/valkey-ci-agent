@@ -1,0 +1,30 @@
+extends: [valkey.liveness]
+id: proposed.ft-debug-show-info-metadata
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT._DEBUG SHOW_INFO without METADATA must not inherit a prior call's
+    uninitialized metadata flag
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: showinfo
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [FT._DEBUG, SHOW_INFO, METADATA], compare: skip}
+    - {command: [FT._DEBUG, SHOW_INFO], expect_difference: true, expect: {exists: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [showinfo.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: showinfo}
