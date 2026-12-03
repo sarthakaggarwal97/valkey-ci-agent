@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-03T22:02+00:00.
+Updated 2026-12-03T22:05+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2628 | 0 | #12477 (2023-08-14) | 4 | 6.3 |
+| valkey-io/valkey | 2629 | 0 | #12477 (2023-08-14) | 5 | 6.4 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 724 | 0 | f8106e72e984 (2024-11-27) | 3 | 1.7 |
@@ -13,8 +13,9 @@ Updated 2026-12-03T22:02+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-03T21:14:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47200820171): 0 merge(s) tested, 0 without a code change.
+[2026-12-03T22:05:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47209848036): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5529](https://github.com/valkey-io/valkey/pull/5529) ([tests](tests/valkey/5529-02c3eebc7/)): Make killAppendOnlyChild wait only for the AOF rewrite child (#5529): declined: This is a one-line fix to killAppendOnlyChild() changing waitpid(-1,...) to waitpid(server.child_pid,...). The only divergence occurs in a narrow race: a forked Lua debugging-session child (CHILD_TYPE_LDB, the one child type that may coexist with an AOF rewrite child) exiting exactly while
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-03T22:02+00:00.
 - Merges whose tests reached the change: 1040 of 1666 tested (62%)
 - Changed-line coverage: median 100% of 1118 merge(s) measured, 81 under 50%
 - Recall: 278 parents flagged of 431 fix merges
-- Claude: $11.65 in the last 24 hours, $293.33 in the last 7 days, $12130.31 in all
+- Claude: $13.68 in the last 24 hours, $295.37 in the last 7 days, $12132.34 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
