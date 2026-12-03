@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "854cf5ac9e44226385251823d277e4e769fb8068",
+  "parent": "42b3714062fff3067ace86b7197baa7bd91972f4",
+  "pr": 1774,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "fix(coordinator): apply metadata callbacks during AOF loading replay (#1774)",
+  "date": "2026-12-03",
+  "unstable": "9beb2ff3436cd0f35a3a809ad6768a7400602dd4",
+  "module_head": "854cf5ac9e44226385251823d277e4e769fb8068",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 6.5406,
+  "findings": [],
+  "recorded": [],
+  "reason": "The fix only changes MetadataManager::CreateEntryOnReplica, which runs exclusively in coordinator (CME) cluster mode: FT.INTERNAL_UPDATE (the only caller) errors out unless the coordinator MetadataManager is initialized, and that initialization requires `use-coordinator` AND cluster mode (valkey_search.cc:1241). `use-coordinator` is a Hidden config that is never registered with Valkey (module_config.cc:135 skips hidden entries), so it cannot be set via CONFIG SET or a `search.use-coordinator` server-config key; it can only be set with the `--use-coordinator` module load argument. The fuzzer lo"
+}
