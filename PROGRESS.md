@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-03T01:21+00:00.
+Updated 2026-12-03T01:23+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,9 +28,8 @@ Updated 2026-12-03T01:21+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-03T01:21:12+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/46998078754): 1 merge(s) tested, 0 without a code change.
+[2026-12-03T01:23:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47010853335): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1746](https://github.com/valkey-io/valkey-search/pull/1746) ([tests](tests/valkey-search/1746-6597ebbc2/)): fix: give DB 0 names with a numeric hash tag their own metadata id (#1746): declined: Every behavioral path the change touches (coordinator::ObjName::Encode/Decode, ParseDbTag, SchemaManager::ValidateMetadata) runs only in valkey-search's coordinator/CME metadata reconciliation, which is instantiated only when use-coordinator is enabled in cluster mode (src/valkey_search.cc
 
 ## Totals
 
