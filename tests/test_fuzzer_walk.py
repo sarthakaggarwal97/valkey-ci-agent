@@ -243,6 +243,31 @@ def test_a_merge_given_up_on_an_error_since_fixed_gets_one_more_walk(json_repo):
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == [3]
 
 
+def test_a_merge_given_up_on_an_api_5xx_counts_misses_and_gets_one_more_walk(json_repo):
+    # valkey-search #1787: Bedrock answered 503 on every try, a server-side blip that judged nothing, yet each
+    # counted an attempt and the merge was given up after MAX_ATTEMPTS. A 5xx is a miss now, and a merge given
+    # up on one before this rule — even marked gave_up — is walked once more; one given up since fails again
+    # honestly, over MAX_MISSES runs, and stays done.
+    error = ("Claude Code failed (rc=1): API Error: 503 Bedrock is unable to process your request. "
+             "This is a server-side issue, usually temporary.")
+    merge = _merge(sha="c" * 40, pr=1787)
+    planned = {"repo": walk.VALKEY_REPO, "merges": [merge], "skipped": [], "pointer": {"head": "h"}}
+    state = initial_state(walk.VALKEY_REPO)
+    for misses in range(1, MAX_ATTEMPTS + 2):
+        state = update(state, planned, [_result(merge, error=error, cost_usd=0.4)], now=NOW)
+        entry = state["failed"][merge["sha"]]
+        assert (entry["attempts"], entry["misses"]) == (0, misses)
+
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "error", "gave_up": True,
+                              "at": "2026-12-02T23:49:28+00:00", "reason": error}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "error", "gave_up": True,
+                              "at": "2026-12-04T00:00:00+00:00", "reason": error}
+    assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
+
+
 def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
     # valkey-search #1766 was declined because validation refused expect.not_equals with a list, a fuzzer bug
     # since fixed: nothing of the merge was tested. It is walked once more; a fixed validator never says that

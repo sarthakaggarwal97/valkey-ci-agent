@@ -146,6 +146,11 @@ REJECTED_CONFIG = "FATAL CONFIG FILE ERROR"
 # #3438: provisioning, environment acquisition, a flaky cluster). Nothing was tested, so this counts a miss,
 # not an attempt: a transient infra blip must not give a merge up unwalked after MAX_ATTEMPTS.
 UNSTARTED = "could not start"
+# What a proposal's error says when the API itself failed server-side (valkey-search #1787: Bedrock answered
+# 503 on every try): nothing of the merge was judged, so this too counts a miss, not an attempt. A merge given
+# up on one before this rule carries ``gave_up`` already, so its one more walk goes by the give-up's date.
+API_5XX_RE = re.compile(r"API Error: 5\d\d")
+API_5XX_IS_A_MISS_SINCE = "2026-12-03"
 # What a model job's error says when preflight rejected the fuzzer's own register bundle: a harness fault
 # (the skip-gate bug, since fixed), not a verdict on the change, so the bundle missed its update.
 PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"
@@ -354,10 +359,15 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
     module_file = MODULES[_name(repo)].file if module_repository(repo) else ""
 
     def given_up_before_its_fix(entry: dict[str, Any]) -> bool:
-        # Given up on an error the walk has since learnt to survive: a run that could not start now counts a
-        # miss, not an attempt, and the recipe now builds the module file it once left missing (the libsearch
-        # rename). One more walk each: a merge given up since carries ``gave_up``, so none is re-queued twice.
+        # Given up on an error the walk has since learnt to survive: a run that could not start and an API
+        # 5xx (valkey-search #1787: Bedrock's 503) now count a miss, not an attempt, and the recipe now builds
+        # the module file it once left missing (the libsearch rename). One more walk each: a merge given up
+        # since carries ``gave_up``, so none is re-queued twice.
         reason = str(entry.get("reason") or "")
+        if API_5XX_RE.search(reason):
+            # A 5xx give-up can carry ``gave_up`` already (#1787 postdates that marking, not this rule): one
+            # given up before the rule is still re-queued once, by its date; one after fails again honestly.
+            return "gave_up" not in entry or str(entry.get("at") or "") < API_5XX_IS_A_MISS_SINCE
         explained = UNSTARTED in reason or bool(module_file and f"left no {module_file}" in reason)
         return explained and "gave_up" not in entry
 
@@ -1607,8 +1617,9 @@ def update(state: dict[str, Any], planned: dict[str, Any], results: list[dict[st
         entry = state["failed"].get(sha) or {**{key: merge.get(key) for key in MERGE_KEYS}, "attempts": 0}
         entry["error"] = result["error"] if result is not None else "the job left no result"
         # A run that could not start tested nothing: like a job that left no result, it is a miss, not an
-        # attempt, so a transient infra blip does not give the merge up after MAX_ATTEMPTS.
-        unstarted = result is not None and UNSTARTED in entry["error"]
+        # attempt, so a transient infra blip does not give the merge up after MAX_ATTEMPTS. An API that
+        # failed server-side (a 5xx) judged nothing either, and is a miss the same way.
+        unstarted = result is not None and (UNSTARTED in entry["error"] or bool(API_5XX_RE.search(entry["error"])))
         if REFUSAL in entry["error"]:
             entry["refusals"] = entry.get("refusals", 0) + 1
             entry["retry_after"] = (datetime.fromisoformat(now) + REFUSAL_WAIT).isoformat(timespec="seconds")
