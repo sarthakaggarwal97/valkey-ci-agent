@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-03T04:14+00:00.
+Updated 2026-12-03T04:17+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,9 +28,8 @@ Updated 2026-12-03T04:14+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-03T04:14:01+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47019929957): 1 merge(s) tested, 0 without a code change.
+[2026-12-03T04:17:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47033699765): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1773](https://github.com/valkey-io/valkey-search/pull/1773) ([tests](tests/valkey-search/1773-42b371406/)): fix(search): honor RETURN AS alias for KNN distance field (#1773): 3 of 3 test(s) reached the change
 
 ## Totals
 
