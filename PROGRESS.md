@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-03T08:25+00:00.
+Updated 2026-12-03T08:26+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,9 +28,8 @@ Updated 2026-12-03T08:25+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-03T08:25:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47053669865): 1 merge(s) tested, 0 without a code change.
+[2026-12-03T08:26:12+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47066376246): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1787](https://github.com/valkey-io/valkey-search/pull/1787) ([tests](tests/valkey-search/1787-111615004/)): Initialize FT._DEBUG SHOW_INFO metadata flag (#1787): 0 of 2 test(s) reached the change
 
 ## Totals
 
