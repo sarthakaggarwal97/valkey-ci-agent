@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 65b56fb71ec3..dbabefa1083e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-46b7eb9f2981
+seed: 1101
+experiment:
+  id: proposed.forkless-exec-swapdb-copy
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.forkless-exec-script-swapdb
+deployment:
+  modes: [standalone]
+metadata:
+  description: EXEC with a queued script that runs SWAPDB then a write to the remapped
+    db during a forkless bgsave must block, not crash
+components:
+- use: valkey.action.commands
+  id: exec_script_swapdb
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {forkless-infrastructure-enabled: "yes", save: ""}
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, SET, forkless-policy, prefer-forkless], expect: {equals: OK}}
+    - {command: [SELECT, 3], expect: {equals: OK}}
+    - {command: [RPUSH, L2, a], expect: {equals: 1}}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [DEBUG, POPULATE, 1000], expect: {equals: OK}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 10000], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {equals: "Background saving started"}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 30, expect: {contains: "rdb_bgsave_in_progress:1"}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [EVAL, "server.call('swapdb', 0, 3); return 1", 0], expect: {equals: QUEUED}}
+    - {command: [RPUSH, L2, b], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect_difference: true, expect: {equals: [1, 2]}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 0], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [SELECT, 0], expect_difference: true, expect: {equals: OK}}
+    - {command: [LRANGE, L2, 0, -1], expect_difference: true, expect: {equals: [a,
+          b]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: exec_script_swapdb}

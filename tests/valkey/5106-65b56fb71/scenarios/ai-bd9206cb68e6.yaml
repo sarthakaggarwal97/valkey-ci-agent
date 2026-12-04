@@ -1,0 +1,20 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey def339eb4ea1..65b56fb71ec3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-bd9206cb68e6
+seed: 102
+experiment:
+  id: valkey.save-crash-points
+  inputs:
+    trigger_command:
+    - BGSAVE
+    calls:
+    - rename
+    nth: 1
+    when: after
+deployment:
+  mode: standalone
+  base_port: 7100
+  syscall_faults: true
+  server_config:
+    forkless-infrastructure-enabled: 'yes'
+    forkless-policy: prefer-forkless

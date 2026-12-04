@@ -1,0 +1,42 @@
+extends: [valkey.liveness]
+id: proposed.forkless-exec-swapdb-copy
+deployment:
+  modes: [standalone]
+metadata:
+  description: EXEC whose queued SWAPDB remaps a COPY destination during a forkless
+    bgsave must block, not crash
+components:
+- use: valkey.action.commands
+  id: exec_swapdb_copy
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {forkless-infrastructure-enabled: "yes", save: ""}
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, SET, forkless-policy, prefer-forkless], expect: {equals: OK}}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [DEBUG, POPULATE, 1000], expect: {equals: OK}}
+    - {command: [RPUSH, L0, x], expect: {equals: 1}}
+    - {command: [SELECT, 2], expect: {equals: OK}}
+    - {command: [RPUSH, L1, a], expect: {equals: 1}}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 10000], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {equals: "Background saving started"}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 30, expect: {contains: "rdb_bgsave_in_progress:1"}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SWAPDB, 1, 2], expect: {equals: QUEUED}}
+    - {command: [COPY, L0, L1, DB, 1, REPLACE], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect_difference: true, expect: {equals: [OK, 1]}}
+    - {command: [CONFIG, SET, rdb-key-save-delay, 0], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [SELECT, 1], expect_difference: true, expect: {equals: OK}}
+    - {command: [LRANGE, L1, 0, -1], expect_difference: true, expect: {equals: [x]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: exec_swapdb_copy}

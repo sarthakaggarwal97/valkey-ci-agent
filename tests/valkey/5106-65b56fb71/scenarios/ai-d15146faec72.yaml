@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey def339eb4ea1..65b56fb71ec3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-d15146faec72
+seed: 103
+experiment:
+  id: valkey.snapshot-equivalence
+  inputs:
+    operations: 3000
+    stable_keys: 1000
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    forkless-infrastructure-enabled: 'yes'
+    forkless-policy: prefer-forkless

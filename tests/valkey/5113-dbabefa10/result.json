@@ -1,0 +1,57 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "dbabefa1083e4683c0bfb8b26ed10905c20026ad",
+  "parent": "65b56fb71ec36e5426d477ac33dd8d1f9b7d0f23",
+  "pr": 5113,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Wait synchronously when a write inside EXEC hits an unforeseen key (#5113)",
+  "date": "2026-12-04",
+  "unstable": "dbabefa1083e4683c0bfb8b26ed10905c20026ad",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.474,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: bgiteration.c:2402 '!(mustBlock && c->flag.multi && !c->flag.script)' is not true",
+      "scenario": "ai-46b7eb9f2981",
+      "seed": 1101,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5113",
+      "fingerprint": "7599a5b829ed0a2404fa",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: bgiteration.c:2402 '!(mustBlock && c->flag.multi && !c->flag.script)' is not true",
+      "scenario": "ai-efb0371bfba0",
+      "seed": 1102,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5113",
+      "fingerprint": "7599a5b829ed0a2404fa",
+      "issue": null
+    }
+  ],
+  "recorded": []
+}
