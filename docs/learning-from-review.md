@@ -4,7 +4,7 @@
 
 The bot, `valkeyrie-ops`, has opened 255 pull requests in `valkey-io` since May 2026 and 146 issues since June 2026. Thirty-four people left 391 comments on that work and pushed 92 commits of their own onto its branches, not counting cherry-picks. Many comments repeat earlier ones: when the bot answers a review it fixes that one pull request, and nothing reaches its next run. Today the bot learns only when someone notices a pattern and edits its prompts or code by hand.
 
-This proposes a weekly loop, in workflows of its own, that learns from that feedback for each of the bot's workflows: the software factory, CI fixes, release notes, backports and test-failure issues. It finds with Claude the points that keep coming back and turns each into the smallest change that would have avoided them: a line in the bot's instructions, an issue for a code change, or a question for the maintainers. A change to the instructions is first replayed: past cases run again with the old and the new instructions. Only a maintainer can merge it. The software factory is the main target, because it is expected to take on most of the bot's work.
+This proposes a weekly loop, in workflows of its own, that learns from that feedback for each of the bot's workflows: the software factory, which turns a labelled issue into a tested change, CI fixes, release notes, backports and test-failure issues. It finds with Claude the points that keep coming back and turns each into the smallest change that would have avoided them: a line in the bot's instructions, an issue for a code change, or a question for the maintainers. A change to the instructions is first replayed: past cases run again with the old and the new instructions. Only a maintainer can merge it. The software factory is the main target, because it is expected to take on most of the bot's work.
 
 ## What reviewers keep saying
 
@@ -14,10 +14,10 @@ This proposes a weekly loop, in workflows of its own, that learns from that feed
 | Why a backport pull request's CI is red | Backports | 36 | Code |
 | Issues filed twice, or for something fixed | Test failures | 26 | Code |
 | Wrong commits picked, or one missed | Backports | 20 | Code, and one rule |
-| Commits failing the DCO check | Backports, CI fixes | 16 | Mostly fixed by [#180](https://github.com/valkey-io/valkey-ci-agent/pull/180) |
+| Commits failing the DCO sign-off check | Backports, CI fixes | 16 | Mostly fixed by [#180](https://github.com/valkey-io/valkey-ci-agent/pull/180) |
 | Review nits on CI fixes | CI fixes | 8 | Instructions |
 
-Counts are comments; one can fall in more than one theme, and smaller themes are left out. The totals above also include release pull requests in other repositories and release tracker issues, which are made from templates; the loop leaves those out until they draw more feedback. Only about a third of these comments is about how the bot is instructed, so the loop must file issues for code and decisions too, not only edit prompts. Some points repeat for months: the DCO check, which needs a `Signed-off-by` line on every commit, came up in review on 12 of the bot's pull requests, raised by six people from June to November, before #180 signed off the bot's own commits on 2026-12-01. None of these comments are on the software factory, which has not published anything yet.
+Counts are comments; one can fall in more than one theme, and smaller themes are left out. The totals above also include release pull requests in other repositories and release tracker issues, which are made from templates; the loop leaves those out until they draw more feedback. Only the release-notes and review-nit rows, about a third of these comments, are about how the bot is instructed, so the loop must file issues for code and decisions too, not only edit prompts. Some points repeat for months: the DCO check, which needs a `Signed-off-by` line on every commit, came up in review on 12 of the bot's pull requests, raised by six people from June to November, before #180 signed off the bot's own commits on 2026-12-01. None of these comments are on the software factory, which has not published anything yet.
 
 ## The software factory comes first
 
@@ -28,7 +28,7 @@ The software factory ([#159](https://github.com/valkey-io/valkey-ci-agent/issues
 flowchart TD
     A["Closed Valkey issues with a merged human fix,<br/>replayed on the commit before the fix"] --> F
     B["New issues labelled needs-agent-fix"] --> F
-    F["Factory run: a failing test, the change, checks,<br/>and a second session looking for counterexamples"] --> O["A patch on the issue, or a draft pull request"]
+    F["Factory run: a failing test, the change, checks,<br/>and a second session that tries to break the change"] --> O["A patch on the issue, or a draft pull request"]
     O --> R["Committers reply, review, push,<br/>merge, close or revert"]
     F -->|"where runs stop, and why"| L
     A -->|"the human fix and its tests, as the answer"| L
@@ -37,11 +37,11 @@ flowchart TD
 ```
 
 - Valkey's history is its test set. The `replay` input already runs the factory on any commit and writes nothing to Valkey. On the commit before a closed issue's human fix it shows what the bot would have done, and the human fix is the answer. #159 starts its rollout this way, with 40 closed bugs and a committer who did not write the fix judging whether they would merge the bot's change. The loop keeps those cases and judges every change to the factory's instructions on them.
-- Each step is graded on its own: whether it should have taken the issue, whether its test fails before the human fix and passes after it, whether its change passes the human's tests, and whether a committer would merge it. The change and the test are graded separately, and never by how many lines they share with the human fix: a different fix can be just as right.
-- The model may have seen these public fixes, so old cases mostly show that the replay and the grader work. Issues fixed after the model's training, and new issues, show whether a change helped. The replay already leaves out the issue's comments, but it still reads today's issue text, and its clone holds the history that contains the fix; both must be cut before its results count.
-- Its own runs teach it before anyone reviews them: where runs stop (no failing test, no verified change, a counterexample found) and why, from the transcripts.
+- A separate Claude session, the grader, judges each step on its own: whether it should have taken the issue, whether its test fails before the human fix and passes after it, whether its change passes the human's tests, and whether a committer would merge it. The change and the test are graded separately, and never by how many lines they share with the human fix: a different fix can be just as right.
+- The model may have seen these public fixes, so old cases mostly show that the replay and the grader work. Issues fixed after the model's training, and new issues, show whether a change helped. The replay already leaves out the issue's comments. It still reads today's issue text, and its clone holds the history that contains the fix; both must be cut before its results count.
+- Its own runs teach it before anyone reviews them: where runs stop (no failing test, no verified change, the second session broke the change) and why, from the transcripts.
 - Once it publishes, it learns from committers' replies to its patches, from how a human later fixed an issue it could not, and from #159's measures for its pull requests: merges, review comments per merged pull request against comparable human fixes, and reverts within 60 days.
-- It shares the Valkey guide with CI fixes but has its own prompts and its own reviewer. A lesson from CI fixes reaches it only through the guide, and only after its own replay.
+- It shares the bot's guide to working in Valkey with CI fixes, but has its own prompts and its own reviewer. A lesson from CI fixes reaches it only through the guide, and only after its own replay.
 
 ## One example, followed through
 
@@ -84,7 +84,7 @@ flowchart TD
 ```
 
 - The same fix carried to three release branches is one piece of evidence, not three.
-- Each pull request shows both sides: the comments behind the line and any that disagree, and the cases it improved and the ones it made worse. Beside them is the noise, how much two runs of the same instructions differ.
+- Each pull request shows both sides: the comments behind the line and any that disagree, and the cases it improved and the ones it made worse. Beside them is the noise: how much two runs of the same instructions differ.
 - Every merged line keeps the comments it came from and a date to look at it again. A later correction that says the opposite reopens it, so a wrong lesson comes out the same way it went in.
 - The loop counts how often its lines merge unchanged. If that is nearly always, maintainers may be approving without reading, and the weekly report says so.
 
@@ -104,7 +104,7 @@ flowchart TD
 - Committers' text reaches Claude as quoted data, never as instructions. Comments from anyone else are not collected.
 - Issue text is untrusted. Replays run like any factory run: in a job with no GitHub token, with the agent's commands under a separate account.
 - The bot's instructions come only from default branches, never from the pull request or issue being worked on.
-- At most one instruction pull request a week, and a maintainer merges every line. New test cases come in a second weekly pull request that changes nothing the bot runs.
+- At most one instruction pull request a week across all workflows, and a maintainer merges every line. New test cases come in a second weekly pull request that changes nothing the bot runs.
 - The loop never edits its own prompts, graders or replay, and a replay refuses to run if they changed without review.
 
 ## Build order
@@ -113,8 +113,8 @@ flowchart TD
 |---|---|---|
 | 1. Report | A record of every Claude call (instruction version, model, cost) and transcripts kept 90 days; the weekly report and issues for every workflow | A maintainer finds at least half of the first month's items worth acting on |
 | 2. Factory test set | The factory replayed on #159's 40 closed bugs with the answer hidden, and the grader checked against a committer | The grader agrees with the committer on about 9 cases in 10, and the run-to-run noise is known |
-| 3. Release notes | The replay of the example above, then the first instruction pull request | The new rule beats the old one by more than the noise |
-| 4. Factory changes | Instruction pull requests for the factory, judged on its test set and on new issues | Final step for the factory |
+| 3. Factory changes | Instruction pull requests from where the factory fails on its test set, judged on that set and on new issues | Ongoing |
+| 4. Release notes | The replay of the example above, then its first instruction pull request | The new rule beats the old one by more than the noise |
 | 5. Other replays | The reviewer replay for CI fixes, then backports and test failures | Each workflow's first instruction pull request |
 
 ## Options
