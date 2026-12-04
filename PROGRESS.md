@@ -4,7 +4,7 @@ Updated 2026-12-04T21:01+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2636 | 0 | #12477 (2023-08-14) | 17 | 8.4 |
+| valkey-io/valkey | 2637 | 0 | #12477 (2023-08-14) | 18 | 8.6 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 3 | 2.1 |
@@ -13,10 +13,8 @@ Updated 2026-12-04T21:01+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-04T21:01:05+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47402894679): 2 merge(s) tested, 0 without a code change.
+[2026-12-04T21:01:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47424410517): 0 merge(s) tested, 1 without a code change.
 
-- [valkey-io/valkey#2852](https://github.com/valkey-io/valkey/pull/2852) ([tests](tests/valkey/2852-8ab0152be/)): Check for duplicate nodeids when loading nodes.conf (#2852): declined: The change adds a defensive guard in clusterLoadConfig() (cluster-mode startup) that makes a node serverPanic/exit when nodes.conf contains a duplicate nodeid, instead of silently re-processing the duplicate line as the parent does. Its only new behavior is this intended abort at load time
-- [valkey-io/valkey#2753](https://github.com/valkey-io/valkey/pull/2753) ([tests](tests/valkey/2753-1cf0df9fc/)): Fix invalid memory address caused by hashtable shrinking during safe iteration (#2753): 0 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
