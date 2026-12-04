@@ -1,0 +1,169 @@
+{
+  "observation_date": "2026-12-04",
+  "scope": "Closed, unmerged, matching titles. Client-side filtered to valkeyrie-ops[bot]. Child object counts from REST. Counts do not include deleted comments or inaccessible revisions.",
+  "queries": {
+    "core_sweep": {
+      "q": "repo:valkey-io/valkey is:pr is:closed is:unmerged backport in:title",
+      "returned_all_authors": 26,
+      "incomplete_results": false,
+      "selected_app_count": 5
+    },
+    "search_sweep": {
+      "q": "repo:valkey-io/valkey-search is:pr is:closed is:unmerged backport in:title",
+      "returned_all_authors": 11,
+      "incomplete_results": false,
+      "selected_app_count": 6
+    },
+    "notes": {
+      "q": "repo:valkey-io/valkey is:pr is:closed is:unmerged \"release notes\" in:title",
+      "returned_all_authors": 4,
+      "incomplete_results": false,
+      "selected_app_count": 2
+    }
+  },
+  "cases": [
+    {
+      "repository": "valkey-io/valkey",
+      "pull": 4236,
+      "query": "core_sweep",
+      "conversation_count": 1,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey/pull/4236#issuecomment-5036312179"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey",
+      "pull": 4235,
+      "query": "core_sweep",
+      "conversation_count": 1,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey/pull/4235#issuecomment-5036364253"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey",
+      "pull": 3970,
+      "query": "core_sweep",
+      "conversation_count": 5,
+      "submitted_review_count": 5,
+      "inline_comment_count": 0,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey/pull/3970#issuecomment-4709757756",
+        "https://github.com/valkey-io/valkey/pull/3970#pullrequestreview-4498972799"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey",
+      "pull": 3735,
+      "query": "core_sweep",
+      "conversation_count": 6,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": []
+    },
+    {
+      "repository": "valkey-io/valkey",
+      "pull": 3733,
+      "query": "core_sweep",
+      "conversation_count": 6,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey/pull/3733#issuecomment-4474727603",
+        "https://github.com/valkey-io/valkey/pull/3733#issuecomment-4479573203",
+        "https://github.com/valkey-io/valkey/pull/3733#issuecomment-4483794569",
+        "https://github.com/valkey-io/valkey/pull/3733#issuecomment-4483846821"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey-search",
+      "pull": 1761,
+      "query": "search_sweep",
+      "conversation_count": 4,
+      "submitted_review_count": 1,
+      "inline_comment_count": 1,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey-search/pull/1761#issuecomment-7113971241"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey-search",
+      "pull": 1250,
+      "query": "search_sweep",
+      "conversation_count": 2,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey-search/pull/1250#issuecomment-4997372541"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey-search",
+      "pull": 1200,
+      "query": "search_sweep",
+      "conversation_count": 1,
+      "submitted_review_count": 1,
+      "inline_comment_count": 1,
+      "human_text_links": []
+    },
+    {
+      "repository": "valkey-io/valkey-search",
+      "pull": 1164,
+      "query": "search_sweep",
+      "conversation_count": 3,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey-search/pull/1164#issuecomment-4773925466",
+        "https://github.com/valkey-io/valkey-search/pull/1164#issuecomment-4775138126"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey-search",
+      "pull": 1077,
+      "query": "search_sweep",
+      "conversation_count": 4,
+      "submitted_review_count": 1,
+      "inline_comment_count": 1,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey-search/pull/1077#issuecomment-4577920985",
+        "https://github.com/valkey-io/valkey-search/pull/1077#issuecomment-4577953071",
+        "https://github.com/valkey-io/valkey-search/pull/1077#issuecomment-4594455213"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey-search",
+      "pull": 1076,
+      "query": "search_sweep",
+      "conversation_count": 3,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": [
+        "https://github.com/valkey-io/valkey-search/pull/1076#issuecomment-4577954466",
+        "https://github.com/valkey-io/valkey-search/pull/1076#issuecomment-4594452754"
+      ]
+    },
+    {
+      "repository": "valkey-io/valkey",
+      "pull": 4233,
+      "query": "notes",
+      "conversation_count": 0,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": []
+    },
+    {
+      "repository": "valkey-io/valkey",
+      "pull": 4224,
+      "query": "notes",
+      "conversation_count": 1,
+      "submitted_review_count": 0,
+      "inline_comment_count": 0,
+      "human_text_links": []
+    }
+  ]
+}

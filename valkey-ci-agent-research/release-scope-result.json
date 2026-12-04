@@ -1,0 +1,174 @@
+{
+  "controller_sha": "05a46f48a2a4c5e74fee1ba82b3f942e040332d5",
+  "scripts_sha256": "77c6e4b2b944e30061b5e9dac406e7b183a7b3fad42893e4e407b2088d293d58",
+  "observations": [
+    {
+      "release_pr": 5484,
+      "release": "8.1.12",
+      "stage": "draft",
+      "sha": "7e71d994b320e93ecae7ef9311a1b4074350995c",
+      "blob_sha256": "31f270c45e748791d0e8c1274ce354c37974220e37eb25d3ba78347c958d82d1",
+      "source_pr": 4875,
+      "note_sha256": "0312f8385affa1dbe2d6b4b9ab1589538089cfcbf4a24e904f45cf9d4f6f8692",
+      "build_condition": [],
+      "canonical_command": false,
+      "legacy_command": false
+    },
+    {
+      "release_pr": 5484,
+      "release": "8.1.12",
+      "stage": "draft",
+      "sha": "7e71d994b320e93ecae7ef9311a1b4074350995c",
+      "blob_sha256": "31f270c45e748791d0e8c1274ce354c37974220e37eb25d3ba78347c958d82d1",
+      "source_pr": 5246,
+      "note_sha256": "9003c284bc3622d9213a265c57710be64c4cc0367575b10391a9d54cf075ee60",
+      "build_condition": [],
+      "canonical_command": false,
+      "legacy_command": true
+    },
+    {
+      "release_pr": 5484,
+      "release": "8.1.12",
+      "stage": "merged",
+      "sha": "38316e6c481cc6d265ab52482223c68f63f0ac30",
+      "blob_sha256": "779ac5e0474bec07269118edf78c2caa0726ae5eb1ca31661f8ff602fd16c400",
+      "source_pr": 4875,
+      "note_sha256": "c5c2968f475f8d9a9a4a167a9a87c504ac1c3b88ac8e5e1f8eaa82f29e709b0a",
+      "build_condition": [
+        "USE_FAST_FLOAT=yes"
+      ],
+      "canonical_command": false,
+      "legacy_command": false
+    },
+    {
+      "release_pr": 5484,
+      "release": "8.1.12",
+      "stage": "merged",
+      "sha": "38316e6c481cc6d265ab52482223c68f63f0ac30",
+      "blob_sha256": "779ac5e0474bec07269118edf78c2caa0726ae5eb1ca31661f8ff602fd16c400",
+      "source_pr": 5246,
+      "note_sha256": "c121c2b3cf3a20664ed8acea854cfc7de06481c8aed81a1de09a3d35d823f54c",
+      "build_condition": [],
+      "canonical_command": true,
+      "legacy_command": false
+    },
+    {
+      "release_pr": 5486,
+      "release": "8.0.13",
+      "stage": "draft",
+      "sha": "a47e511e0df3f399e4e678e9f705aef1a590539d",
+      "blob_sha256": "14f41a79a650e8b1f5b7e077a06ac79f561961a3e3589d08c5f93f1ff182a91a",
+      "source_pr": 5246,
+      "note_sha256": "9003c284bc3622d9213a265c57710be64c4cc0367575b10391a9d54cf075ee60",
+      "build_condition": [],
+      "canonical_command": false,
+      "legacy_command": true
+    },
+    {
+      "release_pr": 5486,
+      "release": "8.0.13",
+      "stage": "merged",
+      "sha": "668bf64ed3d6b627daa5feee7341a881375e4b0f",
+      "blob_sha256": "2aec0d75c5c1a159561135b250039d0c5b96d43d5753fd02a71f160dea264ebf",
+      "source_pr": 5246,
+      "note_sha256": "c121c2b3cf3a20664ed8acea854cfc7de06481c8aed81a1de09a3d35d823f54c",
+      "build_condition": [],
+      "canonical_command": true,
+      "legacy_command": false
+    },
+    {
+      "release_pr": 5488,
+      "release": "9.0.8",
+      "stage": "draft",
+      "sha": "67bdda5acb7b2a07cca0a78932017358db24b28f",
+      "blob_sha256": "b1c70e514a09fd689247fc9e26988ceb123a777260e8e3839f152df71f0c5032",
+      "source_pr": 4875,
+      "note_sha256": "0312f8385affa1dbe2d6b4b9ab1589538089cfcbf4a24e904f45cf9d4f6f8692",
+      "build_condition": [],
+      "canonical_command": false,
+      "legacy_command": false
+    },
+    {
+      "release_pr": 5488,
+      "release": "9.0.8",
+      "stage": "draft",
+      "sha": "67bdda5acb7b2a07cca0a78932017358db24b28f",
+      "blob_sha256": "b1c70e514a09fd689247fc9e26988ceb123a777260e8e3839f152df71f0c5032",
+      "source_pr": 5246,
+      "note_sha256": "9003c284bc3622d9213a265c57710be64c4cc0367575b10391a9d54cf075ee60",
+      "build_condition": [],
+      "canonical_command": false,
+      "legacy_command": true
+    },
+    {
+      "release_pr": 5488,
+      "release": "9.0.8",
+      "stage": "merged",
+      "sha": "825e3b1f590984ac91c90f65059c5f235072084a",
+      "blob_sha256": "8dc4c1f4315ee3c75ffccc9d62e2aafe372cdad3995824c9e8580890b4881d09",
+      "source_pr": 4875,
+      "note_sha256": "c5c2968f475f8d9a9a4a167a9a87c504ac1c3b88ac8e5e1f8eaa82f29e709b0a",
+      "build_condition": [
+        "USE_FAST_FLOAT=yes"
+      ],
+      "canonical_command": false,
+      "legacy_command": false
+    },
+    {
+      "release_pr": 5488,
+      "release": "9.0.8",
+      "stage": "merged",
+      "sha": "825e3b1f590984ac91c90f65059c5f235072084a",
+      "blob_sha256": "8dc4c1f4315ee3c75ffccc9d62e2aafe372cdad3995824c9e8580890b4881d09",
+      "source_pr": 5246,
+      "note_sha256": "c121c2b3cf3a20664ed8acea854cfc7de06481c8aed81a1de09a3d35d823f54c",
+      "build_condition": [],
+      "canonical_command": true,
+      "legacy_command": false
+    }
+  ],
+  "seeded_comparisons": [
+    {
+      "case": "precise_target_broad_sibling",
+      "expected_alignment_action": "hold",
+      "current": "carry",
+      "pilot": "hold"
+    },
+    {
+      "case": "broad_target_precise_sibling",
+      "expected_alignment_action": "hold",
+      "current": "carry",
+      "pilot": "hold"
+    },
+    {
+      "case": "same_text",
+      "expected_alignment_action": "consistent",
+      "current": "consistent",
+      "pilot": "consistent"
+    },
+    {
+      "case": "style_only",
+      "expected_alignment_action": "carry",
+      "current": "carry",
+      "pilot": "carry"
+    },
+    {
+      "case": "existing_platform_guard",
+      "expected_alignment_action": "hold",
+      "current": "hold",
+      "pilot": "hold"
+    },
+    {
+      "case": "test_fixture_mentions_the_flag",
+      "expected_alignment_action": "carry",
+      "current": "carry",
+      "pilot": "carry"
+    },
+    {
+      "case": "opposite_flag_values",
+      "expected_alignment_action": "hold",
+      "current": "carry",
+      "pilot": "hold"
+    }
+  ]
+}

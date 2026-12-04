@@ -1,0 +1,427 @@
+{
+  "observation_date": "2026-12-04",
+  "controller_main_sha": "05a46f48a2a4c5e74fee1ba82b3f942e040332d5",
+  "search_snapshots": {
+    "backport": {
+      "query": "repo:valkey-io/valkey is:pr is:merged backport in:title",
+      "search_result_total": 108,
+      "selected_author_graphql": "valkeyrie-ops",
+      "selected_numbers": [
+        3736,
+        3737,
+        3738,
+        3765,
+        3774,
+        3879,
+        3917,
+        3987,
+        4004,
+        4048,
+        4165,
+        4166,
+        4167,
+        4185,
+        4192,
+        4225,
+        4226,
+        4242,
+        4249,
+        4250,
+        4284,
+        4555,
+        4560,
+        4568,
+        4569,
+        4570,
+        4588,
+        4685,
+        4686,
+        4687,
+        4731,
+        4763,
+        4794,
+        4833,
+        4884,
+        4906,
+        4907,
+        4908,
+        4925,
+        4985,
+        5000,
+        5032,
+        5060,
+        5072,
+        5073,
+        5074,
+        5075,
+        5077,
+        5194,
+        5260,
+        5265,
+        5290,
+        5308,
+        5335,
+        5357,
+        5390,
+        5408,
+        5434,
+        5444,
+        5497
+      ],
+      "connection_counts": {
+        "comments": 756,
+        "reviews": 88,
+        "reviewThreads": 0
+      },
+      "inline_comments": 0,
+      "truncated_selected_connections": 0
+    },
+    "searchbackport": {
+      "query": "repo:valkey-io/valkey-search is:pr is:merged backport in:title",
+      "search_result_total": 98,
+      "selected_author_graphql": "valkeyrie-ops",
+      "selected_numbers": [
+        1085,
+        1094,
+        1123,
+        1136,
+        1137,
+        1140,
+        1141,
+        1142,
+        1143,
+        1144,
+        1145,
+        1150,
+        1151,
+        1152,
+        1158,
+        1159,
+        1160,
+        1161,
+        1182,
+        1185,
+        1190,
+        1201,
+        1205,
+        1211,
+        1212,
+        1220,
+        1228,
+        1318,
+        1545,
+        1548,
+        1550,
+        1552,
+        1555,
+        1563,
+        1569,
+        1578,
+        1588,
+        1600,
+        1609,
+        1618,
+        1630,
+        1635,
+        1637,
+        1643,
+        1654,
+        1658,
+        1660,
+        1671,
+        1673,
+        1683,
+        1689,
+        1693,
+        1698,
+        1701,
+        1707,
+        1708,
+        1712,
+        1718,
+        1724,
+        1726,
+        1731,
+        1736,
+        1764,
+        1767,
+        1779,
+        1784,
+        1792
+      ],
+      "connection_counts": {
+        "comments": 167,
+        "reviews": 77,
+        "reviewThreads": 36
+      },
+      "inline_comments": 38,
+      "truncated_selected_connections": 0
+    },
+    "notes": {
+      "query": "repo:valkey-io/valkey is:pr is:merged \"release notes\" in:title",
+      "search_result_total": 45,
+      "selected_author_graphql": "valkeyrie-ops",
+      "selected_numbers": [
+        4243,
+        4244,
+        4245,
+        4246,
+        4247,
+        4580,
+        4581,
+        4582,
+        4584,
+        4717,
+        5039,
+        5041,
+        5044,
+        5048,
+        5051,
+        5278,
+        5479,
+        5482,
+        5484,
+        5486,
+        5488,
+        5494,
+        5600
+      ],
+      "connection_counts": {
+        "comments": 43,
+        "reviews": 74,
+        "reviewThreads": 39
+      },
+      "inline_comments": 44,
+      "truncated_selected_connections": 0
+    },
+    "ci-fix": {
+      "query": "repo:valkey-io/valkey is:pr head:agent/ci-fix/",
+      "search_result_total": 6,
+      "selected_author_graphql": "valkeyrie-ops",
+      "selected_numbers": [
+        5437,
+        5440,
+        5443,
+        5696,
+        5702,
+        5703
+      ],
+      "connection_counts": {
+        "comments": 14,
+        "reviews": 8,
+        "reviewThreads": 4
+      },
+      "inline_comments": 5,
+      "truncated_selected_connections": 0
+    }
+  },
+  "additional_queries": {
+    "repo:valkey-io/valkey is:pr head:agent/fix/issue-": 0,
+    "agent-fix-labelled.yml Actions run count returned": 1
+  },
+  "digests_match_github_api_for_all_artifacts": true,
+  "artifacts": [
+    {
+      "name": "agent-fix-plan-label-5608",
+      "run_id": 47179739608,
+      "controller_sha": "fcde72011e38cb52562aad3d6d38b5c52a8d4dfb",
+      "artifact_id": 15762817221,
+      "api": "https://api.github.com/repos/valkey-io/valkey-ci-agent/actions/artifacts/15762817221",
+      "sha256": "b07d6aa2930da7222c9db9b84370f91fe5fb042fb2c5f8aaa8c0ed61dbae56b5",
+      "run_url": "https://github.com/valkey-io/valkey-ci-agent/actions/runs/47179739608"
+    },
+    {
+      "name": "agent-fix-result-label-5608",
+      "run_id": 47179739608,
+      "controller_sha": "fcde72011e38cb52562aad3d6d38b5c52a8d4dfb",
+      "artifact_id": 15763042538,
+      "api": "https://api.github.com/repos/valkey-io/valkey-ci-agent/actions/artifacts/15763042538",
+      "sha256": "611f2f0a5dcd79dae885004b01f9201cd0cd2456b94112ab0f86fcde3951590a",
+      "run_url": "https://github.com/valkey-io/valkey-ci-agent/actions/runs/47179739608"
+    },
+    {
+      "name": "backport-eligibility-result-47241984431-valkey-io-valkey",
+      "run_id": 47241984431,
+      "controller_sha": "fcde72011e38cb52562aad3d6d38b5c52a8d4dfb",
+      "artifact_id": 15792120914,
+      "api": "https://api.github.com/repos/valkey-io/valkey-ci-agent/actions/artifacts/15792120914",
+      "sha256": "21c614f31197683d94b5e9646db33100e67093e0495e5517dd5b9e5304d59197",
+      "run_url": "https://github.com/valkey-io/valkey-ci-agent/actions/runs/47241984431"
+    },
+    {
+      "name": "triage-verdicts-8.1.12-ga",
+      "run_id": 44398230911,
+      "controller_sha": "704168b56e0bd5b1b0a4ccae525c0ee75e83599c",
+      "artifact_id": 14470648677,
+      "api": "https://api.github.com/repos/valkey-io/valkey-ci-agent/actions/artifacts/14470648677",
+      "sha256": "132a629079fa7f1aa0bc1639dadc2bae672a41e2b08d32cabbe97e6196a5907e",
+      "run_url": "https://github.com/valkey-io/valkey-ci-agent/actions/runs/44398230911"
+    }
+  ],
+  "factory_5608": {
+    "action": "patch",
+    "changed_paths": [
+      "src/bitops.c",
+      "tests/unit/bitfield.tcl"
+    ],
+    "started": true,
+    "ended": false,
+    "reported_usd": 4.0541,
+    "patch_sha256": "d649c5947a0ad9cedb451079d4c8af5808ea9ef35cbf3b7858521d6411bafe1f",
+    "prompt_sha256": [
+      "e0c51a99187ee97bdf9909ad852713534bb3025ed086517625e25b75d67ebedc",
+      "67a914b82a208c73b4cad0e3c9f4685049dc644d42b5a834ec472e486d3a69f1",
+      "43fe849c641699cf627ea4737a81cc7ef60664a475d0d18916c6ece837ca247a"
+    ],
+    "target_sha": "41f873f020e99d3990e8319b44f3a7dad8458de5",
+    "replay": true,
+    "issue_body_sha256": "0e6bc0817877f042c93c0b0de8c6f494ae592944d8a34a5171c4c87e0d1fccf2",
+    "included_comment_count": 0,
+    "reference_pr": "https://github.com/valkey-io/valkey/pull/5611",
+    "reference_merge_sha": "55eebf210f8b0712d83e76fd6ea20f19260284b8",
+    "historical_reference_candidate_shared_unique_added_lines": 3,
+    "candidate_unique_added_lines": 17,
+    "reference_unique_added_lines": 25,
+    "reference_covers_replication_watch_aof": true,
+    "candidate_added_tests_cover_replication_only": true,
+    "independent_local_behavioral_check": {
+      "baseline": {
+        "full_suite_passed": 26,
+        "full_suite_failed": 3,
+        "log_sha256": "9983249bb3f31c10f7bd05a247a0157745d11f119ea24860d40b2429427c2a6b",
+        "reference_test_results": [
+          {
+            "test": "BITFIELD: OVERFLOW FAIL that only creates or grows the key is replicated",
+            "outcome": "fail"
+          },
+          {
+            "test": "BITFIELD: OVERFLOW FAIL that only creates the key invalidates WATCH",
+            "outcome": "fail"
+          },
+          {
+            "test": "BITFIELD: OVERFLOW FAIL that only creates the key survives an AOF reload",
+            "outcome": "fail"
+          }
+        ]
+      },
+      "candidate": {
+        "full_suite_passed": 29,
+        "full_suite_failed": 0,
+        "log_sha256": "c71573015c122ce4ecd156fa20556d367979d50efa047ca47cecd3be305dee94",
+        "reference_test_results": [
+          {
+            "test": "BITFIELD: OVERFLOW FAIL that only creates or grows the key is replicated",
+            "outcome": "pass"
+          },
+          {
+            "test": "BITFIELD: OVERFLOW FAIL that only creates the key invalidates WATCH",
+            "outcome": "pass"
+          },
+          {
+            "test": "BITFIELD: OVERFLOW FAIL that only creates the key survives an AOF reload",
+            "outcome": "pass"
+          }
+        ]
+      },
+      "userland": "Darwin arm64",
+      "build": "make -j6 MALLOC=libc BUILD_TLS=no",
+      "test": "./runtest --clients 1 --single unit/bitfield --timeout 90",
+      "test_patch": "tests/unit/bitfield.tcl only, from Valkey PR #5611 via GitHub PR files API",
+      "candidate_patch": "src/bitops.c only, from verified CI archive outcome.json (candidate.patch)",
+      "baseline_target_sha": "41f873f020e99d3990e8319b44f3a7dad8458de5",
+      "human_test_patch_sha256": "c9c4b54d55f5eba8f58171e65f8781898637d1949dfa09c421c7e2ab533327be",
+      "candidate_full_patch_sha256": "d649c5947a0ad9cedb451079d4c8af5808ea9ef35cbf3b7858521d6411bafe1f",
+      "initial_filter_caveat": "A first --only run skipped the named replica setup prerequisite. It was discarded. Both complete-file runs include setup."
+    }
+  },
+  "release_5484": {
+    "version": "8.1.12",
+    "base_tag": "8.1.11",
+    "stage": "ga",
+    "summaries": {
+      "ai_excluded": 17,
+      "ai_included": 28,
+      "guardrail_included": 1,
+      "label_excluded": 0,
+      "undecided": 0
+    },
+    "selected_rows": [
+      {
+        "pr": 4875,
+        "kind": "ai_included",
+        "uncertain": true,
+        "guardrail": false
+      },
+      {
+        "pr": 5246,
+        "kind": "guardrail_included",
+        "uncertain": true,
+        "guardrail": true
+      }
+    ],
+    "initial_draft_sha": "7e71d994b320e93ecae7ef9311a1b4074350995c",
+    "human_suggestion_commits": [
+      "14eae40c69d5410beea1c8a9dbf461d1455e7f83",
+      "38425723d52e634de1c0728d166876b2359509c6"
+    ],
+    "merge_sha": "38316e6c481cc6d265ab52482223c68f63f0ac30",
+    "feedback_ids": [
+      4621064726,
+      4621068490
+    ]
+  },
+  "eligibility_action_counter": {
+    "run": 47241984431,
+    "num_source_prs": 48,
+    "action_counts": {
+      "already-commented": 9,
+      "not-eligible": 10,
+      "triaged": 18,
+      "not-commented": 10,
+      "commented": 1
+    }
+  },
+  "case_families": {
+    "core-sweep-5074": [
+      "https://github.com/valkey-io/valkey/pull/5074#issuecomment-6808135889",
+      "https://github.com/valkey-io/valkey/commit/fab3a0af55b189850ad26b89202ac8b64206bb3b",
+      "https://github.com/valkey-io/valkey/pull/4785",
+      "https://github.com/valkey-io/valkey/pull/3212",
+      "https://github.com/valkey-io/valkey/blob/2bc716eb26841decd0e25f26c0b19b947f1d45d3/tests/unit/hashexpire.tcl#L1619",
+      "https://github.com/valkey-io/valkey/blob/2bc716eb26841decd0e25f26c0b19b947f1d45d3/tests/support/util.tcl#L1180"
+    ],
+    "search-sweep-1145": [
+      "https://github.com/valkey-io/valkey-search/pull/1145#issuecomment-4711486847",
+      "https://github.com/valkey-io/valkey-search/pull/1147",
+      "https://github.com/valkey-io/valkey-search/pull/1145#issuecomment-4713243072"
+    ],
+    "search-sweep-1190": [
+      "https://github.com/valkey-io/valkey-search/pull/1190#issuecomment-4859665568",
+      "https://github.com/valkey-io/valkey-search/commit/b127fc1e5bcaa9ab590e1646e62ad63ae9c7a3da",
+      "https://github.com/valkey-io/valkey-search/commit/d237458d230656ce180f995fbbb9984892ca85da"
+    ],
+    "release-5484": [
+      "https://github.com/valkey-io/valkey/pull/5484#discussion_r4621064726",
+      "https://github.com/valkey-io/valkey/pull/5484#discussion_r4621068490",
+      "https://github.com/valkey-io/valkey/pull/5486#discussion_r4621300096",
+      "https://github.com/valkey-io/valkey/pull/5488#discussion_r4621804366",
+      "https://github.com/valkey-io/valkey/pull/5488#discussion_r4621834554"
+    ],
+    "release-5278": [
+      "https://github.com/valkey-io/valkey/pull/5278#discussion_r4473324487",
+      "https://github.com/valkey-io/valkey/pull/5278#discussion_r4473369049",
+      "https://github.com/valkey-io/valkey/pull/5278#discussion_r4473752803"
+    ]
+  },
+  "fork_eval": {
+    "sha": "49bd26cde131adef21379bc7e9b7ea51a6839fb2",
+    "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/tree/49bd26cde131adef21379bc7e9b7ea51a6839fb2",
+    "cases": 54,
+    "distinct_target_shas": 29,
+    "backport": 25,
+    "reference_pr": 13,
+    "reference_port": 5,
+    "reference_refusal": 3,
+    "no_reference": 33
+  }
+}
