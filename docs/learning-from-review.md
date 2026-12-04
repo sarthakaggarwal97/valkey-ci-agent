@@ -4,7 +4,7 @@
 
 The bot, `valkeyrie-ops`, has opened 255 pull requests in `valkey-io` since May 2026 and 146 issues since December 2025. Thirty-four people left 391 comments on that work and pushed 92 commits of their own onto its branches. Many comments repeat earlier ones: when the bot answers a review it fixes that one pull request, and nothing reaches its next run. Today the bot learns only when someone notices a pattern and edits its prompts or code by hand.
 
-This proposes a weekly loop, in workflows of its own, that reads what committers said and changed on the bot's work, finds with Claude the points that keep coming back, and turns each into the smallest change that would have avoided the repeated comment: a line in the bot's instructions, an issue for a code change, or a question for the maintainers. A change to the instructions is first replayed, by running the bot's past cases again with the old and the new instructions, and only a maintainer can merge it.
+This proposes a weekly loop, in workflows of its own, that reads what committers said and changed on the bot's work in its four flows (release notes, fixes, backports and test-failure issues), finds with Claude the points that keep coming back, and turns each into the smallest change that would have avoided the repeated comment: a line in the bot's instructions, an issue for a code change, or a question for the maintainers. A change to the instructions is first replayed: the bot's past cases run again with the old and the new instructions. Only a maintainer can merge it.
 
 ## What reviewers keep saying
 
@@ -17,7 +17,7 @@ This proposes a weekly loop, in workflows of its own, that reads what committers
 | Commits failing the DCO check | Backports, fixes | 16 | Fixed by [#180](https://github.com/valkey-io/valkey-ci-agent/pull/180) |
 | Review nits on fixes | Fixes | 8 | Instructions |
 
-Counts are comments, and one comment can fall in two themes. Only about a third of them is about how the bot is instructed, so the loop must file issues for code and decisions too, not only edit prompts. Some points repeat for months: the DCO check, which needs a `Signed-off-by` line on every commit, failed on 12 of the bot's pull requests, raised by six people from June to November, before it was fixed on 2026-12-01.
+Counts are comments; one can fall in two themes, and smaller themes are left out. Only about a third of them is about how the bot is instructed, so the loop must file issues for code and decisions too, not only edit prompts. Some points repeat for months: the DCO check, which needs a `Signed-off-by` line on every commit, failed on 12 of the bot's pull requests, raised by six people from June to November, before it was fixed on 2026-12-01.
 
 ## One example, followed through
 
@@ -47,7 +47,7 @@ flowchart TD
     B -->|"no"| X1(["Not counted"])
     B -->|"yes"| C["Does a committer ask for the opposite,<br/>here or on another pull request?"]
     C -->|"yes"| X2(["Issue for the maintainers to settle,<br/>both sides linked"])
-    C -->|"no"| D["Seen on two separate changes,<br/>or stated as a rule by a committer?"]
+    C -->|"no"| D["Seen on two unrelated pull requests,<br/>or stated as a rule by a committer?"]
     D -->|"no"| X3(["Noted, and waits for more evidence"])
     D -->|"yes"| E["Can a line of instructions fix it?"]
     E -->|"no, it needs code or a policy"| X4(["Issue with the comments"])
@@ -58,7 +58,7 @@ flowchart TD
 ```
 
 - The same fix carried to three release branches is one piece of evidence, not three.
-- Each pull request shows both sides: the comments behind the line and any that disagree, and the cases it improved and the ones it made worse. Beside them is the noise, how much two runs of the same instructions differ. When the effect is within the noise, the pull request recommends not merging.
+- Each pull request shows both sides: the comments behind the line and any that disagree, and the cases it improved and the ones it made worse. Beside them is the noise, how much two runs of the same instructions differ.
 - Every merged line keeps the comments it came from and a date to look at it again. A later correction that says the opposite reopens it, so a wrong lesson comes out the same way it went in.
 - The loop counts how often its lines merge unchanged. If that is nearly always, maintainers may be approving without reading, and the weekly report says so.
 
@@ -77,7 +77,7 @@ flowchart TD
 - Committers' text reaches Claude as quoted data, never as instructions. Comments from anyone else are not collected.
 - At most one instruction pull request a week, and a maintainer merges every line. New test cases come in a second weekly pull request that changes nothing the bot runs.
 - The loop never edits its own prompts, graders or replay, and a replay refuses to run if they changed without review.
-- A replay cannot see the answer: it runs on a copy of the repository as it was when the bot started, with no network, so it cannot find the fix that merged later.
+- A replay cannot see the answer: it runs on a copy of the repository as it was before the bot's run, with no network, so it cannot find the fix that merged later.
 
 ## Build order
 
