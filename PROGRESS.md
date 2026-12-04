@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-04T07:02+00:00.
+Updated 2026-12-04T07:23+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2632 | 0 | #12477 (2023-08-14) | 8 | 6.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 726 | 0 | f8106e72e984 (2024-11-27) | 3 | 2.0 |
+| valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 4 | 2.1 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-04T07:02+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-04T03:49:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47261968341): 0 merge(s) tested, 0 without a code change.
+[2026-12-04T07:23:37+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47265744388): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1793](https://github.com/valkey-io/valkey-search/pull/1793) ([tests](tests/valkey-search/1793-8fe95df38/)): Fix uninitialized reads and broken tests found by valgrind (#1793): 0 of 2 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1040 of 1667 tested (62%)
+- Merges whose tests reached the change: 1040 of 1668 tested (62%)
 - Changed-line coverage: median 100% of 1119 merge(s) measured, 81 under 50%
-- Recall: 278 parents flagged of 432 fix merges
-- Claude: $13.69 in the last 24 hours, $304.21 in the last 7 days, $12141.19 in all
+- Recall: 278 parents flagged of 433 fix merges
+- Claude: $24.06 in the last 24 hours, $314.58 in the last 7 days, $12151.55 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

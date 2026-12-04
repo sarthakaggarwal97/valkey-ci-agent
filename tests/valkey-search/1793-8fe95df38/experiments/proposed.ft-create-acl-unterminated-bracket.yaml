@@ -1,0 +1,33 @@
+extends: [valkey.liveness]
+id: proposed.ft-create-acl-unterminated-bracket
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.CREATE under an ACL key pattern with an unterminated '[' bracket
+    must not read past the pattern buffer
+inputs:
+  properties:
+    acl_key: {type: string, default: "~[abc"}
+    prefix: {type: string, default: "x"}
+components:
+- use: valkey.action.commands
+  id: acl
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    timeout_s: 15
+    commands:
+    - {command: [ACL, SETUSER, bob, on, ">pw", "+@all", {$ref: inputs.acl_key}], expect: {
+        equals: OK}}
+    - {command: [AUTH, bob, pw], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, {$ref: inputs.prefix}, SCHEMA,
+        f, TEXT], expect_difference: true, expect: {error: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [acl.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: acl}

@@ -1,0 +1,26 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
+  "parent": "aae4c47342468f8845b7aa6967fab1aa2ed4f38a",
+  "pr": 1793,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Fix uninitialized reads and broken tests found by valgrind (#1793)",
+  "date": "2026-12-03",
+  "unstable": "73ef32179a06c1b76fc5c9fa6c8834376e9055e6",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 0,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 10.3633,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 0,
+    "recall": false
+  }
+}

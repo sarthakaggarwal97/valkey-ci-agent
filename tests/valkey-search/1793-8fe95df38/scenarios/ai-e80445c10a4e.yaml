@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search aae4c4734246..8fe95df384e3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e80445c10a4e
+seed: 1793001
+experiment:
+  id: proposed.ft-create-acl-unterminated-bracket
+  inputs:
+    acl_key: ~[abc
+    prefix: x
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
