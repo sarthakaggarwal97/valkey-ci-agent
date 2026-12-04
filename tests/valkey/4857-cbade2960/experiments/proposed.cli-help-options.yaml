@@ -1,0 +1,29 @@
+extends: [valkey.liveness]
+id: proposed.cli-help-options
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli --help lists --mono, and --cluster help lists use-atomic-slot-migration
+    for reshard/rebalance and the corrected primary-id for add-node
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: cli-help
+  config:
+    compare_with: {$ref: inputs.parent}
+    runs:
+    - {tool: valkey-cli, args: [--help], expect_difference: true, expect: {exit: {
+          equals: 0}, stdout: {contains: "--mono             Use a monochrome palette\
+            \ with --latency-dist."}}}
+    - {tool: valkey-cli, args: [--cluster, help], expect_difference: true, expect: {
+        exit: {equals: 0}, stdout: {contains: "--cluster-use-atomic-slot-migration"}}}
+    - {tool: valkey-cli, args: [--cluster, help], expect_difference: true, expect: {
+        exit: {equals: 0}, stdout: {contains: "--cluster-primary-id"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-help}

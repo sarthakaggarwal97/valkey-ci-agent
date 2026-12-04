@@ -1,0 +1,29 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "cbade296000da534e3dc80fc509437bc3d190b70",
+  "parent": "b325fa75adb3c80dd4c70ce585ba6d3ed59943e1",
+  "pr": 4857,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix missing and incorrect options in valkey-cli help (#4857)",
+  "date": "2026-12-04",
+  "unstable": "cbade296000da534e3dc80fc509437bc3d190b70",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 1,
+  "proven": 1,
+  "hunted": 1,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 0,
+    "executed": 0,
+    "percent": null,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.4086,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
+}
