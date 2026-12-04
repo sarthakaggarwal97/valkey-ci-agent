@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-04T22:00+00:00.
+Updated 2026-12-04T22:01+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-04T22:00+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-04T22:00:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47429536732): 2 merge(s) tested, 0 without a code change.
+[2026-12-04T22:01:34+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47434108693): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5106](https://github.com/valkey-io/valkey/pull/5106) ([tests](tests/valkey/5106-65b56fb71/)): Pin forkless save paths to the dir the save started in (#5106): 0 of 3 test(s) reached the change, coverage 60%
-- [valkey-io/valkey#5113](https://github.com/valkey-io/valkey/pull/5113) ([tests](tests/valkey/5113-dbabefa10/)): Wait synchronously when a write inside EXEC hits an unforeseen key (#5113): 2 of 2 test(s) reached the change, coverage 100%; crash, fixed by #5113 (recorded)
 
 ### valkey-io/valkey-bloom
 
