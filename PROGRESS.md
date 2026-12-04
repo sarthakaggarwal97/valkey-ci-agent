@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-04T09:28+00:00.
+Updated 2026-12-04T09:29+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-04T09:28+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-04T09:28:58+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47302741769): 2 merge(s) tested, 0 without a code change.
+[2026-12-04T09:29:48+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47306929995): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5360](https://github.com/valkey-io/valkey/pull/5360) ([tests](tests/valkey/5360-d5c4b2803/)): Parse numkeys strictly in genericGetKeys (#5360): 3 of 3 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5690](https://github.com/valkey-io/valkey/pull/5690) ([tests](tests/valkey/5690-41f873f02/)): Send tracking invalidation on SWAPDB (#5690): 1 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
