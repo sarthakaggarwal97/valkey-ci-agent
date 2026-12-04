@@ -1,0 +1,89 @@
+extends: [valkey.liveness]
+id: proposed.httl-batch-lookup
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    HTTL/HPTTL/HEXPIRETIME/HPEXPIRETIME on a hashtable-encoded hash take the new batched
+    hashtableFindBatch path for multi-field queries. Replies must match the parent's
+    per-field lookups exactly: expired-but-unreaped fields filtered to -2 by the validate
+    callback inside the batch find, persistent fields -1, missing fields -2, duplicates
+    answered per position, across the 16-entry batch boundary, plus the scalar (1
+    field) and listpack fallback paths.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: httl
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {hash-max-listpack-entries: 0, enable-debug-command: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [DEBUG, SET-ACTIVE-EXPIRE, 0], expect: {equals: OK}}
+    - {command: [HSET, h, live1, v, live2, v, live3, v, live4, v, live5, v, live6,
+        v, exp1, v, exp2, v, exp3, v, exp4, v, exp5, v, exp6, v, per1, v, per2, v,
+        per3, v, per4, v, per5, v, per6, v, fields, v, "", v, "9223372036854775807",
+        v], expect: {equals: 21}}
+    - {command: [OBJECT, ENCODING, h], compare: skip}
+    - {command: [HPEXPIREAT, h, 33177117420000, FIELDS, 8, live1, live2, live3, live4,
+        live5, live6, fields, ""], expect: {equals: [1, 1, 1, 1, 1, 1, 1, 1]}}
+    - {command: [HPEXPIRE, h, 1, FIELDS, 6, exp1, exp2, exp3, exp4, exp5, exp6], expect: {
+        equals: [1, 1, 1, 1, 1, 1]}}
+    - {command: [HPTTL, h, FIELDS, 6, exp1, exp2, exp3, exp4, exp5, exp6], wait_s: 10,
+      expect: {equals: [-2, -2, -2, -2, -2, -2]}}
+    - {command: [HEXPIRETIME, h, FIELDS, 33, live1, exp1, per1, live2, exp2, per2,
+        live3, exp3, per3, live4, exp4, per4, live5, exp5, per5, live6, exp6, per6,
+        missing1, missing2, missing3, missing4, missing5, missing6, live1, live1,
+        fields, "", "9223372036854775807", nosuch, exp1, per1, missing1], expect: {
+        equals: [33177117420, -2, -1, 33177117420, -2, -1, 33177117420, -2, -1, 33177117420,
+          -2, -1, 33177117420, -2, -1, 33177117420, -2, -1, -2, -2, -2, -2, -2, -2,
+          33177117420, 33177117420, 33177117420, 33177117420, -1, -2, -2, -1, -2]}}
+    - {command: [HPEXPIRETIME, h, FIELDS, 33, live1, exp1, per1, live2, exp2, per2,
+        live3, exp3, per3, live4, exp4, per4, live5, exp5, per5, live6, exp6, per6,
+        missing1, missing2, missing3, missing4, missing5, missing6, live1, live1,
+        fields, "", "9223372036854775807", nosuch, exp1, per1, missing1], expect: {
+        equals: [33177117420000, -2, -1, 33177117420000, -2, -1, 33177117420000, -2,
+          -1, 33177117420000, -2, -1, 33177117420000, -2, -1, 33177117420000, -2,
+          -1, -2, -2, -2, -2, -2, -2, 33177117420000, 33177117420000, 33177117420000,
+          33177117420000, -1, -2, -2, -1, -2]}}
+    - {command: [HTTL, h, FIELDS, 33, live1, exp1, per1, live2, exp2, per2, live3,
+        exp3, per3, live4, exp4, per4, live5, exp5, per5, live6, exp6, per6, missing1,
+        missing2, missing3, missing4, missing5, missing6, live1, live1, fields, "",
+        "9223372036854775807", nosuch, exp1, per1, missing1], compare: skip}
+    - {command: [HPTTL, h, FIELDS, 33, live1, exp1, per1, live2, exp2, per2, live3,
+        exp3, per3, live4, exp4, per4, live5, exp5, per5, live6, exp6, per6, missing1,
+        missing2, missing3, missing4, missing5, missing6, live1, live1, fields, "",
+        "9223372036854775807", nosuch, exp1, per1, missing1], compare: skip}
+    - {command: [HEXPIRETIME, h, FIELDS, 16, live1, live2, live3, live4, live5, live6,
+        per1, per2, per3, per4, per5, per6, missing1, missing2, missing3, missing4],
+      expect: {equals: [33177117420, 33177117420, 33177117420, 33177117420, 33177117420,
+          33177117420, -1, -1, -1, -1, -1, -1, -2, -2, -2, -2]}}
+    - {command: [HEXPIRETIME, h, FIELDS, 17, live1, live2, live3, live4, live5, live6,
+        per1, per2, per3, per4, per5, per6, missing1, missing2, missing3, missing4,
+        missing5], expect: {equals: [33177117420, 33177117420, 33177117420, 33177117420,
+          33177117420, 33177117420, -1, -1, -1, -1, -1, -1, -2, -2, -2, -2, -2]}}
+    - {command: [HEXPIRETIME, h, FIELDS, 1, live1], expect: {equals: [33177117420]}}
+    - {command: [HPEXPIRETIME, h, FIELDS, 2, live1, missing1], expect: {equals: [
+          33177117420000, -2]}}
+    - {command: [HEXPIRETIME, nokey, FIELDS, 3, a, b, c], expect: {equals: [-2, -2,
+          -2]}}
+    - {command: [CONFIG, SET, hash-max-listpack-entries, 128], expect: {equals: OK}}
+    - {command: [HSET, small, f1, v, f2, v], expect: {equals: 2}}
+    - {command: [OBJECT, ENCODING, small], compare: skip}
+    - {command: [HPEXPIREAT, small, 33177117420000, FIELDS, 1, f1], expect: {equals: [
+          1]}}
+    - {command: [HEXPIRETIME, small, FIELDS, 3, f1, f2, missing], expect: {equals: [
+          33177117420, -1, -2]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [httl.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: httl}

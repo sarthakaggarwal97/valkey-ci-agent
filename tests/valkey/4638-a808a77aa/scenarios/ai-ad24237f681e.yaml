@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b32e91ebac6d..a808a77aa163.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ad24237f681e
+seed: 46381
+experiment:
+  id: proposed.httl-batch-lookup
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

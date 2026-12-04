@@ -1,0 +1,70 @@
+extends: [valkey.liveness]
+id: proposed.geo-batch-lookup
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    GEOHASH and GEOPOS on a btree-encoded zset take the new batched hashtableFindBatch
+    path for multi-member queries, with lookup-key mark/unmark on argument SDS strings
+    that duplicates may share. Replies must match the parent's per-member zsetScore
+    lookups: existing, missing, duplicated and empty-string members, non-decodable
+    scores on a plain zset, the 16-member batch boundary, and the scalar and listpack
+    fallback paths.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: geo
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {zset-max-listpack-entries: 0}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [GEOADD, geo, 1, 11, m1, 2, 12, m2, 3, 13, m3, 4, 14, m4, 5, 15, m5,
+        6, 16, m6], expect: {equals: 6}}
+    - {command: [GEOADD, geo, -1, -11, n1, -2, -12, n2, -3, -13, n3, -4, -14, n4,
+        -5, -15, n5, -6, -16, n6, -7, -17, n7, -8, -18, n8, -9, -19, n9, -10, -20,
+        n10, -11, -21, n11, -12, -22, n12], expect: {equals: 12}}
+    - {command: [GEOADD, geo, 3, 13, ""], expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, geo], compare: skip}
+    - {command: [GEOHASH, geo, m1, m2, m3, m4, m5, m6, m1, ""], expect: {equals: [
+          s1bwwf2pts0, s41km883560, s461uq8d3p0, s46zeh8eyu0, s4et3f8vk60, s4u7089nf00,
+          s1bwwf2pts0, s461uq8d3p0]}}
+    - {command: [GEOHASH, geo, m1, m2], expect: {equals: [s1bwwf2pts0, s41km883560]}}
+    - {command: [GEOHASH, geo, m1], expect: {equals: [s1bwwf2pts0]}}
+    - {command: [GEOHASH, geo, m1, missing1, m1, m2, missing2, m2, m3, missing3, m3,
+        m4, missing4, m4, m5, missing5, m5, m6, missing6, m6, n1, n2, n3, n4, n5,
+        n6, n7, n8, n9, n10, n11, n12, "", missing, m1]}
+    - {command: [GEOPOS, geo, m1, missing1, m1, m2, missing2, m2, m3, missing3, m3,
+        m4, missing4, m4, m5, missing5, m5, m6, missing6, m6, n1, n2, n3, n4, n5,
+        n6, n7, n8, n9, n10, n11, n12, "", missing, m1]}
+    - {command: [GEOPOS, geo, m1, m2, m3, m4, m5, m6, n1, n2, n3, n4, n5, n6, n7,
+        n8, n9, n10]}
+    - {command: [GEOPOS, geo, m1, m2, m3, m4, m5, m6, n1, n2, n3, n4, n5, n6, n7,
+        n8, n9, n10, n11]}
+    - {command: [GEOPOS, geo, m1]}
+    - {command: [GEOPOS, geo, missing]}
+    - {command: [GEOHASH, nokey, a, b, a]}
+    - {command: [GEOPOS, nokey, a, b, a]}
+    - {command: [ZADD, plain, 0, zero, 1, one, 70368744177664, big], expect: {equals: 3}}
+    - {command: [GEOHASH, plain, zero, one, big, zero, missing]}
+    - {command: [GEOPOS, plain, zero, one, big, zero, missing]}
+    - {command: [SET, s, v], expect: {equals: OK}}
+    - {command: [GEOPOS, s, a, b], expect: {error: WRONGTYPE}}
+    - {command: [CONFIG, SET, zset-max-listpack-entries, 128], expect: {equals: OK}}
+    - {command: [GEOADD, lp, 1, 11, a, 2, 12, b], expect: {equals: 2}}
+    - {command: [OBJECT, ENCODING, lp], compare: skip}
+    - {command: [GEOHASH, lp, a, b], expect: {equals: [s1bwwf2pts0, s41km883560]}}
+    - {command: [GEOPOS, lp, a, missing, b]}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [geo.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: geo}

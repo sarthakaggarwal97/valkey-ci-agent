@@ -1,0 +1,33 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "b32e91ebac6da6f2ba87f1388afab840a33bde9c",
+  "parent": "dbabefa1083e4683c0bfb8b26ed10905c20026ad",
+  "pr": 5144,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Don't finalize a full sync that was cancelled while loading from disk (#5144)",
+  "date": "2026-12-04",
+  "unstable": "a808a77aa16305a17a50cce3dcdfa952abb7d8c9",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 6,
+    "executed": 2,
+    "percent": 33,
+    "uncovered": [
+      "src/replication.c:3087",
+      "src/replication.c:3088",
+      "src/replication.c:3106",
+      "src/replication.c:5111"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 11.8473,
+  "findings": [],
+  "recorded": []
+}

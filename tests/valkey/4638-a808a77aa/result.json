@@ -1,0 +1,71 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "a808a77aa16305a17a50cce3dcdfa952abb7d8c9",
+  "parent": "b32e91ebac6da6f2ba87f1388afab840a33bde9c",
+  "pr": 4638,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Use batched hashtable lookup for hash TTL queries, GEOPOS and GEOHASH (#4638)",
+  "date": "2026-12-04",
+  "unstable": "a808a77aa16305a17a50cce3dcdfa952abb7d8c9",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 100,
+    "executed": 95,
+    "percent": 95,
+    "uncovered": [
+      "src/geo.c:913",
+      "src/geo.c:914",
+      "src/geo.c:1013",
+      "src/geo.c:1014",
+      "src/t_hash.c:1428"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 5.0877,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-1459e4eb45c2",
+      "build": "unstable",
+      "seed": 46383,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-1459e4eb45c2",
+      "build": "unstable",
+      "seed": 46384,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-1459e4eb45c2",
+      "build": "unstable",
+      "seed": 46385,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-e34973d25b52",
+      "build": "unstable",
+      "seed": 46384,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-e34973d25b52",
+      "build": "unstable",
+      "seed": 46385,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-e34973d25b52",
+      "build": "unstable",
+      "seed": 46386,
+      "reason": "unexplained-difference"
+    }
+  ]
+}
