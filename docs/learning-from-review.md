@@ -1,10 +1,10 @@
-# Learning from review
+# Recursive self-improvement for the Valkeyrie agent workflows
 
 *A proposal. Nothing on this page is built yet.*
 
 The bot, `valkeyrie-ops`, has opened 255 pull requests in `valkey-io` since May 2026 and 146 issues since December 2025. Thirty-four people left 391 comments on that work and pushed 92 commits of their own onto its branches. Many comments repeat earlier ones: when the bot answers a review it fixes that one pull request, and nothing reaches its next run. Today the bot learns only when someone notices a pattern and edits its prompts or code by hand.
 
-This proposes a weekly loop, in workflows of its own, that reads what committers said and changed on the bot's work in its four flows (release notes, fixes, backports and test-failure issues), finds with Claude the points that keep coming back, and turns each into the smallest change that would have avoided the repeated comment: a line in the bot's instructions, an issue for a code change, or a question for the maintainers. A change to the instructions is first replayed: the bot's past cases run again with the old and the new instructions. Only a maintainer can merge it.
+This proposes a weekly loop, in workflows of its own, that reads what committers said and changed on the bot's work in its four flows (release notes, the software factory and CI fixes, backports, and test-failure issues), finds with Claude the points that keep coming back, and turns each into the smallest change that would have avoided the repeated comment: a line in the bot's instructions, an issue for a code change, or a question for the maintainers. A change to the instructions is first replayed: the bot's past cases run again with the old and the new instructions. Only a maintainer can merge it.
 
 ## What reviewers keep saying
 
@@ -14,10 +14,10 @@ This proposes a weekly loop, in workflows of its own, that reads what committers
 | Why a backport pull request's CI is red | Backports | 36 | Code |
 | Issues filed twice, or for something fixed | Test failures | 26 | Code |
 | Wrong commits picked, or one missed | Backports | 20 | Code, and one rule |
-| Commits failing the DCO check | Backports, fixes | 16 | Fixed by [#180](https://github.com/valkey-io/valkey-ci-agent/pull/180) |
-| Review nits on fixes | Fixes | 8 | Instructions |
+| Commits failing the DCO check | Backports, CI fixes | 16 | Fixed by [#180](https://github.com/valkey-io/valkey-ci-agent/pull/180) |
+| Review nits on CI fixes | CI fixes | 8 | Instructions |
 
-Counts are comments; one can fall in two themes, and smaller themes are left out. Only about a third of them is about how the bot is instructed, so the loop must file issues for code and decisions too, not only edit prompts. Some points repeat for months: the DCO check, which needs a `Signed-off-by` line on every commit, failed on 12 of the bot's pull requests, raised by six people from June to November, before it was fixed on 2026-12-01.
+Counts are comments; one can fall in two themes, and smaller themes are left out. The software factory, which turns an issue labelled `needs-agent-fix` into a pull request, has not opened one yet, so none of these comments are on its work. It shares its prompts and review with the CI fixes, and the loop reads its pull requests the same way once there are some. Only about a third of them is about how the bot is instructed, so the loop must file issues for code and decisions too, not only edit prompts. Some points repeat for months: the DCO check, which needs a `Signed-off-by` line on every commit, failed on 12 of the bot's pull requests, raised by six people from June to November, before it was fixed on 2026-12-01.
 
 ## One example, followed through
 
@@ -67,7 +67,7 @@ flowchart TD
 | Flow | Feedback | May propose | Replay |
 |---|---|---|---|
 | Release notes (first) | Comments; the bot's notes against the merged notes | Prompts and checks | Write past notes again |
-| Fixes | Review comments; commits people pushed | Prompts and guide | The bot's reviewer on its first patch |
+| Software factory and CI fixes | Review comments; commits people pushed; replies on issues | Prompts and guide | The bot's reviewer on its first patch |
 | Backports | Commits added or reverted by hand; missed fixes | Prompts that pick backports; mostly issues | Pick a past week's backports again |
 | Test-failure issues | How issues were closed | Issues only | Group a past night's failures again |
 
@@ -83,7 +83,7 @@ flowchart TD
 
 1. The weekly report and issues only, with a record of every Claude call (instruction version, model, cost) and transcripts kept 90 days. This alone shows whether the findings are worth reading.
 2. The release-notes replay, tested on the example above, then the first instruction pull request.
-3. Replays for fixes, backports and test failures.
+3. Replays for the software factory and CI fixes, backports and test failures.
 4. On request, rerunning the whole bot on a flow's past cases, once it has about thirty.
 
 ## Options
