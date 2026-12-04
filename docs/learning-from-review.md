@@ -1,6 +1,6 @@
 # Learning from review
 
-*A proposal. Nothing on this page is built yet.*
+*A proposal. The loop on this page is not built yet.*
 
 Since May the CI agent's bot, `valkeyrie-ops`, has opened 255 pull requests
 and 146 issues in `valkey-io`. Thirty-four people left 391 comments on them,
@@ -129,7 +129,7 @@ the patch-release rule above, all came from committers' comments. It depends
 on someone reading every review and having the time to turn it into a line,
 and on that line being scoped right.
 
-Nothing else carries over. Review answering reads the open threads of one
+Little else carries over. Review answering reads the open threads of one
 pull request, pushes one commit and replies, and keeps nothing. The runs'
 own records are kept as workflow artifacts for 30 days. There is no set of
 past cases to test a change to the instructions against, so a change is
@@ -158,13 +158,6 @@ on matching files. Each flow's instructions get a size budget, and lessons
 about one area (cluster tests, say, or one release line) go where they are
 loaded only for that area.
 
-**Heuristics and examples, not a list of edge cases.** Instructions work best
-at the altitude of a heuristic: specific enough to steer, general enough to
-judge with. A few canonical examples teach more than a long list of rules
-([context
-engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
-The example above is a rule that was too specific.
-
 **Reflect offline, against the record.** Anthropic calls it dreaming: between
 sessions, Claude reads its own logs, corrects notes that turned out wrong,
 merges duplicates, and promotes what matters to the small layer every session
@@ -186,7 +179,7 @@ system](https://www.anthropic.com/engineering/multi-agent-research-system),
 agents](https://www.anthropic.com/engineering/writing-tools-for-agents)).
 
 **Anthropic's own loop for instructions works this way.** Claude Code's
-skill-creator
+skill-creator, the skill Anthropic ships for writing and improving skills
 ([source](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator/skills/skill-creator))
 improves a skill's instructions with the method this loop would use on the
 bot's: it keeps the old version as the baseline, runs old and new on the same
@@ -556,5 +549,5 @@ judged before the next:
   this repository it would grow the clone.
 - Whether lessons about Valkey rather than about the bot (how to write a
   cluster test, say) belong in Valkey's own `AGENTS.md`, where every
-  contributor and every agent would read them. The loop could propose those as
-  an issue on `valkey-io/valkey` for a committer to take up.
+  contributor and every agent would read them. The loop could list those in
+  its weekly report for a committer to take to `valkey-io/valkey`.
