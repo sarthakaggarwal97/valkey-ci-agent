@@ -800,7 +800,10 @@ Each scenario is one YAML document with these top-level keys only:
 - seed: an integer;
 - experiment: id and inputs, which must match the experiment's inputs schema;
 - deployment: mode and shape (primaries, replicas_per_primary, base_port),
-  plus server_config when the change sits behind a config. A deployment's
+  plus server_config when the change sits behind a config. The mode must be
+  one the experiment's deployment.modes lists (an installed one's is in
+  catalog/experiments.json): a cluster deployment needs an experiment whose
+  modes include cluster, your own too. A deployment's
   server_config takes only settings the checkout's src/config.c has: the
   builds under test may predate one it lacks (dual-channel-replication-enabled
   on a build from before it), and an instance that rejects its config file
@@ -873,6 +876,9 @@ above, or what the fragments bring (valkey.base brings the ledger's).
 For a compared sequence:
 - The sequence is self-contained: it starts from an empty server, on both
   builds, so it writes what it reads.
+- Every step is exactly one of `command`, `raw`, `read: true` or
+  `restart: true`; there is no sleep or pause step (`wait_s` on a command
+  re-sends it until its expect holds).
 - Mark `expect_difference: true` on every command whose reply the change
   means to change, including the later reads a changed write carries into
   (the LRANGE after the fixed LSET above), and give each an `expect`

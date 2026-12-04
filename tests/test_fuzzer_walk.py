@@ -293,6 +293,36 @@ def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
 
+def test_a_merge_declined_before_a_prompt_rule_gets_one_more_walk(json_repo):
+    # valkey #5360 and #5690 were declined because every proposal broke a rule the prompt did not state (a
+    # cluster deployment on an experiment whose modes lack it, a sleep step in a sequence): nothing of the
+    # merge was tested. Each is walked once more, by the rules' date; one declined again carries a later
+    # ``at``, so it is never re-queued.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "declined", "at": "2026-12-02T01:35:56+00:00",
+                              "reason": "no proposed test validated: Error: scenario validation failed: deployment "
+                                        "mode 'cluster' is not supported by experiment 'proposed.numkeys-strict-getkeys'"}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "declined", "at": "2026-12-02T01:35:56+00:00",
+                              "reason": "no proposed test validated: Error: scenario validation failed: component "
+                                        "'valkey.action.commands' rejected 'swapdb-tracking': commands[8] needs one "
+                                        "of command, raw, read, and restart"}
+    state["done"][shas[4]] = {"repo": JSON, "pr": 1, "outcome": "declined", "at": "2026-12-02T01:35:56+00:00",
+                              "reason": "a comment-only change"}
+    planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
+    assert _jobs(planned) == [4, 3]
+
+    # Declined again, after the rules' date, the merge is done and the next plan leaves it alone.
+    redone = planned["merges"][0]
+    result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
+              "hunted": 0, "recall": False, "cost_usd": 0.1,
+              "reason": state["done"][shas[1]]["reason"]}
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-04T12:00:00+00:00")
+    assert after["done"][redone["sha"]]["outcome"] == "declined"
+    assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == [3]
+
+
 def test_a_merge_whose_coverage_failed_on_a_bug_since_fixed_gets_one_more_walk(json_repo):
     # valkey #4526's coverage failed while deps/lua linked uninstrumented, and #2309's on a file without
     # functions, bugs since fixed: tested, but their changed lines sit unmeasured in the state forever. Each

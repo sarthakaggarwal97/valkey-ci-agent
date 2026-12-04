@@ -1383,6 +1383,11 @@ def test_the_prompts_render():
     # These runs have no root: a scenario on valkey.cluster-partition or valkey.bgsave-disk-full is skipped
     # whole by their host probe (valkey #5145, #4655, #4654, #3438), so the prompt names them as never-pick.
     assert "never\npick valkey.cluster-partition or valkey.bgsave-disk-full" in prompt
+    # A proposal whose deployment mode its experiment does not list, or with a step that is no command, fails
+    # validation whole, and a merge whose every proposal does is declined untested (valkey #5360: a cluster
+    # deployment on a standalone-only proposed experiment; #5690: a sleep step in a compared sequence).
+    assert "The mode must be\n  one the experiment's deployment.modes lists" in prompt
+    assert "there is no sleep or pause step" in prompt
     repair = propose_mod._REPAIR_PROMPT.format(change_line="c", source_note="s", failures="f",
                                                references="{$ref: artifacts.parent.binary}", module_note="")
     assert '"experiments": [{"index": <its number>' in repair

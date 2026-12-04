@@ -154,6 +154,11 @@ API_5XX_IS_A_MISS_SINCE = "2026-12-03"
 # When the last known coverage-measurement bug was fixed (deps/lua's uninstrumented link, a file without
 # functions, a file another compiles): a merge tested before it whose coverage failed gets one more walk.
 COVERAGE_MEASURES_SINCE = "2026-11-12"
+# When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
+# deployment on an experiment without the mode; #5690: a sleep step): a merge declined on one before it gets
+# one more walk.
+PROMPT_RULES_SINCE = "2026-12-04"
+PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart")
 # What a model job's error says when preflight rejected the fuzzer's own register bundle: a harness fault
 # (the skip-gate bug, since fixed), not a verdict on the change, so the bundle missed its update.
 PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"
@@ -381,6 +386,15 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         return (entry.get("outcome") == "declined"
                 and "expect.not_equals must be a string" in str(entry.get("reason") or ""))
 
+    def declined_before_the_prompt_rule(entry: dict[str, Any]) -> bool:
+        # Declined because every proposal broke a rule the prompt has since learnt to state (valkey #5360: a
+        # cluster deployment on an experiment whose modes lack it; #5690: a sleep step in a sequence): nothing
+        # of the merge was tested. One more walk each, by the rules' date: one declined again carries a later
+        # ``at``, so none is re-queued twice.
+        return (entry.get("outcome") == "declined"
+                and any(error in str(entry.get("reason") or "") for error in PROMPT_RULE_ERRORS)
+                and str(entry.get("at") or "") < PROMPT_RULES_SINCE)
+
     def unmeasured_before_coverage_was_fixed(entry: dict[str, Any]) -> bool:
         # Tested, but the coverage measurement failed on a bug since fixed (valkey #4526 and #5183: deps/lua
         # linked uninstrumented; #2309: a file without functions; #740: a file another compiles): its changed
@@ -398,7 +412,8 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         if sha not in index:
             continue
         if entry.get("outcome") != "error":
-            if ((declined_on_the_validator_bug(entry) or unmeasured_before_coverage_was_fixed(entry))
+            if ((declined_on_the_validator_bug(entry) or declined_before_the_prompt_rule(entry)
+                    or unmeasured_before_coverage_was_fixed(entry))
                     and sha not in state["failed"]):
                 redo.append(history[index[sha]])
             continue
