@@ -6,6 +6,7 @@ import json
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -988,6 +989,33 @@ def test_a_signal_crash_whose_symbol_drifts_across_builds_is_one_crash(monkeypat
     crashes = [f for f in result["findings"] if f["rule"] == "crash"]
     assert [f["builds"] for f in crashes] == [{"parent": True, "merge": True, "unstable": True}]
     assert crashes[0]["verdict"] == "predates #4716"
+
+
+def test_a_finding_is_filed_under_its_own_repositorys_fingerprint(monkeypatch, tmp_path):
+    # fuzzer-walk #61, #72, #87: "crashed by signal: 11" names no function, so a core Valkey crash
+    # fingerprinted the same as a valkey-search one and commented on its issue instead of filing its own.
+    test = _scenario("seed: 10\nexperiment: {id: proposed.lset}\ndeployment: {mode: standalone}\n")
+    crash = {"rule": "crash", "detail": "crash: crashed by signal: 11", "lines": []}
+
+    def fuzz(fuzzer_bin, doc, seed, *, candidate, compare, core, experiment_dir, run_dir):
+        return {"status": "PASS", "reason": None, "reached": _build(run_dir) == "merge", "parent_exited": False,
+                "reached_commands": set(), "found": {"raw": crash} if _build(run_dir) == "unstable" else {}}
+
+    result, publisher = _walk_merge(monkeypatch, tmp_path, fuzz, (test,))
+    (call,) = publisher.upsert.call_args_list
+    assert call.kwargs["fingerprint"] == walk.filed_fingerprint("valkey-io/valkey", "raw")
+    assert call.kwargs["fingerprint"] != walk.filed_fingerprint("valkey-io/valkey-search", "raw")
+    # The finding keeps its raw fingerprint: crash_matches and the state's dedup read it across builds.
+    assert [f["fingerprint"] for f in result["findings"]] == ["raw"]
+
+    # An issue filed before the salting is adopted only when its merge is in the same repository.
+    search = SimpleNamespace(number=61, body="<!-- valkey-ci-agent:fuzzer-walk:raw -->\n"
+                             "[valkey-io/valkey-search#1394](https://github.com/valkey-io/valkey-search/pull/1394)")
+    core = SimpleNamespace(number=90, body="<!-- valkey-ci-agent:fuzzer-walk:raw -->\n"
+                           "[valkey-io/valkey#4574](https://github.com/valkey-io/valkey/pull/4574)")
+    assert walk.adopt_unsalted("valkey-io/valkey", "raw")([search, core]) == 90
+    assert walk.adopt_unsalted("valkey-io/valkey-search", "raw")([search, core]) == 61
+    assert walk.adopt_unsalted("valkey-io/valkey", "other")([search, core]) is None
 
 
 def test_claude_cut_off_by_its_timeout_answers_in_the_same_session(monkeypatch, tmp_path):

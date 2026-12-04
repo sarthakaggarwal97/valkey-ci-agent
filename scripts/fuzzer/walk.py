@@ -1051,6 +1051,30 @@ def crash_matches(info: dict[str, Any], found: dict[str, dict[str, Any]], finger
     return any(str(other.get("detail") or "").startswith(match.group(1)) for other in found.values())
 
 
+def filed_fingerprint(repo: str, fingerprint: str) -> str:
+    """The fingerprint a finding is filed under: its own, salted with the repository it was walked in. A
+    cause that names no function ("crashed by signal: 11", a sanitizer SUMMARY without one) fingerprints
+    the same in every repository, so a core Valkey crash read as one more sight of a valkey-search issue
+    (fuzzer-walk #61, #72, #87: core merges commented on module issues) and never got an issue of its own."""
+    return compute_fingerprint(namespace=("fuzzer-walk", repo, fingerprint), shapes=[])
+
+
+def adopt_unsalted(repo: str, fingerprint: str) -> Callable[[list[Any]], int | None]:
+    """Picks the open issue a finding filed before fingerprints carried the repository belongs to: the one
+    with the unsalted marker whose merge is in the same repository. It gains the salted marker on update,
+    so this fires once per issue; another repository's issue with the marker is left alone."""
+    marker = f"<!-- {MARKER_NAMESPACE}:{fingerprint} -->"
+
+    def match(issues: list[Any]) -> int | None:
+        for issue in issues:
+            body = issue.body or ""
+            # The trailing slash: valkey-io/valkey is a prefix of valkey-io/valkey-search.
+            if marker in body and f"github.com/{repo}/" in body:
+                return int(issue.number)
+        return None
+    return match
+
+
 _STRING_RE = re.compile(r'"((?:[^"\\]|\\.){12,})"')
 _FORMAT_RE = re.compile(r"%[-+ #0-9.*]*(?:hh|h|ll|l|z|j|t|L)?[a-zA-Z]")
 
@@ -1449,9 +1473,10 @@ def _walk(merge: dict[str, Any], result: dict[str, Any], ask: Callable[[str, Pat
                                "experiments": experiments, "module": sides["unstable"]["module"],
                                "unstable": heads[VALKEY_REPO], "module_head": result["module_head"] or "",
                                "tests_url": f"{tests_url}/{merge_folder(merge)}"}
-                    action, url = publisher.upsert(fuzzer_repo, fingerprint=finding["fingerprint"],
+                    action, url = publisher.upsert(fuzzer_repo, fingerprint=filed_fingerprint(repo, finding["fingerprint"]),
                                                    render=render_issue(finding, merge, context),
-                                                   idempotency_key=merge["sha"], keep_title=True)
+                                                   idempotency_key=merge["sha"], keep_title=True,
+                                                   match_existing=adopt_unsalted(repo, finding["fingerprint"]))
                     finding.update(issue=url, issue_action=action)
                     logger.info("%s %s: %s", action, url, finding["detail"])
                 result["findings"].append({key: finding.get(key) for key in (
