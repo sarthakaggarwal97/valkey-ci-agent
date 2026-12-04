@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 73ef32179a06..1f763fc86db6.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f948ed56aadb
+seed: 1
+experiment:
+  id: proposed.cluster-replicate-log
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

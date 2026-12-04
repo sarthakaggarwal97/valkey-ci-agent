@@ -1,0 +1,66 @@
+extends: [valkey.liveness]
+id: proposed.cluster-replicate-log
+deployment:
+  modes: [standalone]
+metadata:
+  description: CLUSTER REPLICATE user-request paths (success with the new NOTICE log,
+    no-op repeat, primary switch under both hide-user-data-from-log settings, error
+    paths) exercised on three-node clusters of both builds, replies compared; the
+    change adds a client-info NOTICE log on the success path, so the comparison guards
+    semantics and the action's crash detection guards the new logging code
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: replicate
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 3
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [SET, foo, bar], node: 0, expect: {equals: OK}}
+    - {command: [CLUSTER, REPLICATE, ""], node: 2, expect: {error: "Unknown node"}}
+    - {command: [CLUSTER, REPLICATE, "0123456789abcdef0123456789abcdef01234567"],
+      node: 2, expect: {error: "Unknown node"}}
+    - {command: [CLUSTER, REPLICATE, "<node.2.id>"], node: 2, expect: {error: "Can't\
+          \ replicate myself"}}
+    - {command: [CLIENT, SETNAME, "fuzzer-cluster-replicate-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"],
+      node: 2, expect: {equals: OK}}
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 2, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 2, wait_s: 30, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [READONLY], node: 2, expect: {equals: OK}}
+    - {command: [GET, foo], node: 2, wait_s: 30, expect: {equals: bar}}
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 2, expect: {equals: OK}}
+    - {command: [CONFIG, SET, hide-user-data-from-log, no], node: 2, expect: {equals: OK}}
+    - {command: [CLUSTER, REPLICATE, "<node.1.id>"], node: 2, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 2, wait_s: 30, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [GET, foo], node: 2, expect: {error: "MOVED"}}
+    - {command: [CONFIG, SET, hide-user-data-from-log, yes], node: 2, expect: {equals: OK}}
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 2, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 2, wait_s: 30, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [GET, foo], node: 2, wait_s: 30, expect: {equals: bar}}
+    - {command: [CLUSTER, NODES], node: 1, wait_s: 30, expect: {contains: slave},
+      compare: skip}
+    - {command: [CLUSTER, REPLICATE, "<node.2.id>"], node: 1, expect: {error: "only\
+          \ replicate a master"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [replicate.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: replicate}
