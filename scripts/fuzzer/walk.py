@@ -151,6 +151,9 @@ UNSTARTED = "could not start"
 # up on one before this rule carries ``gave_up`` already, so its one more walk goes by the give-up's date.
 API_5XX_RE = re.compile(r"API Error: 5\d\d")
 API_5XX_IS_A_MISS_SINCE = "2026-12-03"
+# When the last known coverage-measurement bug was fixed (deps/lua's uninstrumented link, a file without
+# functions, a file another compiles): a merge tested before it whose coverage failed gets one more walk.
+COVERAGE_MEASURES_SINCE = "2026-11-12"
 # What a model job's error says when preflight rejected the fuzzer's own register bundle: a harness fault
 # (the skip-gate bug, since fixed), not a verdict on the change, so the bundle missed its update.
 PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"
@@ -378,6 +381,14 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         return (entry.get("outcome") == "declined"
                 and "expect.not_equals must be a string" in str(entry.get("reason") or ""))
 
+    def unmeasured_before_coverage_was_fixed(entry: dict[str, Any]) -> bool:
+        # Tested, but the coverage measurement failed on a bug since fixed (valkey #4526 and #5183: deps/lua
+        # linked uninstrumented; #2309: a file without functions; #740: a file another compiles): its changed
+        # lines sit unmeasured in the state forever. One more walk each, by the last fix's date: one that
+        # fails again carries a later ``at``, so none is re-queued twice.
+        return (entry.get("outcome") == "tested" and entry.get("coverage") is None
+                and bool(entry.get("coverage_reason")) and str(entry.get("at") or "") < COVERAGE_MEASURES_SINCE)
+
     # A merge given up with an error before a skip rule learnt its cause (valkey-search's pre-CMake window ran
     # out of attempts before ``buildable`` landed) stays an error in the state, behind the cursor, forever: it
     # is re-done without a job here, so "Given up" keeps only the failures no rule explains. One whose error a
@@ -387,7 +398,8 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         if sha not in index:
             continue
         if entry.get("outcome") != "error":
-            if declined_on_the_validator_bug(entry) and sha not in state["failed"]:
+            if ((declined_on_the_validator_bug(entry) or unmeasured_before_coverage_was_fixed(entry))
+                    and sha not in state["failed"]):
                 redo.append(history[index[sha]])
             continue
         merge = history[index[sha]]
