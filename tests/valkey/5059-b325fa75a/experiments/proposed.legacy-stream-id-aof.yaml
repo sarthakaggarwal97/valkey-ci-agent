@@ -1,0 +1,59 @@
+extends: [valkey.liveness]
+id: proposed.legacy-stream-id-aof
+deployment:
+  modes: [standalone]
+metadata:
+  description: An AOF holding legacy wrapped-negative stream IDs (XADD, XCLAIM, EVAL->server.call)
+    loads on the fix but is silently dropped by the parent, while live clients and
+    a plain negative AOF record are still rejected on both
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: legacy-aof
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    server_config:
+      appendonly: "yes"
+      propagation-error-behavior: ignore
+    files:
+      appendonlydir/appendonly.aof.manifest: "file appendonly.aof.1.incr.aof seq 1\
+        \ type i\n"
+      appendonlydir/appendonly.aof.1.incr.aof: "*5\r\n$4\r\nxadd\r\n$1\r\ns\r\n$23\r\
+        \n1--18446744073709551615\r\n$1\r\nf\r\n$1\r\nv\r\n*5\r\n$6\r\nxgroup\r\n\
+        $6\r\ncreate\r\n$1\r\ns\r\n$1\r\ng\r\n$1\r\n0\r\n*7\r\n$10\r\nxreadgroup\r\
+        \n$5\r\ngroup\r\n$1\r\ng\r\n$2\r\nc1\r\n$7\r\nstreams\r\n$1\r\ns\r\n$1\r\n\
+        >\r\n*6\r\n$6\r\nxclaim\r\n$1\r\ns\r\n$1\r\ng\r\n$2\r\nc2\r\n$1\r\n0\r\n$23\r\
+        \n1--18446744073709551615\r\n*3\r\n$4\r\neval\r\n$69\r\nreturn server.call('xadd',\
+        \ 's2', '1--18446744073709551615', 'f', 'v')\r\n$1\r\n0\r\n*5\r\n$4\r\nxadd\r\
+        \n$2\r\ns3\r\n$4\r\n1--3\r\n$1\r\nf\r\n$1\r\nv\r\n"
+    commands:
+    - {command: [EXISTS, s], expect_difference: true, expect: {equals: 1}}
+    - {command: [XRANGE, s, "-", "+"], expect_difference: true, expect: {equals: [
+          ["1-1", [f, v]]]}}
+    - {command: [XRANGE, s2, "-", "+"], expect_difference: true, expect: {equals: [
+          ["1-1", [f, v]]]}}
+    - {command: [EXISTS, s3], expect: {equals: 0}}
+    - {command: [XACK, s, g, "1-1"], expect_difference: true, expect: {equals: 1}}
+    - {command: [XADD, s, "2--18446744073709551615", f, v], expect: {error: "Invalid\
+          \ stream ID"}}
+    - {command: [EVAL, "return server.call('xadd', 's', '3--18446744073709551615',\
+          \ 'f', 'v')", 0], expect: {error: "Invalid stream ID"}}
+    - {command: [XADD, s, "1--1", f, v], expect: {error: "Invalid stream ID"}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [XRANGE, s, "-", "+"], expect_difference: true, expect: {equals: [
+          ["1-1", [f, v]]]}}
+    - {command: [XLEN, s2], expect_difference: true, expect: {equals: 1}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [legacy-aof.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: legacy-aof}

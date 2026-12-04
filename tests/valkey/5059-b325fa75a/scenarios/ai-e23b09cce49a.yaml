@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 1f763fc86db6..b325fa75adb3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e23b09cce49a
+seed: 105
+experiment:
+  id: proposed.stream-boundary-id-aof-reload
+  inputs:
+    signal: SIGKILL
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7400

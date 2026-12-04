@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 1f763fc86db6..b325fa75adb3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f94bd127c9ca
+seed: 102
+experiment:
+  id: proposed.legacy-stream-id-aof
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

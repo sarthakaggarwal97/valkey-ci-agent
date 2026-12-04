@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 1f763fc86db6..b325fa75adb3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-84d34b9dc6f0
+seed: 104
+experiment:
+  id: proposed.scan-cursor-exact-length
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7300

@@ -4,7 +4,7 @@ Updated 2026-12-04T17:11+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2633 | 0 | #12477 (2023-08-14) | 15 | 7.7 |
+| valkey-io/valkey | 2634 | 0 | #12477 (2023-08-14) | 16 | 7.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 3 | 2.1 |
@@ -13,8 +13,9 @@ Updated 2026-12-04T17:11+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-04T15:09:37+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47361558870): 0 merge(s) tested, 0 without a code change.
+[2026-12-04T17:11:12+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47367277284): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5059](https://github.com/valkey-io/valkey/pull/5059) ([tests](tests/valkey/5059-b325fa75a/)): Keep accepting legacy negative stream IDs from AOF and primaries (#5059): 2 of 8 test(s) reached the change, coverage 58%; crash, fixed by #5059 (recorded)
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-04T17:11+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1041 of 1670 tested (62%)
-- Changed-line coverage: median 100% of 1126 merge(s) measured, 81 under 50%
+- Merges whose tests reached the change: 1042 of 1671 tested (62%)
+- Changed-line coverage: median 100% of 1127 merge(s) measured, 81 under 50%
 - Recall: 278 parents flagged of 433 fix merges
-- Claude: $57.13 in the last 24 hours, $343.08 in the last 7 days, $12155.56 in all
+- Claude: $76.50 in the last 24 hours, $362.45 in the last 7 days, $12174.94 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

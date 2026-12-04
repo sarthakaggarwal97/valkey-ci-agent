@@ -1,0 +1,84 @@
+extends: [valkey.base]
+id: proposed.stream-boundary-id-aof-reload
+deployment:
+  modes: [standalone]
+metadata:
+  description: XADD explicit stream IDs at the INT64/UINT64 boundaries (the strtoull
+    fallback inside string2ull) are written live, the primary is killed, and the AOF
+    reload must re-parse them through the changed parser with no record lost and no
+    load error
+inputs:
+  properties:
+    signal: {type: string, enum: [SIGKILL, SIGTERM], default: SIGKILL}
+startup_overlays:
+- overlay_id: aof
+  server_config:
+    appendonly: "yes"
+    appendfsync: always
+components:
+- use: valkey.action.commands
+  id: seed
+  config:
+    timeout_s: 15
+    commands:
+    - {command: [XADD, st, "1-1", f, v], expect: {equals: "1-1"}}
+    - {command: [XADD, st, "1-18446744073709551615", f, v], expect: {equals: "1-18446744073709551615"}}
+    - {command: [XADD, st, "9223372036854775807-0", f, v], expect: {equals: "9223372036854775807-0"}}
+    - {command: [XADD, st, "9223372036854775808-9223372036854775808", f, v], expect: {
+        equals: "9223372036854775808-9223372036854775808"}}
+    - {command: [XADD, st, "18446744073709551615-18446744073709551614", f, v], expect: {
+        equals: "18446744073709551615-18446744073709551614"}}
+    - {command: [XADD, st, "18446744073709551615-18446744073709551615", f, v], expect: {
+        equals: "18446744073709551615-18446744073709551615"}}
+    - {command: [XADD, st, "1--1", f, v], expect: {error: "Invalid stream ID"}}
+    - {command: [XADD, st, "1--18446744073709551615", f, v], expect: {error: "Invalid\
+          \ stream ID"}}
+    - {command: [XADD, st2, " 5-3", f, v], expect: {equals: "5-3"}}
+    - {command: [XADD, st2, "+7-+2", f, v], expect: {equals: "7-2"}}
+- use: valkey.fault.process-signal
+  id: kill
+  config:
+    when_event: seed.completed
+    instance: primary
+    signal: {$ref: inputs.signal}
+    restart: true
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: gap
+  depends_on: [seed, kill]
+  config: {seconds: 5}
+- use: valkey.action.commands
+  id: verify
+  depends_on: [gap]
+  config:
+    timeout_s: 15
+    commands:
+    - {command: [XLEN, st], wait_s: 30, expect: {equals: 6}}
+    - {command: [XRANGE, st, "-", "+"], expect: {equals: [["1-1", [f, v]], ["1-18446744073709551615",
+            [f, v]], ["9223372036854775807-0", [f, v]], ["9223372036854775808-9223372036854775808",
+            [f, v]], ["18446744073709551615-18446744073709551614", [f, v]], ["18446744073709551615-18446744073709551615",
+            [f, v]]]}}
+    - {command: [XRANGE, st2, "-", "+"], expect: {equals: [["5-3", [f, v]], ["7-2",
+            [f, v]]]}}
+- use: valkey.observer.log
+  id: logs
+  config:
+    instances: primary
+    expect:
+    - {evidence_id: valkey.aof.reloaded, pattern: "DB loaded from append only file",
+      required: true}
+    forbidden:
+    - {pattern: "Bad file format reading the append only file"}
+    - {pattern: "Unrecoverable error reading the append only file"}
+    - {pattern: "== CRITICAL =="}
+- use: valkey.oracle.ledger
+  id: data
+  config:
+    acknowledged: must_survive
+    loss_window_s: 0
+    loss_window_faults: [kill]
+    converge_timeout_s: 60
+required_events: [seed.completed, kill.recovered, verify.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill}
+- {evidence_id: valkey.command.sequence, source: verify}

@@ -1,0 +1,54 @@
+extends: [valkey.liveness]
+id: proposed.scan-cursor-exact-length
+deployment:
+  modes: [standalone]
+metadata:
+  description: string2ull now requires exactly slen bytes, so SCAN-family cursors
+    with bytes after an embedded NUL are rejected where the parent silently parsed
+    the truncated prefix; already-rejected negative cursors stay rejected on both
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: cursors
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [MSET, k1, v1, k2, v2, k3, v3], expect: {equals: OK}}
+    - {command: [HSET, h, f1, v1, f2, v2], expect: {equals: 2}}
+    - {command: [SADD, se, m1, m2, m3], expect: {equals: 3}}
+    - {command: [ZADD, z, 1, m1, 2, m2], expect: {equals: 2}}
+    - {command: [SCAN, !!binary "NQAt"], expect_difference: true, expect: {error: "invalid\
+          \ cursor"}}
+    - {command: [SCAN, !!binary "MDUA"], expect_difference: true, expect: {error: "invalid\
+          \ cursor"}}
+    - {command: [SCAN, !!binary "MQBnYXJiYWdl"], expect_difference: true, expect: {
+        error: "invalid cursor"}}
+    - {command: [HSCAN, h, !!binary "NQAt"], expect_difference: true, expect: {error: "invalid\
+          \ cursor"}}
+    - {command: [SSCAN, se, !!binary "MDUA"], expect_difference: true, expect: {error: "invalid\
+          \ cursor"}}
+    - {command: [ZSCAN, z, !!binary "MQBnYXJiYWdl"], expect_difference: true, expect: {
+        error: "invalid cursor"}}
+    - {command: [SCAN, ""], expect: {error: "invalid cursor"}}
+    - {command: [SCAN, "-1"], expect: {error: "invalid cursor"}}
+    - {command: [SCAN, " -1"], expect: {error: "invalid cursor"}}
+    - {command: [SCAN, "-9223372036854775809"], expect: {error: "invalid cursor"}}
+    - {command: [SCAN, "-18446744073709551615"], expect: {error: "invalid cursor"}}
+    - {command: [XADD, x, "1--1", f, v], expect: {error: "Invalid stream ID"}}
+    - {command: [XADD, x, "1--18446744073709551615", f, v], expect: {error: "Invalid\
+          \ stream ID"}}
+    - {command: [EXISTS, x], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [cursors.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: cursors}
