@@ -185,6 +185,18 @@ system](https://www.anthropic.com/engineering/multi-agent-research-system),
 [writing tools for
 agents](https://www.anthropic.com/engineering/writing-tools-for-agents)).
 
+**Anthropic's own loop for instructions works this way.** Claude Code's
+skill-creator
+([source](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator/skills/skill-creator))
+improves a skill's instructions with the method this loop would use on the
+bot's: it keeps the old version as the baseline, runs old and new on the same
+cases, grades each with named yes-or-no checks, reports the spread across
+runs, and flags checks that pass whichever version ran. When it tunes a
+skill's description it uses 60% of the cases and keeps the version that does
+best on the other 40%, and the session proposing each new version is shown the
+earlier attempts and their scores, and told to generalise rather than fit the
+examples.
+
 **Test every change on real past failures, more than once.** Twenty to fifty
 tasks drawn from real failures are enough to start. Each task has a known good
 outcome, results are graded on the outcome rather than the steps, each task
@@ -215,6 +227,40 @@ The bot already has that reviewer for fixes. The loop measures how often it
 approved what a committer then asked to change, and uses those cases to tune
 it.
 
+**A grader counts only once it agrees with people.** Anthropic's guidance for
+evaluations is to grade with narrow yes-or-no questions rather than one score,
+keep the grader blind to which version produced the output, re-grade a sample
+another way, make a broken grader say so instead of scoring, check its
+verdicts against people's own before trusting it, and write down what counts
+as better before running ([building strong
+evaluations](https://www.anthropic.com/engineering/building-strong-safety-evaluations)).
+Here the committers' comments are the people's verdicts.
+
+**A replay has to hide the answer.** Claude has read the git history left by
+earlier trials to pass a coding test, and once worked out which benchmark it
+was running in and decrypted the answer key ([evals for
+agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents),
+[eval
+awareness](https://www.anthropic.com/engineering/eval-awareness-browsecomp)).
+Every case this loop replays is a problem whose fix is public by now.
+
+**An approval is a check only if the judgment is the approver's own.** In a
+study where Claude Code was given a hidden lean on four analysis choices,
+experienced analysts went with its lean 86% of the time, and afterwards gave
+its arguments as their own ([agents and judgment
+calls](https://www.anthropic.com/engineering/agents-judgment-calls)). A pull
+request that argues for each of its lines invites the same, so the loop's pull
+requests show evidence and costs and do not argue.
+
+**What every run loads is where an attack would want to land.** Anthropic
+lists the poisoning of memory that persists between sessions among the risks
+it is preparing for: an instruction planted there is reloaded every time ([how
+we contain
+Claude](https://www.anthropic.com/engineering/how-we-contain-claude)). A loop
+that writes the bot's instructions from comments builds such a path, so it
+reads only committers' text, its sessions can write nothing, and a person
+merges every line.
+
 **What must always hold goes in code.** An instruction in a prompt is
 followed most of the time; a check in the bot's code is followed every time.
 If a line keeps being missed however it is worded, it belongs in a check
@@ -240,10 +286,10 @@ A weekly workflow reads, from GitHub and without writing anything, everything
 the bot published in the last twelve weeks: pull requests, issues, and
 comments on other people's pull requests and issues. For each it records the
 outcome (merged as the bot wrote it, merged after someone changed it, closed
-without merging, still open), every comment from a committer with its file
-and line, the commits other people pushed to the bot's branch, and from the
-run's own record which instructions and which model produced it. Each flow's
-part adds what only it has, below.
+without merging, still open), every comment from a committer with its file and
+line, the commits other people pushed to the bot's branch, and the run that
+produced it, with the instructions and the model it used. Each flow's part
+adds what only it has, below.
 
 A committer is someone with write access to the repository the comment is
 in, the same check the bot makes before it acts on `needs-agent-fix`, the
@@ -252,10 +298,9 @@ collected: the loop turns text into instructions, and only the project's
 committers may write the bot's instructions.
 
 GitHub keeps pull requests, issues and comments, so the collection can be
-rebuilt from scratch at any time and needs no store of its own. The one thing
-that does not last is the run's transcript, kept for 30 days. Reflection
-needs it to see why the bot did what it did, so the transcripts of runs that
-published something are kept for 90 days, the most GitHub allows.
+rebuilt at any time. The runs' own records do not last, and for some flows do
+not exist yet; [what has to change first](#what-has-to-change-first) covers
+that.
 
 ### Reflect
 
@@ -284,13 +329,39 @@ budget. Then one more session reads all the flows' results together and
 lists what keeps coming back with no change made, with the dates it came up;
 some of it, like DCO, cuts across every flow.
 
+A proposed line explains why, in the voice of the instructions around it,
+rather than adding a rule in capitals; it generalises from the comments rather
+than naming the cases; and the session is shown the loop's earlier proposals
+for the flow, merged or rejected, and why. Where several transcripts show the
+bot doing the same piece of work by hand, the proposal is a script or a check
+in code, not a line.
+
 ### Check
 
-Before a change reaches a person, it is replayed on the flow's past cases
-with the old instructions and with the new ones. Each flow's part says how.
-A replay runs each case more than once where runs differ, and starts from
-what the bot had at the time, so the later answer is not in what it can
-read. A difference of one or two cases is reported as noise.
+Before a change reaches a person, it is replayed on the flow's past cases, the
+way skill-creator checks a skill:
+
+- Old and new instructions run on the same cases, each case more than once,
+  and what is compared is the difference case by case. What counts as better
+  is written down before the replay runs.
+- The cases are split. The reflection sees some of them, and the change is
+  judged on the rest.
+- Each committer comment becomes a few yes-or-no checks, such as "no entry
+  that corrects shipped behaviour is under Behavior Changes". The grader is a
+  separate session that sees the output but not which version produced it.
+  Before its verdicts count, it is run on the bot's original output: it must
+  flag what the committer flagged there, and pass what was merged as the bot
+  wrote it. A check that passes under both versions shows nothing, and the
+  report says so. A grader that breaks says so instead of scoring.
+- The replay hides the answer. It runs in a clone that ends at the commit the
+  bot started from, with no later branches or tags, on the issue as it read
+  when it was labelled, with no network. A run whose transcript shows it
+  reached the later fix anyway is thrown out.
+
+The sets are small: three CI fixes and 23 release-notes pull requests have
+merged. Anthropic treats 100 cases as the floor for a firm result on work
+this complex, so the replay is evidence for the person reviewing, case by
+case, and not a pass mark.
 
 ### Propose and merge
 
@@ -299,15 +370,20 @@ read by people who know that flow, with the instruction changes and, for
 each, the comments it comes from and its replay results; and an issue for
 each code change or decision, if none is open.
 
-A maintainer merges what they agree with. A line they reject stays rejected:
-the next reflection is given the loop's own pull requests that were closed
-without merging, so it does not propose the same line again unless new
-comments make the point. A pull request nobody reviewed is not a rejection;
-the next week's replaces it and carries its lines forward.
+The pull request does not argue for its lines. For each it gives the comments
+it comes from, its replay results, and its cost: the cases where it changed
+work that had been merged as the bot wrote it. A maintainer merges what they
+agree with. A line they reject stays rejected: the next reflection is given
+the loop's own pull requests that were closed without merging, so it does not
+propose the same line again unless new comments make the point. A pull request
+nobody reviewed is not a rejection; the next week's replaces it and carries
+its lines forward.
 
-Each run already records the prompt it used. The collection adds the version
-of the instructions, so a later collection can tell whether the comments that
-led to a change stopped coming after it merged.
+Every run records the version of the instructions it used, so a later
+collection can tell whether the comments that led to a change stopped coming
+after it merged. The loop also counts how often its lines are merged
+unchanged: if that is nearly always, the review has stopped being a check, and
+the weekly list says so.
 
 ### The loop does not edit itself
 
@@ -331,14 +407,15 @@ look for the same race elsewhere) are not in the guide.
 
 There are two replays. The cheap one runs the reviewer on the bot's original
 patch for every past fix where a committer asked for a change: do the new
-instructions make it raise the point the committer raised? For fixes merged
-as the bot wrote them, it must still approve. Each case is one short session.
-The expensive one reruns the bot on the original issue or failed job, at the
+instructions make it raise the point the committer raised? For fixes merged as
+the bot wrote them, it must still approve. Each case is one short session. The
+expensive one reruns the bot on the original issue or failed job, at the
 commit it started from, three times with the old instructions and three with
-the new. A result passes when its test fails before the change and passes
-after, as today's verification checks, and when a Claude grader, given the
-committer's comment, finds the result no longer does what the comment
-objected to.
+the new. Labelled issues can already be rerun this way, with the flow's
+`replay` input; a CI fix needs the failed job's log, which GitHub deletes, so
+it is saved with the case. A result passes when its test fails before the
+change and passes after, as today's verification checks, and when the grader
+finds it no longer does what the committer's comment objected to.
 
 ### Release notes
 
@@ -347,10 +424,11 @@ between the notes the bot wrote and the notes that merged. The loop may
 propose changes to the prompts and checks in `scripts/release_notes/`.
 
 The replay regenerates the notes for past releases with the old instructions
-and the new ones, and a Claude grader compares each with what merged, entry
-by entry, with the comments as the rubric. The notes that merged are the
-reference answer, which makes this the cheapest replay with a real answer
-key.
+and the new ones, and the grader compares each with what merged, entry by
+entry. The notes that merged are the reference answer, which makes this the
+cheapest replay with a real answer key. Today's tool cannot do it yet: it
+refuses a version that is already tagged and always ends the range at the
+branch's tip, so it needs a way to end the range at a given commit.
 
 ### Backport sweeps
 
@@ -365,9 +443,12 @@ tracked, in what order, with what dependencies), so this flow will propose
 more issues than lines.
 
 Each release branch's own history is the answer key. The replay reruns the
-eligibility check on the pull requests that were candidates in a past
-window, and compares what it would pick with what actually landed on the
-branch: picked by the bot, dropped, or added by hand.
+eligibility check on the pull requests that were candidates in a past window,
+and compares what it would pick with what actually landed on the branch:
+picked by the bot, dropped, or added by hand. The check reads the project
+board as it is now, so a case saves the board as it was. Finding the fixes the
+bot missed needs a script that compares the fixes on `unstable` with each
+branch; the 66 above came from a one-off audit, and no such script exists.
 
 ### Test-failure issues
 
@@ -378,9 +459,34 @@ the bot kept adding to it. The detector has no prompt; its grouping and
 filing are code in `scripts/test_failure_detector/`, so this flow proposes
 issues, not instruction changes.
 
-The replay reruns the grouping on past nights' failures with the proposed
-rule and compares it with how the issues were closed: which ones one fix
-closed together, and which were closed as duplicates.
+The replay reruns the grouping on past nights' failures with the proposed rule
+and compares it with how the issues were closed: which ones one fix closed
+together, and which were closed as duplicates. The detector can already rerun
+a past night without filing anything (`--run-id` with `--dry-run`); the job
+logs it reads expire, so a case saves them.
+
+## What has to change first
+
+Some of what the loop needs does not exist yet.
+
+- Only the fix flows keep a record of each Claude session: the prompt's
+  hash, the model and the cost, and a transcript, all kept for 30 days.
+  Release notes and backport selection call Claude directly and keep nothing.
+  No record says which version of the instructions was used, and nothing the
+  bot publishes names the run that produced it.
+- A case's inputs do not last. GitHub deletes job logs, the project board
+  changes, and an issue's text can be edited after it was labelled.
+- No workflow opens pull requests on this repository. The loop's token needs
+  write access to contents, pull requests and issues here, and nothing more.
+- About 180 tests check the text of prompts, so a pull request that changes a
+  prompt changes those tests too.
+
+So the first step adds a run record to every flow, with the bot's commit and a
+hash of each instruction file; transcripts for every flow, kept 90 days; a
+marker in everything the bot publishes that names its run; and a case file,
+saved when a case first draws feedback, with what the replay will need. Case
+files live in this repository, added through the loop's pull requests like
+anything else.
 
 ## Options
 
@@ -424,12 +530,15 @@ shows, and it misses what nobody steps back to see, as the DCO check shows.
 The recommendation is the separate loop, built in steps so each can be
 judged before the next:
 
-1. Collect and reflect for all four flows, with the weekly list of what keeps
-   coming back, the pull requests and the issues, and no replay. This is
-   mostly reading, and shows whether the proposals are worth reading.
-2. The release-notes replay and the cheap replay of the fix reviewer.
-3. The backport replay against each branch's history, and the test-failure
-   replay.
+1. Record and collect: the run records, transcripts and markers above, then
+   collection and reflection for all four flows, with the weekly list of
+   what keeps coming back, the pull requests and the issues, and no replay.
+   This shows whether the proposals are worth reading.
+2. Case files, the release-notes replay (with the option to end a release's
+   range at a given commit), and the cheap replay of the fix reviewer.
+3. The backport replay against each branch's history (with the board saved
+   in each case, and the script that finds missed fixes), and the
+   test-failure replay.
 4. The full replay of fixes, required for any pull request that changes the
    fix instructions or prompts, whether the loop or a person wrote it. This
    is new for people too: today a change by hand is tested on new work.
@@ -443,6 +552,8 @@ judged before the next:
 - The cost of the full replay of fixes, which depends on the number of cases.
   Each run's cost is in its record, so it can be measured in step 2 before
   step 4 is built.
+- Where large case files live. A CI job's log can be several megabytes; in
+  this repository it would grow the clone.
 - Whether lessons about Valkey rather than about the bot (how to write a
   cluster test, say) belong in Valkey's own `AGENTS.md`, where every
   contributor and every agent would read them. The loop could propose those as
