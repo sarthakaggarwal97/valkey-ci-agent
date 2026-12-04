@@ -15,14 +15,15 @@ review reaches the next run.
 
 This page proposes a loop that does the reading and the noticing, built as its
 own set of workflows beside the ones it improves. Once a week it collects what
-committers said about the bot's work and what they changed in it, for the
-flows that use Claude: fixes for labelled issues and CI failures, release
-notes, backport sweeps, and the issues the bot files for failing tests.
-Claude works out which points keep coming back and what would have avoided
-them. Each proposed change to the bot's instructions is checked against the
-bot's past work and opened as a pull request on this repository; what needs
-code or a decision is opened as an issue. A maintainer merges or not. The bot
-never changes its own instructions without that merge.
+committers said about the bot's work and what they changed in it, for four of
+the bot's flows: fixes for labelled issues and CI failures, release notes,
+backport sweeps (the pull requests that carry a batch of backports into one
+release branch), and the issues the bot files for failing tests. Claude works
+out which points keep coming back and what would have avoided them. Each
+proposed change to the bot's instructions is checked against the bot's past
+work and opened as a pull request on this repository; what needs code or a
+decision is opened as an issue. A maintainer merges or not. The bot never
+changes its own instructions without that merge.
 
 ```mermaid
 flowchart TD
@@ -56,26 +57,25 @@ themes are left out.
 | Review nits on the fix, half about code comments | Fixes | 8 | 3 | Instructions |
 | Descriptions that were wrong or unclear | Backports | 5 | 5 | Instructions and code |
 
-A sweep is the pull request that carries a batch of backports into one release
-branch. Just under a third of the comments, and most of the commits people
-pushed, are the bot's operator's; the rest of the comments come from 33 other
-people.
+Just under a third of the comments, and most of the commits people pushed, are
+those of the bot's operator, the maintainer who runs it; the rest of the
+comments come from 33 other people.
 
-Three things stand out. First, only about a third of this, the release-notes
-and review-nit rows, is about how the bot is instructed. A line in a prompt
-would have avoided most of the release-notes edits and the nits on fixes, but
-no prompt makes a sweep explain its own red CI, stops the test-failure detector
-from filing one cause as eight issues, or signs a commit. The loop has to
-propose code changes and decisions too, as issues, or it will only ever address
-the smaller part.
+Three things stand out. First, only about a third of these comments, the
+release-notes and review-nit rows, is about how the bot is instructed. A line
+in a prompt would have avoided most of the release-notes edits and the nits on
+fixes, but no prompt makes a sweep explain its own red CI, stops the
+test-failure detector from filing one cause as several issues (one fix closed
+eight), or signs a commit. The loop has to propose code changes and decisions
+too, as issues, or it will only ever address the smaller part.
 
 Second, some feedback repeats for months before anything changes. The DCO
-sign-off check came up on 12 of the bot's pull requests in two repositories,
-raised by six people between June and November; the bot's
-commits have been signed off only since
+check, which requires every commit to carry a `Signed-off-by` line, came up on
+12 of the bot's pull requests in two repositories, raised by six people
+between June and November; the bot's commits have been signed off only since
 [valkey-ci-agent#180](https://github.com/valkey-io/valkey-ci-agent/pull/180)
-on 2026-12-01. A weekly list of what keeps coming back, with links, is useful on
-its own, before any of the rest is built.
+on 2026-12-01. A weekly list of what keeps coming back, with links, is useful
+on its own, before any of the rest is built.
 
 Third, much of the most useful feedback is not a comment. Of the 23
 release-notes pull requests that merged, 15 were edited by hand first, 31
@@ -102,11 +102,11 @@ third number is not zero. On 9.2.0-rc1 in September
 ([valkey#4717](https://github.com/valkey-io/valkey/pull/4717#discussion_r4030607860))
 and 9.2.0-rc2 in November
 ([valkey#5278](https://github.com/valkey-io/valkey/pull/5278#discussion_r4473752803)),
-the same maintainer said again that an entry the bot had listed as a behavior
-change was a bug fix. The rule had not applied, because 9.2.0 is not a patch
-release. What the reviewers meant was wider than what was written down: a
-change that corrects behaviour users already had is a bug fix, whatever kind
-of release it ships in.
+the maintainer who raised it in July said again that an entry the bot had
+listed as a behavior change was a bug fix. The rule had not applied, because
+9.2.0 is not a patch release. What the reviewers meant was wider than what was
+written down: a change that corrects behaviour users already had is a bug fix,
+whatever kind of release it ships in.
 
 The weekly reflection would see the two later comments, find that the
 instructions already make the point, read in `generate.py` that the rule
@@ -137,14 +137,14 @@ patch-release rule came from the review above. It depends on someone reading
 every review and having the time to turn it into a line, and on that line being
 scoped right.
 
-Little else carries over. Review answering reads one pull request's
-unresolved threads where a committer spoke last, pushes one commit and
-replies, and keeps nothing for later runs. When committers hand issues to the
-bot with the `needs-agent-fix` label, it pauses after three of its pull
-requests in a row are closed unmerged, but records only which, not why. The
-runs' records are kept as workflow artifacts for 30 days. There is no stored set
-of past cases to test a change against; a change is tried by hand, on new work
-or on a past case someone picks.
+Little else carries over. Review answering reads one pull request's unresolved
+threads where a committer spoke last, pushes one commit and replies, and keeps
+nothing for later runs. When committers hand issues to the bot with the
+`needs-agent-fix` label, it pauses after three of its pull requests in a row
+are closed unmerged, but records which pull requests were closed, not why. The
+runs' records are kept as workflow artifacts for 30 days. There is no stored
+set of past cases to test a change against; a change is tried by hand, on new
+work or on a past case someone picks.
 
 ## Where the idea comes from
 
@@ -236,8 +236,8 @@ coding quality. It was reverted, and Anthropic now runs a broad evaluation for
 every system prompt change, removes lines one at a time to measure what each
 is worth, and rolls out slowly ([quality reports
 postmortem](https://www.anthropic.com/engineering/april-23-postmortem)). This
-is why the loop never merges its own change, and why its proposals are
-replayed before a person sees them.
+is why the loop never merges its own change, and why, once the replays exist,
+its proposals are replayed before a person sees them.
 
 **Judge with a separate, skeptical grader, and check it against people.** An
 agent grading its own work praises it; a separate evaluator, told to be
@@ -339,14 +339,14 @@ the collected feedback and this repository and nothing else.
 ### Collect
 
 A weekly workflow reads, from GitHub and without writing anything, everything
-the bot published in the last twelve weeks: pull requests, issues, and comments
-on other people's pull requests and issues. For each it records the outcome
-(merged as the bot wrote it, merged after someone changed it, closed without
-merging, still open), every comment from a committer with its file and line,
-the commits other people pushed to the bot's branch, and the run that produced
-it, with the instructions and the model it used. Each flow's part adds what
-only it has, below. The workflow checks that every item it collected was read
-by the reflection, and says which were not.
+the bot published in the last twelve weeks: pull requests, issues, and
+comments on other people's pull requests and issues. For each it records the
+outcome (merged as the bot wrote it, merged after someone changed it, closed
+without merging, still open), every comment from a committer with its file and
+line, the commits other people pushed to the bot's branch, and, once runs
+record it, the run that produced it, with the instructions and the model it
+used. Each flow's part adds what only it has, below. The workflow checks that
+every item it collected was read by the reflection, and says which were not.
 
 A committer is someone with write access to the repository the comment is in,
 the same check the bot makes before it acts on `needs-agent-fix`, the label
@@ -417,16 +417,17 @@ the hill-climbing guide:
 - Old and new run on the same cases, each case more than once, and what is
   compared is the difference case by case. Before the first replay, the noise
   in that difference is measured and set against the improvement worth having;
-  a change whose effect would sit inside the noise is not worth a replay.
+  a change whose expected effect is smaller than that noise is not worth a
+  replay.
 - Each committer comment becomes a few yes-or-no checks, such as "no entry
   that corrects shipped behaviour is under Behavior Changes". The grader is a
   separate session, if possible on another model than the bot's, that sees the
   output but not which version produced it. Before its verdicts count, it is
   run on the bot's original output: it must flag what the committer flagged
-  there and pass what was merged as the bot wrote it, and it must fail an empty
-  answer and an answer to the wrong question. A check that passes under both
-  versions shows nothing, and the report says so. A grader that breaks says so
-  instead of scoring.
+  there and pass what was merged as the bot wrote it, and it must fail an
+  empty answer and an answer to the wrong question. A check that passes under
+  both versions shows nothing, and the report says so. A grader that breaks
+  says so instead of scoring.
 - The replay hides the answer. It runs in a clone that ends at the commit the
   bot started from, with no later branches or tags, on the issue as it read
   when it was labelled, with no network. A separate session reads each passing
@@ -435,8 +436,9 @@ the hill-climbing guide:
 - A gain bigger than the change could explain is treated as a grader fault
   until a person has checked it.
 
-Anthropic's guidance treats 100 cases as the floor for a complex evaluation of
-its own ([building strong
+Twenty to fifty cases are enough to start, but Anthropic's safety guidance
+treats 100 as the floor for a firm result on a complex evaluation ([building
+strong
 evaluations](https://www.anthropic.com/engineering/building-strong-safety-evaluations));
 this loop has three merged CI fixes and 23 merged release-notes pull requests.
 Its replays are evidence for the person reviewing, case by case, and not a
@@ -472,12 +474,13 @@ the weekly list says so.
 
 ### The loop does not edit itself
 
-The reflection prompts, the graders, the replay harness and the cases are files
-in this repository, and changing them is an ordinary pull request. The loop
-proposes changes to the bot's instructions, never to its own prompts, graders,
-harness or cases, and a replay refuses to run if any of those files changed
-since a maintainer last approved them: a loop that can change how it is graded
-can improve its grade without improving the bot.
+The reflection prompts, the graders, the replay harness and the cases are
+files in this repository, and changing them is an ordinary pull request. The
+loop proposes changes to the bot's instructions and adds new cases, but never
+changes its own prompts, graders or harness, or a case already in the set, and
+a replay refuses to run if any of those files changed since a maintainer last
+approved them: a loop that can change how it is graded can improve its grade
+without improving the bot.
 
 ## The flows
 
@@ -589,18 +592,18 @@ anything else.
 
 **A separate loop with a part for each flow** (recommended). For: one place
 collects, reflects and proposes for every flow, it sees patterns that cross
-flows (the DCO check hit backports and fixes alike), it needs no write access to
-Valkey, and it can be built and turned off without touching the flows it
+flows (the DCO check hit backports and fixes alike), it needs no write access
+to Valkey, and it can be built and turned off without touching the flows it
 improves. A lesson needs repeated evidence, a maintainer sees each line before
-it applies, the same pass prunes the instructions, every change is replayed,
-and code changes and decisions get issues instead of being lost. Against: a
-week's delay, and maintainers reviewing up to one more pull request a week for
-each flow. Claude will propose lines that sound right and are not; the replay
-and the maintainer are the defence, and a wrong line that merges steers every
-run until it is taken out. The replays cost runs: one reflection session a week
-for each flow, one short session per case for the reviewer, and for the full
-replay of fixes six runs per case, so a set of thirty cases takes 180 runs, each
-costing what one fix costs today.
+it applies, the same pass prunes the instructions, every change is replayed
+once the replays exist, and code changes and decisions get issues instead of
+being lost. Against: a week's delay, and maintainers reviewing up to one more
+pull request a week for each flow. Claude will propose lines that sound right
+and are not; the replay and the maintainer are the defence, and a wrong line
+that merges steers every run until it is taken out. The replays cost runs: one
+reflection session a week for each flow, one short session per case for the
+reviewer, and for the full replay of fixes six runs per case, so a set of
+thirty cases takes 180 runs, each costing what one fix costs today.
 
 **Build learning into each flow.** For: each flow's code owns what it learns,
 next to the prompts it changes. Against: four copies of the collection and the
@@ -646,16 +649,17 @@ before the next:
 
 - How long each flow's instructions loaded on every run may be. Claude Code
   loads the first 200 lines or 25 KB of its memory index and suggests keeping
-  each `CLAUDE.md` under 200 lines; the guide for fixes is 84 lines today.
+  each `CLAUDE.md` under 200 lines; the guide for fixes is 84 lines today, 121
+  for CI fixes.
 - Who reviews each flow's weekly pull request.
 - Whether a lesson needs two people behind it as well as two pull requests:
   just under a third of the comments so far are one person's.
 - The cost of the full replay of fixes, which depends on the number of cases.
-  Each run's cost is in its record, so it can be measured in step 2 before step
-  4 is built.
-- Where large case files live. A CI job's log can be several megabytes; in this
-  repository it would grow the clone.
+  Each run's cost is in its record, so it can be measured in step 2 before
+  step 4 is built.
+- Where large case files live. A CI job's log can be several megabytes; in
+  this repository it would grow the clone.
 - Whether lessons about Valkey rather than about the bot (how to write a
   cluster test, say) belong in Valkey's own `AGENTS.md`, where every
-  contributor and every agent would read them. The loop could list those in its
-  weekly report for a committer to take to `valkey-io/valkey`.
+  contributor and every agent would read them. The loop could list those in
+  its weekly report for a committer to take to `valkey-io/valkey`.
