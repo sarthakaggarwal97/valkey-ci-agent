@@ -1,0 +1,147 @@
+[
+  {
+    "url": "https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Nov 12, 2026"
+    ],
+    "body_words": 1353,
+    "body_sha256": "d99ecb94dc234ed3651f64712e4eb985c5432dcae7ddb96bb95e45b87055e58f"
+  },
+  {
+    "url": "https://developers.openai.com/blog/production-monitoring-with-codex",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Nov 24, 2026"
+    ],
+    "body_words": 911,
+    "body_sha256": "1e1b8eadf78047bfc576122f2347bca3f20d80bd9940e9346a2196d9d1cfab68"
+  },
+  {
+    "url": "https://developers.openai.com/blog/building-security-review-into-your-sdlc-with-codex-security",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Nov 23, 2026"
+    ],
+    "body_words": 4368,
+    "body_sha256": "570741ad9430e734eec4dd95f98dbf96d6c873fc59e1bfa4c50b002872ed2105"
+  },
+  {
+    "url": "https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Oct 14, 2026"
+    ],
+    "body_words": 1908,
+    "body_sha256": "1d46529b5736cab3d0e4abf23ad2d48f5558d1f3d9dce20b359f8630421b2a31"
+  },
+  {
+    "url": "https://developers.openai.com/blog/automating-repetitive-work-at-openai-with-codex",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Aug 25, 2026"
+    ],
+    "body_words": 1014,
+    "body_sha256": "fd8c04c6b1498b781d864bb047a15aabe98160bd1eec13454580b5296220fa3e"
+  },
+  {
+    "url": "https://developers.openai.com/blog/codex-as-a-platform",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Aug 19, 2026"
+    ],
+    "body_words": 1210,
+    "body_sha256": "ee79aaacf07c30d0bff332ae9ab475b055b604664a3e417589b6555b8711aeb3"
+  },
+  {
+    "url": "https://developers.openai.com/blog/skills-agents-sdk",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Mar 9, 2026",
+      "December 1, 2025",
+      "February 28, 2026",
+      "September 1, 2025",
+      "November 30, 2025",
+      "March 6, 2026"
+    ],
+    "body_words": 3887,
+    "body_sha256": "c911ad3ea1f735693009fe45a5cd14deaec17e9ae02d9e5f3c611a7cb1b4bb37"
+  },
+  {
+    "url": "https://developers.openai.com/blog/eval-skills",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Jan 22, 2026"
+    ],
+    "body_words": 4455,
+    "body_sha256": "cc4fd0de0e4ba4dcb77abe09ead3310aa6a054db33a2ef22d3df9141199f3d87"
+  },
+  {
+    "url": "https://developers.openai.com/blog/skills-shell-tips",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Feb 11, 2026"
+    ],
+    "body_words": 1684,
+    "body_sha256": "19884d6993962560915c04472adfba77fcf9571d003ac1ae02bbad2066275c5a"
+  },
+  {
+    "url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Feb 23, 2026"
+    ],
+    "body_words": 1422,
+    "body_sha256": "8dd91aeec4a03745324494e30ab9dcb8ceb174f684887b4c8fd24ede55f3d7e0"
+  },
+  {
+    "url": "https://developers.openai.com/blog/custom-code-review-rules-for-codex",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Jul 20, 2026"
+    ],
+    "body_words": 1313,
+    "body_sha256": "5e36ca7d94e85ba2562431e783eaa021d82904a587752d0465a8df22605d6810"
+  },
+  {
+    "url": "https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Sep 11, 2026"
+    ],
+    "body_words": 1043,
+    "body_sha256": "12772b6a46c1f47b44114d2e01cf2b1cc0893aaa10136214deab9cb0abd72f64"
+  },
+  {
+    "url": "https://developers.openai.com/blog/time-awareness-and-async-input-for-personal-agents",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Nov 20, 2026"
+    ],
+    "body_words": 16344,
+    "body_sha256": "de4b8390d6e145f7b4140ff33b48c767e942e0513fd2070e61bbb4dc601e3f6f"
+  },
+  {
+    "url": "https://developers.openai.com/blog/codex-for-documentation-dagster",
+    "status": 200,
+    "title": null,
+    "dates": [
+      "Oct 27, 2025"
+    ],
+    "body_words": 1328,
+    "body_sha256": "a02568f04cff646b8fc32318c62e24192d10e8064d2a657de537e1366b020f88"
+  }
+]

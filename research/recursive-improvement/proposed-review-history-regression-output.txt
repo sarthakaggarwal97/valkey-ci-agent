@@ -1,0 +1,25 @@
+{
+  "kind": "prospective_regression_baseline_expected_failure",
+  "baseline_reference_sha": "05a46f48a2a4c5e74fee1ba82b3f942e040332d5",
+  "actual_checkout_sha": "05a46f48a2a4c5e74fee1ba82b3f942e040332d5",
+  "source_sha256": "ab2bfdcb71c8492b12795e0e8246a2e3b4169e2c6ea19bc43d4dcce86e93f625",
+  "network_calls": 0,
+  "input_run_count": 104,
+  "unrelated_newer_runs": 101,
+  "relevant_failed_runs": 3,
+  "history_returned": 100,
+  "relevant_failed_runs_visible": 0,
+  "query": [
+    {
+      "created": ">=2026-12-02"
+    }
+  ],
+  "observed_refusal_reason": "",
+  "observed_dispatch_allowed": true,
+  "expected_refusal_reason": "3 attempts since the last comment ended without an answer",
+  "expected_dispatch_allowed": false
+}
+
+AssertionError: Prospective regression reproduced: truncated global history omits this PR's three failures, so current code permits another retry. Expected a refusal.
+
+Process exit status: 1 (expected baseline failure).

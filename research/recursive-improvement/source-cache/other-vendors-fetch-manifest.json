@@ -1,0 +1,77 @@
+[
+  {
+    "id": "aws-performance-loop",
+    "url": "https://aws.amazon.com/blogs/machine-learning/introducing-the-agent-performance-loop-agentcore-optimization-now-in-preview/",
+    "final_url": "https://aws.amazon.com/blogs/machine-learning/introducing-agent-quality-optimization-in-agentcore-now-in-preview/",
+    "bytes": 1574933,
+    "words": 1512,
+    "sha256": "b3dd7ad94914d35b0dbc29ecfed6263f140b8913692075e255b2b8200917fb37",
+    "status": "retrieved"
+  },
+  {
+    "id": "microsoft-promptwizard",
+    "url": "https://www.microsoft.com/en-us/research/blog/promptwizard-the-future-of-prompt-optimization-through-feedback-driven-self-evolving-prompts/",
+    "status": "error",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "microsoft-agent-lightning",
+    "url": "https://www.microsoft.com/en-us/research/blog/agent-lightning-v1-0-a-3500-line-lightweight-agentic-rl-framework-for-training-agents-with-real-harnesses/",
+    "status": "error",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "id": "langchain-harness",
+    "url": "https://www.langchain.com/blog/better-harness-a-recipe-for-harness-hill-climbing-with-evals",
+    "final_url": "https://www.langchain.com/blog/better-harness-a-recipe-for-harness-hill-climbing-with-evals",
+    "bytes": 182981,
+    "words": 2098,
+    "sha256": "860ffbfcf5355dba1c2a25f7c96576d8917c669369277927b668183a2062fd9f",
+    "status": "retrieved"
+  },
+  {
+    "id": "langchain-continual",
+    "url": "https://www.langchain.com/blog/continual-learning-for-ai-agents",
+    "final_url": "https://www.langchain.com/blog/continual-learning-for-ai-agents",
+    "bytes": 178767,
+    "words": 1069,
+    "sha256": "b3dd003dfb2e549f4f93ca4877810ac4b1b847a1fdaa593693c5b967b7f99aac",
+    "status": "retrieved"
+  },
+  {
+    "id": "google-alphaevolve",
+    "url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/",
+    "final_url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/",
+    "bytes": 155637,
+    "words": 1498,
+    "sha256": "a5479fbd4f943b6537ea1f353e671afa010d6cc1547129f18f75743d41a4e13e",
+    "status": "retrieved"
+  },
+  {
+    "id": "autoharness",
+    "url": "https://arxiv.org/html/2603.03329v1",
+    "final_url": "https://arxiv.org/html/2603.03329v1",
+    "bytes": 888826,
+    "words": 8241,
+    "sha256": "c8297814e48ade8173b88afc2275dd4f22299de0cb07a04bf1e107d3cb721849",
+    "status": "retrieved"
+  },
+  {
+    "id": "ace",
+    "url": "https://arxiv.org/html/2510.04618v3",
+    "final_url": "https://arxiv.org/html/2510.04618v3",
+    "bytes": 437850,
+    "words": 12702,
+    "sha256": "70111a06f795df47f6bce84f62b6f563005e13b8ea51eff3c0db8076f3e43994",
+    "status": "retrieved"
+  },
+  {
+    "id": "gepa",
+    "url": "https://arxiv.org/html/2507.19457v1",
+    "final_url": "https://arxiv.org/html/2507.19457v1",
+    "bytes": 7056000,
+    "words": 13077,
+    "sha256": "5253da8155f530d77387c0ec02d63e92f481e07858999abb387700ec8a64ddad",
+    "status": "retrieved"
+  }
+]

@@ -1,0 +1,159 @@
+[
+  {
+    "url": "https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop",
+    "status": 200,
+    "dates": [
+      "May 12, 2026"
+    ],
+    "body_words": 12814,
+    "body_sha256": "5f06b9438ebc3f73fa9ada21aaf76b5f532261023fe44470640148408fcb089b",
+    "cache_slug": "cookbook__examples__agents_sdk__agent_improvement_loop"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex",
+    "status": 200,
+    "dates": [
+      "Aug 3, 2026"
+    ],
+    "body_words": 6740,
+    "body_sha256": "a3a28275c7446cfc61f79587b280083f2aa534253027913b6dc853cfb2bcb8f6",
+    "cache_slug": "cookbook__examples__codex__iterating-development-workflows-with-codex"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex",
+    "status": 200,
+    "dates": [
+      "May 11, 2026"
+    ],
+    "body_words": 3653,
+    "body_sha256": "bb1621d5707565e660e999a77372eac45d451db47f28b6c56270c79fd04f6c59",
+    "cache_slug": "cookbook__examples__codex__build_iterative_repair_loops_with_codex"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/agent_optimization/optimizing_agents_for_cost_and_quality",
+    "status": 200,
+    "dates": [
+      "Sep 14, 2026",
+      "September 14, 2026"
+    ],
+    "body_words": 10031,
+    "body_sha256": "83e31e35ed799803822a32ebdfa64067e87ba7bc16cb357ea381073430046062",
+    "cache_slug": "cookbook__examples__agent_optimization__optimizing_agents_for_cost_and_quality"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/partners/harness_aware_plugin_evals/harness_aware_plugin_evals",
+    "status": 200,
+    "dates": [
+      "Sep 23, 2026"
+    ],
+    "body_words": 5020,
+    "body_sha256": "0bc9947fcd1061607bd08b42c6291c71a70575d1af979c1bc06f6a4e39b10440",
+    "cache_slug": "cookbook__examples__partners__harness_aware_plugin_evals__harness_aware_plugin_evals"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems",
+    "status": 200,
+    "dates": [
+      "May 19, 2026"
+    ],
+    "body_words": 8374,
+    "body_sha256": "e70c2df83ee8068e99c5338f33b6e9c8eac76653451a26fd4bc8c6275ce7c3c0",
+    "cache_slug": "cookbook__examples__partners__macro_evals_for_agentic_systems__macro_evals_for_agentic_systems"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/partners/self_evolving_agents/autonomous_agent_retraining",
+    "status": 200,
+    "dates": [
+      "Nov 4, 2025"
+    ],
+    "body_words": 9638,
+    "body_sha256": "1481db46cc8b2a5f8a22a7a6727b039285ddf2701815f9207a06aebc5372c948",
+    "cache_slug": "cookbook__examples__partners__self_evolving_agents__autonomous_agent_retraining"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/evaluation/building_resilient_prompts_using_an_evaluation_flywheel",
+    "status": 200,
+    "dates": [
+      "Oct 6, 2025"
+    ],
+    "body_words": 1946,
+    "body_sha256": "994ef49dd6462fbfbccedcfae4466f2f0d22cdb23517dbba7746c0bfcd08130e",
+    "cache_slug": "cookbook__examples__evaluation__building_resilient_prompts_using_an_evaluation_flywheel"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/codex/autofix-github-actions",
+    "status": 200,
+    "dates": [
+      "Sep 30, 2025"
+    ],
+    "body_words": 653,
+    "body_sha256": "2114fb7f9b6d47e4333d2940414eff3a3281e939dadeff7072bebf39ef3a5e45",
+    "cache_slug": "cookbook__examples__codex__autofix-github-actions"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/codex/codex_mcp_agents_sdk/building_consistent_workflows_codex_cli_agents_sdk",
+    "status": 200,
+    "dates": [
+      "Oct 1, 2025"
+    ],
+    "body_words": 3606,
+    "body_sha256": "9f0b1ae876d09a7000ff8de6946f2273e4bedd44535fe02000d1e54070ce535a",
+    "cache_slug": "cookbook__examples__codex__codex_mcp_agents_sdk__building_consistent_workflows_codex_cli_agents_sdk"
+  },
+  {
+    "url": "https://developers.openai.com/cookbook/examples/optimize_prompts",
+    "status": 200,
+    "dates": [
+      "Jul 14, 2025"
+    ],
+    "body_words": 3649,
+    "body_sha256": "5f3beaca38aa9bc1082804178bd598b40340704ef6fd3d4dae22341b4873e02f",
+    "cache_slug": "cookbook__examples__optimize_prompts"
+  },
+  {
+    "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+    "status": 200,
+    "dates": [],
+    "body_words": 2937,
+    "body_sha256": "e30244223844ec401b9d4d7147c8b3a0f7501d07713425aafa90f2dc6262abbc",
+    "cache_slug": "api__docs__guides__evaluation-best-practices"
+  },
+  {
+    "url": "https://developers.openai.com/api/docs/guides/agent-evals",
+    "status": 200,
+    "dates": [],
+    "body_words": 156,
+    "body_sha256": "b5cd3f1f9293b19a937b94d7cbf2fa236744c6e1ff2596fdbacb59421953b931",
+    "cache_slug": "api__docs__guides__agent-evals"
+  },
+  {
+    "url": "https://developers.openai.com/api/docs/guides/trace-grading",
+    "status": 200,
+    "dates": [
+      "November 30, 2026"
+    ],
+    "body_words": 39,
+    "body_sha256": "1a084d3ed95820c9518ca5bef233f31e0c0f47b0734ce272d12a486e8788adc8",
+    "cache_slug": "api__docs__guides__trace-grading"
+  },
+  {
+    "url": "https://developers.openai.com/api/docs/guides/agent-builder-safety",
+    "status": 200,
+    "dates": [
+      "November 30, 2026"
+    ],
+    "body_words": 66,
+    "body_sha256": "5bed17b3fe162b0d5609b28ab314d71a6ea1333ef147880157fe617e56edd7d3",
+    "cache_slug": "api__docs__guides__agent-builder-safety"
+  },
+  {
+    "url": "https://developers.openai.com/api/docs/guides/graders",
+    "status": 200,
+    "dates": [
+      "November 30, 2026"
+    ],
+    "body_words": 2647,
+    "body_sha256": "31efa0f40475f2e594f0c31ea759e7c43e40004ed15935ce6bde2e6314cab7cf",
+    "cache_slug": "api__docs__guides__graders"
+  }
+]

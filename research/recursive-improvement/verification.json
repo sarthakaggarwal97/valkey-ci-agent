@@ -1,0 +1,502 @@
+{
+  "research_date": "2026-12-04",
+  "controller_baseline": "05a46f48a2a4c5e74fee1ba82b3f942e040332d5",
+  "full_read_source_records": 116,
+  "full_read_substantive_works": 115,
+  "targeted_paper_reads": 3,
+  "seed_evaluation_families": 10,
+  "checks": {
+    "required_deliverables_present": true,
+    "source_record_counts_verified": true,
+    "source_ids_contiguous": true,
+    "json_examples_parse": true,
+    "local_readme_links_resolve": true,
+    "original_checkout_clean": true,
+    "original_checkout_sha": "daeb622cc56b4dfb11c74d6709e5b84e7a911db7"
+  },
+  "existing_tests": {
+    "count": 489,
+    "result": "passed",
+    "seconds": 205.02,
+    "scope_reference": "seed-evaluations.md",
+    "overlapping_158_test_run_not_added": true
+  },
+  "new_regression": {
+    "script": "proposed-review-history-regression.py",
+    "baseline_exit_status": 1,
+    "interpretation": "expected failure reproducing current history truncation",
+    "independently_rerun_by_primary_agent": true,
+    "production_source_fixed": false
+  },
+  "model_or_product_replay_performed": false,
+  "runtime_improvement_subsystem_implemented": false,
+  "github_mutations_performed": false,
+  "requirements_verified": [
+    "recursive_improvement",
+    "backports",
+    "software_factory",
+    "release_notes",
+    "maintainer_feedback",
+    "workflow_code_prompt_targets",
+    "detailed_delivery_plan",
+    "independent_evaluation",
+    "source_reading_scope",
+    "publishing_guardrail"
+  ],
+  "artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 2802,
+      "sha256": "eb43140717bb1576ceddb0ba3523aca722ad2d3a7aa597f54d97a9f3db533a0b"
+    },
+    {
+      "path": "anthropic-research.md",
+      "bytes": 79889,
+      "sha256": "0e55657f300ed8dd65f2067305e472ccecf36385212fc17ad3365115aef46159"
+    },
+    {
+      "path": "anthropic-source-inventory.json",
+      "bytes": 182542,
+      "sha256": "0462b5f14cc98ee966f160c92efe217ec1afd6b23f2ce3baa01b2ef2e09c2b1e"
+    },
+    {
+      "path": "data-contracts.md",
+      "bytes": 17175,
+      "sha256": "1a65ecae367e15b2a0edb21adea9a79fbc901b123ae3ece3d5e9e18e6541a429"
+    },
+    {
+      "path": "implementation-plan.md",
+      "bytes": 47833,
+      "sha256": "4ca8ed361f0cdc7b98d0a95ef90c83b4da258cb63a5b0900fd4412bcd4a7d104"
+    },
+    {
+      "path": "openai-additional-body-audit.json",
+      "bytes": 5834,
+      "sha256": "c212929b480dcc748c13e742a48a4127fb4e879f5c2d3f91b94ab89c17a2369b"
+    },
+    {
+      "path": "openai-body-audit.json",
+      "bytes": 4118,
+      "sha256": "ac4598570158ada1b39f0497f6ddec3f9159f514be77fad2776c90934be9f320"
+    },
+    {
+      "path": "openai-catalog-discovery.json",
+      "bytes": 15418,
+      "sha256": "c97bb0785daf4fd69789a0d47bb268f46ea2425a8dab31cf9614ab0fea029282"
+    },
+    {
+      "path": "openai-cookbook-archive-discovery.json",
+      "bytes": 56377,
+      "sha256": "ec08d893327d3b1358f2d534d0ccb80b27e9aa96a62e6c8e186e4228eb366db7"
+    },
+    {
+      "path": "openai-cookbook-catalog.json",
+      "bytes": 36472,
+      "sha256": "f7e9e572e4dea8c900124147e912b4b2cc43feb1ed7f9946cb1006e3391204f0"
+    },
+    {
+      "path": "openai-reading-inventory.json",
+      "bytes": 30449,
+      "sha256": "100eb9038e4b6f7889bdaccc4f9b75354ef479b798a3c191cf6b8e0a05cadda3"
+    },
+    {
+      "path": "openai-research.md",
+      "bytes": 55037,
+      "sha256": "fc5824fce13ed92561784a4a21ced096967b0a16822bd65d5624d98b52bef151"
+    },
+    {
+      "path": "other-research.md",
+      "bytes": 13681,
+      "sha256": "509cfec77d28b767387771b4558fdda7dadeaf744e117ae8caa1454b678cd161"
+    },
+    {
+      "path": "proposed-review-history-regression-output.txt",
+      "bytes": 946,
+      "sha256": "63d56eb0566a84ea50aa5b9877f7c5863f70f6b2b0adb11830a30ff70b8a36d4"
+    },
+    {
+      "path": "proposed-review-history-regression.md",
+      "bytes": 7498,
+      "sha256": "1bf1fa54ae7dcca49bf7d49f32c0aad590fae210e8268fb30dedc5f26a78c090"
+    },
+    {
+      "path": "proposed-review-history-regression.py",
+      "bytes": 4958,
+      "sha256": "3b97f871a7c84920aad9bf0c1600ad71f74b5e427524a733cf033aca946759e7"
+    },
+    {
+      "path": "repository-analysis.md",
+      "bytes": 42354,
+      "sha256": "ea342679d2019cd71fdb0c289e05b04dd7f984cd8a74d0ee0df1957751eeed20"
+    },
+    {
+      "path": "repository-evidence/pr-126-details.json",
+      "bytes": 9707,
+      "sha256": "5fc7b121abc20432bc2c4df824d329dc2b29564d87d08464f6548980b02c59c7"
+    },
+    {
+      "path": "repository-evidence/pr-126-review-comments.json",
+      "bytes": 21383,
+      "sha256": "4f3c36ca68e65b7ef93799b59e53601b24bcdbd8c953526fbf08a396294852eb"
+    },
+    {
+      "path": "repository-evidence/pr-157-details.json",
+      "bytes": 6741,
+      "sha256": "ae2fc4d904ead1a224b380185780bc3265ee5f9e0cf6963a666a50d68d8d57a1"
+    },
+    {
+      "path": "repository-evidence/pr-157-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/pr-158-details.json",
+      "bytes": 7596,
+      "sha256": "63ce610c904fc745692b395f3f615c5bda03f56d88a364a33718637287630e32"
+    },
+    {
+      "path": "repository-evidence/pr-158-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/pr-160-details.json",
+      "bytes": 5058,
+      "sha256": "d4eb663dc0990657e5388db1aebb3a1cac6fa0bc03438605ae1b1bbf0dd7a324"
+    },
+    {
+      "path": "repository-evidence/pr-160-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/pr-173-details.json",
+      "bytes": 5296,
+      "sha256": "e3b960ed3f76bf0b22ac460e1a46b69f802645442e6feb7243710f1b886c74ff"
+    },
+    {
+      "path": "repository-evidence/pr-173-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/pr-175-details.json",
+      "bytes": 29789,
+      "sha256": "68442c274ca0fd7654dbfd35668342b7b0fa8767b1c4d1f672d23ef0c3f695a6"
+    },
+    {
+      "path": "repository-evidence/pr-175-review-comments.json",
+      "bytes": 62706,
+      "sha256": "121442a483b57733e69b8c2008e28925ef7bb5ca99b054ab7c1f1b9da90b0497"
+    },
+    {
+      "path": "repository-evidence/pr-176-details.json",
+      "bytes": 11456,
+      "sha256": "db67d4b8adf8a9f0611dd920be4f49ab8227aac02c825bf09ab4b1366d68efac"
+    },
+    {
+      "path": "repository-evidence/pr-176-review-comments.json",
+      "bytes": 52714,
+      "sha256": "ddf929bdfb8421d696d494e4561ccd3a6204dc6a846782511937ff7471ba4746"
+    },
+    {
+      "path": "repository-evidence/pr-178-review-comments.json",
+      "bytes": 95163,
+      "sha256": "50892a3f42674c101eacb2fd087845006908f75f7049335827425504142fce0f"
+    },
+    {
+      "path": "repository-evidence/pr-178.json",
+      "bytes": 12561,
+      "sha256": "35b89e352824778ee0d212f47c84d8ba57f5230c166c2d48057fc2dcb02141eb"
+    },
+    {
+      "path": "repository-evidence/pr-182-details.json",
+      "bytes": 8924,
+      "sha256": "7d817f0be503012fd7a654b3435ca0aff5998f669b57af68037adcdd640708f1"
+    },
+    {
+      "path": "repository-evidence/pr-182-review-comments.json",
+      "bytes": 38352,
+      "sha256": "d3a1ea3333ecfc92bf88bf8217d9f785a3758a4b254e2b1399b1a1193ddc3cb5"
+    },
+    {
+      "path": "repository-evidence/pr-59-details.json",
+      "bytes": 22551,
+      "sha256": "0d8a2baefca89d65b8c135959e2c8b8a58d746ba4169a3d04931310500a6a101"
+    },
+    {
+      "path": "repository-evidence/pr-59-review-comments.json",
+      "bytes": 38650,
+      "sha256": "36598f2bf911184e3d97df687e83b024df13f03f9293d7d208c619735e01be91"
+    },
+    {
+      "path": "repository-evidence/pr-60-details.json",
+      "bytes": 5987,
+      "sha256": "217f9caca62597fae73ac46730e51408e5565f39f8f113bf3145677ad45ad64a"
+    },
+    {
+      "path": "repository-evidence/pr-60-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/pr-76-details.json",
+      "bytes": 77627,
+      "sha256": "8bd1c5f9577f6421925588ad2c0ded36670c43007fb360989c491a5ccd5c9592"
+    },
+    {
+      "path": "repository-evidence/pr-76-review-comments.json",
+      "bytes": 95407,
+      "sha256": "5666f2843b22b8adbecd8188a6e6ce855f39b23b3ff5fd02928c52810bb47644"
+    },
+    {
+      "path": "repository-evidence/pr-88-details.json",
+      "bytes": 31157,
+      "sha256": "b89a16ca5506eceb62d123519af2b1996e2857201fee615f7856015c7a100403"
+    },
+    {
+      "path": "repository-evidence/pr-88-review-comments.json",
+      "bytes": 68699,
+      "sha256": "01cbc1a40762af9a3fc673b8538f4b41b075900fef23c637a5521ab440de97eb"
+    },
+    {
+      "path": "repository-evidence/pr-92-details.json",
+      "bytes": 4694,
+      "sha256": "2547c1a24a2ea0ca6a51f25db01ceb7125f80b2829963fcb632f9745977f026f"
+    },
+    {
+      "path": "repository-evidence/pr-92-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/valkey-ci-agent-commit-1f8e2624c388e96a30b9855d665cb3c162fed62a.json",
+      "bytes": 34257,
+      "sha256": "6eedb7b16521a9f3eef788f7f0dd5afbbf048daa0b42cd7666e586322d27f520"
+    },
+    {
+      "path": "repository-evidence/valkey-ci-agent-commit-360c7af84d8be27b8ce77540649da4a6c293c2af.json",
+      "bytes": 28867,
+      "sha256": "8da63761023e72d53a824aaebe084f1c2b100a4c6d748d3a59e9c8727b157700"
+    },
+    {
+      "path": "repository-evidence/valkey-ci-agent-commit-d45fad7abf20fb6f38b1cdcb360d3e6622847271.json",
+      "bytes": 30013,
+      "sha256": "163476951b269526a749cbe334086dea4de900007348b89941bef71de589ef9a"
+    },
+    {
+      "path": "repository-evidence/valkey-commit-5e4d16331244b17f184217b656eae7345da16865.json",
+      "bytes": 20548,
+      "sha256": "5b736ef9124551136492b921c745ebacc37d6f1f279660c1329b2ad2e9d42078"
+    },
+    {
+      "path": "repository-evidence/valkey-commit-6b8bf330fde1ac475ea1df4cf234c2194efe51d2.json",
+      "bytes": 7094,
+      "sha256": "d9522a9a99d8ff29a586e970c0e5d785ca785822f5d63b49f1a38bc2a590a167"
+    },
+    {
+      "path": "repository-evidence/valkey-commit-73a37e0fc85d30609eebe0b8187839d625de15e0.json",
+      "bytes": 4042,
+      "sha256": "4dca11322532a8a1a1a58d20e1f11807cd1e5b22ab3a92ac96a795fa55745a2f"
+    },
+    {
+      "path": "repository-evidence/valkey-commit-970ceb501beb00da97c9057c008e2305e66194fc.json",
+      "bytes": 4971,
+      "sha256": "1ef0fd8a4c951f0cad98fee42e53f3531f8757ac3a47010687bca34e5766f915"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5072-details.json",
+      "bytes": 199497,
+      "sha256": "4fcbfb3a5fa03be4752309f02c5a4cfbfffc1d22a51f6865cd67b429ca8d5b92"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5072-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5437-details.json",
+      "bytes": 14796,
+      "sha256": "53cd8ad9cfba3f9093667fe27c205ca79437ff1ecd756120342da4dc902e4063"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5437-review-comments.json",
+      "bytes": 6308,
+      "sha256": "44779682df79583de49cc514b7d5fe97e901ff7141be54bfb1910ec231836f3c"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5440-details.json",
+      "bytes": 14724,
+      "sha256": "2dc4b4e0191b55f6920515512184585d22cd88563d7d593234cd8589cd0cadbd"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5440-review-comments.json",
+      "bytes": 5945,
+      "sha256": "1c11b602aa171c167bfb2da477ceaa4cf7933d3b9143765edb087ae0583be937"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5443-details.json",
+      "bytes": 15122,
+      "sha256": "7de15cbfeff6ea6d0611ed8a82964082cb3f8ec1b8401bae4f04fe0e6a385949"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5443-review-comments.json",
+      "bytes": 3260,
+      "sha256": "5c692c0550af2c8ac68a70e47d0141e0a75a7981620f49e9f074ee7da36bcf4c"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5482-details.json",
+      "bytes": 37150,
+      "sha256": "f65e3f961df11b9678c01cc6c7e275b5036a5706a83279dae6cba94f7fe0213d"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5482-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5494-details.json",
+      "bytes": 27571,
+      "sha256": "1945c3c1328d731b3295fb2cc505bee52f52bc75c5b2aca78e604d121ec90be2"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5494-review-comments.json",
+      "bytes": 5746,
+      "sha256": "607c4b036c4a00aac586d29e1825e3a1fe0fa78121d71aa0def69ca2e6f22aa7"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5600-details.json",
+      "bytes": 11464,
+      "sha256": "3e48eacb04305b3564761237b05d69825cec8d5f7f1332489a13a1069d68bc10"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5600-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5696-details.json",
+      "bytes": 11382,
+      "sha256": "61e5a916ae4740ad09aa0d64326b86ede2292b9eb11d7e8670a36f7705310a1c"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5696-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5703-details.json",
+      "bytes": 12866,
+      "sha256": "697a55d2af630d9f8f8e8f5dddeb7bab94c44d3246e8328399707b2d3aea809b"
+    },
+    {
+      "path": "repository-evidence/valkey-pr-5703-review-comments.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "research-method.md",
+      "bytes": 13497,
+      "sha256": "1d2b679b80825112a823b05f6411bfe10335cc7715ccf7b865f96f8c87f06af1"
+    },
+    {
+      "path": "seed-evaluations.md",
+      "bytes": 37498,
+      "sha256": "8c393b488223dc6fd39a7e6a7848cf265d2fe648d054246e5010fe8780d5747c"
+    },
+    {
+      "path": "source-cache/other-vendors-fetch-manifest.json",
+      "bytes": 3053,
+      "sha256": "30b58f0eca53553ccc7a05642bee4bebf0316de81a5bbdb8c66b1a3372d090b5"
+    }
+  ],
+  "scope": "Historical research phase; publication packaging and validation recorded separately below.",
+  "research_phase_artifacts": [
+    {
+      "path": "README.md",
+      "bytes": 2223,
+      "sha256": "3e74d3b5e2e1cba7f9d0b93631e7aa928e7158d216dac3fa415305e55453128a"
+    },
+    {
+      "path": "implementation-plan.md",
+      "bytes": 47833,
+      "sha256": "4ca8ed361f0cdc7b98d0a95ef90c83b4da258cb63a5b0900fd4412bcd4a7d104"
+    },
+    {
+      "path": "data-contracts.md",
+      "bytes": 17175,
+      "sha256": "1a65ecae367e15b2a0edb21adea9a79fbc901b123ae3ece3d5e9e18e6541a429"
+    },
+    {
+      "path": "research-method.md",
+      "bytes": 13400,
+      "sha256": "adb62ee51628b3a3ea984eac752a1e26539b89fabeaa292514a76879119d62e6"
+    },
+    {
+      "path": "seed-evaluations.md",
+      "bytes": 37481,
+      "sha256": "0cf8a5501dd303e62a0391297733847c70ae7dae7e5da7f6af3190c3aad1970c"
+    },
+    {
+      "path": "repository-analysis.md",
+      "bytes": 42242,
+      "sha256": "1fcc308cb85299f77dab934796a45318a01db9a79aa15c3bf5365d74e907aa4a"
+    },
+    {
+      "path": "anthropic-research.md",
+      "bytes": 79889,
+      "sha256": "0e55657f300ed8dd65f2067305e472ccecf36385212fc17ad3365115aef46159"
+    },
+    {
+      "path": "openai-research.md",
+      "bytes": 55127,
+      "sha256": "28430a694fa225080b74037d082061e1ce577f58b504a8392d71ed4b8bb779d0"
+    },
+    {
+      "path": "other-research.md",
+      "bytes": 13659,
+      "sha256": "bb35ba18bfe1d59412cc5115e6a685f245304b5e9a16d82982ef798c3544413a"
+    },
+    {
+      "path": "proposed-review-history-regression.md",
+      "bytes": 7283,
+      "sha256": "32923f58ef6adda331d4a5f336eaaebee66568daeaa74161e835e074d04537e9"
+    },
+    {
+      "path": "proposed-review-history-regression.py",
+      "bytes": 4007,
+      "sha256": "dead57770c814bf555c81568d09ac7867d18e4071b176c6c52d0eb16fbb3cbe2"
+    },
+    {
+      "path": "proposed-review-history-regression-output.txt",
+      "bytes": 1211,
+      "sha256": "9e9e5db28448bd9540a056df946da5b90c24a9ee84a4ccfbbf3a603227fcb058"
+    },
+    {
+      "path": "anthropic-source-inventory.json",
+      "bytes": 182542,
+      "sha256": "0462b5f14cc98ee966f160c92efe217ec1afd6b23f2ce3baa01b2ef2e09c2b1e"
+    },
+    {
+      "path": "openai-reading-inventory.json",
+      "bytes": 30449,
+      "sha256": "100eb9038e4b6f7889bdaccc4f9b75354ef479b798a3c191cf6b8e0a05cadda3"
+    }
+  ],
+  "publication_copy": {
+    "target_repository": "sarthakaggarwal97/valkey-ci-agent",
+    "target_branch": "docs/recursive-improvement-plan",
+    "base_commit": "05a46f48a2a4c5e74fee1ba82b3f942e040332d5",
+    "production_source_changed": false,
+    "excluded": [
+      "downloaded repository snapshot and tarball",
+      "third-party article bodies",
+      "generated caches"
+    ],
+    "portable_reproducer_checked": true,
+    "source_hash_guard_checked": true,
+    "baseline_failure_expected": true,
+    "json_files_validated": 62,
+    "local_markdown_links_validated": 10
+  }
+}

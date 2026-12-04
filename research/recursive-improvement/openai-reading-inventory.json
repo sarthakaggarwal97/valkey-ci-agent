@@ -1,0 +1,796 @@
+{
+  "research_date": "2026-12-04",
+  "read_count": 45,
+  "records": [
+    {
+      "id": "O01",
+      "title": "Harness engineering: leveraging Codex in an agent-first world",
+      "url": "https://openai.com/index/harness-engineering/",
+      "date_note": "2026-02-11.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 119,
+      "retrieval_evidence": {
+        "retrieval": "web_full_body",
+        "direct_http": "403",
+        "independent_implementation_audit": false
+      }
+    },
+    {
+      "id": "O02",
+      "title": "Building self-improving tax agents with Codex",
+      "url": "https://openai.com/index/building-self-improving-tax-agents-with-codex/",
+      "date_note": "2026-05-27.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 112,
+      "retrieval_evidence": {
+        "retrieval": "web_full_body",
+        "direct_http": "403",
+        "independent_implementation_audit": false
+      }
+    },
+    {
+      "id": "O03",
+      "title": "Rethinking skills and prompts for GPT-6 Astra",
+      "url": "https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra",
+      "date_note": "2026-09-11.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 90,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Sep 11, 2026"
+        ],
+        "body_words": 1043,
+        "body_sha256": "12772b6a46c1f47b44114d2e01cf2b1cc0893aaa10136214deab9cb0abd72f64"
+      }
+    },
+    {
+      "id": "O04",
+      "title": "Custom Code Review rules for Codex",
+      "url": "https://developers.openai.com/blog/custom-code-review-rules-for-codex",
+      "date_note": "2026-07-20.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 101,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/custom-code-review-rules-for-codex",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Jul 20, 2026"
+        ],
+        "body_words": 1313,
+        "body_sha256": "5e36ca7d94e85ba2562431e783eaa021d82904a587752d0465a8df22605d6810"
+      }
+    },
+    {
+      "id": "O05",
+      "title": "Prompt optimizer",
+      "url": "https://developers.openai.com/api/docs/guides/prompt-optimizer",
+      "date_note": "living documentation, inspected 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 77,
+      "retrieval_evidence": {
+        "retrieval": "web_full_body",
+        "direct_http": "403",
+        "independent_implementation_audit": false
+      }
+    },
+    {
+      "id": "O06",
+      "title": "Build an Agent Improvement Loop with Traces, Evals, and Codex",
+      "url": "https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop",
+      "date_note": "2026-05-12.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 141,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/agents_sdk/agent_improvement_loop",
+        "status": 200,
+        "dates": [
+          "May 12, 2026"
+        ],
+        "body_words": 12814,
+        "body_sha256": "5f06b9438ebc3f73fa9ada21aaf76b5f532261023fe44470640148408fcb089b",
+        "cache_slug": "cookbook__examples__agents_sdk__agent_improvement_loop"
+      }
+    },
+    {
+      "id": "O07",
+      "title": "Evaluation best practices",
+      "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+      "date_note": "living documentation, inspected 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 107,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+        "status": 200,
+        "dates": [],
+        "body_words": 2937,
+        "body_sha256": "e30244223844ec401b9d4d7147c8b3a0f7501d07713425aafa90f2dc6262abbc",
+        "cache_slug": "api__docs__guides__evaluation-best-practices"
+      }
+    },
+    {
+      "id": "O08",
+      "title": "Context Engineering for Personalization \u2014 State Management with Long-Term Memory Notes",
+      "url": "https://developers.openai.com/cookbook/examples/agents_sdk/context_personalization",
+      "date_note": "publication date not relied on; retrieved 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 109,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/agents_sdk/context_personalization",
+        "status": 200,
+        "retrieval": "official_search_index_body",
+        "body_words": 6710,
+        "body_sha256": "d87d466ab5787ecb126c598d30276ec892d9eeb4787205a48c6b37aa929587c6"
+      }
+    },
+    {
+      "id": "O09",
+      "title": "Building Reliable Agents with Memory and Compaction",
+      "url": "https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction",
+      "date_note": "retrieved 2026-12-04; living example.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 117,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/agents_sdk/building_reliable_agents_memory_compaction",
+        "status": 200,
+        "retrieval": "official_search_index_body",
+        "body_words": 3927,
+        "body_sha256": "7b50c549de30483e1efdb8d27999ed82e096ebcf706a7b73bc3343a87f8b28b5"
+      }
+    },
+    {
+      "id": "O10",
+      "title": "Testing Agent Skills Systematically with Evals",
+      "url": "https://developers.openai.com/blog/eval-skills",
+      "date_note": "2026-01-22.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 115,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/eval-skills",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Jan 22, 2026"
+        ],
+        "body_words": 4455,
+        "body_sha256": "cc4fd0de0e4ba4dcb77abe09ead3310aa6a054db33a2ef22d3df9141199f3d87"
+      }
+    },
+    {
+      "id": "O11",
+      "title": "Using skills to accelerate OSS maintenance",
+      "url": "https://developers.openai.com/blog/skills-agents-sdk",
+      "date_note": "2026-03-09.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 126,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/skills-agents-sdk",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Mar 9, 2026",
+          "December 1, 2025",
+          "February 28, 2026",
+          "September 1, 2025",
+          "November 30, 2025",
+          "March 6, 2026"
+        ],
+        "body_words": 3887,
+        "body_sha256": "c911ad3ea1f735693009fe45a5cd14deaec17e9ae02d9e5f3c611a7cb1b4bb37"
+      }
+    },
+    {
+      "id": "O12",
+      "title": "Shell + Skills + Compaction: Tips for long-running agents that do real work",
+      "url": "https://developers.openai.com/blog/skills-shell-tips",
+      "date_note": "2026-02-11.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 99,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/skills-shell-tips",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Feb 11, 2026"
+        ],
+        "body_words": 1684,
+        "body_sha256": "19884d6993962560915c04472adfba77fcf9571d003ac1ae02bbad2066275c5a"
+      }
+    },
+    {
+      "id": "O13",
+      "title": "Run long horizon tasks with Codex",
+      "url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex",
+      "date_note": "2026-02-23.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 90,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Feb 23, 2026"
+        ],
+        "body_words": 1422,
+        "body_sha256": "8dd91aeec4a03745324494e30ab9dcb8ceb174f684887b4c8fd24ede55f3d7e0"
+      }
+    },
+    {
+      "id": "O14",
+      "title": "Build iterative repair loops with Codex",
+      "url": "https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex",
+      "date_note": "2026-05-11.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 115,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/codex/build_iterative_repair_loops_with_codex",
+        "status": 200,
+        "dates": [
+          "May 11, 2026"
+        ],
+        "body_words": 3653,
+        "body_sha256": "bb1621d5707565e660e999a77372eac45d451db47f28b6c56270c79fd04f6c59",
+        "cache_slug": "cookbook__examples__codex__build_iterative_repair_loops_with_codex"
+      }
+    },
+    {
+      "id": "O15",
+      "title": "Iterating Development Workflows with Codex",
+      "url": "https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex",
+      "date_note": "2026-08-03.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 104,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex",
+        "status": 200,
+        "dates": [
+          "Aug 3, 2026"
+        ],
+        "body_words": 6740,
+        "body_sha256": "a3a28275c7446cfc61f79587b280083f2aa534253027913b6dc853cfb2bcb8f6",
+        "cache_slug": "cookbook__examples__codex__iterating-development-workflows-with-codex"
+      }
+    },
+    {
+      "id": "O16",
+      "title": "Automating repetitive work at OpenAI with Codex",
+      "url": "https://developers.openai.com/blog/automating-repetitive-work-at-openai-with-codex",
+      "date_note": "2026-08-25.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 118,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/automating-repetitive-work-at-openai-with-codex",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Aug 25, 2026"
+        ],
+        "body_words": 1014,
+        "body_sha256": "fd8c04c6b1498b781d864bb047a15aabe98160bd1eec13454580b5296220fa3e"
+      }
+    },
+    {
+      "id": "O17",
+      "title": "Maintaining software with the GPT-6 family",
+      "url": "https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family",
+      "date_note": "2026-10-14.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 121,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Oct 14, 2026"
+        ],
+        "body_words": 1908,
+        "body_sha256": "1d46529b5736cab3d0e4abf23ad2d48f5558d1f3d9dce20b359f8630421b2a31"
+      }
+    },
+    {
+      "id": "O18",
+      "title": "Production monitoring with Codex",
+      "url": "https://developers.openai.com/blog/production-monitoring-with-codex",
+      "date_note": "2026-11-24.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 99,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/production-monitoring-with-codex",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Nov 24, 2026"
+        ],
+        "body_words": 911,
+        "body_sha256": "1e1b8eadf78047bfc576122f2347bca3f20d80bd9940e9346a2196d9d1cfab68"
+      }
+    },
+    {
+      "id": "O19",
+      "title": "Securing persistent agents like OpenClaw at OpenAI",
+      "url": "https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai",
+      "date_note": "2026-11-12.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 97,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Nov 12, 2026"
+        ],
+        "body_words": 1353,
+        "body_sha256": "d99ecb94dc234ed3651f64712e4eb985c5432dcae7ddb96bb95e45b87055e58f"
+      }
+    },
+    {
+      "id": "O20",
+      "title": "Building security review into your SDLC with Codex Security",
+      "url": "https://developers.openai.com/blog/building-security-review-into-your-sdlc-with-codex-security",
+      "date_note": "2026-11-23.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 101,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/building-security-review-into-your-sdlc-with-codex-security",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Nov 23, 2026"
+        ],
+        "body_words": 4368,
+        "body_sha256": "570741ad9430e734eec4dd95f98dbf96d6c873fc59e1bfa4c50b002872ed2105"
+      }
+    },
+    {
+      "id": "O21",
+      "title": "Codex as a platform: build on the open agent harness",
+      "url": "https://developers.openai.com/blog/codex-as-a-platform",
+      "date_note": "2026-08-19.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 95,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/codex-as-a-platform",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Aug 19, 2026"
+        ],
+        "body_words": 1210,
+        "body_sha256": "ee79aaacf07c30d0bff332ae9ab475b055b604664a3e417589b6555b8711aeb3"
+      }
+    },
+    {
+      "id": "O22",
+      "title": "Using Codex for education at Dagster Labs",
+      "url": "https://developers.openai.com/blog/codex-for-documentation-dagster",
+      "date_note": "2025-10-27.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 98,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/blog/codex-for-documentation-dagster",
+        "status": 200,
+        "title": null,
+        "dates": [
+          "Oct 27, 2025"
+        ],
+        "body_words": 1328,
+        "body_sha256": "a02568f04cff646b8fc32318c62e24192d10e8064d2a657de537e1366b020f88"
+      }
+    },
+    {
+      "id": "O23",
+      "title": "Optimizing Customer Support Agents for Cost and Quality",
+      "url": "https://developers.openai.com/cookbook/examples/agent_optimization/optimizing_agents_for_cost_and_quality",
+      "date_note": "2026-09-14.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 115,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/agent_optimization/optimizing_agents_for_cost_and_quality",
+        "status": 200,
+        "dates": [
+          "Sep 14, 2026",
+          "September 14, 2026"
+        ],
+        "body_words": 10031,
+        "body_sha256": "83e31e35ed799803822a32ebdfa64067e87ba7bc16cb357ea381073430046062",
+        "cache_slug": "cookbook__examples__agent_optimization__optimizing_agents_for_cost_and_quality"
+      }
+    },
+    {
+      "id": "O24",
+      "title": "Harness-aware evaluation of plugins",
+      "url": "https://developers.openai.com/cookbook/examples/partners/harness_aware_plugin_evals/harness_aware_plugin_evals",
+      "date_note": "2026-09-23. Primary joint OpenAI/deepsense.ai article.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 115,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/partners/harness_aware_plugin_evals/harness_aware_plugin_evals",
+        "status": 200,
+        "dates": [
+          "Sep 23, 2026"
+        ],
+        "body_words": 5020,
+        "body_sha256": "0bc9947fcd1061607bd08b42c6291c71a70575d1af979c1bc06f6a4e39b10440",
+        "cache_slug": "cookbook__examples__partners__harness_aware_plugin_evals__harness_aware_plugin_evals"
+      }
+    },
+    {
+      "id": "O25",
+      "title": "Macro Evals for Agentic Systems",
+      "url": "https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems",
+      "date_note": "2026-05-19. Primary joint OpenAI/Slalom article.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 124,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems",
+        "status": 200,
+        "dates": [
+          "May 19, 2026"
+        ],
+        "body_words": 8374,
+        "body_sha256": "e70c2df83ee8068e99c5338f33b6e9c8eac76653451a26fd4bc8c6275ce7c3c0",
+        "cache_slug": "cookbook__examples__partners__macro_evals_for_agentic_systems__macro_evals_for_agentic_systems"
+      }
+    },
+    {
+      "id": "O26",
+      "title": "Self-Evolving Agents \u2014 A Cookbook for Autonomous Agent Retraining",
+      "url": "https://developers.openai.com/cookbook/examples/partners/self_evolving_agents/autonomous_agent_retraining",
+      "date_note": "2025-11-04; currently archived. Primary joint OpenAI/Bain example.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 136,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/partners/self_evolving_agents/autonomous_agent_retraining",
+        "status": 200,
+        "dates": [
+          "Nov 4, 2025"
+        ],
+        "body_words": 9638,
+        "body_sha256": "1481db46cc8b2a5f8a22a7a6727b039285ddf2701815f9207a06aebc5372c948",
+        "cache_slug": "cookbook__examples__partners__self_evolving_agents__autonomous_agent_retraining"
+      }
+    },
+    {
+      "id": "O27",
+      "title": "Building resilient prompts using an evaluation flywheel",
+      "url": "https://developers.openai.com/cookbook/examples/evaluation/building_resilient_prompts_using_an_evaluation_flywheel",
+      "date_note": "2025-10-06; currently archived.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 118,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/evaluation/building_resilient_prompts_using_an_evaluation_flywheel",
+        "status": 200,
+        "dates": [
+          "Oct 6, 2025"
+        ],
+        "body_words": 1946,
+        "body_sha256": "994ef49dd6462fbfbccedcfae4466f2f0d22cdb23517dbba7746c0bfcd08130e",
+        "cache_slug": "cookbook__examples__evaluation__building_resilient_prompts_using_an_evaluation_flywheel"
+      }
+    },
+    {
+      "id": "O28",
+      "title": "Use Codex CLI to automatically fix CI failures",
+      "url": "https://developers.openai.com/cookbook/examples/codex/autofix-github-actions",
+      "date_note": "2025-09-30; archived.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 103,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/codex/autofix-github-actions",
+        "status": 200,
+        "dates": [
+          "Sep 30, 2025"
+        ],
+        "body_words": 653,
+        "body_sha256": "2114fb7f9b6d47e4333d2940414eff3a3281e939dadeff7072bebf39ef3a5e45",
+        "cache_slug": "cookbook__examples__codex__autofix-github-actions"
+      }
+    },
+    {
+      "id": "O29",
+      "title": "Non-interactive mode",
+      "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+      "date_note": "living official docs, inspected 2026-12-04. Redirect target of developers.openai.com/codex/noninteractive.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 108,
+      "retrieval_evidence": {
+        "url": "https://learn.chatgpt.com/docs/non-interactive-mode",
+        "status": 200,
+        "body_words": 1983,
+        "body_sha256": "b52bfbcdb32865d177468272a5e7c6d1a50c71468ac8e91ac539e0d0f2829050"
+      }
+    },
+    {
+      "id": "O30",
+      "title": "Codex GitHub Action",
+      "url": "https://learn.chatgpt.com/docs/github-action",
+      "date_note": "living official docs, inspected 2026-12-04. Redirect target of developers.openai.com/codex/github-action.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 110,
+      "retrieval_evidence": {
+        "url": "https://learn.chatgpt.com/docs/github-action",
+        "status": 200,
+        "body_words": 906,
+        "body_sha256": "f5694159857f8bbde088ff797ccdaa419c7b9f54ea82c539d9b62221cf84b003"
+      }
+    },
+    {
+      "id": "O31",
+      "title": "Evaluate agent workflows",
+      "url": "https://developers.openai.com/api/docs/guides/agent-evals",
+      "date_note": "living docs, inspected 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 74,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/api/docs/guides/agent-evals",
+        "status": 200,
+        "dates": [],
+        "body_words": 156,
+        "body_sha256": "b5cd3f1f9293b19a937b94d7cbf2fa236744c6e1ff2596fdbacb59421953b931",
+        "cache_slug": "api__docs__guides__agent-evals"
+      }
+    },
+    {
+      "id": "O32",
+      "title": "Trace grading",
+      "url": "https://developers.openai.com/api/docs/guides/trace-grading",
+      "date_note": "living docs, inspected 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 47,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/api/docs/guides/trace-grading",
+        "status": 200,
+        "dates": [
+          "November 30, 2026"
+        ],
+        "body_words": 39,
+        "body_sha256": "1a084d3ed95820c9518ca5bef233f31e0c0f47b0734ce272d12a486e8788adc8",
+        "cache_slug": "api__docs__guides__trace-grading"
+      }
+    },
+    {
+      "id": "O33",
+      "title": "Graders",
+      "url": "https://developers.openai.com/api/docs/guides/graders",
+      "date_note": "living docs, inspected 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 94,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/api/docs/guides/graders",
+        "status": 200,
+        "dates": [
+          "November 30, 2026"
+        ],
+        "body_words": 2647,
+        "body_sha256": "31efa0f40475f2e594f0c31ea759e7c43e40004ed15935ce6bde2e6314cab7cf",
+        "cache_slug": "api__docs__guides__graders"
+      }
+    },
+    {
+      "id": "O34",
+      "title": "Building Consistent Workflows with Codex CLI & Agents SDK",
+      "url": "https://developers.openai.com/cookbook/examples/codex/codex_mcp_agents_sdk/building_consistent_workflows_codex_cli_agents_sdk",
+      "date_note": "2025-10-01; archived.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 97,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/codex/codex_mcp_agents_sdk/building_consistent_workflows_codex_cli_agents_sdk",
+        "status": 200,
+        "dates": [
+          "Oct 1, 2025"
+        ],
+        "body_words": 3606,
+        "body_sha256": "9f0b1ae876d09a7000ff8de6946f2273e4bedd44535fe02000d1e54070ce535a",
+        "cache_slug": "cookbook__examples__codex__codex_mcp_agents_sdk__building_consistent_workflows_codex_cli_agents_sdk"
+      }
+    },
+    {
+      "id": "O35",
+      "title": "Unrolling the Codex agent loop",
+      "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+      "date_note": "retrieved 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 97,
+      "retrieval_evidence": {
+        "retrieval": "web_full_body",
+        "direct_http": "403",
+        "independent_implementation_audit": false
+      }
+    },
+    {
+      "id": "O36",
+      "title": "Unlocking the Codex harness: how we built the App Server",
+      "url": "https://openai.com/index/unlocking-the-codex-harness/",
+      "date_note": "retrieved 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 78,
+      "retrieval_evidence": {
+        "retrieval": "web_full_body",
+        "direct_http": "403",
+        "independent_implementation_audit": false
+      }
+    },
+    {
+      "id": "O37",
+      "title": "Open-source Codex orchestration with Symphony",
+      "url": "https://openai.com/index/open-source-codex-orchestration-symphony",
+      "date_note": "retrieved 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 91,
+      "retrieval_evidence": {
+        "retrieval": "web_full_body",
+        "direct_http": "403",
+        "independent_implementation_audit": false
+      }
+    },
+    {
+      "id": "O38",
+      "title": "Inside our in-house data agent",
+      "url": "https://openai.com/index/inside-our-in-house-data-agent/",
+      "date_note": "retrieved 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 101,
+      "retrieval_evidence": {
+        "retrieval": "web_full_body",
+        "direct_http": "403",
+        "independent_implementation_audit": false
+      }
+    },
+    {
+      "id": "O39",
+      "title": "Optimize Prompts",
+      "url": "https://developers.openai.com/cookbook/examples/optimize_prompts",
+      "date_note": "2025-07-14; archived.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 108,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/optimize_prompts",
+        "status": 200,
+        "dates": [
+          "Jul 14, 2025"
+        ],
+        "body_words": 3649,
+        "body_sha256": "5f3beaca38aa9bc1082804178bd598b40340704ef6fd3d4dae22341b4873e02f",
+        "cache_slug": "cookbook__examples__optimize_prompts"
+      }
+    },
+    {
+      "id": "O40",
+      "title": "Moving from OpenAI Evals to Promptfoo",
+      "url": "https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo",
+      "date_note": "retrieved 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 89,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo",
+        "status": 200,
+        "retrieval": "official_search_index_body",
+        "body_words": 573,
+        "body_sha256": "9a6f8cecbfa8cecf3aee2a83b06346a89b39c5c4fe4eeb12cec92db21696ecee"
+      }
+    },
+    {
+      "id": "O41",
+      "title": "Using PLANS.md for multi-hour problem solving",
+      "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans",
+      "date_note": "2025-10-07; archived.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 97,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/articles/codex_exec_plans",
+        "status": 200,
+        "body_words": 2537,
+        "body_sha256": "89a3d9b71d5b263e0998c105040ee48bd3e967f2398944f377716ebb15e2f315"
+      }
+    },
+    {
+      "id": "O42",
+      "title": "Context Engineering \u2014 Short-Term Memory Management with Sessions",
+      "url": "https://developers.openai.com/cookbook/examples/agents_sdk/session_memory",
+      "date_note": "2025-09-09.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 106,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/examples/agents_sdk/session_memory",
+        "status": 200,
+        "body_words": 5620,
+        "body_sha256": "bbd09ad1d40676facd0ad65b4dcb59d4432bce6c7da0eec297d9743402ee9fd7"
+      }
+    },
+    {
+      "id": "O43",
+      "title": "Build a per-run spending controller with the Responses API",
+      "url": "https://developers.openai.com/cookbook/articles/per_run_spending_controller_responses_api",
+      "date_note": "2026-08-17.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 128,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/cookbook/articles/per_run_spending_controller_responses_api",
+        "status": 200,
+        "body_words": 2057,
+        "body_sha256": "dc8898e043058caff2a72341814003b5b75710afbf78f6f1ab74f55746c94535"
+      }
+    },
+    {
+      "id": "O44",
+      "title": "Safety in building agents",
+      "url": "https://developers.openai.com/api/docs/guides/agent-builder-safety",
+      "date_note": "living docs, inspected 2026-12-04.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 74,
+      "retrieval_evidence": {
+        "url": "https://developers.openai.com/api/docs/guides/agent-builder-safety",
+        "status": 200,
+        "dates": [
+          "November 30, 2026"
+        ],
+        "body_words": 66,
+        "body_sha256": "5bed17b3fe162b0d5609b28ab314d71a6ea1333ef147880157fe617e56edd7d3",
+        "cache_slug": "api__docs__guides__agent-builder-safety"
+      }
+    },
+    {
+      "id": "O45",
+      "title": "A practical guide to building agents",
+      "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf",
+      "date_note": "publisher date not asserted. PDF creation metadata: 2025-04-07. Retrieved 2026-12-04, HTTP 200.",
+      "read_status": "full_substantive_body",
+      "read_date": "2026-12-04",
+      "note_words": 124,
+      "retrieval_evidence": {
+        "status": 200,
+        "bytes": 7759978,
+        "pdf_pages": 34,
+        "extracted_words": 4242,
+        "pdf_sha256": "4b975a125f3884443f2b6f4ff121866b6219e418dc9e6fa100308e70032bbaa1"
+      }
+    }
+  ]
+}

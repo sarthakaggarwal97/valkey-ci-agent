@@ -1,0 +1,1533 @@
+[
+  {
+    "id": "articles/sop_to_voice_agent_builder",
+    "title": "Build a voice agent that follows an SOP",
+    "description": "Turn a written SOP into prompts, tools, and application checks that keep a voice agent on the right procedure when a caller changes their request or corrects an answer.",
+    "tags": [
+      "agents",
+      "audio",
+      "evals",
+      "prompting",
+      "speech"
+    ],
+    "tagLabels": [
+      "agents",
+      "Audio",
+      "Evals",
+      "prompting",
+      "Speech"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Evals",
+      "Optimization",
+      "Multimodal"
+    ],
+    "authors": [
+      "Erika Kettleson"
+    ],
+    "body_word_count": 3965
+  },
+  {
+    "id": "examples/agents_api/sandboxes/databricks/readme",
+    "title": "Run OpenAI agents on a Databricks Sandbox",
+    "description": "Run agent tools in a Databricks serverless sandbox with application-managed provisioning.",
+    "tags": [
+      "agents",
+      "agents-api",
+      "sandbox"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents API",
+      "sandbox"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Hsing-chih Tang"
+    ],
+    "body_word_count": 900
+  },
+  {
+    "id": "examples/agents_api/sandboxes/aws/readme",
+    "title": "Run Agents API sandboxes on AWS Lambda MicroVMs",
+    "description": "Run agent tools in AWS Lambda MicroVMs with application-managed or webhook-managed provisioning, file transfers, and suspend/resume.",
+    "tags": [
+      "agents",
+      "agents-api",
+      "sandbox"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents API",
+      "sandbox"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "OpenAI"
+    ],
+    "body_word_count": 1401
+  },
+  {
+    "id": "articles/sign-in-with-chatgpt",
+    "title": "Integrating Sign in with ChatGPT in your open-source app",
+    "description": "Add ChatGPT sign-in and ChatGPT plan usage to an existing open-source desktop app.",
+    "tags": [
+      "sign-in-with-chatgpt"
+    ],
+    "tagLabels": [
+      "Sign-in with ChatGPT"
+    ],
+    "topicLabels": [
+      "Sign-in with ChatGPT"
+    ],
+    "authors": [
+      "Vignesh Ramesh"
+    ],
+    "body_word_count": 2112
+  },
+  {
+    "id": "examples/partners/harness_aware_plugin_evals/harness_aware_plugin_evals",
+    "title": "Harness-aware evaluation of plugins",
+    "description": "Evaluate an MCP-backed plugin through direct tool tests, a controlled model loop, and the Codex harness, then use shared test cases and traces to diagnose and improve its behavior.",
+    "tags": [
+      "codex",
+      "evals",
+      "mcp",
+      "partners",
+      "plugins"
+    ],
+    "tagLabels": [
+      "Codex",
+      "Evals",
+      "mcp",
+      "partners",
+      "plugins"
+    ],
+    "topicLabels": [
+      "Codex",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Maciej Domaga\u0142a",
+      "\u0141ukasz Dragan",
+      "Micha\u0142 Rdzany",
+      "Danny Wigg"
+    ],
+    "body_word_count": 4937
+  },
+  {
+    "id": "examples/chatgpt/daily_usage_limits/readme",
+    "title": "Release ChatGPT usage budgets hourly, daily, or weekly",
+    "description": "Release a monthly ChatGPT budget in credits or US dollars in hourly, daily, or weekly increments. Explore a plan in your browser, try a Codex-assisted pilot, and deploy on managed infrastructure.",
+    "tags": [
+      "admin-api",
+      "automation",
+      "chatgpt",
+      "usage-limits"
+    ],
+    "tagLabels": [
+      "admin-api",
+      "automation",
+      "ChatGPT",
+      "usage-limits"
+    ],
+    "topicLabels": [
+      "ChatGPT"
+    ],
+    "authors": [
+      "David Sperry"
+    ],
+    "body_word_count": 1324
+  },
+  {
+    "id": "examples/agent_optimization/optimizing_agents_for_cost_and_quality",
+    "title": "Optimizing Customer Support Agents for Cost and Quality",
+    "description": "Optimize agents on cost, latency and performance.",
+    "tags": [
+      "agents",
+      "evals"
+    ],
+    "tagLabels": [
+      "agents",
+      "Evals"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Emre Okcular",
+      "Lara Rachidi"
+    ],
+    "body_word_count": 9866
+  },
+  {
+    "id": "examples/agents_api/apps/sev_bot/readme",
+    "title": "Build an SRE agent for incident response",
+    "description": "Investigate incidents in Slack using service telemetry, GitHub, AWS, and past incident reports, with human review before recovery.",
+    "tags": [
+      "agents",
+      "agents-api",
+      "sandbox"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents API",
+      "sandbox"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "OpenAI"
+    ],
+    "body_word_count": 1975
+  },
+  {
+    "id": "examples/agents_api/apps/slack_bot/readme",
+    "title": "Build a Slack bot with the Agents API",
+    "description": "Connect Slack threads to persistent agent sessions, workplace tools, and isolated sandboxes.",
+    "tags": [
+      "agents",
+      "agents-api",
+      "sandbox"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents API",
+      "sandbox"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "OpenAI"
+    ],
+    "body_word_count": 1315
+  },
+  {
+    "id": "examples/agents_api/apps/data_analyst/readme",
+    "title": "Build a data analyst with the Agents API",
+    "description": "Investigate warehouse questions with read-only SQL, business context, and saved analyst corrections.",
+    "tags": [
+      "agents",
+      "agents-api"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents API"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "OpenAI"
+    ],
+    "body_word_count": 1106
+  },
+  {
+    "id": "examples/audio/voice_agent_evaluation",
+    "title": "GPT-Live evaluation guide",
+    "description": "Evaluate full-duplex voice agents with controlled requests, recorded audio, and simulated conversations, measuring interaction quality and verified task outcomes.",
+    "tags": [
+      "agents",
+      "audio",
+      "evals",
+      "responses",
+      "speech"
+    ],
+    "tagLabels": [
+      "agents",
+      "Audio",
+      "Evals",
+      "Responses",
+      "Speech"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Evals",
+      "Optimization",
+      "Multimodal"
+    ],
+    "authors": [
+      "Kait Healy",
+      "Karsten Schroer",
+      "Erika Kettleson"
+    ],
+    "body_word_count": 4742
+  },
+  {
+    "id": "examples/partners/aws/chatgpt_agents_sdk_aws_agentcore_cookbook/notebooks/chatgpt_agents_sdk_aws_agentcore_cookbook",
+    "title": "Build a ChatGPT plugin with the OpenAI Agents SDK and Amazon Bedrock AgentCore",
+    "description": "Build a private ChatGPT flight-assistant plugin with the OpenAI Agents SDK on Amazon Bedrock, connect it through Secure MCP Tunnel, and validate tracing and Promptfoo evaluations.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "bedrock",
+      "chatgpt",
+      "evals",
+      "mcp",
+      "partners",
+      "tracing"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "bedrock",
+      "ChatGPT",
+      "Evals",
+      "mcp",
+      "partners",
+      "tracing"
+    ],
+    "topicLabels": [
+      "Agents",
+      "ChatGPT",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Rohan Awasthi",
+      "Chuck Hernandez",
+      "Syed Ahmed",
+      "Steven McAteer"
+    ],
+    "body_word_count": 2510
+  },
+  {
+    "id": "examples/chatgpt/sharepoint_site_access/sharepoint_site_access",
+    "title": "Manage SharePoint site access with the ChatGPT Admin API",
+    "description": "Resolve SharePoint URLs into site-collection identifiers and safely manage a ChatGPT workspace allowlist with the Admin API.",
+    "tags": [
+      "api",
+      "chatgpt",
+      "chatgpt-and-api",
+      "enterprise",
+      "security",
+      "sharepoint"
+    ],
+    "tagLabels": [
+      "api",
+      "ChatGPT",
+      "ChatGPT with API",
+      "enterprise",
+      "Security",
+      "sharepoint"
+    ],
+    "topicLabels": [
+      "ChatGPT"
+    ],
+    "authors": [
+      "hmittal-oai"
+    ],
+    "body_word_count": 934
+  },
+  {
+    "id": "examples/multimodal/transparent-image-assets-for-campaigns-and-presentations",
+    "title": "Generate Transparent Image Assets for Campaigns and Presentations",
+    "description": "Generate reusable transparent PNG assets for seasonal ecommerce campaigns and branded PowerPoint presentations.",
+    "tags": [
+      "codex",
+      "ecommerce",
+      "image-generation",
+      "images",
+      "multimodal",
+      "presentations",
+      "transparency"
+    ],
+    "tagLabels": [
+      "Codex",
+      "ecommerce",
+      "image-generation",
+      "Images",
+      "multimodal",
+      "presentations",
+      "transparency"
+    ],
+    "topicLabels": [
+      "Codex",
+      "Multimodal"
+    ],
+    "authors": [
+      "Tiger He"
+    ],
+    "body_word_count": 3010
+  },
+  {
+    "id": "articles/per_run_spending_controller_responses_api",
+    "title": "Build a per-run spending controller with the Responses API",
+    "description": "Enforce an application-owned model-token budget for each Responses API run using token counts, maximum-cost estimates, usage tracking, and safe error handling.",
+    "tags": [
+      "agents",
+      "cost-management",
+      "responses"
+    ],
+    "tagLabels": [
+      "agents",
+      "cost-management",
+      "Responses"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Optimization"
+    ],
+    "authors": [
+      "alexey-openai"
+    ],
+    "body_word_count": 2056
+  },
+  {
+    "id": "examples/partners/aws/controlled_agentic_commerce_with_agentcore_payments/controlled_agentic_commerce",
+    "title": "Controlled Agentic Commerce with AgentCore Payments",
+    "description": "Build a controlled agentic-commerce workflow with the OpenAI Agents SDK, x402, application-owned payment authority, deterministic validation, and an optional gated Amazon Bedrock AgentCore Payments testnet path.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "bedrock",
+      "partners",
+      "payments",
+      "security"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "bedrock",
+      "partners",
+      "payments",
+      "Security"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Deepak Jain",
+      "Sid Rampally"
+    ],
+    "body_word_count": 2769
+  },
+  {
+    "id": "examples/partners/aws/policy_to_review_prior_authorization_agents_sdk_agentcore",
+    "title": "Build a prior authorization review assistant with the OpenAI Agents SDK and Amazon Bedrock AgentCore",
+    "description": "Build and deploy a prior authorization review assistant that retrieves public CMS policy documents with a Bedrock Managed Knowledge Base, maps submitted evidence to policy criteria with the OpenAI Agents SDK, validates citations and review routing in code, and runs on Amazon Bedrock AgentCore.",
+    "tags": [
+      "agentcore",
+      "agents",
+      "agents-sdk",
+      "bedrock",
+      "healthcare",
+      "partners",
+      "retrieval",
+      "structured-outputs"
+    ],
+    "tagLabels": [
+      "agentcore",
+      "agents",
+      "Agents SDK",
+      "bedrock",
+      "healthcare",
+      "partners",
+      "retrieval",
+      "structured-outputs"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Sonu Kumar Singh"
+    ],
+    "body_word_count": 7180
+  },
+  {
+    "id": "examples/agents_sdk/security_scanners_with_agents_sdk",
+    "title": "Combining security scanners with the Agents SDK",
+    "description": "Use the OpenAI Agents SDK to route scanner findings to specialist agents, check source evidence, and prepare a Codex prompt for human review.",
+    "tags": [
+      "agents-sdk",
+      "security"
+    ],
+    "tagLabels": [
+      "Agents SDK",
+      "Security"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Hunter Reh"
+    ],
+    "body_word_count": 3556
+  },
+  {
+    "id": "examples/codex/iterating-development-workflows-with-codex",
+    "title": "Iterating Development Workflows with Codex",
+    "description": "Build and improve Codex development workflows using repository harnesses, phased implementation plans, approval gates, reusable skills, and evidence-backed retrospectives.",
+    "tags": [
+      "agents",
+      "automation",
+      "codex",
+      "documentation",
+      "planning"
+    ],
+    "tagLabels": [
+      "agents",
+      "automation",
+      "Codex",
+      "documentation",
+      "planning"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Codex"
+    ],
+    "authors": [
+      "Tony Alaniz"
+    ],
+    "body_word_count": 6487
+  },
+  {
+    "id": "examples/migrating_from_whisper_to_gpt_transcribe",
+    "title": "Migrate from Whisper to GPT-Transcribe and GPT-Live-Transcribe",
+    "description": "Migrate existing Whisper integrations to GPT-Transcribe and GPT-Live-Transcribe with before-and-after examples for file, streaming, and Realtime transcription.",
+    "tags": [
+      "audio",
+      "migration",
+      "realtime",
+      "transcription",
+      "whisper"
+    ],
+    "tagLabels": [
+      "Audio",
+      "migration",
+      "realtime",
+      "transcription",
+      "whisper"
+    ],
+    "topicLabels": [],
+    "authors": [
+      "cguo-oai"
+    ],
+    "body_word_count": 1541
+  },
+  {
+    "id": "examples/partners/aws/evidence_grounded_aml_agent_with_bedrock",
+    "title": "AML Analysis with the Agents SDK on Amazon Bedrock",
+    "description": "Run a synthetic AML analysis with the OpenAI Agents SDK and GPT-5.6 Sol on Amazon Bedrock, verify structured claims against deterministic evidence, test failure cases, and enforce an application-owned human review gate.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "bedrock",
+      "evals",
+      "partners",
+      "security",
+      "structured-outputs"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "bedrock",
+      "Evals",
+      "partners",
+      "Security",
+      "structured-outputs"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Deepak Jain"
+    ],
+    "body_word_count": 3045
+  },
+  {
+    "id": "examples/vector_databases/oracle_db/deep_research_openai_agents",
+    "title": "Enabling Long-Term Agent Memory with Oracle AI Agent Memory",
+    "description": "Build a deep-research agent with the OpenAI Agents SDK, Oracle-backed session persistence, durable memory, and Tavily web search.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "deep-research",
+      "memory"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "deep-research",
+      "memory"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Ela689"
+    ],
+    "body_word_count": 3646
+  },
+  {
+    "id": "examples/audio/speaker_aware_meeting_intelligence/speaker_aware_meeting_intelligence",
+    "title": "Build a Speaker-Aware Meeting Intelligence Pipeline with Audio Diarization",
+    "description": "Build a production-style reference pipeline that turns recorded audio into speaker-labeled transcripts, summaries, decisions, risks, and follow-up actions.",
+    "tags": [
+      "audio",
+      "diarization",
+      "meetings",
+      "speech-to-text",
+      "structured-outputs",
+      "transcription"
+    ],
+    "tagLabels": [
+      "Audio",
+      "diarization",
+      "meetings",
+      "speech-to-text",
+      "structured-outputs",
+      "transcription"
+    ],
+    "topicLabels": [],
+    "authors": [
+      "Saptarshi Banerjee"
+    ],
+    "body_word_count": 7575
+  },
+  {
+    "id": "examples/chatgpt/workspace_agents/workspace-agents-api-trigger",
+    "title": "Trigger a Workspace Agent from the API",
+    "description": "Configure a Workspace Agent, add an API channel, and send a live trigger that writes to the agent's configured destination.",
+    "tags": [
+      "agents",
+      "api",
+      "chatgpt",
+      "chatgpt-and-api",
+      "enterprise",
+      "workspace-agents"
+    ],
+    "tagLabels": [
+      "agents",
+      "api",
+      "ChatGPT",
+      "ChatGPT with API",
+      "enterprise",
+      "workspace-agents"
+    ],
+    "topicLabels": [
+      "Agents",
+      "ChatGPT"
+    ],
+    "authors": [
+      "Neil Hansaria"
+    ],
+    "body_word_count": 2761
+  },
+  {
+    "id": "examples/partners/schemaflow_design_guide/schemaflow_cookbook",
+    "title": "SchemaFlow: Agentic Database Change Impact Analysis, SQL Generation, and Eval Guardrails",
+    "description": "Build a staged SchemaFlow pipeline with the OpenAI Agents SDK for database change parsing, impact analysis, rollout planning, SQL generation, guardrails, artifacts, optional File Search grounding, and Promptfoo evals.",
+    "tags": [
+      "RAG",
+      "agents",
+      "agents-sdk",
+      "evals",
+      "partners",
+      "promptfoo",
+      "structured-outputs",
+      "tracing"
+    ],
+    "tagLabels": [
+      "RAG",
+      "agents",
+      "Agents SDK",
+      "Evals",
+      "partners",
+      "promptfoo",
+      "structured-outputs",
+      "tracing"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Shikhar Kwatra",
+      "Atharva Joshi",
+      "Mohan Kocherlakota",
+      "Adam Horvath",
+      "Shashwat Jha"
+    ],
+    "body_word_count": 16770
+  },
+  {
+    "id": "examples/evaluation/moving-from-openai-evals-to-promptfoo",
+    "title": "Moving from OpenAI Evals to Promptfoo",
+    "description": "Manually recreate OpenAI Evals evaluations in Promptfoo, then run and validate them.",
+    "tags": [
+      "evals",
+      "promptfoo"
+    ],
+    "tagLabels": [
+      "Evals",
+      "promptfoo"
+    ],
+    "topicLabels": [
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Konstantine Kahadze"
+    ],
+    "body_word_count": 573
+  },
+  {
+    "id": "examples/partners/aws/openai_models_with_amazon_bedrock",
+    "title": "Getting Started with OpenAI Models on Amazon Bedrock",
+    "description": "Learn how to invoke an OpenAI-compatible Amazon Bedrock endpoint using the OpenAI Python SDK, along with equivalent cURL examples, and leverage Responses API capabilities available through Amazon Bedrock.",
+    "tags": [
+      "api",
+      "bedrock",
+      "partners",
+      "responses"
+    ],
+    "tagLabels": [
+      "api",
+      "bedrock",
+      "partners",
+      "Responses"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Optimization"
+    ],
+    "authors": [
+      "Shikhar Kwatra",
+      "Sudeesh Sasidharan"
+    ],
+    "body_word_count": 14679
+  },
+  {
+    "id": "examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems",
+    "title": "Macro Evals for Agentic Systems",
+    "description": "A cookbook showing how to evaluate multi-agent systems by clustering trace-level eval signals into recurring behavior patterns and drilling into high-impact patterns.",
+    "tags": [
+      "agents",
+      "clustering",
+      "evals",
+      "partners",
+      "promptfoo",
+      "tracing"
+    ],
+    "tagLabels": [
+      "agents",
+      "clustering",
+      "Evals",
+      "partners",
+      "promptfoo",
+      "tracing"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Shikhar Kwatra",
+      "Will Thieme",
+      "Bradley Strauss"
+    ],
+    "body_word_count": 8258
+  },
+  {
+    "id": "examples/agents_sdk/agent_improvement_loop",
+    "title": "Build an Agent Improvement Loop with Traces, Evals, and Codex",
+    "description": "Build a trace-driven improvement loop that turns human and model feedback into Promptfoo evals, HALO-ranked harness changes, and a Codex handoff.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "codex",
+      "evals",
+      "halo",
+      "promptfoo",
+      "tracing"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "Codex",
+      "Evals",
+      "halo",
+      "promptfoo",
+      "tracing"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Codex",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Wesley Pasfield"
+    ],
+    "body_word_count": 12557
+  },
+  {
+    "id": "examples/multimodal/grounded_spatial_reasoning_layouts",
+    "title": "Evaluating Grounded Spatial Reasoning with GPT-5.5",
+    "description": "Build a spec-first floorplan layout workflow with vision, structured outputs, and deterministic spatial evals.",
+    "tags": [
+      "evals",
+      "images",
+      "reasoning",
+      "structured-outputs",
+      "vision"
+    ],
+    "tagLabels": [
+      "Evals",
+      "Images",
+      "Reasoning",
+      "structured-outputs",
+      "Vision"
+    ],
+    "topicLabels": [
+      "Evals",
+      "Optimization",
+      "Multimodal",
+      "Text"
+    ],
+    "authors": [
+      "Sid Rampally",
+      "Kathy Lau"
+    ],
+    "body_word_count": 2223
+  },
+  {
+    "id": "examples/codex/build_iterative_repair_loops_with_codex",
+    "title": "Build iterative repair loops with Codex",
+    "description": "A Codex cookbook showing how to use review, repair, and validation loops to improve technical documentation artifacts.",
+    "tags": [
+      "agents",
+      "codex",
+      "evals"
+    ],
+    "tagLabels": [
+      "agents",
+      "Codex",
+      "Evals"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Codex",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Shreekant Agrawal"
+    ],
+    "body_word_count": 3604
+  },
+  {
+    "id": "examples/codex/using_goals_in_codex",
+    "title": "Using Goals in Codex",
+    "description": "Use Goals in Codex to keep long-running work moving toward a persistent, evidence-checked outcome across turns.",
+    "tags": [
+      "agents",
+      "codex",
+      "goals",
+      "planning"
+    ],
+    "tagLabels": [
+      "agents",
+      "Codex",
+      "goals",
+      "planning"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Codex"
+    ],
+    "authors": [
+      "Raj Pathak",
+      "Stefano Fabbri"
+    ],
+    "body_word_count": 3077
+  },
+  {
+    "id": "examples/agents_sdk/migrate-from-claude-agent-sdk/readme",
+    "title": "Migrate from the Claude Agent SDK to the OpenAI Agents SDK",
+    "description": "Learn how to migrate Claude Agent SDK applications to the OpenAI Agents SDK, including tool mapping, guardrails, handoffs, approvals, and sandbox boundaries.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "migration",
+      "sandbox",
+      "security"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "migration",
+      "sandbox",
+      "Security"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Ansh Gupta"
+    ],
+    "body_word_count": 3322
+  },
+  {
+    "id": "examples/voice_solutions/realtime_translation_guide",
+    "title": "Build Live Translation Apps with gpt-realtime-translate",
+    "description": "Cookbook for building browser, phone, and video-call translation experiences with Realtime Translation.",
+    "tags": [
+      "audio",
+      "realtime",
+      "speech",
+      "translation",
+      "webrtc",
+      "websockets"
+    ],
+    "tagLabels": [
+      "Audio",
+      "realtime",
+      "Speech",
+      "translation",
+      "webrtc",
+      "websockets"
+    ],
+    "topicLabels": [
+      "Multimodal"
+    ],
+    "authors": [
+      "Erika Kettleson"
+    ],
+    "body_word_count": 3409
+  },
+  {
+    "id": "examples/agents_sdk/deployment_manager/readme",
+    "title": "Agents SDK Deployment Manager",
+    "description": "Run, inspect, and trace local Agents SDK demo apps from a browser-based deployment manager.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "deployment",
+      "tracing"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "deployment",
+      "tracing"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "OpenAI"
+    ],
+    "body_word_count": 446
+  },
+  {
+    "id": "examples/agents_sdk/building_reliable_agents_memory_compaction",
+    "title": "Building Reliable Agents with Memory and Compaction",
+    "description": "Cookbook for building evidence review agent that uses compaction and memory from Agents SDK.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "compaction",
+      "memory"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "compaction",
+      "memory"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Wesley Pasfield",
+      "Emre Okcular"
+    ],
+    "body_word_count": 3927
+  },
+  {
+    "id": "examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide",
+    "title": "ChatGPT Enterprise Prompting Guide",
+    "description": "Cookbook for writing better prompts for everyday work in ChatGPT Enterprise.",
+    "tags": [
+      "chatgpt"
+    ],
+    "tagLabels": [
+      "ChatGPT"
+    ],
+    "topicLabels": [
+      "ChatGPT"
+    ],
+    "authors": [
+      "Sophia Qin",
+      "Aaron Wilkowitz"
+    ],
+    "body_word_count": 3645
+  },
+  {
+    "id": "articles/chatgpt-agents-sales-meeting-prep",
+    "title": "Building workspace agents in ChatGPT to complete repeatable, end-to-end work",
+    "description": "Build, test, schedule, and share a ChatGPT workspace agent that prepares sales meeting briefs with calendar, SharePoint, and web search context.",
+    "tags": [
+      "agents",
+      "chatgpt",
+      "enterprise",
+      "security"
+    ],
+    "tagLabels": [
+      "agents",
+      "ChatGPT",
+      "enterprise",
+      "Security"
+    ],
+    "topicLabels": [
+      "Agents",
+      "ChatGPT"
+    ],
+    "authors": [
+      "Nikhil Srivastava"
+    ],
+    "body_word_count": 1711
+  },
+  {
+    "id": "examples/agents_sdk/computer_use_with_daytona/computer_use_with_daytona",
+    "title": "Computer Use Agents in Daytona Sandboxes",
+    "description": "Build an Agents SDK agent that uses Computer Use on a Daytona sandbox desktop to fill a multi-section web form end to end.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "sandbox",
+      "security"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "sandbox",
+      "Security"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Lovre Pesut"
+    ],
+    "body_word_count": 1720
+  },
+  {
+    "id": "examples/agents_sdk/sandboxed-code-migration/sandboxed_code_migration_agent",
+    "title": "Migrate a Legacy Codebase with Sandbox Agents",
+    "description": "Build a sandboxed code-migration agent that splits a modernization campaign into isolated tasks and returns validated patch bundles.",
+    "tags": [
+      "agents",
+      "agents-sdk",
+      "evals",
+      "sandbox",
+      "security"
+    ],
+    "tagLabels": [
+      "agents",
+      "Agents SDK",
+      "Evals",
+      "sandbox",
+      "Security"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Evals",
+      "Optimization"
+    ],
+    "authors": [
+      "Konstantine Kahadze"
+    ],
+    "body_word_count": 1959
+  },
+  {
+    "id": "examples/multimodal/document_and_multimodal_understanding_tips",
+    "title": "Getting the Most out of GPT-5.4 for Vision and Document Understanding",
+    "description": "A practical guide to get the best performance on vision tasks with GPT-5.4.",
+    "tags": [
+      "gpt-5.4",
+      "images",
+      "vision"
+    ],
+    "tagLabels": [
+      "gpt-5.4",
+      "Images",
+      "Vision"
+    ],
+    "topicLabels": [
+      "Multimodal"
+    ],
+    "authors": [
+      "Annika Brundyn",
+      "Kathy Lau",
+      "Nishanth Singaraju"
+    ],
+    "body_word_count": 2683
+  },
+  {
+    "id": "examples/gpt-5/codex_prompting_guide",
+    "title": "Codex Prompting Guide",
+    "tags": [
+      "codex",
+      "compaction",
+      "responses"
+    ],
+    "tagLabels": [
+      "Codex",
+      "compaction",
+      "Responses"
+    ],
+    "topicLabels": [
+      "Codex",
+      "Agents",
+      "Optimization"
+    ],
+    "authors": [
+      "Noah MacCallum",
+      "Brian Fioca"
+    ],
+    "body_word_count": 5591
+  },
+  {
+    "id": "examples/skills_in_api",
+    "title": "Skills in OpenAI API",
+    "description": "Cookbook for building skills with the OpenAI API.",
+    "tags": [
+      "responses",
+      "security"
+    ],
+    "tagLabels": [
+      "Responses",
+      "Security"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Optimization"
+    ],
+    "authors": [
+      "Emre Okcular"
+    ],
+    "body_word_count": 2354
+  },
+  {
+    "id": "examples/multimodal/image_evals",
+    "title": "Image Evals for Image Generation and Editing Use Cases",
+    "description": "Cookbook to build image evals for image generation and editing use cases.",
+    "tags": [
+      "evals",
+      "images",
+      "vision"
+    ],
+    "tagLabels": [
+      "Evals",
+      "Images",
+      "Vision"
+    ],
+    "topicLabels": [
+      "Evals",
+      "Optimization",
+      "Multimodal"
+    ],
+    "authors": [
+      "Emre Okcular",
+      "Kathy Lau"
+    ],
+    "body_word_count": 9707
+  },
+  {
+    "id": "examples/realtime_eval_guide",
+    "title": "Realtime Eval Guide",
+    "tags": [
+      "audio",
+      "evals",
+      "realtime",
+      "responses",
+      "speech"
+    ],
+    "tagLabels": [
+      "Audio",
+      "Evals",
+      "realtime",
+      "Responses",
+      "Speech"
+    ],
+    "topicLabels": [
+      "Evals",
+      "Optimization",
+      "Agents",
+      "Multimodal"
+    ],
+    "authors": [
+      "Minhajul Hoque"
+    ],
+    "body_word_count": 2807
+  },
+  {
+    "id": "articles/gpt-oss/build-your-own-fact-checker-cerebras",
+    "title": "Build your own content fact checker with gpt-oss-120B, Cerebras, and Parallel",
+    "description": "Cookbook to build a content fact checker with gpt-oss-120B on Cerebras using Parallel.",
+    "tags": [
+      "cerebras",
+      "fact-checking",
+      "gpt-oss",
+      "open-models",
+      "reasoning",
+      "search"
+    ],
+    "tagLabels": [
+      "cerebras",
+      "fact-checking",
+      "gpt-oss",
+      "Open Models",
+      "Reasoning",
+      "search"
+    ],
+    "topicLabels": [
+      "gpt-oss",
+      "Text"
+    ],
+    "authors": [
+      "Zhenwei Gao"
+    ],
+    "body_word_count": 7702
+  },
+  {
+    "id": "examples/agents_sdk/context_personalization",
+    "title": "Context Engineering for Personalization - State Management with Long-Term Memory Notes",
+    "description": "Cookbook to build personalized agents with long-term memory state using the Agents SDK.",
+    "tags": [
+      "agents-sdk"
+    ],
+    "tagLabels": [
+      "Agents SDK"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Emre Okcular"
+    ],
+    "body_word_count": 6710
+  },
+  {
+    "id": "examples/gpt-5/prompt_personalities",
+    "title": "Prompt Personalities",
+    "description": "Cookbook to shape agent personality via instruction prompts for tone and style.",
+    "tags": [
+      "gpt-5",
+      "prompt-personalities"
+    ],
+    "tagLabels": [
+      "gpt-5",
+      "prompt-personalities"
+    ],
+    "topicLabels": [],
+    "authors": [
+      "Mandeep Singh",
+      "Kathy Lau"
+    ],
+    "body_word_count": 1696
+  },
+  {
+    "id": "examples/codex/code_modernization",
+    "title": "Modernizing your Codebase with Codex",
+    "description": "Cookbook to modernize legacy codebases using the OpenAI Codex CLI.",
+    "tags": [
+      "codex"
+    ],
+    "tagLabels": [
+      "Codex"
+    ],
+    "topicLabels": [
+      "Codex"
+    ],
+    "authors": [
+      "Derrick Choi"
+    ],
+    "body_word_count": 2261
+  },
+  {
+    "id": "articles/gpt-oss-safeguard-guide",
+    "title": "User guide for gpt-oss-safeguard",
+    "tags": [
+      "gpt-oss",
+      "guardrails",
+      "open-models"
+    ],
+    "tagLabels": [
+      "gpt-oss",
+      "Guardrails",
+      "Open Models"
+    ],
+    "topicLabels": [
+      "gpt-oss",
+      "Guardrails"
+    ],
+    "authors": [
+      "ROOST"
+    ],
+    "body_word_count": 4007
+  },
+  {
+    "id": "examples/agents_sdk/session_memory",
+    "title": "Context Engineering - Short-Term Memory Management with Sessions",
+    "tags": [
+      "agents-sdk"
+    ],
+    "tagLabels": [
+      "Agents SDK"
+    ],
+    "topicLabels": [
+      "Agents"
+    ],
+    "authors": [
+      "Emre Okcular"
+    ],
+    "body_word_count": 5488
+  },
+  {
+    "id": "examples/codex/secure_quality_gitlab",
+    "title": "Automating Code Quality and Security Fixes with Codex CLI on GitLab",
+    "tags": [
+      "codex",
+      "security"
+    ],
+    "tagLabels": [
+      "Codex",
+      "Security"
+    ],
+    "topicLabels": [
+      "Codex"
+    ],
+    "authors": [
+      "Jonathan Lim",
+      "Pierre-Antoine Porte"
+    ],
+    "body_word_count": 3597
+  },
+  {
+    "id": "articles/gpt-oss/verifying-implementations",
+    "title": "Verifying gpt-oss implementations",
+    "tags": [
+      "gpt-oss",
+      "gpt-oss-providers",
+      "open-models"
+    ],
+    "tagLabels": [
+      "gpt-oss",
+      "Run gpt-oss with providers",
+      "Open Models"
+    ],
+    "topicLabels": [
+      "gpt-oss"
+    ],
+    "authors": [
+      "Dominik Kundel"
+    ],
+    "body_word_count": 1087
+  },
+  {
+    "id": "examples/gpt-5/prompt-optimization-cookbook",
+    "title": "GPT-5 Prompt Migration and Improvement Using the New Optimizer",
+    "tags": [
+      "gpt-5",
+      "prompt-optimization",
+      "reasoning",
+      "responses"
+    ],
+    "tagLabels": [
+      "gpt-5",
+      "prompt-optimization",
+      "Reasoning",
+      "Responses"
+    ],
+    "topicLabels": [
+      "Text",
+      "Agents",
+      "Optimization"
+    ],
+    "authors": [
+      "Raj Pathak",
+      "Corwin Cheung"
+    ],
+    "body_word_count": 3537
+  },
+  {
+    "id": "articles/gpt-oss/fine-tune-transfomers",
+    "title": "Fine-tuning with gpt-oss and Hugging Face Transformers",
+    "tags": [
+      "gpt-oss",
+      "gpt-oss-fine-tuning",
+      "open-models"
+    ],
+    "tagLabels": [
+      "gpt-oss",
+      "Fine-tune gpt-oss",
+      "Open Models"
+    ],
+    "topicLabels": [
+      "gpt-oss"
+    ],
+    "authors": [
+      "Edward Beeching",
+      "Quentin Gallou\u00e9dec",
+      "Lewis Tunstall"
+    ],
+    "body_word_count": 2207
+  },
+  {
+    "id": "articles/gpt-oss/handle-raw-cot",
+    "title": "How to handle the raw chain of thought in gpt-oss",
+    "tags": [
+      "gpt-oss",
+      "gpt-oss-fine-tuning",
+      "gpt-oss-providers",
+      "open-models"
+    ],
+    "tagLabels": [
+      "gpt-oss",
+      "Fine-tune gpt-oss",
+      "Run gpt-oss with providers",
+      "Open Models"
+    ],
+    "topicLabels": [
+      "gpt-oss"
+    ],
+    "authors": [
+      "Dominik Kundel"
+    ],
+    "body_word_count": 693
+  },
+  {
+    "id": "articles/gpt-oss/run-transformers",
+    "title": "How to run gpt-oss with Transformers",
+    "tags": [
+      "gpt-oss",
+      "gpt-oss-server",
+      "open-models"
+    ],
+    "tagLabels": [
+      "gpt-oss",
+      "Run gpt-oss on a server",
+      "Open Models"
+    ],
+    "topicLabels": [
+      "gpt-oss"
+    ],
+    "authors": [
+      "Dominik Kundel"
+    ],
+    "body_word_count": 820
+  },
+  {
+    "id": "articles/gpt-oss/run-locally-ollama",
+    "title": "How to run gpt-oss locally with Ollama",
+    "tags": [
+      "gpt-oss",
+      "gpt-oss-local",
+      "open-models"
+    ],
+    "tagLabels": [
+      "gpt-oss",
+      "Run gpt-oss locally",
+      "Open Models"
+    ],
+    "topicLabels": [
+      "gpt-oss"
+    ],
+    "authors": [
+      "Dominik Kundel"
+    ],
+    "body_word_count": 628
+  },
+  {
+    "id": "articles/openai-harmony",
+    "title": "OpenAI Harmony Response Format",
+    "tags": [
+      "gpt-oss",
+      "gpt-oss-fine-tuning",
+      "gpt-oss-providers",
+      "harmony",
+      "open-models"
+    ],
+    "tagLabels": [
+      "gpt-oss",
+      "Fine-tune gpt-oss",
+      "Run gpt-oss with providers",
+      "harmony",
+      "Open Models"
+    ],
+    "topicLabels": [
+      "gpt-oss"
+    ],
+    "authors": [
+      "Dominik Kundel"
+    ],
+    "body_word_count": 3242
+  },
+  {
+    "id": "examples/partners/temporal_agents_with_knowledge_graphs/temporal_agents",
+    "title": "Temporal Agents with Knowledge Graphs",
+    "tags": [
+      "functions",
+      "knowledge-graphs",
+      "responses",
+      "retrieval"
+    ],
+    "tagLabels": [
+      "Functions",
+      "knowledge-graphs",
+      "Responses",
+      "retrieval"
+    ],
+    "topicLabels": [
+      "Agents",
+      "Optimization"
+    ],
+    "authors": [
+      "Danny Wigg",
+      "Shikhar Kwatra",
+      "Alex Heald",
+      "Douglas Adams",
+      "Rishabh Sagar"
+    ],
+    "body_word_count": 25011
+  },
+  {
+    "id": "examples/completions_usage_api",
+    "title": "How to use the Usage API and Cost API to monitor your OpenAI usage",
+    "description": "Cookbook to fetch and visualize Completions Usage and cost data via API.",
+    "tags": [
+      "cost-api",
+      "usage-api"
+    ],
+    "tagLabels": [
+      "cost-api",
+      "usage-api"
+    ],
+    "topicLabels": [
+      "Optimization"
+    ],
+    "authors": [
+      "Mitch Welzen",
+      "Thomas Li"
+    ],
+    "body_word_count": 4433
+  }
+]

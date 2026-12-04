@@ -1,0 +1,3698 @@
+{
+  "cutoff": "2026-12-04",
+  "resource_index_pages_fetched": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "unique_article_links": 329,
+  "articles": [
+    {
+      "url": "https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards",
+      "title": "Zero data retention with Enterprise Frontier Safeguards is now in beta",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://www.anthropic.com/research/honeytokens",
+      "title": "Containing AI agents with honeytokens",
+      "index_page": 1,
+      "full_text_status": "read",
+      "ledger_id": "A46"
+    },
+    {
+      "url": "https://claude.com/resources/articles/understanding-the-business-value-of-claude-code",
+      "title": "Understanding the business value of Claude Code",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws",
+      "title": "New ways to build with Claude on AWS",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock",
+      "title": "Claude Managed Agents for Amazon Bedrock is now available in public preview",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories",
+      "title": "Run Claude on premises via AWS AI Factories",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise",
+      "title": "Claude projects are now in beta on Team and Enterprise plans",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud",
+      "title": "Verified U.S. public sector cyber defenders can now find and fix hidden vulnerabilities with Claude Mythos in AWS GovCloud",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "title": "Migrating our Messages API to Rust",
+      "index_page": 1,
+      "full_text_status": "read",
+      "ledger_id": "A44"
+    },
+    {
+      "url": "https://claude.com/resources/articles/install-as-app",
+      "title": "Turn artifacts into Mac and Windows apps",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/skills-over-mcp-tasks-and-more",
+      "title": "MCP servers can now ship skills, run tasks, and more with Claude",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/kpmg-todd-lohr-on-ai-when-your-data-is-also-your-clients-data",
+      "title": "KPMG's Todd Lohr on AI when your data is also your clients' data",
+      "index_page": 1,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/sheets-whiteboards-data",
+      "title": "Introducing Claude Whiteboards, Claude Sheets, and Claude Data",
+      "index_page": 2,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents",
+      "title": "The enterprise guide to securing coding agents",
+      "index_page": 2,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/introducing-claude-ship",
+      "title": "Introducing Claude Ship",
+      "index_page": 2,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/linked-billing-on-claude-platform",
+      "title": "Linked billing on the Claude Platform",
+      "index_page": 2,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.dev/blog/chaos-loop-claude-docs-launch/",
+      "title": "Using a \"chaos loop\" to harden the Claude Docs launch: 60 server errors across billions of requests",
+      "index_page": 2,
+      "full_text_status": "read",
+      "ledger_id": "A23"
+    },
+    {
+      "url": "https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/",
+      "title": "How the Claude Code team thinks about verification",
+      "index_page": 2,
+      "full_text_status": "read",
+      "ledger_id": "A01"
+    },
+    {
+      "url": "https://www.anthropic.com/research/building-strong-safety-evaluations",
+      "title": "Building strong safety evaluations",
+      "index_page": 2,
+      "full_text_status": "read",
+      "ledger_id": "A27"
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-always-on-agents",
+      "title": "Building always-on agents",
+      "index_page": 2,
+      "full_text_status": "read",
+      "ledger_id": "A37"
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-tag-guide-for-startups",
+      "title": "The Claude Tag guide for startups",
+      "index_page": 2,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/self-hosted-claude-managed-agents",
+      "title": "Operate Claude Managed Agents inside your security perimeter",
+      "index_page": 2,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/j-crew-style-advisor-with-claude",
+      "title": "J. Crew brings its signature approach to styling to life with Claude",
+      "index_page": 2,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-manufacturing",
+      "title": "Introducing Claude for Manufacturing",
+      "index_page": 2,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-meetings",
+      "title": "Introducing Claude Meetings",
+      "index_page": 3,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work",
+      "title": "Using Claude Opus 5.5 as your daily driver for knowledge work",
+      "index_page": 3,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/interactive-connectors-full-tool",
+      "title": "Your apps can now open in Claude, and Claude can work in them",
+      "index_page": 3,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-curative-is-building-a-national-provider-network-with-agents-on-claude",
+      "title": "How Curative is building a national provider network with agents on Claude",
+      "index_page": 3,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/more-ways-to-work-with-claude-sheets-whiteboards-and-interactive-connectors",
+      "title": "More ways to work with Claude: Sheets, Whiteboards, and Interactive Connectors",
+      "index_page": 3,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/jpmorganchase-expands-claude-code",
+      "title": "JPMorganChase expands Claude Code to more employees across the firm",
+      "index_page": 3,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://www.anthropic.com/research/claude-electronics-design",
+      "title": "Claude can design electronic prototypes from start to finish",
+      "index_page": 3,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/",
+      "title": "Safely scaling multi-agent teams with Claude Fable 5.2",
+      "index_page": 3,
+      "full_text_status": "read",
+      "ledger_id": "A22"
+    },
+    {
+      "url": "https://claude.dev/blog/which-claude-model-should-you-build-with/",
+      "title": "Which Claude model should you build with?",
+      "index_page": 3,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "title": "The components of agent memory",
+      "index_page": 3,
+      "full_text_status": "read",
+      "ledger_id": "A04"
+    },
+    {
+      "url": "https://claude.com/resources/articles/introducing-personal-finance-in-claude",
+      "title": "Introducing Personal Finance in Claude",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-enterprise-security-updates",
+      "title": "More visibility and control over Claude Enterprise for security teams",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/new-agents-and-products-claude-marketplace",
+      "title": "New agents and products for security, productivity, and creative work on Claude Marketplace",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/message-threads",
+      "title": "Make long-running agents faster with message threads",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/smart-reports-surveys-pooled-budgets",
+      "title": "Smart reports, surveys, and pooled group budgets for Claude Enterprise",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company",
+      "title": "IDC brings Quanta into Claude and adopts Claude across the company",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/introducing-artifacts-for-legal-work",
+      "title": "Introducing artifacts for legal work",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-to-manage-costs-and-demonstrate-roi-for-claude-code-on-google-cloud",
+      "title": "Manage costs and demonstrate ROI for Claude Code on Google Cloud",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-financial-advisors",
+      "title": "Claude for Financial Advisors",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/expanding-claude-for-nonprofits",
+      "title": "Expanding Claude for Nonprofits",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/unified-claude-enterprise",
+      "title": "Claude Cowork and chat come together for Enterprise",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-duet-safety-privacy-and-security",
+      "title": "Claude Duet Safety, Privacy, and Security",
+      "index_page": 4,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+      "title": "Building agents: When to fold subagents into your main agent loop",
+      "index_page": 5,
+      "full_text_status": "read",
+      "ledger_id": "A30"
+    },
+    {
+      "url": "https://www.anthropic.com/research/formal-verification",
+      "title": "LLMs are making formal software verification feasible at a much larger scale",
+      "index_page": 5,
+      "full_text_status": "read",
+      "ledger_id": "A47"
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-models-on-google-cloud-anthropic-managed",
+      "title": "The full Claude Platform, available on Google Cloud",
+      "index_page": 5,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/hcltech-joins-claude-partner-network",
+      "title": "HCLTech joins the Claude Partner Network as a Global Premier partner",
+      "index_page": 5,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-duet",
+      "title": "Introducing Claude Duet",
+      "index_page": 5,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-security-now-scans-continuously-and-tracks-fixes",
+      "title": "Claude Security now scans continuously and tracks fixes",
+      "index_page": 5,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://www.anthropic.com/engineering/redesigning-source-control",
+      "title": "Redesigning source control at Anthropic",
+      "index_page": 5,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-an-anthropic-japan-business-development-representative-runs-his-day",
+      "title": "How an Anthropic BDR in Japan runs his day with Claude Managed Agents",
+      "index_page": 5,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+      "title": "How the Claude Code team does code review",
+      "index_page": 5,
+      "full_text_status": "read",
+      "ledger_id": "A03"
+    },
+    {
+      "url": "https://claude.com/resources/articles/code-review-is-now-generally-available",
+      "title": "Code Review is now generally available",
+      "index_page": 5,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/agent-observability-on-the-claude-platform",
+      "title": "Agent observability on the Claude Platform",
+      "index_page": 5,
+      "full_text_status": "read",
+      "ledger_id": "A56"
+    },
+    {
+      "url": "https://claude.com/resources/articles/uber-s-ciso-on-building-an-insider-threat-program-for-ai",
+      "title": "Uber's CISO on building an insider threat program for AI",
+      "index_page": 5,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/building-effective-agent-automations/",
+      "title": "Building effective agent automations",
+      "index_page": 6,
+      "full_text_status": "read",
+      "ledger_id": "A20"
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-block-orchestrates-claude-fable-across-thousands-of-pull-requests",
+      "title": "How Block orchestrates Claude Fable across thousands of pull requests",
+      "index_page": 6,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/dashboards-and-motion",
+      "title": "Build live dashboards and animate explainers with Claude",
+      "index_page": 6,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/automating-eval-design-and-hillclimbing/",
+      "title": "Automating eval design and hillclimbing with Claude",
+      "index_page": 6,
+      "full_text_status": "read",
+      "ledger_id": "A02"
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-comcast-booz-allen-use-claude-mythos-to-secure-their-codebases",
+      "title": "How Comcast and Booz Allen use Claude Mythos to find exploit chains and secure their codebases",
+      "index_page": 6,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-now-works-in-google-docs-sheets-and-slides",
+      "title": "Claude now works with Google Docs, Sheets, and Slides",
+      "index_page": 6,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/were-expanding-the-claude-startups-program-to-help-founders-build",
+      "title": "We\u2019re expanding the Claude Startups program to help founders build",
+      "index_page": 6,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/claude-code-in-the-cloud/",
+      "title": "Claude Code in the cloud: a field guide to cloud sessions",
+      "index_page": 6,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk",
+      "title": "How Cresta turned CX expertise into an agent builder on the Claude Agent SDK",
+      "index_page": 6,
+      "full_text_status": "read",
+      "ledger_id": "A39"
+    },
+    {
+      "url": "https://claude.dev/blog/getting-started-with-claude-code-mods/",
+      "title": "Getting started with Claude Code mods",
+      "index_page": 6,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-code-mods",
+      "title": "Customize Claude Code with mods",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropics-sales-team-rebuilt-inbound-with-claude-managed-agents",
+      "title": "How Anthropic's sales team rebuilt inbound with Claude Managed Agents",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-government-is-now-generally-available",
+      "title": "Claude for Government is now generally available",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude",
+      "title": "Agents you can coach: how Asana builds human-agent teams with Claude",
+      "index_page": 7,
+      "full_text_status": "read",
+      "ledger_id": "A17"
+    },
+    {
+      "url": "https://claude.dev/blog/building-with-claude-sonnet-5-5/",
+      "title": "Building with Claude Sonnet 5.5",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/giving-companies-more-control-over-their-ai-agents-with-nvidia",
+      "title": "A new approach to agent security with Claude Managed Agents and NVIDIA",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.dev/blog/spending-your-effort/",
+      "title": "Using Claude Code: Spending your effort",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.dev/blog/what-a-task-costs-on-opus-5-5/",
+      "title": "What a task costs on Opus 5.5",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/build-plugins-for-claude",
+      "title": "Build plugins for Claude",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-opus-5-5-built-for-coding-sessions-that-use-more-context",
+      "title": "Coding sessions are longer and use more context. Claude Opus 5.5 is built with that in mind.",
+      "index_page": 7,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-tag-now-supports-personal-connectors-in-channels",
+      "title": "Claude Tag now supports personal connectors in channels",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.dev/blog/how-we-made-claude-ai-faster/",
+      "title": "How we made claude.ai 3x faster in two weeks",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-marketplace",
+      "title": "Claude Marketplace: one place to discover plugins, agents, and services from our partners",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects",
+      "title": "How to prepare for AI-driven code modernization projects",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-coderabbit-power-digital-and-thoughtspot-scale-with-snowflake-and-vercel-on-claude-marketplace",
+      "title": "How CodeRabbit, Power Digital, and ThoughtSpot scale with Snowflake and Vercel on Claude Marketplace",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.dev/blog/getting-the-most-out-of-opus-5-5/",
+      "title": "Getting the most out of Opus 5.5 in Claude and Claude Code",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/projects-redesigned",
+      "title": "Projects redesigned: from folder to conversation",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/working-at-the-frontier-how-balyasny-asset-management-evaluates-and-governs-claude-fable-5",
+      "title": "Working at the frontier: How Balyasny Asset Management evaluates and governs Claude Fable 5",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/cowork-is-now-claude",
+      "title": "Claude Cowork and chat are now one Claude",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-small-business-launches-new-workflows-integrations-and-training-programs",
+      "title": "Claude for Small Business launches new workflows, integrations, and training programs",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-an-ai-native-revenue-organization",
+      "title": "Building an AI-native revenue organization",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/salesforce-in-claude",
+      "title": "Bringing Salesforce into Claude",
+      "index_page": 8,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/deploying-ai-from-pilot-to-production",
+      "title": "Deploying AI from pilot to production",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-healthcare-organizations-use-claude-tag",
+      "title": "How healthcare organizations use Claude Tag",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic",
+      "title": "Agentic coding is straining CI. Here\u2019s how we scaled test impact analysis at Anthropic",
+      "index_page": 9,
+      "full_text_status": "read",
+      "ledger_id": "A45"
+    },
+    {
+      "url": "https://claude.com/resources/articles/what-1-000-small-business-owners-taught-us-about-ai",
+      "title": "What 1,000 small business owners taught us about AI",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/t-rowe-price-brings-more-of-claude-to-its-investment-process",
+      "title": "T. Rowe Price brings more of Claude to its investment process",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform",
+      "title": "Reducing cost and improving performance with Claude Platform",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-commerce-agents",
+      "title": "Building commerce agents with Claude",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/the-anatomy-of-effective-commerce-agents",
+      "title": "A guide to the anatomy of effective commerce agents",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-teachers-now-available-for-schools-and-districts",
+      "title": "Claude for Teachers, now available for U.S. K-12 schools and districts",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropic-employees-use-claude-tag",
+      "title": "How Anthropic employees use Claude Tag",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/cowork-built-in-browser",
+      "title": "Claude gets its own browser in Cowork",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-in-chrome-generally-available",
+      "title": "Claude in Chrome is generally available",
+      "index_page": 9,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude",
+      "title": "How Warp builds self-improving agents on Claude",
+      "index_page": 10,
+      "full_text_status": "read",
+      "ledger_id": "A15"
+    },
+    {
+      "url": "https://claude.com/resources/articles/claudes-memory-works-everywhere-and-you-decide-whats-in-it",
+      "title": "Claude's memory works everywhere, and you decide what's in it",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/bain-company-joins-the-claude-partner-network-as-a-global-premier-partner",
+      "title": "Bain & Company joins the Claude Partner Network as a Global Premier partner",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-an-anthropic-field-marketer-uses-claude-code-to-send-weekly-personalized-updates-to-every-sales-rep",
+      "title": "How an Anthropic field marketer uses Claude Code to send weekly personalized updates to every sales rep",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/the-ai-native-sdlc-playbook",
+      "title": "The AI-native SDLC playbook",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/bringing-claude-mythos-5-to-more-defenders",
+      "title": "Bringing the cybersecurity capabilities of Claude Mythos 5 to more defenders",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/computer-use-skills-api-files-api",
+      "title": "Build production agents with computer use, the Skills API, and the Files API",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-code-guide-for-startups",
+      "title": "The Claude Code guide for startups",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-monday-com-transformed-its-platform-into-an-agent-first-product-where-humans-and-agents-collaborate",
+      "title": "How monday.com transformed its platform into an agent-first product where humans and agents collaborate",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/anthropics-approach-to-teaching-and-learning-ai",
+      "title": "Anthropic\u2019s approach to teaching and learning AI",
+      "index_page": 10,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/turning-conversation-into-knowledge-how-slack-builds-human-agent-teams",
+      "title": "Turning conversation into knowledge: how Slack builds human-agent teams",
+      "index_page": 10,
+      "full_text_status": "read",
+      "ledger_id": "A38"
+    },
+    {
+      "url": "https://claude.com/resources/articles/ai-ci-cd-on-call",
+      "title": "Claude on call: How Claude Tag serves as Anthropic\u2019s first responder for CI/CD failures",
+      "index_page": 10,
+      "full_text_status": "read",
+      "ledger_id": "A18"
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-abc-legal-turned-every-employee-into-a-builder-with-claude-managed-agents",
+      "title": "How ABC Legal turned every employee into a builder with Claude Managed Agents",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions",
+      "title": "Maximizing the value of your Claude Code sessions",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-jetbrains-evaluates-and-deploys-claude-fable-5",
+      "title": "Securing the frontier: How JetBrains evaluates and deploys Claude Fable 5",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-tag-now-reads-even-more-of-the-room",
+      "title": "Claude Tag now reads even more of the room",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/self-service-data-analytics-in-slack-how-anthropic-deploys-claude-tag-for-ad-hoc-questions",
+      "title": "Self-service data analytics in Slack: how Anthropic deploys Claude Tag for ad-hoc questions",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/cowork-chrome-side-panel",
+      "title": "The Claude in Chrome side panel is now Claude Cowork",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/compliance-api-cowork-and-claude-code",
+      "title": "Compliance API coverage extends to Claude Cowork and Claude Code",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/auto-mode-in-production",
+      "title": "Running auto mode in production",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/auto-mode-default-in-claude-code",
+      "title": "Auto mode is now the default in Claude Code for Pro, Max, Ultra, and Team plans",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropics-business-development-team-uses-claude-to-run-inbound-and-outbound-at-scale",
+      "title": "How Anthropic's business development team uses Claude to run inbound and outbound at scale",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/run-claude-code-sessions-on-your-own-compute",
+      "title": "Run Claude Code sessions on your own compute",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/millennium-and-anthropic-are-building-a-digital-risk-analyst-with-claude",
+      "title": "Millennium and Anthropic are building a digital risk analyst with Claude",
+      "index_page": 11,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-enterprise-inference-hooks",
+      "title": "Inference hooks: inline data loss prevention for Claude Enterprise",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/a-guide-to-cost-visibility-and-control-in-claude",
+      "title": "A guide to cost visibility and control in Claude",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude",
+      "title": "Bringing MCP 2026-07-28 to Claude",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-models-explained-choosing-the-best-model-for-your-use-case",
+      "title": "Claude models explained: choosing the best model for your use case",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/",
+      "title": "The new rules of context engineering for Claude 5 generation models",
+      "index_page": 12,
+      "full_text_status": "read",
+      "ledger_id": "A31"
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-the-product-designer-who-built-claude-design-uses-it-to-explore-ideas-before-building-them",
+      "title": "How the product designer who built Claude Design uses it to explore ideas before building them",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/think-through-hard-problems-in-voice-mode",
+      "title": "Think through hard problems in voice mode",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/four-role-based-claude-certifications",
+      "title": "Four role-based certifications for the people who put Claude to work for customers",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-outtake-built-a-cyber-investigator-on-claude",
+      "title": "How Outtake built a cyber investigator on Claude",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills",
+      "title": "Building verification loops in Claude Code with skills",
+      "index_page": 12,
+      "full_text_status": "read",
+      "ledger_id": "A19"
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-datadog-built-a-universal-machine-tool-for-claude-code",
+      "title": "How Datadog built a \u201cuniversal machine tool\u201d for Claude Code",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle",
+      "title": "How Anthropic secures its AI-native software development lifecycle",
+      "index_page": 12,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/working-at-the-frontier-rakuten",
+      "title": "Working at the frontier: How Rakuten builds agents overnight with Claude Fable 5",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/ciso-guide-to-agentic-ai",
+      "title": "Zero risk isn't the job: a CISO's guide to agentic AI",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/working-at-the-frontier-cursor",
+      "title": "Working at the frontier: How Cursor knew Claude Fable 5 was ready for the hardest 1% of problems",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/working-with-claude-fable-5-in-claude-cowork",
+      "title": "Working with Claude Fable 5 in Claude Cowork",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/ai-code-migration",
+      "title": "How Anthropic runs large-scale code migrations with Claude Code",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/working-at-the-frontier-why-base44-trusts-claude-fable-5-with-their-most-challenging-engineering-work",
+      "title": "Working at the frontier: Why Base44 trusts Claude Fable 5 with their most challenging engineering work",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/working-at-the-frontier-how-hebbia-builds-ai-for-financial-diligence-that-cant-miss-a-detail",
+      "title": "Working at the frontier: How Hebbia builds AI for financial diligence that can't miss a detail",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night",
+      "title": "Working at the frontier: How Cognition trusts Claude Fable 5 to work through the night",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropics-marketing-operations-team-uses-claude-to-automate-reporting-and-campaign-builds",
+      "title": "How Anthropic's marketing operations team uses Claude to automate reporting and campaign builds",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/working-at-the-frontier-how-thomson-reuters-builds-ai-for-high--stakes-professional-work",
+      "title": "Working at the frontier: How Thomson Reuters builds AI for high-stakes professional work",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-people-are-using-claude-cowork",
+      "title": "How people are using Claude Cowork",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/cowork-web-mobile",
+      "title": "Claude Cowork is coming to mobile and web",
+      "index_page": 13,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code",
+      "title": "Choosing a Claude model and effort level in Claude Code",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/bringing-claude-code-and-claude-cowork-to-government",
+      "title": "Bringing Claude Code and Claude Cowork to government",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/a-field-guide-to-claude-fable-finding-your-unknowns",
+      "title": "A field guide to Claude Fable 5: Finding your unknowns",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/giving-admins-more-visibility-and-control-over-claude-usage-and-spend",
+      "title": "Giving admins more visibility and control over Claude spend",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/getting-started-with-loops",
+      "title": "Loop engineering: Getting started with loops",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-in-microsoft-foundry",
+      "title": "Claude in Microsoft Foundry is now generally available",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/introducing-the-claude-apps-gateway",
+      "title": "Introducing the Claude apps gateway for Amazon Bedrock and Google Cloud",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/agent-identity-access-model",
+      "title": "Agent identity in Claude Tag: a new access model for autonomous, team-wide AI",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-effective-human-agent-teams",
+      "title": "Building effective human-agent teams",
+      "index_page": 14,
+      "full_text_status": "read",
+      "ledger_id": "A65"
+    },
+    {
+      "url": "https://claude.com/resources/articles/the-full-claude-desktop-experience-on-aws-google-cloud-and-microsoft-foundry",
+      "title": "The full Claude Desktop experience on AWS, Google Cloud, and Microsoft Foundry",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/artifacts-in-claude-code",
+      "title": "Claude Code now supports artifacts",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/enterprise-managed-auth",
+      "title": "Centrally manage authorization for MCP connectors",
+      "index_page": 14,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more",
+      "title": "Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents",
+      "index_page": 15,
+      "full_text_status": "read",
+      "ledger_id": "A49"
+    },
+    {
+      "url": "https://claude.com/resources/articles/workload-identity-federation",
+      "title": "Secure access to the Claude Platform with Workload Identity Federation",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-design-stays-on-brand-for-daily-work",
+      "title": "Claude Design now stays on brand for daily work",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/meet-the-winners-of-our-claude-opus-4-8-build-day-hackathon",
+      "title": "Meet the winners of our Claude Opus 4.8 Build Day hackathon",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/meet-the-winners-of-built-with-opus-4-7-claude-code-hackathon",
+      "title": "Meet the winners of the Built with Opus 4.7 Claude Code hackathon",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-with-claude-managed-agents",
+      "title": "The evolution of agentic surfaces: building with Claude Managed Agents",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/whats-new-in-claude-managed-agents",
+      "title": "New in Claude Managed Agents: run agents on a schedule and store environment variables in vaults",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/observability-for-developers-building-connectors",
+      "title": "Observability for developers building connectors",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-foundation-models",
+      "title": "Building intelligent apps for Apple platforms with Claude in the Foundation Models framework",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropic-uses-claude-gtm-engineering",
+      "title": "How one Anthropic seller rebuilt his team's workflows with Claude Code",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/the-claude-cowork-product-guide",
+      "title": "The Claude Cowork product guide",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/running-an-ai-native-engineering-org",
+      "title": "Running an AI-native engineering org",
+      "index_page": 15,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/best-practices-for-getting-started-with-claude-cowork",
+      "title": "Best practices for getting started with Claude Cowork",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/",
+      "title": "Lessons from building Claude Code: How we use skills",
+      "index_page": 16,
+      "full_text_status": "read",
+      "ledger_id": "A34"
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropic-enables-self-service-data-analytics-with-claude",
+      "title": "How Anthropic enables self-service data analytics with Claude",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code/",
+      "title": "A harness for every task: dynamic workflows in Claude Code",
+      "index_page": 16,
+      "full_text_status": "read",
+      "ledger_id": "A33"
+    },
+    {
+      "url": "https://claude.com/resources/articles/introducing-dynamic-workflows-in-claude-code",
+      "title": "Introducing dynamic workflows in Claude Code",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/zero-trust-for-ai-agents",
+      "title": "Zero Trust for AI agents",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-coderabbit-used-claude-to-build-an-agent-orchestration-system",
+      "title": "How CodeRabbit used Claude to build an agent orchestration system",
+      "index_page": 16,
+      "full_text_status": "read",
+      "ledger_id": "A57"
+    },
+    {
+      "url": "https://claude.com/resources/articles/using-llms-to-secure-source-code",
+      "title": "Using LLMs to secure source code",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/code-w-claude-london-2026-rethinking-how-we-build",
+      "title": "Code w/ Claude London 2026: Rethinking how we build",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropics-finance-team-uses-claude-to-shape-the-narrative-behind-the-numbers",
+      "title": "How Anthropic's finance team uses Claude to shape the narrative behind the numbers",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-our-partners-are-putting-opus-to-work-for-cybersecurity",
+      "title": "How our partners are putting Opus to work for cybersecurity",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/compliance-api-security-partners",
+      "title": "Claude now works with more security and compliance tools",
+      "index_page": 16,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/using-claude-code-the-unreasonable-effectiveness-of-html/",
+      "title": "Using Claude Code: The unreasonable effectiveness of HTML",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/new-in-claude-managed-agents",
+      "title": "New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration",
+      "index_page": 17,
+      "full_text_status": "read",
+      "ledger_id": "A43"
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-managed-agents-updates",
+      "title": "New in Claude Managed Agents: self-hosted sandboxes and MCP tunnels",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/deploying-claude-across-the-legal-industry",
+      "title": "Deploying Claude across the legal industry",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start",
+      "title": "How Claude Code works in large codebases: Best practices and where to start",
+      "index_page": 17,
+      "full_text_status": "read",
+      "ledger_id": "A59"
+    },
+    {
+      "url": "https://claude.com/resources/articles/the-founders-playbook",
+      "title": "The founder's playbook: Building an AI-native startup",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/best-practices-for-computer-and-browser-use-with-claude",
+      "title": "Best practices for computer and browser use with Claude",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropic-uses-claude-cybersecurity",
+      "title": "How Anthropic's cybersecurity team built a threat detection platform with Claude Code",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-the-legal-industry",
+      "title": "Claude for the legal industry",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/code-w-claude-sf-2026-sf",
+      "title": "Code w/ Claude SF 2026 recap: Building on the AI exponential",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-platform-on-aws",
+      "title": "Introducing the Claude Platform on AWS",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/agent-view-in-claude-code",
+      "title": "Agent view in Claude Code",
+      "index_page": 17,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/collaborate-with-claude-across-excel-powerpoint-word-and-outlook",
+      "title": "Collaborate with Claude across Excel, PowerPoint, Word and Outlook",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/deploying-claude-across-financial-services",
+      "title": "Deploying Claude across financial services",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-a-non-technical-project-manager-built-and-shipped-a-stress-management-app-with-claude-code-in-six-weeks",
+      "title": "How a non-technical project manager built and shipped a stress management app with Claude Code in six weeks",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-kepler-built-verifiable-ai-for-financial-services-with-claude",
+      "title": "How Kepler built verifiable AI for financial services with Claude",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/",
+      "title": "Lessons from building Claude Code: Prompt caching is everything",
+      "index_page": 18,
+      "full_text_status": "read",
+      "ledger_id": "A35"
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-security-public-beta",
+      "title": "Claude Security is now in public beta",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-ai-agents-for-the-enterprise",
+      "title": "Building AI agents for the enterprise",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/product-development-in-the-agentic-era",
+      "title": "Product development in the agentic era",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-api-skill",
+      "title": "Claude API skill now in CodeRabbit, JetBrains, Resolve AI, and Warp",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/new-guide-deploying-claude-across-the-enterprise-with-claude-cowork",
+      "title": "Deploying agentic AI across the enterprise with Claude Cowork",
+      "index_page": 18,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development",
+      "title": "Onboarding Claude Code like a new developer: Lessons from 17 years of development",
+      "index_page": 18,
+      "full_text_status": "read",
+      "ledger_id": "A58"
+    },
+    {
+      "url": "https://claude.com/resources/articles/connectors-for-everyday-life",
+      "title": "New connectors in Claude for everyday life",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp",
+      "title": "Building agents that reach production systems with MCP",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/meet-the-winners-of-our-built-with-opus-4-6-claude-code-hackathon",
+      "title": "Meet the winners of our Built with Opus 4.6 Claude Code hackathon",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/best-practices-for-using-claude-opus-4-7-with-claude-code",
+      "title": "Best practices for using Claude Opus 4.7 with Claude Code",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context",
+      "title": "Using Claude Code: session management and 1M context",
+      "index_page": 19,
+      "full_text_status": "read",
+      "ledger_id": "A60"
+    },
+    {
+      "url": "https://claude.com/resources/articles/introducing-routines-in-claude-code",
+      "title": "Introducing routines in Claude Code",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-code-desktop-redesign",
+      "title": "Redesigning Claude Code on desktop for parallel agents",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/multi-agent-coordination-patterns",
+      "title": "Multi-agent coordination patterns: Five approaches and when to use them",
+      "index_page": 19,
+      "full_text_status": "read",
+      "ledger_id": "A50"
+    },
+    {
+      "url": "https://claude.dev/blog/seeing-like-an-agent/",
+      "title": "Seeing like an agent: how we design tools in Claude Code",
+      "index_page": 19,
+      "full_text_status": "read",
+      "ledger_id": "A32"
+    },
+    {
+      "url": "https://claude.com/resources/articles/preparing-your-security-program-for-ai-accelerated-offense",
+      "title": "Preparing your security program for AI-accelerated offense",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/cowork-for-enterprise",
+      "title": "Making Claude Cowork ready for enterprise",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/the-advisor-strategy",
+      "title": "The advisor strategy: Give agents an intelligence boost",
+      "index_page": 19,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://www.anthropic.com/engineering/managed-agents",
+      "title": "Scaling Managed Agents: Decoupling the brain from the hands",
+      "index_page": 20,
+      "full_text_status": "read",
+      "ledger_id": "A40"
+    },
+    {
+      "url": "https://claude.com/resources/articles/carta-healthcare-clinical-abstractor",
+      "title": "How Carta Healthcare gets AI to reason like a clinical abstractor",
+      "index_page": 20,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-managed-agents",
+      "title": "Claude Managed Agents: get to production 10x faster",
+      "index_page": 20,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/subagents-in-claude-code",
+      "title": "How and when to use subagents in Claude Code",
+      "index_page": 20,
+      "full_text_status": "read",
+      "ledger_id": "A61"
+    },
+    {
+      "url": "https://claude.com/resources/articles/harnessing-claudes-intelligence",
+      "title": "Agent Harness Design: 3 Patterns for Harnessing Claude's Intelligence",
+      "index_page": 20,
+      "full_text_status": "read",
+      "ledger_id": "A52"
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-platform-compliance-api",
+      "title": "Audit Claude Platform activity with the Compliance API",
+      "index_page": 20,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
+      "title": "How we built Claude Code auto mode: a safer way to skip permissions",
+      "index_page": 20,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+      "title": "Harness design for long-running application development",
+      "index_page": 20,
+      "full_text_status": "read",
+      "ledger_id": "A11"
+    },
+    {
+      "url": "https://claude.com/resources/articles/auto-mode",
+      "title": "Auto mode for Claude Code",
+      "index_page": 20,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/dispatch-and-computer-use",
+      "title": "Put Claude to work on your computer",
+      "index_page": 20,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/code-with-claude-san-francisco-london-tokyo",
+      "title": "Code with Claude comes to San Francisco, London, and Tokyo",
+      "index_page": 20,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-builds-visuals",
+      "title": "Claude now creates interactive charts, diagrams and visualizations",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-excel-powerpoint-updates",
+      "title": "Advancing Claude for Excel and PowerPoint",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/code-review",
+      "title": "Bringing Code Review to Claude Code",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/skills-explained",
+      "title": "Skills explained: How Skills compares to prompts, Projects, MCP, and subagents",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them",
+      "title": "Common workflow patterns for AI agents\u2014and when to use them",
+      "index_page": 21,
+      "full_text_status": "read",
+      "ledger_id": "A53"
+    },
+    {
+      "url": "https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills",
+      "title": "Improving skill-creator: Test, measure, and refine Agent Skills",
+      "index_page": 21,
+      "full_text_status": "read",
+      "ledger_id": "A16"
+    },
+    {
+      "url": "https://claude.com/resources/articles/cowork-plugins-across-enterprise",
+      "title": "Cowork and plugins for teams across the enterprise",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/cowork-plugins-finance",
+      "title": "Cowork and plugins for finance",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-ai-helps-break-cost-barrier-cobol-modernization",
+      "title": "COBOL Modernization with AI: Breaking the Cost Barrier",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/preview-review-and-merge-with-claude-code",
+      "title": "Bringing automated preview, review, and merge to Claude Code on desktop",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/improved-web-search-with-dynamic-filtering",
+      "title": "Increase web search accuracy and efficiency with dynamic filtering",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/self-serve-enterprise",
+      "title": "Claude Enterprise, now available self-serve",
+      "index_page": 21,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/behind-model-launch-what-customers-discovered-testing-claude-opus-4-6-early",
+      "title": "Behind the model launch: What customers discovered testing Claude Opus 4.6 early",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/opus-4-6-finance",
+      "title": "Advancing finance with Claude Opus 4.6",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/cowork-plugins",
+      "title": "Customize Cowork with plugins",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/contribution-metrics",
+      "title": "Understand Claude Code\u2019s impact with contribution metrics",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/complete-guide-to-building-skills-for-claude",
+      "title": "A complete guide to building skills for Claude",
+      "index_page": 22,
+      "full_text_status": "read",
+      "ledger_id": "A62"
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-team-updates",
+      "title": "Updates to Claude Team",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-leading-retailers-are-turning-ai-pilots-into-enterprise-wide-transformation",
+      "title": "How leading retailers are turning AI pilots into enterprise-wide transformation",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropic-uses-claude-marketing",
+      "title": "How Anthropic's Growth Marketing team cut ad creation time from 30 minutes to 30 seconds with Claude Code",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/interactive-tools-in-claude",
+      "title": "Your favorite work tools are now interactive connectors inside Claude",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them",
+      "title": "Building multi-agent systems: When and how to use them",
+      "index_page": 22,
+      "full_text_status": "read",
+      "ledger_id": "A51"
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-agents-with-skills-equipping-agents-for-specialized-work",
+      "title": "Building agents with Skills: Equipping agents for specialized work",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/eight-trends-defining-how-software-gets-built-in-2026",
+      "title": "Eight trends defining how software gets built in 2026",
+      "index_page": 22,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "title": "Demystifying evals for AI agents",
+      "index_page": 23,
+      "full_text_status": "read",
+      "ledger_id": "A08"
+    },
+    {
+      "url": "https://claude.com/resources/articles/extending-claude-capabilities-with-skills-mcp-servers",
+      "title": "Extending Claude\u2019s capabilities with skills and MCP servers",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/organization-skills-and-directory",
+      "title": "Skills for organizations, partners, the ecosystem",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/making-claude-a-better-electrical-engineer",
+      "title": "Making Claude a better electrical engineer",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-to-configure-hooks",
+      "title": "Claude Code power user customization: How to configure hooks",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-enterprises-are-building-ai-agents-in-2026",
+      "title": "How enterprises are building AI agents in 2026",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-code-and-slack",
+      "title": "Claude Code and Slack",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropic-uses-claude-legal",
+      "title": "How Anthropic's legal team cut review times from days to hours with Claude",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/key-benefits-transitioning-agentic-coding",
+      "title": "What are the key benefits of transitioning to agentic coding for software development?",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/using-claude-md-files",
+      "title": "Using CLAUDE.md files: Customizing Claude Code for your codebase",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/your-thinking-partner",
+      "title": "What\u2019s new in Claude: Turning Claude into your thinking partner",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-to-create-skills-key-steps-limitations-and-examples",
+      "title": "How to create Skills: Key steps, limitations, and examples",
+      "index_page": 23,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-companies-with-claude-code",
+      "title": "How three YC startups built their companies with Claude Code",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/structured-outputs-on-the-claude-developer-platform",
+      "title": "Structured outputs on the Claude Developer Platform",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/improving-frontend-design-through-skills",
+      "title": "Improving frontend design through Skills",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering",
+      "title": "Best practices for prompt engineering for 2026",
+      "index_page": 24,
+      "full_text_status": "read",
+      "ledger_id": "A64"
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-ai-agents-for-startups",
+      "title": "Building AI agents for startups",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/what-is-model-context-protocol",
+      "title": "What is Model Context Protocol? Connect AI to your world",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-brex-improves-code-quality-and-productivity-with-claude-code",
+      "title": "How Brex improves code quality and productivity with Claude Code",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-ai-agents-in-financial-services",
+      "title": "Building AI agents for financial services",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-ai-agents-in-healthcare-and-life-sciences",
+      "title": "Building AI agents for healthcare and life sciences",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/introduction-to-agentic-coding",
+      "title": "Introduction to agentic coding",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/fix-software-bugs-faster-with-claude",
+      "title": "Fix software bugs faster with Claude",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/integrate-apis-seamlessly",
+      "title": "How to integrate APIs seamlessly",
+      "index_page": 24,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-code-on-the-web",
+      "title": "Claude Code on the web",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/skills",
+      "title": "Introducing Agent Skills",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/productivity-platforms",
+      "title": "Claude and your productivity platforms",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/scaling-agentic-coding",
+      "title": "How to scale agentic coding across your engineering organization",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/build-responsive-web-layouts",
+      "title": "Build responsive web layouts",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-code-plugins",
+      "title": "Customize Claude Code with plugins",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/beyond-permission-prompts-making-claude-code-more-secure-and-autonomous",
+      "title": "Beyond permission prompts: making Claude Code more secure and autonomous",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/optimize-code-performance-quickly",
+      "title": "Optimize code performance quickly",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-and-slack",
+      "title": "Claude and Slack",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/driving-ai-transformation-with-claude",
+      "title": "How enterprises are driving AI transformation with Claude",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/context-management",
+      "title": "Managing context on the Claude Developer Platform",
+      "index_page": 25,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk",
+      "title": "Building agents with the Claude Agent SDK",
+      "index_page": 25,
+      "full_text_status": "read",
+      "ledger_id": "A48"
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-now-available-in-microsoft-365-copilot",
+      "title": "Claude is now available in Microsoft 365 Copilot",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/memory",
+      "title": "Bringing memory to Claude",
+      "index_page": 26,
+      "full_text_status": "read",
+      "ledger_id": "A25"
+    },
+    {
+      "url": "https://claude.com/resources/articles/create-files",
+      "title": "Claude can now create and edit files",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-chrome",
+      "title": "Piloting Claude in Chrome",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-code-and-new-admin-controls-for-business-plans",
+      "title": "Claude Code and new admin controls for business plans",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/prompt-caching",
+      "title": "Prompt caching with Claude",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/1m-context",
+      "title": "Claude Sonnet 4 now supports 1M tokens of context",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/automate-security-reviews-with-claude-code",
+      "title": "Automate security reviews with Claude Code",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-powered-artifacts",
+      "title": "Build and share AI-powered apps with Claude",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/how-anthropic-teams-use-claude-code",
+      "title": "How Anthropic teams use Claude Code",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/connectors-directory",
+      "title": "Discover tools that work with Claude",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/build-artifacts",
+      "title": "Turn ideas into interactive AI-powered apps",
+      "index_page": 26,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/introducing-citations-api",
+      "title": "Introducing Citations on the Anthropic API",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-code-remote-mcp",
+      "title": "Remote MCP support in Claude Code",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/agent-capabilities-api",
+      "title": "New capabilities for building agents on the Anthropic API",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/web-search-api",
+      "title": "Introducing web search on the Anthropic API",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/integrations",
+      "title": "Claude can now connect to your world",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/research",
+      "title": "Claude takes research to new places",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-on-google-cloud-fedramp-high",
+      "title": "Claude on Google Cloud\u2019s Vertex AI: FedRAMP High and IL2 Authorized",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/web-search",
+      "title": "Claude can now search the web",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/token-saving-updates",
+      "title": "Token-saving updates on the Anthropic API",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/upgraded-anthropic-console",
+      "title": "Get to production faster with the upgraded Anthropic Console",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/trainium2-and-distillation",
+      "title": "Claude 3.5 Haiku on AWS Trainium2 and model distillation in Amazon Bedrock",
+      "index_page": 27,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/analysis-tool",
+      "title": "Introducing the analysis tool in Claude.ai",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/prompt-improver",
+      "title": "Improve your prompts in the developer console",
+      "index_page": 28,
+      "full_text_status": "read",
+      "ledger_id": "A54"
+    },
+    {
+      "url": "https://claude.com/resources/articles/message-batches-api",
+      "title": "Introducing the Message Batches API",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/workspaces",
+      "title": "Workspaces in the Anthropic API Console",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-for-enterprise",
+      "title": "Claude for Enterprise",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/android-app",
+      "title": "Claude Android app",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/fine-tune-claude-3-haiku",
+      "title": "Fine-tune Claude 3 Haiku in Amazon Bedrock",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/evaluate-prompts",
+      "title": "Evaluate prompts in the developer console",
+      "index_page": 28,
+      "full_text_status": "read",
+      "ledger_id": "A55"
+    },
+    {
+      "url": "https://claude.com/resources/articles/tool-use-ga",
+      "title": "Claude can now use tools",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    },
+    {
+      "url": "https://claude.com/resources/articles/prompt-generator",
+      "title": "Generate better prompts in the developer console",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/team-plan-and-ios",
+      "title": "Introducing the Claude Team plan and iOS app",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-2-1-prompting",
+      "title": "Long context prompting for Claude 2.1",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Adjacent or overlapping topic; not selected for full-text review in this bounded pass. Do not count as read."
+    },
+    {
+      "url": "https://claude.com/resources/articles/amazon-bedrock-general-availability",
+      "title": "Claude on Amazon Bedrock now available to every AWS customer",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Unselected announcement/integration/business surface; title alone may not reveal all technical content."
+    },
+    {
+      "url": "https://claude.com/resources/articles/claude-2-amazon-bedrock",
+      "title": "Claude 2 on Amazon Bedrock",
+      "index_page": 28,
+      "full_text_status": "not_read",
+      "screening_scope": "title only",
+      "selection_note": "Not selected as directly relevant to feedback-driven workflow improvement on title screening."
+    }
+  ],
+  "reading_records": [
+    {
+      "requested_url": "https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/",
+      "final_url": "https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/",
+      "title": "How the Claude Code team thinks about verification",
+      "publication_dates": [
+        "2026-11-16"
+      ],
+      "html_sha256": "61139f6485577d7478f04eb223a916b0648c96254b44c620dc80c9444380ef9e",
+      "body_text_sha256": "dbcbbb2ae89a305a69325a0f89ad704475e099701466a22e312fbe28d46e5f9a",
+      "body_words_including_residual_navigation": 2418,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A01",
+      "canonical_url": "https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/",
+      "substantive_work_id": "A01"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/automating-eval-design-and-hillclimbing/",
+      "final_url": "https://claude.dev/blog/automating-eval-design-and-hillclimbing/",
+      "title": "Automating eval design and hillclimbing with Claude",
+      "publication_dates": [
+        "2026-09-28"
+      ],
+      "html_sha256": "47f094dcfc3f46d3ad544f2d27b408619cee86f44bbe31959157c7e7fb50dc11",
+      "body_text_sha256": "c714aff486f00a64e7b5feb521bf96320f286d1cee26ead76159c899ef42105e",
+      "body_words_including_residual_navigation": 2899,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A02",
+      "canonical_url": "https://claude.dev/blog/automating-eval-design-and-hillclimbing/",
+      "substantive_work_id": "A02"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+      "final_url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+      "title": "How the Claude Code team does code review",
+      "publication_dates": [
+        "2026-10-15"
+      ],
+      "html_sha256": "bd5c19097bd16495edf8eb1d46f3a5b2d4b6165c33a51b2d2558f5e902fadaad",
+      "body_text_sha256": "f87bd3e6777752f956154e7e21a34f9756b1b416e3be90e0e6f82f70984b3d45",
+      "body_words_including_residual_navigation": 3425,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A03",
+      "canonical_url": "https://claude.dev/blog/solving-code-review-at-anthropic/",
+      "substantive_work_id": "A03"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "final_url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "title": "The components of agent memory",
+      "publication_dates": [
+        "2026-11-06",
+        "2026-11-06T00:00:00.000Z"
+      ],
+      "html_sha256": "ca0083712c30196c92d7c566de5c5b741b2685a1711f3abf213e890e32fd9656",
+      "body_text_sha256": "11fbc166739a94713871cc505a7ea98dec9c12c544c7dcc6aef051e4bd6002ca",
+      "body_words_including_residual_navigation": 4123,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A04",
+      "canonical_url": "https://www.anthropic.com/research/components-of-agent-memory",
+      "substantive_work_id": "A04"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "final_url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "title": "Writing effective tools for agents \u2014 with agents",
+      "publication_dates": [
+        "2025-09-11",
+        "2025-09-11T00:00:00.000Z"
+      ],
+      "html_sha256": "6299c1baa75efaa605f8f13480941da26eff309c6343e2d891e23f245b51c962",
+      "body_text_sha256": "4bee1face1bb27fe78987ba93ccb57a4b903c566c5daf3f32d3310290f185b36",
+      "body_words_including_residual_navigation": 3253,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A05",
+      "canonical_url": "https://www.anthropic.com/research/writing-tools-for-agents",
+      "substantive_work_id": "A05"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "final_url": "https://www.anthropic.com/research/building-effective-agents",
+      "title": "Building effective agents",
+      "publication_dates": [
+        "2024-12-19",
+        "2024-12-19T00:00:00.000Z"
+      ],
+      "html_sha256": "cfdb6b16e1175305bfd963c1c3a15ea3ae2b0cfd281247edde3dbf0191d6724f",
+      "body_text_sha256": "9b2ea2c6d1650dad769d2f17a1a250e0da3a815cf3263e26b6115e27f9c525e1",
+      "body_words_including_residual_navigation": 2737,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A06",
+      "canonical_url": "https://www.anthropic.com/research/building-effective-agents",
+      "substantive_work_id": "A06"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/building-c-compiler",
+      "final_url": "https://www.anthropic.com/research/building-c-compiler",
+      "title": "Building a C compiler with a team of parallel Claudes",
+      "publication_dates": [
+        "2026-02-05",
+        "2026-02-05T00:00:00.000Z"
+      ],
+      "html_sha256": "fe38e916792c361c989dc1c4b629872f411bfefcc0c5f8a1821fcdf15dd0b6ac",
+      "body_text_sha256": "8fcd9f5ce7686f6a1edd2d01b4876100c3a48df0d42836d63284c274ed289812",
+      "body_words_including_residual_navigation": 2479,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A07",
+      "canonical_url": "https://www.anthropic.com/research/building-c-compiler",
+      "substantive_work_id": "A07"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "final_url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "title": "Demystifying evals for AI agents",
+      "publication_dates": [
+        "2026-01-09",
+        "2026-01-09T00:00:00.000Z"
+      ],
+      "html_sha256": "1cb49e4cb8a868c554a1f130162865ca6c110db57d4807ae917f40ddbc4dae5b",
+      "body_text_sha256": "3adaf5be47cd2bed10612557988ad691f282f87e440cd6a55cfe443a30e739fd",
+      "body_words_including_residual_navigation": 5988,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A08",
+      "canonical_url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "substantive_work_id": "A08"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+      "final_url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+      "title": "Effective harnesses for long-running agents",
+      "publication_dates": [
+        "2025-11-26",
+        "2025-11-26T00:00:00.000Z"
+      ],
+      "html_sha256": "28241351a947431e11c1845f4e9142629a75ca1ebf06bd3027ba8ab2a5f840e5",
+      "body_text_sha256": "75bd057c5c70c36f21ea0a6a495e6ed0da49afbfa22dac5ae0ffc832afc1cee2",
+      "body_words_including_residual_navigation": 2140,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A09",
+      "canonical_url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+      "substantive_work_id": "A09"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "final_url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "title": "Effective context engineering for AI agents",
+      "publication_dates": [
+        "2025-09-29",
+        "2025-09-29T00:00:00.000Z"
+      ],
+      "html_sha256": "d653b5a9880a8bf7dc1194f9eeeb5e02ec3bb8610326ee2514e060756137ac9e",
+      "body_text_sha256": "f4461ad259e2de00bdb769d465c7ce93f6419b0c01bd1b2bf5b626bb5949a4b9",
+      "body_words_including_residual_navigation": 3125,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A10",
+      "canonical_url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "substantive_work_id": "A10"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/harness-design-long-running-apps",
+      "final_url": "https://www.anthropic.com/research/harness-design-long-running-apps",
+      "title": "Harness design for long-running application development",
+      "publication_dates": [
+        "2026-03-24",
+        "2026-03-24T00:00:00.000Z"
+      ],
+      "html_sha256": "13f05cb52a79fa7d589f0e51f31510476c1edb954bd54ead2b94ccf3c5e251d0",
+      "body_text_sha256": "17617f1af231c7c4af283b6b35b47c214fe6ed8a6a746940dbdf74e2fc0a6ef3",
+      "body_words_including_residual_navigation": 5267,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A11",
+      "canonical_url": "https://www.anthropic.com/research/harness-design-long-running-apps",
+      "substantive_work_id": "A11"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/infrastructure-noise",
+      "final_url": "https://www.anthropic.com/research/infrastructure-noise",
+      "title": "Quantifying infrastructure noise in agentic coding evals",
+      "publication_dates": [
+        "2026-02-05",
+        "2026-02-05T00:00:00.000Z"
+      ],
+      "html_sha256": "94b348fdd40508274bc0fd6651506723b7acfa15860063800fd8df5541784da4",
+      "body_text_sha256": "2286c093d9ae7e06971e0bace028e649864453d5b1185aef8ffea7a0f64f7932",
+      "body_words_including_residual_navigation": 1822,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A12",
+      "canonical_url": "https://www.anthropic.com/research/infrastructure-noise",
+      "substantive_work_id": "A12"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+      "final_url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+      "title": "Equipping agents for the real world with Agent Skills",
+      "publication_dates": [
+        "2025-10-16",
+        "2025-10-16T00:00:00.000Z",
+        "2025-12-18"
+      ],
+      "html_sha256": "f85b487e5121c359fd022f7e7e01fc6a74f99e077fcd895be26e6c0955f1e32d",
+      "body_text_sha256": "cb246f9208564afeac236c7560a6bd9d5c0ade7b146ae291c9580c43bef4324d",
+      "body_words_including_residual_navigation": 1482,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A13",
+      "canonical_url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+      "substantive_work_id": "A13"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+      "final_url": "https://www.anthropic.com/research/multi-agent-research-system",
+      "title": "How we built our multi-agent research system",
+      "publication_dates": [
+        "2025-06-13",
+        "2025-06-13T00:00:00.000Z"
+      ],
+      "html_sha256": "eb4c401e5a893cf91dc2ccc3693e319e8e8327657f0674abc6a23d8d9b773820",
+      "body_text_sha256": "b0fc9268f3b03800d54a51a7a92142f2ee2a6264b62359f74248382f998bef16",
+      "body_words_including_residual_navigation": 3800,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A14",
+      "canonical_url": "https://www.anthropic.com/research/multi-agent-research-system",
+      "substantive_work_id": "A14"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude",
+      "final_url": "https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude",
+      "title": "How Warp builds self-improving agents on Claude",
+      "publication_dates": [
+        "2026-08-26"
+      ],
+      "html_sha256": "cfbb9b155f3734cf6fb1a7b98b777863907fc48b384d9c2111c89cf57f8645dd",
+      "body_text_sha256": "a795e7fc16a27dace58600a83048e77c4f0be67529baf3e2aff4a72bde76fe61",
+      "body_words_including_residual_navigation": 1904,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A15",
+      "canonical_url": "https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude",
+      "substantive_work_id": "A15"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills",
+      "final_url": "https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills",
+      "title": "Improving skill-creator: Test, measure, and refine Agent Skills",
+      "publication_dates": [
+        "2026-03-03"
+      ],
+      "html_sha256": "a075893f34efdb7cf7bb9d877e4b5c1d209bf47ab2fd879679b6609d88da9164",
+      "body_text_sha256": "603b1415a9b06b42aa9702aa42ebbbf85f9180b5f43f72df09d78824196fbf6e",
+      "body_words_including_residual_navigation": 1080,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A16",
+      "canonical_url": "https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills",
+      "substantive_work_id": "A16"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude",
+      "final_url": "https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude",
+      "title": "Agents you can coach: how Asana builds human-agent teams with Claude",
+      "publication_dates": [
+        "2026-09-29"
+      ],
+      "html_sha256": "07b3154bbeca448df976cb266cfd86dd608d97c6c98452f8998303253c9534db",
+      "body_text_sha256": "1b8049fa4599929a74628263ab6a80933ee7e3173f176c1168317ec34ba40721",
+      "body_words_including_residual_navigation": 2591,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A17",
+      "canonical_url": "https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude",
+      "substantive_work_id": "A17"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/ai-ci-cd-on-call",
+      "final_url": "https://claude.com/resources/articles/ai-ci-cd-on-call",
+      "title": "Claude on call: How Claude Tag serves as Anthropic\u2019s first responder for CI/CD failures",
+      "publication_dates": [
+        "2026-08-18"
+      ],
+      "html_sha256": "615536758f56a143733dedf2211eaf8fceb2954a585e133770278095aea8f334",
+      "body_text_sha256": "721605f42b06b3fbb2ad92dcc431cee7188ccc8724be5f36f0bd538a76560629",
+      "body_words_including_residual_navigation": 2274,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A18",
+      "canonical_url": "https://claude.com/resources/articles/ai-ci-cd-on-call",
+      "substantive_work_id": "A18"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills",
+      "final_url": "https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills",
+      "title": "Building verification loops in Claude Code with skills",
+      "publication_dates": [
+        "2026-07-22"
+      ],
+      "html_sha256": "41fdb6651df0a74534d94a7396b6bbff2c991adcff6634369faecdb42a6475bb",
+      "body_text_sha256": "72469bfedc64549a79dd1f73af8dcf79a2e7c16c9959d5107384a416e7c52cd5",
+      "body_words_including_residual_navigation": 2007,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A19",
+      "canonical_url": "https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills",
+      "substantive_work_id": "A19"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/building-effective-agent-automations/",
+      "final_url": "https://claude.dev/blog/building-effective-agent-automations/",
+      "title": "Building effective agent automations",
+      "publication_dates": [
+        "2026-10-08"
+      ],
+      "html_sha256": "d4e10cee9749e585de68548e1bbdb2b1c1c49040f3431403b07ba48742c08105",
+      "body_text_sha256": "75ba834a18582ea6f9eb1a5bb2d26bbbf2df527bea630773b195db1853003b8d",
+      "body_words_including_residual_navigation": 2567,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A20",
+      "canonical_url": "https://claude.dev/blog/building-effective-agent-automations/",
+      "substantive_work_id": "A20"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/the-work-after-you-open-a-pr/",
+      "final_url": "https://claude.dev/blog/the-work-after-you-open-a-pr/",
+      "title": "A practical guide to shipping with Claude Code",
+      "publication_dates": [
+        "2026-11-24"
+      ],
+      "html_sha256": "92390cf0a461ea853bd7679cbea62e32cab79a42bd9a1dfbf3cefdd8addc42d5",
+      "body_text_sha256": "9d479028471e0fc36a9ea8bbccc04f3e80b3742400efcd58a255235635bc614e",
+      "body_words_including_residual_navigation": 4041,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A21",
+      "canonical_url": "https://claude.dev/blog/the-work-after-you-open-a-pr/",
+      "substantive_work_id": "A21"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/",
+      "final_url": "https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/",
+      "title": "Safely scaling multi-agent teams with Claude Fable 5.2",
+      "publication_dates": [
+        "2026-11-09"
+      ],
+      "html_sha256": "1368c6cf97212e75cc25d078ab89a583710e8703eb814ebded3849651e236bc8",
+      "body_text_sha256": "37e9d6e76fe10e36978f8b9f974800ac4c312808e3e9bb34c3f46aaa8fc589d8",
+      "body_words_including_residual_navigation": 3217,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A22",
+      "canonical_url": "https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/",
+      "substantive_work_id": "A22"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/chaos-loop-claude-docs-launch/",
+      "final_url": "https://claude.dev/blog/chaos-loop-claude-docs-launch/",
+      "title": "Using a \"chaos loop\" to harden the Claude Docs launch: 60 server errors across billions of requests",
+      "publication_dates": [
+        "2026-11-17"
+      ],
+      "html_sha256": "f7ba609df98c0372ddac15184f12cc1e0ec10ce3a8149e547d741624040e45ea",
+      "body_text_sha256": "022bb90a26c9bb4e1268bec3a75be96df836e8b438d3f662d5ca1951a683ae4d",
+      "body_words_including_residual_navigation": 2309,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A23",
+      "canonical_url": "https://claude.dev/blog/chaos-loop-claude-docs-launch/",
+      "substantive_work_id": "A23"
+    },
+    {
+      "requested_url": "https://code.claude.com/docs/en/best-practices",
+      "final_url": "https://code.claude.com/docs/en/best-practices",
+      "title": "Best practices for Claude Code",
+      "publication_dates": [],
+      "html_sha256": "274f30386b2eed32823fe96235e12e61bdb3c96c1381970f6e75da1b00a652ed",
+      "body_text_sha256": "02cae213a52e705cf2129c776643ae490e4d33340f7c68d96fbcb9e23965c587",
+      "body_words_including_residual_navigation": 17169,
+      "status": "full_documentation_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A24",
+      "canonical_url": "https://code.claude.com/docs/en/best-practices",
+      "substantive_work_id": "A24"
+    },
+    {
+      "requested_url": "https://code.claude.com/docs/en/memory",
+      "final_url": "https://code.claude.com/docs/en/memory",
+      "title": "How Claude remembers your project",
+      "publication_dates": [],
+      "html_sha256": "db5b456f1524a7ad730821551ed62e44078938f37c6231e2951489b2375b9a93",
+      "body_text_sha256": "89a2f9a1f15b4957368f63cb739ef0ee1cd157757e9ee7fb30b027bb4905e458",
+      "body_words_including_residual_navigation": 16242,
+      "status": "full_documentation_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A25",
+      "canonical_url": "https://code.claude.com/docs/en/memory",
+      "substantive_work_id": "A25"
+    },
+    {
+      "requested_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+      "final_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+      "title": "Skill authoring best practices",
+      "publication_dates": [],
+      "html_sha256": "3fbb69af58663f330907908a2b10fee04c62e8cb902aa94e7983a01df7aad812",
+      "body_text_sha256": "4b1562af55ee79c8d11d5f4af7cb23acdb0105ae6e0b5d64978a63be566ffc44",
+      "body_words_including_residual_navigation": 5542,
+      "status": "full_documentation_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A26",
+      "canonical_url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+      "substantive_work_id": "A26"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/building-strong-safety-evaluations",
+      "final_url": "https://www.anthropic.com/research/building-strong-safety-evaluations",
+      "title": "Building strong safety evaluations",
+      "publication_dates": [
+        "2026-11-13",
+        "2026-11-13T00:00:00.000Z"
+      ],
+      "html_sha256": "1e92c24ad529b4c865f2227dca1f922d4872af0a38eff326a365f9c6a0707415",
+      "body_text_sha256": "3c07a6f071e3b4d01979db78b1ce79c27b0183ec7b833bef8298d65e06e73d41",
+      "body_words_including_residual_navigation": 4789,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A27",
+      "canonical_url": "https://www.anthropic.com/research/building-strong-safety-evaluations",
+      "substantive_work_id": "A27"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/how-we-contain-claude",
+      "final_url": "https://www.anthropic.com/research/how-we-contain-claude",
+      "title": "How we contain Claude across products",
+      "publication_dates": [
+        "2026-05-25",
+        "2026-05-25T00:00:00.000Z"
+      ],
+      "html_sha256": "b3a2f3577b3215608b4b3f61de0172049565eb356ac01385162769c317a09328",
+      "body_text_sha256": "befae33c0b8aceaa8fdc7419dda74afed4a8ac98a05fb455c492bbadc63fcc45",
+      "body_words_including_residual_navigation": 4328,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A28",
+      "canonical_url": "https://www.anthropic.com/research/how-we-contain-claude",
+      "substantive_work_id": "A28"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/april-23-postmortem",
+      "final_url": "https://www.anthropic.com/research/april-23-postmortem",
+      "title": "An update on recent Claude Code quality reports",
+      "publication_dates": [
+        "2026-04-23",
+        "2026-04-23T00:00:00.000Z"
+      ],
+      "html_sha256": "e8066bfbe9d6781d33d5ab9777e0016d4240ad844e129f61600a132f18d31fac",
+      "body_text_sha256": "48ceb95c8b4529b411d692cc1666de62b98bfa5b90257886ca1a0b17da5b73f4",
+      "body_words_including_residual_navigation": 1737,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A29",
+      "canonical_url": "https://www.anthropic.com/research/april-23-postmortem",
+      "substantive_work_id": "A29"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+      "final_url": "https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+      "title": "Building agents: When to fold subagents into your main agent loop",
+      "publication_dates": [
+        "2026-10-22"
+      ],
+      "html_sha256": "70ed2068d132dbcaf3a1dca2a7a72f574d16de5eb28aa530787cc9da5ac296dd",
+      "body_text_sha256": "9dc6a2839b6bccecbb9092329479a0c215deb819e46dc061fb6dee0e15029fe9",
+      "body_words_including_residual_navigation": 3128,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A30",
+      "canonical_url": "https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+      "substantive_work_id": "A30"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/",
+      "final_url": "https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/",
+      "title": "The new rules of context engineering for Claude 5 generation models",
+      "publication_dates": [
+        "2026-07-24"
+      ],
+      "html_sha256": "55fbb889a3009eca8452ca24e285dfca18d5c53723e8b94a883e7ca62d867e59",
+      "body_text_sha256": "30e637d739a01356cc4a9d05861ea71d7525ff97d8178d0d0a8587f06a830fa3",
+      "body_words_including_residual_navigation": 1709,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A31",
+      "canonical_url": "https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/",
+      "substantive_work_id": "A31"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/seeing-like-an-agent/",
+      "final_url": "https://claude.dev/blog/seeing-like-an-agent/",
+      "title": "Seeing like an agent: how we design tools in Claude Code",
+      "publication_dates": [
+        "2026-04-10"
+      ],
+      "html_sha256": "113d765177033b317db481a9db7720be74bad05442572ed578163f65a032b9dc",
+      "body_text_sha256": "2fbb6321edcf9f9c6b8c0528b87bf1493122c46f364125cedc1429994d036069",
+      "body_words_including_residual_navigation": 1693,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A32",
+      "canonical_url": "https://claude.dev/blog/seeing-like-an-agent/",
+      "substantive_work_id": "A32"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code/",
+      "final_url": "https://claude.dev/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code/",
+      "title": "A harness for every task: dynamic workflows in Claude Code",
+      "publication_dates": [
+        "2026-06-02"
+      ],
+      "html_sha256": "1516844201407ac139fda09ceaf5a4ee0b4aa709177d69344c050344bf78bf8d",
+      "body_text_sha256": "0b12ab451d87ce732fa753cf488b1b77d4664654064bfe7ce73fcb7b277ed013",
+      "body_words_including_residual_navigation": 2678,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A33",
+      "canonical_url": "https://claude.dev/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code/",
+      "substantive_work_id": "A33"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/",
+      "final_url": "https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/",
+      "title": "Lessons from building Claude Code: How we use skills",
+      "publication_dates": [
+        "2026-06-03"
+      ],
+      "html_sha256": "45d36f7512946589fc6d153a510842421c09c867476459a930c04fcf4fba6d5d",
+      "body_text_sha256": "0f391fc50247b24cc2be214b2557b20a41d6948e9ce7d2b407938590218acfa5",
+      "body_words_including_residual_navigation": 2693,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A34",
+      "canonical_url": "https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/",
+      "substantive_work_id": "A34"
+    },
+    {
+      "requested_url": "https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/",
+      "final_url": "https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/",
+      "title": "Lessons from building Claude Code: Prompt caching is everything",
+      "publication_dates": [
+        "2026-04-30"
+      ],
+      "html_sha256": "6cd91486f1b18a417fe45d40914d41725327ebc21351c9ccc9832153861e48c7",
+      "body_text_sha256": "f2300648b3373aa01a9ec013c1d841ce0550dcee884078f9341fc92e0faa7e67",
+      "body_words_including_residual_navigation": 1604,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A35",
+      "canonical_url": "https://claude.dev/blog/lessons-from-building-claude-code-prompt-caching-is-everything/",
+      "substantive_work_id": "A35"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/advanced-tool-use",
+      "final_url": "https://www.anthropic.com/research/advanced-tool-use",
+      "title": "Introducing advanced tool use on the Claude Developer Platform",
+      "publication_dates": [
+        "2025-11-24",
+        "2025-11-24T00:00:00.000Z"
+      ],
+      "html_sha256": "ccd6b5796f8c7f120c2fa81317b4fecb2ee8da8336313299b1b5934c9b993b66",
+      "body_text_sha256": "f18282080856f261b2660d6f9dd574b6dbc39da62995bdf2e0ba6edc9d532582",
+      "body_words_including_residual_navigation": 3238,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A36",
+      "canonical_url": "https://www.anthropic.com/research/advanced-tool-use",
+      "substantive_work_id": "A36"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/building-always-on-agents",
+      "final_url": "https://claude.com/resources/articles/building-always-on-agents",
+      "title": "Building always-on agents",
+      "publication_dates": [
+        "2026-11-13"
+      ],
+      "html_sha256": "b7d273369f9acd0be38ea1e6150bdb8a58430423ffa222d03ceae2e7286842dc",
+      "body_text_sha256": "2ece9087f68499db477c2cc63b77dfa0c00922fa04658c7ece6e694b80859cb3",
+      "body_words_including_residual_navigation": 2840,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A37",
+      "canonical_url": "https://claude.com/resources/articles/building-always-on-agents",
+      "substantive_work_id": "A37"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/turning-conversation-into-knowledge-how-slack-builds-human-agent-teams",
+      "final_url": "https://claude.com/resources/articles/turning-conversation-into-knowledge-how-slack-builds-human-agent-teams",
+      "title": "Turning conversation into knowledge: how Slack builds human-agent teams",
+      "publication_dates": [
+        "2026-08-19"
+      ],
+      "html_sha256": "4ca24c3f012f5a12eae14b7c43c8fef322504cc2406e4f62e02b00f3f9b550d6",
+      "body_text_sha256": "f53213c3ffd4aa0be444619e1d0f648bb2801e346a3e857690529adadebe6554",
+      "body_words_including_residual_navigation": 1755,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A38",
+      "canonical_url": "https://claude.com/resources/articles/turning-conversation-into-knowledge-how-slack-builds-human-agent-teams",
+      "substantive_work_id": "A38"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk",
+      "final_url": "https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk",
+      "title": "How Cresta turned CX expertise into an agent builder on the Claude Agent SDK",
+      "publication_dates": [
+        "2026-10-05"
+      ],
+      "html_sha256": "c9337511d767ed8d60a71df5d58a89ab49eafec8426c137f08c8991cb0809e5e",
+      "body_text_sha256": "1a808a823d971167af8b220987f784874c9ea85cf1392c4665ede546dd221ef8",
+      "body_words_including_residual_navigation": 1659,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A39",
+      "canonical_url": "https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk",
+      "substantive_work_id": "A39"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/managed-agents",
+      "final_url": "https://www.anthropic.com/research/managed-agents",
+      "title": "Scaling Managed Agents: Decoupling the brain from the hands",
+      "publication_dates": [
+        "2026-04-08",
+        "2026-04-08T00:00:00.000Z"
+      ],
+      "html_sha256": "854a46c51907d627d4386897849de48067a5b6fd42bfb765683c4583cea429a6",
+      "body_text_sha256": "d37f4f5a16cd157ea9c0e90d96049c928e1239859f5280e5a834886c5bc4cd2e",
+      "body_words_including_residual_navigation": 2094,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A40",
+      "canonical_url": "https://www.anthropic.com/research/managed-agents",
+      "substantive_work_id": "A40"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/code-execution-with-mcp",
+      "final_url": "https://www.anthropic.com/research/code-execution-with-mcp",
+      "title": "Code execution with MCP: Building more efficient agents",
+      "publication_dates": [
+        "2025-11-04",
+        "2025-11-04T00:00:00.000Z"
+      ],
+      "html_sha256": "9d44879ef20e7af5a1c40bef6fec4300581ebfc970c454fc44a8b0d47748db1c",
+      "body_text_sha256": "d3517570dc5645c3d0bfe58215b07be0110b0f575d75bf8f25fbbd611c5a1b76",
+      "body_words_including_residual_navigation": 1977,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A41",
+      "canonical_url": "https://www.anthropic.com/research/code-execution-with-mcp",
+      "substantive_work_id": "A41"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/eval-awareness-browsecomp",
+      "final_url": "https://www.anthropic.com/research/eval-awareness-browsecomp",
+      "title": "Eval awareness in Claude Opus 4.6\u2019s BrowseComp performance",
+      "publication_dates": [
+        "2026-03-06",
+        "2026-03-06T00:00:00.000Z"
+      ],
+      "html_sha256": "6d7cf56500b2ac32e728437522b19e3e0cd8f347cccefc2229410a668b80264a",
+      "body_text_sha256": "9ee3f2c9fac6792461d19042cbd0c7796ef6b06cb6a40b44a1bf2bd1f47175b2",
+      "body_words_including_residual_navigation": 2098,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A42",
+      "canonical_url": "https://www.anthropic.com/research/eval-awareness-browsecomp",
+      "substantive_work_id": "A42"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/new-in-claude-managed-agents",
+      "final_url": "https://claude.com/resources/articles/new-in-claude-managed-agents",
+      "title": "New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration",
+      "publication_dates": [
+        "2026-05-19"
+      ],
+      "html_sha256": "f9ca2e6faa41349780da0129dc4f7bcf3db0f8475033975ff81f28ebb2bdd81f",
+      "body_text_sha256": "86c442c559ec9289d8208dd59c4e9662115218a782da1b8c221d37ecc1f1e713",
+      "body_words_including_residual_navigation": 1083,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A43",
+      "canonical_url": "https://claude.com/resources/articles/new-in-claude-managed-agents",
+      "substantive_work_id": "A43"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "final_url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "title": "Migrating our Messages API to Rust",
+      "publication_dates": [
+        "2026-11-25",
+        "2026-11-25T00:00:00.000Z"
+      ],
+      "html_sha256": "c49a1f52e108339411df1dc71c6b51bd5b0b0b280b46ed93fc997ff92f2e84e6",
+      "body_text_sha256": "cfd2b071ca355ae7c31fb3201c032ca58affcbc43e599cb437e9719131824241",
+      "body_words_including_residual_navigation": 4519,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A44",
+      "canonical_url": "https://www.anthropic.com/research/migrating-api-to-rust",
+      "substantive_work_id": "A44"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic",
+      "final_url": "https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic",
+      "title": "Agentic coding is straining CI. Here\u2019s how we scaled test impact analysis at Anthropic",
+      "publication_dates": [
+        "2026-09-14"
+      ],
+      "html_sha256": "7177a1974ae16ade4a3130725681a4a5f691aadfaf6038a7343f77a73c44fad4",
+      "body_text_sha256": "4e3de503e785018662b18b0663e1cf61a7db2b490dacde147ac453eea6c90ea8",
+      "body_words_including_residual_navigation": 1920,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A45",
+      "canonical_url": "https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic",
+      "substantive_work_id": "A45"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/honeytokens",
+      "final_url": "https://www.anthropic.com/research/honeytokens",
+      "title": "Containing AI agents with honeytokens",
+      "publication_dates": [
+        "2026-12-03",
+        "2026-12-03T00:00:00.000Z"
+      ],
+      "html_sha256": "e2949af57e47ab7e074dfa702e054d3bd97be12eabd8ac8ef9e0591af64895dd",
+      "body_text_sha256": "ba2c8b30b96cf8207e1a41ddd93087b06ec7675288fb7a18dae1a51f6bdc1287",
+      "body_words_including_residual_navigation": 1336,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A46",
+      "canonical_url": "https://www.anthropic.com/research/honeytokens",
+      "substantive_work_id": "A46"
+    },
+    {
+      "requested_url": "https://www.anthropic.com/research/formal-verification",
+      "final_url": "https://www.anthropic.com/research/formal-verification",
+      "title": "LLMs are making formal software verification feasible at a much larger scale",
+      "publication_dates": [
+        "2026-10-22",
+        "2026-10-22T00:00:00.000Z"
+      ],
+      "html_sha256": "37cce51d8deacfea0419d20b95944387e32d6781c8e1dfd729fd61c15455e99f",
+      "body_text_sha256": "3e6ca34be99032f8c6914b34f55da727a704c2edec144e55cea1747103360a48",
+      "body_words_including_residual_navigation": 4097,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A47",
+      "canonical_url": "https://www.anthropic.com/research/formal-verification",
+      "substantive_work_id": "A47"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk",
+      "final_url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk",
+      "title": "Building agents with the Claude Agent SDK",
+      "publication_dates": [
+        "2025-09-29"
+      ],
+      "html_sha256": "bb81d459a0c646b1d05f0a0e0d5381892510bdd65dca21fbb30fd2b745793ec0",
+      "body_text_sha256": "d0788d2d867c4e19a788fe1f9f56bc311075ac20ce0c05bd0019e6670ff110ee",
+      "body_words_including_residual_navigation": 2375,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A48",
+      "canonical_url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk",
+      "substantive_work_id": "A48"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more",
+      "final_url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more",
+      "title": "Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents",
+      "publication_dates": [
+        "2026-06-18"
+      ],
+      "html_sha256": "dd2d82a819893de863461b0999f37ad85786b9372ecf3d23efed361cef48c3e0",
+      "body_text_sha256": "abdffd8393e7485270d319a77d6707183c28e6016b49eafc7bf8d575c6e7210c",
+      "body_words_including_residual_navigation": 2861,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A49",
+      "canonical_url": "https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more",
+      "substantive_work_id": "A49"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/multi-agent-coordination-patterns",
+      "final_url": "https://claude.com/resources/articles/multi-agent-coordination-patterns",
+      "title": "Multi-agent coordination patterns: Five approaches and when to use them",
+      "publication_dates": [
+        "2026-04-10"
+      ],
+      "html_sha256": "df73b0701c8adb7f600d8e5b3e6a9884efcba5bfa5b3c29cd549fa145b93b1d6",
+      "body_text_sha256": "e83d056752e3bf280c820603976edda484c01c5ec18e1ca987d86365eb9ce0e4",
+      "body_words_including_residual_navigation": 2859,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A50",
+      "canonical_url": "https://claude.com/resources/articles/multi-agent-coordination-patterns",
+      "substantive_work_id": "A50"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them",
+      "final_url": "https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them",
+      "title": "Building multi-agent systems: When and how to use them",
+      "publication_dates": [
+        "2026-01-23"
+      ],
+      "html_sha256": "93ab5ad8df6f5554eedcd3389092569c6837f16b8191e5b7d70a65b6606e3e1b",
+      "body_text_sha256": "6ed84575a1005f2fa18199167d1c990c69d9ee3568d3129ecc5303c1c1282db7",
+      "body_words_including_residual_navigation": 3161,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A51",
+      "canonical_url": "https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them",
+      "substantive_work_id": "A51"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/harnessing-claudes-intelligence",
+      "final_url": "https://claude.com/resources/articles/harnessing-claudes-intelligence",
+      "title": "Agent Harness Design: 3 Patterns for Harnessing Claude's Intelligence",
+      "publication_dates": [
+        "2026-04-02"
+      ],
+      "html_sha256": "5713543570ff0390d82dd1449a12a39ba55ba16e9f1f08a847d0199c8ea3afe7",
+      "body_text_sha256": "8db43c10bc85efb4fb171f781eeac7258a40238d48d4192d81d060c23d7b4e0b",
+      "body_words_including_residual_navigation": 2176,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A52",
+      "canonical_url": "https://claude.com/resources/articles/harnessing-claudes-intelligence",
+      "substantive_work_id": "A52"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them",
+      "final_url": "https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them",
+      "title": "Common workflow patterns for AI agents\u2014and when to use them",
+      "publication_dates": [
+        "2026-03-05"
+      ],
+      "html_sha256": "e1f187dda2dd37ba365ec2ea22e31c0e58f9c00b9a2eafcbd1a0c9262e6e3c8d",
+      "body_text_sha256": "c5d02ae61ddb3b57ceadddcee3ac5937bca53e04da3f07a73abaf9517aa59c1c",
+      "body_words_including_residual_navigation": 2080,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A53",
+      "canonical_url": "https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them",
+      "substantive_work_id": "A53"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/prompt-improver",
+      "final_url": "https://claude.com/resources/articles/prompt-improver",
+      "title": "Improve your prompts in the developer console",
+      "publication_dates": [
+        "2024-10-14"
+      ],
+      "html_sha256": "451308fd034a36ac9a7be199dfaf2f295b0fdf41ed1d168de85e1e29c94f3508",
+      "body_text_sha256": "8195e0bc4294fd686f33b2aa4f3b25fc34c65772584ef6f67652fb6e830049c1",
+      "body_words_including_residual_navigation": 882,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A54",
+      "canonical_url": "https://claude.com/resources/articles/prompt-improver",
+      "substantive_work_id": "A54"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/evaluate-prompts",
+      "final_url": "https://claude.com/resources/articles/evaluate-prompts",
+      "title": "Evaluate prompts in the developer console",
+      "publication_dates": [
+        "2024-07-09"
+      ],
+      "html_sha256": "2f4a91c85b324e605bb55a39aad5aea076a66453106b62b8db3acc2f9789c7f4",
+      "body_text_sha256": "a2208376f84a60a0ee72fd8cd2622be92b253c51ff80690b11d9963b3188008f",
+      "body_words_including_residual_navigation": 663,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A55",
+      "canonical_url": "https://claude.com/resources/articles/evaluate-prompts",
+      "substantive_work_id": "A55"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/agent-observability-on-the-claude-platform",
+      "final_url": "https://claude.com/resources/articles/agent-observability-on-the-claude-platform",
+      "title": "Agent observability on the Claude Platform",
+      "publication_dates": [
+        "2026-10-14"
+      ],
+      "html_sha256": "8b0b80f03b1a22dc1342ff77536744939d934a9dae11e8169db06243d94f7c16",
+      "body_text_sha256": "95196d5b3293f656309b7e3ed88d89125231673323c50ae8b3bf0214dda97131",
+      "body_words_including_residual_navigation": 1229,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A56",
+      "canonical_url": "https://claude.com/resources/articles/agent-observability-on-the-claude-platform",
+      "substantive_work_id": "A56"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/how-coderabbit-used-claude-to-build-an-agent-orchestration-system",
+      "final_url": "https://claude.com/resources/articles/how-coderabbit-used-claude-to-build-an-agent-orchestration-system",
+      "title": "How CodeRabbit used Claude to build an agent orchestration system",
+      "publication_dates": [
+        "2026-05-27"
+      ],
+      "html_sha256": "2f9dd60a092f086746370a20bfe61b6b29b873307c080993a0459f0889f2e398",
+      "body_text_sha256": "31e7a8a880321c2f4f6d8b5eb094fe6a2a6b621a23c4e8fccad97aaf5d05cef1",
+      "body_words_including_residual_navigation": 1425,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A57",
+      "canonical_url": "https://claude.com/resources/articles/how-coderabbit-used-claude-to-build-an-agent-orchestration-system",
+      "substantive_work_id": "A57"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development",
+      "final_url": "https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development",
+      "title": "Onboarding Claude Code like a new developer: Lessons from 17 years of development",
+      "publication_dates": [
+        "2026-04-28"
+      ],
+      "html_sha256": "d5e7d930f116ce1dcddd3341ac1100cdfb92da5726c0b87a73425c5c1fb14980",
+      "body_text_sha256": "53dfa90c73004af6eff210d935880f10906265c2a42d2a749ed3f642237b5ac5",
+      "body_words_including_residual_navigation": 1777,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A58",
+      "canonical_url": "https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development",
+      "substantive_work_id": "A58"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start",
+      "final_url": "https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start",
+      "title": "How Claude Code works in large codebases: Best practices and where to start",
+      "publication_dates": [
+        "2026-05-14"
+      ],
+      "html_sha256": "c0e30f1902623a7e066e49fbeaf2434dfa6ea644a6232cc03ec8122223dd5b19",
+      "body_text_sha256": "c2371c172fd01aebcd10b8bb32d340511564f18597af64c07585f48d5bac34f5",
+      "body_words_including_residual_navigation": 2998,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A59",
+      "canonical_url": "https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start",
+      "substantive_work_id": "A59"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context",
+      "final_url": "https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context",
+      "title": "Using Claude Code: session management and 1M context",
+      "publication_dates": [
+        "2026-04-15"
+      ],
+      "html_sha256": "30da630e267b3a4f2d2015c72bbec342b2d0e0d0a69570f3a569c4d2a6038dfa",
+      "body_text_sha256": "331179c3a76c59aa0b52198616513b3c70399ea220c7ef8123cb6c3692048d7c",
+      "body_words_including_residual_navigation": 1578,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A60",
+      "canonical_url": "https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context",
+      "substantive_work_id": "A60"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/subagents-in-claude-code",
+      "final_url": "https://claude.com/resources/articles/subagents-in-claude-code",
+      "title": "How and when to use subagents in Claude Code",
+      "publication_dates": [
+        "2026-04-07"
+      ],
+      "html_sha256": "cff0d10a81a359557d2b57d6cdea93339fdb52455d47ac9b8c27c2c3e03d845c",
+      "body_text_sha256": "72edcc6de30b4e497e369bdaf58c7e19da65f398ff8c4339fd2ab7c04ecf7cf5",
+      "body_words_including_residual_navigation": 2671,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A61",
+      "canonical_url": "https://claude.com/resources/articles/subagents-in-claude-code",
+      "substantive_work_id": "A61"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/complete-guide-to-building-skills-for-claude",
+      "final_url": "https://claude.com/resources/articles/complete-guide-to-building-skills-for-claude",
+      "title": "A complete guide to building skills for Claude",
+      "publication_dates": [
+        "2026-01-29"
+      ],
+      "html_sha256": "2eb814d27a856118e2376fe56d03aaac4f0660b1a995f0a036aa1c4a38075d40",
+      "body_text_sha256": "83967461ecd13836cfb2a8cb6060f9466a18e3874019351e91f474e2663fd0d4",
+      "body_words_including_residual_navigation": 550,
+      "status": "full_landing_page_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A62",
+      "canonical_url": "https://claude.com/resources/articles/complete-guide-to-building-skills-for-claude",
+      "substantive_work_id": "A63"
+    },
+    {
+      "requested_url": "https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf?hsLang=en",
+      "final_url": "https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf?hsLang=en",
+      "title": "The Complete Guide to Building Skills for Claude (33-page PDF)",
+      "publication_dates": [],
+      "status": "full_pdf_text_read",
+      "retrieved_date": "2026-12-04",
+      "pdf_sha256": "66cbcc06df9271e0bb59986582646f0c4c7c94697554f893f937a5a55cef736d",
+      "extracted_text_sha256": "4fb898bc6eaa1acfd07deb9274ead0ce190790b698b77fcd09d9443ef99c51b6",
+      "extracted_word_count": 5346,
+      "pages_read": "1\u201333; pages 10\u201322 separately re-read after first display truncation",
+      "extraction_tool": "pdftotext -layout",
+      "visual_layout_verified": false,
+      "ledger_id": "A63",
+      "canonical_url": "https://resources.anthropic.com/hubfs/The-Complete-Guide-to-Building-Skill-for-Claude.pdf",
+      "substantive_work_id": "A63"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering",
+      "final_url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering",
+      "title": "Best practices for prompt engineering for 2026",
+      "publication_dates": [
+        "2025-11-10"
+      ],
+      "html_sha256": "fe35f4f76b8d7fad4300c186340accfed7621da56bf0d174be69a3df348fb390",
+      "body_text_sha256": "3aeaf6690fab00cb3337287a82b93b270aad4547bb6c814cd06b98cf0765bc97",
+      "body_words_including_residual_navigation": 3406,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A64",
+      "canonical_url": "https://claude.com/resources/articles/best-practices-for-prompt-engineering",
+      "substantive_work_id": "A64"
+    },
+    {
+      "requested_url": "https://claude.com/resources/articles/building-effective-human-agent-teams",
+      "final_url": "https://claude.com/resources/articles/building-effective-human-agent-teams",
+      "title": "Building effective human-agent teams",
+      "publication_dates": [
+        "2026-06-24"
+      ],
+      "html_sha256": "474e205252e9b1c611f44f42cb483532eacf02ec71b414e2eb503b50facf6504",
+      "body_text_sha256": "ec5be7184daed13675528e8e2b741a0ee2d3aef9689d6f045c538f94799755b0",
+      "body_words_including_residual_navigation": 2801,
+      "status": "full_body_read",
+      "retrieved_date": "2026-12-04",
+      "ledger_id": "A65",
+      "canonical_url": "https://claude.com/resources/articles/building-effective-human-agent-teams",
+      "substantive_work_id": "A65"
+    }
+  ],
+  "full_read_source_count": 65,
+  "source_types": {
+    "articles": 60,
+    "landing_pages": 1,
+    "living_documentation_pages": 3,
+    "pdf_guides": 1
+  },
+  "screening_scope": "Article titles from the official library screened; full-text reading claims restricted to 65 ledger sources. Additional relevant links followed. Unselected pages were not full-body read; overlap and relevance decisions are bounded judgments, not exhaustive internet coverage.",
+  "uniqueness_audit": {
+    "record_count": 65,
+    "canonical_urls_populated": 65,
+    "unique_canonical_urls": 65,
+    "duplicate_canonical_groups": [],
+    "substantive_work_count": 64,
+    "note": "A62 is the landing page for A63, counted as two distinct read records but one substantive guide; 60 distinct articles + 3 living docs + 1 guide = 64 substantive works. Body-hash uniqueness verifies distinct extracted representations, not necessarily different intellectual works."
+  }
+}
