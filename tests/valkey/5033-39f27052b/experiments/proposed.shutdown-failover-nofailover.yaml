@@ -1,0 +1,68 @@
+extends: [valkey.liveness]
+id: proposed.shutdown-failover-nofailover
+deployment:
+  modes: [standalone]
+metadata:
+  description: Shutdown failover must skip replicas flagged nofailover, compared across
+    the change and its parent on 5-node private clusters
+inputs:
+  properties:
+    preferred_nofailover:
+      type: string
+      enum: ["yes", "no"]
+      default: "no"
+    expected_owner_port:
+      type: string
+      default: "<node.3.port>"
+components:
+- use: valkey.action.commands
+  id: shutdown-failover
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 5
+    resp: 2
+    timeout_s: 60
+    server_config:
+      shutdown-on-sigterm: failover
+      cluster-node-timeout: 5000
+    commands:
+    - {command: [CONFIG, SET, cluster-replica-no-failover, "yes"], node: 4, expect: {
+        equals: OK}}
+    - {command: [CONFIG, SET, cluster-replica-no-failover, {$ref: inputs.preferred_nofailover}],
+      node: 3, expect: {equals: OK}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, 0, 0, NODE, "<node.1.id>", SLOTSRANGE,
+        1, 1, NODE, "<node.2.id>"], node: 0, expect: {equals: OK}}
+    - {command: [CLUSTER, INFO], node: 1, wait_s: 60, expect: {contains: "cluster_size:3"},
+      compare: skip}
+    - {command: [CLUSTER, INFO], node: 2, wait_s: 60, expect: {contains: "cluster_size:3"},
+      compare: skip}
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 3, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 3, wait_s: 60, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 4, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 4, wait_s: 60, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [SET, foo, v1], node: 0, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 0, wait_s: 60, expect: {contains: "slave1"},
+      compare: skip}
+    - {command: [CLUSTER, NODES], node: 0, wait_s: 60, expect: {contains: "nofailover"},
+      compare: skip}
+    - {restart: true, node: 0, expect: {equals: OK}}
+    - {command: [CLUSTER, INFO], node: 1, wait_s: 30, expect: {contains: "cluster_state:ok"},
+      compare: skip}
+    - {command: [GET, foo], node: 1, wait_s: 60, expect_difference: true, expect: {
+        error: {$ref: inputs.expected_owner_port}}}
+    - {command: [PING], node: 0, expect: {equals: PONG}}
+    - {command: [PING], node: 3, expect: {equals: PONG}}
+    - {command: [PING], node: 4, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [shutdown-failover.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: shutdown-failover}

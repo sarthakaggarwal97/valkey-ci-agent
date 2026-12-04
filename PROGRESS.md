@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-04T07:24+00:00.
+Updated 2026-12-04T07:28+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2632 | 0 | #12477 (2023-08-14) | 8 | 6.9 |
+| valkey-io/valkey | 2632 | 0 | #12477 (2023-08-14) | 13 | 7.6 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 4 | 2.1 |
@@ -13,8 +13,13 @@ Updated 2026-12-04T07:24+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-04T05:23:39+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47273449539): 0 merge(s) tested, 0 without a code change.
+[2026-12-04T07:28:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47277209391): 5 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2309](https://github.com/valkey-io/valkey/pull/2309) ([tests](tests/valkey/2309-122070cf8/)): Database-level access control (#2309): 3 of 3 test(s) reached the change, coverage 90%
+- [valkey-io/valkey#4526](https://github.com/valkey-io/valkey/pull/4526) ([tests](tests/valkey/4526-35373fa80/)): Compact sparse B+tree leaves inline on the sorted set delete path (#4526): 3 of 4 test(s) reached the change, coverage 96%
+- [valkey-io/valkey#5183](https://github.com/valkey-io/valkey/pull/5183) ([tests](tests/valkey/5183-6187f98a6/)): Make BCAST tracking cost proportional to the prefixes a key matches (#5183): 0 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5033](https://github.com/valkey-io/valkey/pull/5033) ([tests](tests/valkey/5033-39f27052b/)): Respect NOFAILOVER during shutdown failover (#5033): 2 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#740](https://github.com/valkey-io/valkey/pull/740) ([tests](tests/valkey/740-4d284daef/)): Copyright update to reflect IP transfer from salvatore to Redis (#740): declined: The change is purely a copyright/attribution update (Salvatore Sanfilippo / Redis Labs -> Redis Ltd.) reflecting an IP transfer. Every one of the 360 changed lines in the diff is a copyright or license-attribution line inside comment headers, COPYING files, or Makefile comments; none is ex
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +38,10 @@ Updated 2026-12-04T07:24+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1040 of 1668 tested (62%)
-- Changed-line coverage: median 100% of 1119 merge(s) measured, 81 under 50%
+- Merges whose tests reached the change: 1039 of 1667 tested (62%)
+- Changed-line coverage: median 100% of 1123 merge(s) measured, 81 under 50%
 - Recall: 278 parents flagged of 433 fix merges
-- Claude: $24.06 in the last 24 hours, $314.58 in the last 7 days, $12151.55 in all
+- Claude: $48.54 in the last 24 hours, $339.06 in the last 7 days, $12151.55 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

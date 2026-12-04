@@ -6,34 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Copyright update to reflect IP transfer from salvatore to Redis (#740)",
   "date": "2024-08-14",
-  "unstable": "1b03cf5e3c77ff1891ec759fef75947daa1db9fd",
+  "unstable": "73ef32179a06c1b76fc5c9fa6c8834376e9055e6",
   "module_head": null,
-  "outcome": "tested",
-  "proposed": 1,
-  "proven": 1,
-  "hunted": 1,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
   "dropped": 0,
-  "recall": true,
-  "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
-    "uncovered": [],
-    "unnoted": [
-      "src/ae_epoll.c",
-      "src/ae_select.c",
-      "src/modules/helloblock.c",
-      "src/modules/hellocluster.c",
-      "src/modules/hellodict.c",
-      "src/modules/hellohook.c",
-      "src/modules/hellotimer.c",
-      "src/modules/hellotype.c",
-      "src/modules/helloworld.c"
-    ],
-    "rounds": 0
-  },
-  "cost_usd": 1.0087,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.3667,
   "findings": [],
   "recorded": [],
-  "coverage_reason": "the build left no gcov notes of src/ae_epoll.c, src/ae_select.c, src/modules/helloblock.c, src/modules/hellocluster.c, src/modules/hellodict.c, src/modules/hellohook.c, src/modules/hellotimer.c, src/modules/hellotype.c, src/modules/helloworld.c"
+  "reason": "The change is purely a copyright/attribution update (Salvatore Sanfilippo / Redis Labs -> Redis Ltd.) reflecting an IP transfer. Every one of the 360 changed lines in the diff is a copyright or license-attribution line inside comment headers, COPYING files, or Makefile comments; none is executable code or a runtime-visible string. No behavior, reply, config, replication, or persistence path changes, so there is nothing to test."
 }

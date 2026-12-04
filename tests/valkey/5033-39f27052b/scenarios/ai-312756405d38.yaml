@@ -1,10 +1,12 @@
 # Proposed by valkey-ci-agent for valkey-io/valkey 6187f98a6b99..39f27052bf9e.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-4b72e698e264
-seed: 500332
+scenario_id: ai-312756405d38
+seed: 2
 experiment:
-  id: proposed.shutdown-failover-all-nofailover
-  inputs: {}
+  id: proposed.shutdown-failover-nofailover
+  inputs:
+    preferred_nofailover: 'yes'
+    expected_owner_port: <node.0.port>
 deployment:
   mode: standalone
   replicas_per_primary: 0

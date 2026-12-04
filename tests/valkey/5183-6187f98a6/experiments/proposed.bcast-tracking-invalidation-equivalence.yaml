@@ -1,0 +1,107 @@
+extends: [valkey.liveness]
+id: proposed.bcast-tracking-invalidation-equivalence
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    BCAST invalidation pushes must be unchanged by the PrefixesToBroadcast rewrite
+    (valkey#5183): overlapping prefixes across clients, exact-length and empty prefixes,
+    NOLOOP, multi-key event-loop cycles, a prefix dropped (and one dropped and re-added)
+    in the same cycle as a matching write, a shared prefix losing one client, and
+    FLUSHALL. Every tracking connection's exact push stream is asserted and compared
+    across builds.
+inputs:
+  properties:
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: bcast
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: 3
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 15
+    commands:
+    - {command: [CLIENT, TRACKING, on, BCAST], connection: t1, expect: {equals: OK}}
+    - {command: [CLIENT, TRACKING, on, BCAST, PREFIX, foo, PREFIX, bar], connection: t2,
+      expect: {equals: OK}}
+    - {command: [CLIENT, TRACKING, on, BCAST, PREFIX, foob], connection: t3, expect: {
+        equals: OK}}
+    - {command: [CLIENT, TRACKING, on, BCAST, NOLOOP, PREFIX, foo], connection: t4,
+      expect: {equals: OK}}
+    - {command: [CLIENT, TRACKING, on, BCAST, PREFIX, foobarbazqux], connection: t5,
+      expect: {equals: OK}}
+    - {command: [CLIENT, TRACKING, on, BCAST, PREFIX, foobar], connection: t2, expect: {
+        error: "overlaps"}}
+    - {command: [SET, foobarbazqux123, v0], expect: {equals: OK}}
+    - {command: [SET, foobar, v1], expect: {equals: OK}}
+    - {command: [SET, foo, v2], expect: {equals: OK}}
+    - {command: [SET, bar, v3], expect: {equals: OK}}
+    - {command: [SET, zzz, v4], expect: {equals: OK}}
+    - {command: [SET, '', v5], expect: {equals: OK}}
+    - {command: [DEL, foobar], expect: {equals: 1}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, fooa, 1], expect: {equals: QUEUED}}
+    - {command: [SET, foob, 2], expect: {equals: QUEUED}}
+    - {command: [SET, barx, 3], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [OK, OK, OK]}}
+    - {command: [SET, fooNL, x], connection: t4, expect: {equals: OK}}
+    - {command: [SET, fooBoth, y], expect: {equals: OK}}
+    - {read: true, connection: t1, expect: {equals: [["invalidate", ["foobarbazqux123"]],
+          ["invalidate", ["foobar"]], ["invalidate", ["foo"]], ["invalidate", ["bar"]],
+          ["invalidate", ["zzz"]], ["invalidate", [""]], ["invalidate", ["foobar"]],
+          ["invalidate", ["barx", "fooa", "foob"]], ["invalidate", ["fooNL"]], ["invalidate",
+            ["fooBoth"]]]}}
+    - {read: true, connection: t2, expect: {equals: [["invalidate", ["foobarbazqux123"]],
+          ["invalidate", ["foobar"]], ["invalidate", ["foo"]], ["invalidate", ["bar"]],
+          ["invalidate", ["foobar"]], ["invalidate", ["barx"]], ["invalidate", ["fooa",
+              "foob"]], ["invalidate", ["fooNL"]], ["invalidate", ["fooBoth"]]]}}
+    - {read: true, connection: t3, expect: {equals: [["invalidate", ["foobarbazqux123"]],
+          ["invalidate", ["foobar"]], ["invalidate", ["foobar"]], ["invalidate", [
+              "foob"]]]}}
+    - {read: true, connection: t4, expect: {equals: [["invalidate", ["foobarbazqux123"]],
+          ["invalidate", ["foobar"]], ["invalidate", ["foo"]], ["invalidate", ["foobar"]],
+          ["invalidate", ["fooa", "foob"]], ["invalidate", ["fooBoth"]]]}}
+    - {read: true, connection: t5, expect: {equals: [["invalidate", ["foobarbazqux123"]]]}}
+    - {command: [MULTI], connection: t3, expect: {equals: OK}}
+    - {command: [SET, foobgone, 1], connection: t3, expect: {equals: QUEUED}}
+    - {command: [CLIENT, TRACKING, off], connection: t3, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: t3, expect: {equals: [OK, OK]}}
+    - {command: [PING], connection: t3, expect: {equals: PONG}}
+    - {command: [CLIENT, TRACKING, on, BCAST, PREFIX, foob], connection: t3, expect: {
+        equals: OK}}
+    - {command: [MULTI], connection: t3, expect: {equals: OK}}
+    - {command: [SET, foobz, 1], connection: t3, expect: {equals: QUEUED}}
+    - {command: [CLIENT, TRACKING, off], connection: t3, expect: {equals: QUEUED}}
+    - {command: [CLIENT, TRACKING, on, BCAST, PREFIX, foob], connection: t3, expect: {
+        equals: QUEUED}}
+    - {command: [EXEC], connection: t3, expect: {equals: [OK, OK, OK]}}
+    - {command: [SET, foobafter, 1], expect: {equals: OK}}
+    - {command: [CLIENT, TRACKING, off], connection: t4, expect: {equals: OK}}
+    - {command: [SET, foolast, 1], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, fooflush, 1], expect: {equals: QUEUED}}
+    - {command: [FLUSHALL], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [OK, OK]}}
+    - {command: [GET, fooflush], expect: {equals: null}}
+    - {read: true, connection: t1, expect: {equals: [["invalidate", ["foobgone"]],
+          ["invalidate", ["foobz"]], ["invalidate", ["foobafter"]], ["invalidate",
+            ["foolast"]], ["invalidate", null], ["invalidate", ["fooflush"]]]}}
+    - {read: true, connection: t2, expect: {equals: [["invalidate", ["foobgone"]],
+          ["invalidate", ["foobz"]], ["invalidate", ["foobafter"]], ["invalidate",
+            ["foolast"]], ["invalidate", null], ["invalidate", ["fooflush"]]]}}
+    - {read: true, connection: t3, expect: {equals: [["invalidate", ["foobafter"]],
+          ["invalidate", null]]}}
+    - {read: true, connection: t4, expect: {equals: [["invalidate", ["foobgone"]],
+          ["invalidate", ["foobz"]], ["invalidate", ["foobafter"]]]}}
+    - {read: true, connection: t5, expect: {equals: [["invalidate", null]]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [bcast.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: bcast}

@@ -1,0 +1,118 @@
+extends: [valkey.liveness]
+id: proposed.acl-db-access-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Database-level ACL rules (db=, alldbs, resetdbs) parsing, introspection
+    and enforcement compared against the parent build
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {databases: 8}
+    resp: {$ref: inputs.resp}
+    timeout_s: 90
+    commands:
+    - {command: [ACL, SETUSER, dbuser, on, ">pw1", "+@all", "~*", "&*"], expect: {
+        equals: OK}}
+    - {command: [ACL, SETUSER, dbuser, "db=0,1"], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [ACL, SETUSER, tmp, "db=-1"], expect_difference: true, expect: {error: "out\
+          \ of range"}}
+    - {command: [ACL, SETUSER, tmp, "db=12345678987654321"], expect_difference: true,
+      expect: {error: "out of range"}}
+    - {command: [ACL, SETUSER, tmp, on, "db=2147483647"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [ACL, GETUSER, tmp], expect_difference: true, expect: {contains: "2147483647"}}
+    - {command: [ACL, SETUSER, tmp2, "db=abc"], expect: {error: true}}
+    - {command: [ACL, SETUSER, tmp2, "db=0,,1"], expect: {error: true}}
+    - {command: [ACL, SETUSER, tmp2, "db=0,1,"], expect: {error: true}}
+    - {command: [ACL, SETUSER, dup, on, "db=3,3,3"], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [ACL, GETUSER, dup], expect_difference: true, expect: {contains: "db=3"}}
+    - {command: [ACL, SETUSER, dbuser2, on, ">pw2", "+@all", "~*", "&*"], expect: {
+        equals: OK}}
+    - {command: [ACL, SETUSER, dbuser2, resetdbs], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [ACL, GETUSER, dbuser2], expect_difference: true, expect: {contains: databases}}
+    - {command: [ACL, SETUSER, dbuser2, alldbs], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [ACL, GETUSER, dbuser], expect_difference: true, expect: {contains: "db=0,1"}}
+    - {command: [ACL, LIST], expect_difference: true, expect: {contains: alldbs}}
+    - {command: [ACL, DRYRUN, dbuser, SET, foo, bar], expect: {equals: OK}}
+    - {command: [SELECT, "5"], expect: {equals: OK}}
+    - {command: [ACL, DRYRUN, dbuser, GET, foo], expect_difference: true, expect: {
+        contains: "no permissions to access database"}}
+    - {command: [SELECT, "0"], expect: {equals: OK}}
+    - {command: [AUTH, dbuser, pw1], expect: {equals: OK}}
+    - {command: [SELECT, "1"], expect: {equals: OK}}
+    - {command: [SET, k1, v1], expect: {equals: OK}}
+    - {command: [SELECT, "0"], expect: {equals: OK}}
+    - {command: [SET, mk, mv], expect: {equals: OK}}
+    - {command: [SELECT, "2"], expect_difference: true, expect: {error: database}}
+    - {command: [SELECT, "0"], expect: {equals: OK}}
+    - {command: [SELECT, "99"], expect: {error: "out of range"}}
+    - {command: [MOVE, mk, "2"], expect_difference: true, expect: {error: database}}
+    - {command: [SET, mk, mv], expect: {equals: OK}}
+    - {command: [COPY, mk, mk2, DB, "2"], expect_difference: true, expect: {error: database}}
+    - {command: [COPY, mk, mk3, DB, "1"], expect: {equals: 1}}
+    - {command: [SWAPDB, "0", "2"], expect_difference: true, expect: {error: database}}
+    - {command: [SWAPDB, "0", "2"], expect_difference: true, expect: {error: database}}
+    - {command: [SWAPDB, "0", "1"], expect: {equals: OK}}
+    - {command: [SWAPDB, "1", "0"], expect: {equals: OK}}
+    - {command: [MOVE, mk, "-1"], expect: {error: "out of range"}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [SELECT, "2"], expect: {equals: OK}}
+    - {command: [AUTH, dbuser, pw1], expect: {equals: OK}}
+    - {command: [GET, k1], expect_difference: true, expect: {error: database}}
+    - {command: [WATCH, wk], expect_difference: true, expect: {error: database}}
+    - {command: [UNWATCH], expect: {equals: OK}}
+    - {command: [DBSIZE], expect_difference: true, expect: {error: database}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [SELECT, "0"], expect: {equals: OK}}
+    - {command: [FLUSHALL], expect_difference: true, expect: {error: database}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, dbuser3, on, ">pw3", "+@all", "~*", "&*"], expect: {
+        equals: OK}}
+    - {command: [ACL, SETUSER, dbuser3, "db=0,1,2,3,4,5,6,7"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [AUTH, dbuser3, pw3], expect: {equals: OK}}
+    - {command: [FLUSHALL], expect: {equals: OK}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, tx, on, ">pwt", "+@all", "~*", "&*"], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, tx, "db=0"], expect_difference: true, expect: {equals: OK}}
+    - {command: [AUTH, tx, pwt], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, a, "1"], expect: {equals: QUEUED}}
+    - {command: [SELECT, "1"], expect_difference: true, expect: {error: database}}
+    - {command: [GET, a], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect_difference: true, expect: {error: EXECABORT}}
+    - {command: [SELECT, "0"], expect: {equals: OK}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, tx2, on, ">pwu", "+@all", "~*", "&*"], expect: {equals: OK}}
+    - {command: [AUTH, tx2, pwu], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, b, "2"], expect: {equals: QUEUED}}
+    - {command: [ACL, SETUSER, tx2, "db=1"], connection: admin, expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [EXEC], expect_difference: true, expect: {contains: "no longer allowed"}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [EXISTS, b], expect_difference: true, expect: {equals: 0}}
+    - {command: [AUTH, dbuser, pw1], expect: {equals: OK}}
+    - {command: [EVAL, "if server.acl_check_cmd('flushall') then return 1 else return\
+          \ 0 end", "0"], expect_difference: true, expect: {equals: 0}}
+    - {command: [EVAL, "if server.acl_check_cmd('get','x') then return 1 else return\
+          \ 0 end", "0"], expect: {equals: 1}}
+    - {command: [RPUSH, mylist, c, a, b], expect: {equals: 3}}
+    - {command: [SORT, mylist, ALPHA], expect: {equals: [a, b, c]}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

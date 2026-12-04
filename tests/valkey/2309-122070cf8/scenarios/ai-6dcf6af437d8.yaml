@@ -1,11 +1,12 @@
 # Proposed by valkey-ci-agent for valkey-io/valkey 328b3ce3c8fd..122070cf8f98.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-66e08999a655
-seed: 102
+scenario_id: ai-6dcf6af437d8
+seed: 1202
 experiment:
-  id: proposed.acl-db-enforcement
+  id: proposed.acl-db-access-compare
   inputs:
     resp: 3
 deployment:
   mode: standalone
+  replicas_per_primary: 0
   base_port: 7100

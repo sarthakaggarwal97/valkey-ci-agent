@@ -1,0 +1,44 @@
+extends: [valkey.liveness]
+id: proposed.acl-db-module-api
+deployment:
+  modes: [standalone]
+metadata:
+  description: New VM_ACLCheckPermissions API and changed VM_ACLCheckCommandPermissions
+    behavior via the aclcheck test module
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [ACL, SETUSER, mu, on, ">mp", "+@all", "~*", "&*"], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, mu, "db=0"], expect_difference: true, expect: {equals: OK}}
+    - {command: [ACLCHECK.CHECK.PERMISSIONS, "0", SET, k1, v1], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [ACLCHECK.CHECK.PERMISSIONS, "99", GET, k1], expect_difference: true,
+      expect: {error: "invalid arguments"}}
+    - {command: [AUTH, mu, mp], expect: {equals: OK}}
+    - {command: [ACLCHECK.CHECK.PERMISSIONS, "1", SET, k2, v2], expect_difference: true,
+      expect: {error: NOPERM}}
+    - {command: [ACLCHECK.CHECK.PERMISSIONS, "0", SET, k2, v2], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [ACLCHECK.RM_CALL.CHECK.CMD, GET, k2], expect_difference: true, expect: {
+        error: DENIED}}
+    - {command: [ACLCHECK.RM_CALL.CHECK.CMD.MODULE.USER, GET, k2], expect_difference: true,
+      expect: {equals: v2}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

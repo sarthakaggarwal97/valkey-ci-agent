@@ -1,0 +1,59 @@
+extends: [valkey.liveness]
+id: proposed.zset-btree-compaction-fork-gating
+deployment:
+  modes: [standalone]
+metadata:
+  description: B+tree leaf compaction is parked while a BGSAVE child exists, resumes
+    on the next delete, and never changes sorted set contents; compared against the
+    parent build, where sparse leaves are never reclaimed
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: gating
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "no", save: ""}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, rdb-key-save-delay, 2000000], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,12000 do server.call('ZADD','z1',i,string.format('m%06d',i))\
+          \ end return server.call('ZCARD','z1')", 0], expect: {equals: 12000}}
+    - {command: [EVAL, "for i=1,12000 do server.call('ZADD','z2',i,string.format('m%06d',i))\
+          \ end return server.call('ZCARD','z2')", 0], expect: {equals: 12000}}
+    - {command: [OBJECT, ENCODING, z1], compare: skip, expect: {equals: btree}}
+    - {command: [DEBUG, DICT-RESIZING, 0], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {contains: "Background saving started"}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 10, expect: {contains: "rdb_bgsave_in_progress:1"}}
+    - {command: [EVAL, "for i=1,12000 do if i%3~=0 then server.call('ZREM','z1',string.format('m%06d',i))\
+          \ end end return server.call('ZCARD','z1')", 0], expect: {equals: 4000}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 60, expect: {contains: "rdb_bgsave_in_progress:0"}}
+    - {command: [EVAL, "for i=1,12000 do if i%3~=0 then server.call('ZREM','z2',string.format('m%06d',i))\
+          \ end end return server.call('ZCARD','z2')", 0], expect: {equals: 4000}}
+    - {command: [EVAL, "return server.call('MEMORY','USAGE','z1','SAMPLES','0') -\
+          \ server.call('MEMORY','USAGE','z2','SAMPLES','0')", 0], expect_difference: true,
+      expect: {min: 16384}}
+    - {command: [EVAL, "for i=3,12000,6 do server.call('ZREM','z1',string.format('m%06d',i))\
+          \ server.call('ZREM','z2',string.format('m%06d',i)) end return server.call('ZCARD','z1')\
+          \ + server.call('ZCARD','z2')", 0], expect: {equals: 4000}}
+    - {command: [EVAL, "local d = server.call('MEMORY','USAGE','z1','SAMPLES','0')\
+          \ - server.call('MEMORY','USAGE','z2','SAMPLES','0') if d < 0 then d = -d\
+          \ end return d", 0], compare: skip, expect: {max: 8192}}
+    - {command: [DEBUG, DIGEST-VALUE, z1, z2], expect: {exists: true}}
+    - {command: [EVAL, "local a = server.call('ZRANGE','z1','0','-1','WITHSCORES')\
+          \ local b = server.call('ZRANGE','z2','0','-1','WITHSCORES') if #a ~= #b\
+          \ then return 0 end for i=1,#a do if a[i] ~= b[i] then return 0 end end\
+          \ return 1", 0], expect: {equals: 1}}
+    - {command: [DEBUG, DICT-RESIZING, 1], expect: {equals: OK}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [gating.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: gating}
