@@ -6,58 +6,27 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix invalid memory address caused by hashtable shrinking during safe iteration (#2753)",
   "date": "2025-10-20",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "a4064a4147ab7a2b6a8f44ef7424b60434f5940e",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 5,
+  "proposed": 3,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 5,
+  "hunted": 3,
+  "dropped": 1,
   "recall": false,
   "coverage": {
     "lines": 4,
-    "executed": 0,
-    "percent": 0,
-    "uncovered": [
-      "src/hashtable.c:1239",
-      "src/hashtable.c:1245",
-      "src/hashtable.c:1639",
-      "src/hashtable.c:1648"
-    ],
-    "rounds": 1
+    "executed": 4,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
   },
-  "cost_usd": 5.7127,
+  "cost_usd": 3.2949,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-91cae12c5ba2",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'build' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'forkless-infrastructure-enabled \"yes\"' Bad directive or wrong number of arguments; default deployment config"
-    },
-    {
-      "scenario": "ai-cefb960e6ec5",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'build' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'forkless-infrastructure-enabled \"yes\"' Bad directive or wrong number of arguments; default deployment config"
-    },
-    {
-      "scenario": "ai-d2afb39b8757",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'build' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'forkless-infrastructure-enabled \"yes\"' Bad directive or wrong number of arguments; default deployment config"
-    },
-    {
-      "scenario": "ai-af438705f2c0",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'build' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'forkless-infrastructure-enabled \"yes\"' Bad directive or wrong number of arguments; default deployment config"
-    },
-    {
-      "scenario": "ai-6a00f7ccad1a",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'build' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'forkless-infrastructure-enabled \"yes\"' Bad directive or wrong number of arguments; default deployment config"
-    }
-  ]
+  "recorded": [],
+  "recall_round": {
+    "tests": 1,
+    "recall": false
+  }
 }

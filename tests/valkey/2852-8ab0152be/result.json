@@ -6,57 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Check for duplicate nodeids when loading nodes.conf (#2852)",
   "date": "2025-12-17",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "a4064a4147ab7a2b6a8f44ef7424b60434f5940e",
   "module_head": null,
-  "outcome": "tested",
-  "proposed": 4,
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 6,
+  "dropped": 0,
   "recall": false,
-  "coverage": {
-    "lines": 9,
-    "executed": 0,
-    "percent": 0,
-    "uncovered": [
-      "src/cluster_legacy.c:644",
-      "src/cluster_legacy.c:692",
-      "src/cluster_legacy.c:697",
-      "src/cluster_legacy.c:698",
-      "src/cluster_legacy.c:699",
-      "src/cluster_legacy.c:700",
-      "src/cluster_legacy.c:701",
-      "src/cluster_legacy.c:959",
-      "src/cluster_legacy.c:960"
-    ],
-    "rounds": 1
-  },
-  "cost_usd": 6.4054,
+  "coverage": null,
+  "cost_usd": 2.187,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-7606bf15ee7e",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'save-behavior-support' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'cluster-config-save-behavior \"sync\"' Bad directive or wrong number of arguments"
-    },
-    {
-      "scenario": "ai-f1afa5f089b5",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'save-behavior-support' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'cluster-config-save-behavior \"sync\"' Bad directive or wrong number of arguments"
-    },
-    {
-      "scenario": "ai-e6d0f2fa5fe9",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'save-behavior-support' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'cluster-config-save-behavior \"best-effort\"' Bad directive or wrong number of arguments"
-    },
-    {
-      "scenario": "ai-7f307747e6c3",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'save-behavior-support' is unsupported: default: build rejects startup configuration: *** FATAL CONFIG FILE ERROR (Version 255.255.255) *** Reading the configuration file, at line 11 >>> 'cluster-config-save-behavior \"sync\"' Bad directive or wrong number of arguments"
-    }
-  ]
+  "recorded": [],
+  "reason": "The change adds a defensive guard in clusterLoadConfig() (cluster-mode startup) that makes a node serverPanic/exit when nodes.conf contains a duplicate nodeid, instead of silently re-processing the duplicate line as the parent does. Its only new behavior is this intended abort at load time: no reply changes, no reachable crash/data/leak path (the panic path's leaks are mooted by the immediate abort, and valid non-duplicate files, including forward-referenced nodes, still load unchanged). A duplicate nodeid is never written by Valkey (nodes.conf is keyed by nodeid) and never produced by any wor"
 }
