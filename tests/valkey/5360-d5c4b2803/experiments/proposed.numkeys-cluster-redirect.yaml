@@ -1,0 +1,45 @@
+extends: [valkey.liveness]
+id: proposed.numkeys-cluster-redirect
+deployment:
+  modes: [standalone]
+metadata:
+  description: A malformed numkeys yields no keys, so a non-owner cluster node answers
+    the command's own error instead of MOVED
+components:
+- use: valkey.action.commands
+  id: redirect
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    timeout_s: 15
+    commands:
+    - {command: [RPUSH, foo, a], node: 0, expect: {equals: 1}}
+    - {command: [LMPOP, "1", foo, LEFT], node: 1, expect: {error: "MOVED"}}
+    - {command: [LMPOP, "1foo", foo, LEFT], node: 1, expect_difference: true, expect: {
+        error: "numkeys should be greater than 0"}}
+    - {command: [ZMPOP, " 1", foo, MIN], node: 1, expect_difference: true, expect: {
+        error: "numkeys should be greater than 0"}}
+    - {command: [SINTERCARD, "+1", foo], node: 1, expect_difference: true, expect: {
+        error: "numkeys should be greater than 0"}}
+    - {command: [ZUNION, "1.0", foo], node: 1, expect_difference: true, expect: {
+        error: "not an integer"}}
+    - {command: [ZINTERSTORE, "{foo}dst", "1foo", foo], node: 1, expect_difference: true,
+      expect: {error: "not an integer"}}
+    - {command: [EVAL, "return 1", "1foo", foo], node: 1, expect_difference: true,
+      expect: {error: "not an integer"}}
+    - {command: [EVAL, "return 1", "4294967297", foo], node: 1, expect_difference: true,
+      expect: {error: "Number of keys can't be greater"}}
+    - {command: [LMPOP, "-4294967295", foo, LEFT], node: 1, expect_difference: true,
+      expect: {error: "numkeys should be greater than 0"}}
+    - {command: [LMPOP, "1", foo, LEFT], node: 0, expect: {equals: [foo, [a]]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [redirect.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: redirect}

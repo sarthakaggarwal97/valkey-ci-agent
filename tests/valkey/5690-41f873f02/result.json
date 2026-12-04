@@ -6,17 +6,30 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Send tracking invalidation on SWAPDB (#5690)",
   "date": "2026-12-01",
-  "unstable": "0110a68368c06507581d1d3262c597270de98b94",
+  "unstable": "1f763fc86db630b51995086c6f73d6c719c13df6",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
-  "recall": false,
-  "coverage": null,
-  "cost_usd": 2.8208,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 1,
+  "hunted": 1,
+  "dropped": 1,
+  "recall": true,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 4.4529,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'swapdb-tracking': commands[8] needs one of command, raw, read, and restart"
+  "recorded": [
+    {
+      "scenario": "ai-a9250075168f",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    }
+  ]
 }

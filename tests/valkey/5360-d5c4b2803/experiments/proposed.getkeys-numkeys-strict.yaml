@@ -1,0 +1,55 @@
+extends: [valkey.liveness]
+id: proposed.getkeys-numkeys-strict
+deployment:
+  modes: [standalone]
+metadata:
+  description: genericGetKeys parses numkeys strictly, so COMMAND GETKEYS and ACL
+    key checks no longer see keys for a count the command itself rejects
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: getkeys
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [COMMAND, GETKEYS, LMPOP, "1", k, LEFT], expect: {equals: [k]}}
+    - {command: [COMMAND, GETKEYS, LMPOP, "1foo", k, LEFT], expect_difference: true,
+      expect: {error: "Invalid arguments"}}
+    - {command: [COMMAND, GETKEYS, ZMPOP, " 1", k, MIN], expect_difference: true,
+      expect: {error: "Invalid arguments"}}
+    - {command: [COMMAND, GETKEYS, SINTERCARD, "+1", k], expect_difference: true,
+      expect: {error: "Invalid arguments"}}
+    - {command: [COMMAND, GETKEYS, ZUNION, "1.0", k], expect_difference: true, expect: {
+        error: "Invalid arguments"}}
+    - {command: [COMMAND, GETKEYS, ZUNIONSTORE, dst, "1foo", k], expect_difference: true,
+      expect: {error: "Invalid arguments"}}
+    - {command: [COMMAND, GETKEYS, LMPOP, "4294967297", k, LEFT], expect_difference: true,
+      expect: {error: "Invalid arguments"}}
+    - {command: [COMMAND, GETKEYS, LMPOP, "-4294967295", k, LEFT], expect_difference: true,
+      expect: {error: "Invalid arguments"}}
+    - {command: [COMMAND, GETKEYSANDFLAGS, SINTERCARD, "1foo", k], expect_difference: true,
+      expect: {error: "Invalid arguments"}}
+    - {command: [COMMAND, GETKEYS, EVAL, "return 1", "1foo", k], expect_difference: true,
+      expect: {equals: []}}
+    - {command: [ACL, SETUSER, limited, on, ">pw", "~allowed:*", "+@all"], expect: {
+        equals: OK}}
+    - {command: [AUTH, limited, pw], connection: lim, expect: {equals: OK}}
+    - {command: [LMPOP, "1foo", "denied:k", LEFT], connection: lim, expect_difference: true,
+      expect: {error: "numkeys should be greater than 0"}}
+    - {command: [ZUNION, "1.0", "denied:k"], connection: lim, expect_difference: true,
+      expect: {error: "not an integer"}}
+    - {command: [SINTERCARD, "1", "denied:k"], connection: lim, expect: {error: "NOPERM"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [getkeys.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: getkeys}

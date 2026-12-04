@@ -4,7 +4,7 @@ Updated 2026-12-04T09:28+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2633 | 0 | #12477 (2023-08-14) | 13 | 7.7 |
+| valkey-io/valkey | 2633 | 0 | #12477 (2023-08-14) | 15 | 7.7 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 3 | 2.1 |
@@ -13,8 +13,10 @@ Updated 2026-12-04T09:28+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-04T08:31:50+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47298237235): 0 merge(s) tested, 0 without a code change.
+[2026-12-04T09:28:58+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47302741769): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5360](https://github.com/valkey-io/valkey/pull/5360) ([tests](tests/valkey/5360-d5c4b2803/)): Parse numkeys strictly in genericGetKeys (#5360): 3 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5690](https://github.com/valkey-io/valkey/pull/5690) ([tests](tests/valkey/5690-41f873f02/)): Send tracking invalidation on SWAPDB (#5690): 1 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +35,10 @@ Updated 2026-12-04T09:28+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1039 of 1668 tested (62%)
-- Changed-line coverage: median 100% of 1124 merge(s) measured, 81 under 50%
+- Merges whose tests reached the change: 1041 of 1670 tested (62%)
+- Changed-line coverage: median 100% of 1126 merge(s) measured, 81 under 50%
 - Recall: 278 parents flagged of 433 fix merges
-- Claude: $49.11 in the last 24 hours, $342.44 in the last 7 days, $12154.93 in all
+- Claude: $57.13 in the last 24 hours, $343.08 in the last 7 days, $12155.56 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
