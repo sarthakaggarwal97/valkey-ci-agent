@@ -2,7 +2,8 @@
 
 *A proposal. Nothing on this page is built yet.*
 
-Since May the bot has opened 255 pull requests and 146 issues in `valkey-io`.
+Since May the CI agent's bot, `valkeyrie-ops`, has opened 255 pull requests
+and 146 issues in `valkey-io`.
 Thirty-four people left 391 comments on them, about 185 of which say
 something about what the bot did, and people pushed 92 commits onto the bot's
 branches that fix or revert what it wrote. Many of those comments say the
@@ -37,28 +38,31 @@ flowchart TD
 
 The numbers below come from reading every pull request and issue the bot
 opened, and every comment it posted elsewhere, on 2026-12-04. Comments were
-sorted into themes by their text, so the counts are comments, not causes.
+sorted into themes by their text, so the counts are comments, not causes. The
+table has the main themes; a comment can fall in two, and smaller ones are
+left out.
 
 | Theme | Comments | Pull requests or issues | What would avoid it |
 |---|---|---|---|
-| People working out why a sweep's CI is red | 40 | 33 | Code |
+| People working out why a backport pull request's CI is red | 40 | 33 | Code |
 | Release-notes categories, security wording, entries | 46 | 15 | Instructions, mostly |
 | A backport picks the wrong commits, or misses one | 20 | 13 | Code, and one rule |
-| Bot commits fail the DCO check | 16 | 12 | A decision |
-| Issues filed twice, or for something already fixed | 26 | 24 | Code |
-| The fix belongs in `unstable` | 4 | 4 | A decision, now taken |
+| Bot commits fail the DCO sign-off check | 16 | 12 | A decision on signing |
+| Test-failure issues filed twice, or for something already fixed | 26 | 24 | Code |
+| The fix belongs in `unstable` | 4 | 4 | Decided in November |
 | Code comments in CI fixes | 8 | 3 | Instructions |
 | Descriptions reviewers could not follow | 6 | 6 | Instructions and code |
 
-Two things stand out. First, only some of this is about how the bot is
-instructed. A line in a prompt would have avoided the release-notes edits and
-the comment nits on CI fixes, but no prompt makes a sweep explain its own red
-CI, stops the detector from filing one cause as eight issues, or signs a
-commit. The loop has to propose code changes and decisions too, as issues,
-or it will only ever address the smaller half.
+Two things stand out. First, only about a third of this is about how the
+bot is instructed. A line in a prompt would have avoided the release-notes
+edits and the comment nits on CI fixes, but no prompt makes a backport pull
+request explain its own red CI, stops the bot's test-failure detector from
+filing one cause as eight issues, or signs a commit. The loop has to propose
+code changes and decisions too, as issues, or it will only ever address the
+smaller part.
 
 Second, some feedback repeats for months without anything changing. The DCO
-check failing on the bot's commits came up on 12 pull requests in three
+sign-off check failing on the bot's commits came up on 12 pull requests in three
 repositories, from six people, between May and November. A weekly list of
 what keeps coming back, with links, is useful on its own, before any of the
 rest is built.
@@ -106,9 +110,9 @@ repository (`scripts/agent_fix/guides/valkey-io__valkey.md`, 84 lines, plus
 37 for CI fixes), with Valkey's own `AGENTS.md` and development guides added
 from the default branch; for release notes, the prompts and checks in
 `scripts/release_notes/`; for backports, the eligibility and conflict
-prompts in `scripts/backport/`. A separate reviewer session checks every fix
-before it is published, against `_REVIEW_RULES`, a short list headed "what
-reviewers keep repeating".
+prompts in `scripts/backport/`. A second Claude session, the reviewer,
+checks every fix before it is published, against `_REVIEW_RULES`, a short
+list headed "what reviewers keep repeating".
 
 Much of this was written after a review, by hand, and that has worked: the
 guide's lines on exact assertions and on comments that narrate the fix, and
@@ -116,13 +120,14 @@ the patch-release rule above, all came from committers' comments. It depends
 on someone reading every review and having the time to turn it into a line,
 and on that line being scoped right.
 
-Nothing else carries over. Review answering reads the open threads of one
-pull request, pushes one commit and replies, and keeps nothing. The
-labelled-issue flow pauses after three closed pull requests in a row but
-does not record why they were closed. The runs' own records are kept as
-workflow artifacts for 30 days. There is no set of past cases to test a
-change to the instructions against, so a change is tested by running the bot
-on new work and reading the result.
+Nothing else carries over. Review answering reads the open threads of one pull
+request, pushes one commit and replies, and keeps nothing. When committers
+hand issues to the bot with the `needs-agent-fix` label, it pauses after three
+of its pull requests in a row are closed unmerged, but does not record why
+they were closed. The runs' own records are kept as workflow artifacts for 30
+days. There is no set of past cases to test a change to the instructions
+against, so a change is tested by running the bot on new work and reading the
+result.
 
 ## Where the idea comes from
 
@@ -185,42 +190,26 @@ A difference of a few points can be noise from the machine the eval ran on
 less verbose passed weeks of internal testing, and a broader evaluation then
 found it cost about 3% on coding. They reverted it, and now run a broad
 evaluation for every system prompt change, remove lines one at a time to
-measure what each is worth, and roll out with a soak period
+measure what each is worth, and roll out slowly
 ([quality reports postmortem](https://www.anthropic.com/engineering/april-23-postmortem)).
 This is why the loop never merges its own change, and why its proposals are
 replayed before a person sees them.
 
 **Judge with a separate, skeptical reviewer, tuned where it disagrees with
 people.** An agent grading its own work praises it. A separate evaluator,
-told to be skeptical and calibrated with examples of its author's own
-judgments, is easier to make strict; it was tuned by reading where its
+told to be skeptical and given examples of its author's own judgments, is
+easier to make strict; it was tuned by reading where its
 verdicts differed from a person's and changing its prompt there
 ([harness design](https://www.anthropic.com/engineering/harness-design-long-running-apps)).
-The bot already has that reviewer session. The loop measures how often it
-approved what a committer then asked to change, and uses those cases to tune
-it.
+The bot already has that reviewer. The loop measures how often it approved
+what a committer then asked to change, and uses those cases to tune it.
 
 **What must always hold goes in code.** An instruction in a prompt is
-followed most of the time; a check in the harness is followed every time. If
+followed most of the time; a check in the bot's code is followed every time. If
 a line keeps being missed however it is worded, it belongs in a check
 ([best practices](https://code.claude.com/docs/en/best-practices)). The
 release-notes rule above is both a line in the prompt and a check on the
 output, which is the right shape; it was the scope that was wrong.
-
-**Every piece of the harness is an assumption about what the model cannot
-do.** Those assumptions go stale as models improve, and pieces should be
-taken out one at a time to see whether they still carry weight
-([harness design](https://www.anthropic.com/engineering/harness-design-long-running-apps),
-[managed agents](https://www.anthropic.com/engineering/managed-agents)). The
-loop proposes removals as well as additions: lines no review has needed and
-that the model follows without being told.
-
-**Text from outside is data, not instructions.** Claude Code's auto mode
-judges an action without reading the tool output that may have prompted it,
-so that a planted instruction cannot argue for itself
-([auto mode](https://www.anthropic.com/engineering/claude-code-auto-mode)).
-The loop turns comments into instructions, so it takes comments only from
-committers, and a person reads every line before it applies.
 
 ## The loop
 
@@ -266,11 +255,11 @@ the same point, and for each group it decides:
   signed). Propose an issue, with the comments that show it, unless one is
   already open.
 - It was about this change only, a name or a missing case. No lesson.
-- The reviewer session approved what a committer then changed. Add the case
-  to the set the reviewer is calibrated on.
+- The reviewer approved what a committer then changed. Add the case to the
+  examples the reviewer is tuned with.
 
 It also reads each flow's instructions for lines no comment has needed and
-proposes removing some, so the always-loaded part stays within its budget.
+proposes removing some, so the part loaded on every run stays within its budget.
 And it lists what keeps coming back with no change made, with the dates it
 came up.
 
@@ -279,8 +268,8 @@ came up.
 Before a change reaches a person, it is replayed on past work. How depends on
 what changed.
 
-For the reviewer session, the replay is cheap. For every past fix where a
-committer asked for a change, the reviewer session is run on the bot's
+For the reviewer, the replay is cheap. For every past fix where a committer
+asked for a change, the reviewer is run on the bot's
 original patch with the old instructions and with the new ones: do the new
 ones make it raise the point the committer raised? For fixes merged as the
 bot wrote them, it must still approve. Each case is one short session.
@@ -309,8 +298,10 @@ The workflow opens one pull request on this repository a week, with the
 instruction changes and, for each, the comments it comes from and its replay
 results; and an issue for each code change or decision, if none is open. A
 maintainer merges what they agree with. A line they reject stays rejected:
-the next reflection is given the loop's closed pull requests, so it does not
-propose the same line again unless new comments make the point.
+the next reflection is given the loop's own pull requests that were closed
+without merging, so it does not propose the same line again unless new
+comments make the point. A pull request nobody reviewed is not a rejection;
+the next week's replaces it and carries its lines forward.
 
 Each run already records the prompt it used. The collection adds the version
 of the instructions, so a later collection can tell whether the comments that
@@ -336,7 +327,13 @@ person in between, which is what a hostile comment would want.
 needs repeated evidence, a maintainer sees each line before it applies, the
 same pass prunes the instructions, every change is replayed, and the code
 changes and decisions get issues instead of being lost. Against: a week's
-delay, one more pull request a week to review, and the replays cost runs.
+delay, and a maintainer reviewing one more pull request a week. Claude will
+propose lines that sound right and are not; the replay and the maintainer are
+the defence, and a wrong line that merges steers every run until it is taken
+out. The replays cost runs: one reflection session a week, one short session
+per case for the reviewer, and for the full replay six runs per case, so 180
+runs, each costing what one fix costs today, to check a change against
+thirty cases.
 
 **Show the bot similar past reviews at run time**, by searching the collected
 comments for ones on the same files and adding them to the prompt. For: no
@@ -358,15 +355,15 @@ can be judged before the next:
 2. The cheap replays: the reviewer session against past fixes, and release
    notes against what merged.
 3. The full replay of fixes, required for any pull request that changes the
-   instructions or the prompts, whether the loop or a person wrote it.
+   instructions or the prompts, whether the loop or a person wrote it. This
+   is new for people too: today a change by hand is tested on new work.
 
 ## What is not settled
 
-- How long each set of always-loaded instructions may be. Claude Code's limit
-  for its memory index is 200 lines; the fix guide is 84 today.
-- Who reviews the weekly pull request, and what happens in a week nobody
-  does. The proposal is that the next week's pull request replaces it and
-  carries its lines forward.
+- How long each set of instructions loaded on every run may be. Claude
+  Code's limit for its memory index is 200 lines; the guide for fixes is 84
+  today.
+- Who reviews the weekly pull request.
 - The cost of the full replay, which depends on the number of cases. Each
   run's cost is in its record, so it can be measured in step 2 before step 3
   is built.
