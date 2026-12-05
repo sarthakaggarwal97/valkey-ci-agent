@@ -1388,6 +1388,9 @@ def test_the_prompts_render():
     # deployment on a standalone-only proposed experiment; #5690: a sleep step in a compared sequence).
     assert "The mode must be\n  one the experiment's deployment.modes lists" in prompt
     assert "there is no sleep or pause step" in prompt
+    # CONFIG SET of any harness-managed option is refused, not only the few the prompt once named (valkey
+    # #2846: every proposal set replica-announce-ip, and the merge was declined untested).
+    assert "CONFIG SET of an option the harness manages" in prompt
     repair = propose_mod._REPAIR_PROMPT.format(change_line="c", source_note="s", failures="f",
                                                references="{$ref: artifacts.parent.binary}", module_note="")
     assert '"experiments": [{"index": <its number>' in repair

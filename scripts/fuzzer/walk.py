@@ -155,9 +155,10 @@ API_5XX_IS_A_MISS_SINCE = "2026-12-03"
 # functions, a file another compiles): a merge tested before it whose coverage failed gets one more walk.
 COVERAGE_MEASURES_SINCE = "2026-11-12"
 # When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
-# deployment on an experiment without the mode; #5690: a sleep step): a merge declined on one before it gets
-# one more walk.
-PROMPT_RULES_SINCE = "2026-12-04"
+# deployment on an experiment without the mode; #5690: a sleep step; #2846: CONFIG SET of a harness-managed
+# option, of which the prompt named only a few): a merge declined on one before it gets one more walk. A
+# timestamp, not a date: #2846 was declined earlier the same day the prompt learnt the managed-option rule.
+PROMPT_RULES_SINCE = "2026-12-05T06:00:00+00:00"
 # When proposals learnt to set only configs the checkout's src/config.c has (the server_config gate, and the
 # prompt's rule to propose probed experiments only for builds that know their configs): a merge whose every
 # test died before it on a startup config the builds predate gets one more walk.
@@ -167,7 +168,8 @@ CONFIG_GATE_SINCE = "2026-11-14"
 # dropped and the merge was tested by nothing): a merge whose every test was dropped before it gets one more
 # walk.
 TOOLS_PREFIX_SINCE = "2026-11-15"
-PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart")
+PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart",
+                      "is an option the harness manages")
 # What a model job's error says when preflight rejected the fuzzer's own register bundle: a harness fault
 # (the skip-gate bug, since fixed), not a verdict on the change, so the bundle missed its update.
 PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"

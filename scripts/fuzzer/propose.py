@@ -908,8 +908,9 @@ For a compared sequence:
   server_config says no.
 - Refused: SHUTDOWN (a `restart: true` step restarts a node instead); DEBUG
   RESTART, CRASH-AND-RECOVER and RELOAD; DEBUG SLEEP above timeout_s; MODULE
-  LOAD, LOADEX and UNLOAD; CONFIG SET of dir, logfile, unixsocket, a port or
-  a bind; MONITOR; SUBSCRIBE, PSUBSCRIBE and SSUBSCRIBE on the main
+  LOAD, LOADEX and UNLOAD; CONFIG SET of an option the harness manages (dir,
+  logfile, unixsocket, replicaof, a port, a bind, or an announce ip, port or
+  hostname); MONITOR; SUBSCRIBE, PSUBSCRIBE and SSUBSCRIBE on the main
   connection (send them on a named `connection`, one channel each).
   REPLICAOF, CLUSTER, SYNC, PSYNC and REPLCONF are allowed on the private
   servers.
