@@ -166,8 +166,12 @@ the feedback behind it, and what was checked. The push moves the branch on,
 and is refused when someone pushed to it since, so their commit is never
 lost. It replaces a commit only on a branch no pull request was ever opened
 from: one an earlier run pushed, then failed to open its pull request for.
-Each point that needs code and got no change, or needs a decision, gets
-an issue of its own. Both carry a marker with the point's workflow and key.
+Each point that needs a decision, and each that needs code and whose change
+was refused by a check or the review, gets an issue of its own. A point the
+fix step did not reach, because it was past `LEARNING_MAX_FIXES` or the step
+failed, is not filed: an issue is never tried again, so it waits for next
+week's fix step, and the report says so. Both carry a marker with the
+point's workflow and key.
 Each week's collection reads those markers back from every issue and pull
 request the bot opened here, however old, with the links each already has,
 and the session is given the points' keys. The report rereads them before it
@@ -176,8 +180,10 @@ publishes, so a run started again does not propose or file twice.
 When a point comes back, its open issue or pull request gets a comment with
 the feedback it does not have yet, and none when there is nothing new; an open
 pull request also gets the new change as a commit on top, when nobody pushed
-to it since the change was made. A point whose issue or pull request a
-maintainer closed is not filed again. At most three new issues are filed a
+to it since the change was made. When someone did, nothing is said on the pull
+request: the change is made again next week, on its new head, for the feedback
+it still does not cite. A point whose issue or pull request a maintainer
+closed is not filed again. At most three new issues are filed a
 week (`LEARNING_MAX_ISSUES`), the best supported first; the others wait in the
 report. A run started by hand makes the changes and writes the report to its
 summary, and publishes only with the switch on and `dry_run` off. When

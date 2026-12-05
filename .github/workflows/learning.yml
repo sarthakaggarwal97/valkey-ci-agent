@@ -297,10 +297,12 @@ jobs:
         env:
           AGENT_TOKEN: ${{ steps.agent-token.outputs.token }}
           LEARNING_MAX_ISSUES: ${{ vars.LEARNING_MAX_ISSUES }}
+          # How the fix step ended: a point it never reached is not filed as an issue, it waits for next week.
+          FIX_RESULT: ${{ needs.fix.result }}
         run: |
           set -euo pipefail
           args=(--collection learning/collection.json --reflection learning/reflection.json
-                --fixes learning/fixes.json --out learning/filed.json)
+                --fixes learning/fixes.json --fix-result "${FIX_RESULT}" --out learning/filed.json)
           if [[ "${PUBLISH}" == "true" ]]; then
             args+=(--publish)
           fi

@@ -116,12 +116,14 @@ def fingerprint(point: Point | FiledPoint | Attempt) -> str:
 
 def render_report(
     collection: Collection, reflection: Reflection, *, week: str, filed: dict[str, tuple[str, str]] | None = None,
-    fixes: Fixes | None = None,
+    fixes: Fixes | None = None, fix_result: str = "",
 ) -> str:
     """The week's report: what came back in each workflow, what would avoid it, and what could not be read.
 
     ``filed`` says, by :func:`fingerprint`, what publishing did with a point
-    and where; ``fixes``, what the fix step made of it.
+    and where; ``fixes``, what the fix step made of it, and ``fix_result``
+    how its job ended, as Actions names it: anything but "success" says why
+    points that asked for a change may have no attempt.
     """
     feedback = _Feedback(collection)
     attempts = {fingerprint(attempt): attempt for attempt in (fixes or Fixes()).attempts}
@@ -161,7 +163,7 @@ def render_report(
             lines += [f"- {feedback.link(url)}" for url in point.evidence]
             lines += [f"- against: {feedback.link(url)}" for url in point.against]
             lines += ["", "</details>"]
-    lines += _unread(collection, reflection)
+    lines += _unread(collection, reflection, fix_result)
     return "\n".join(lines) + "\n"
 
 
@@ -185,28 +187,34 @@ def _standing(point: Point, feedback: _Feedback, filed: tuple[str, str] | None, 
             "opened": f"; proposed in {url}",
             "pushed": f"; added to {url} as a new commit",
             "not pushed": "; the change could not be pushed (the run's log says why), and is made again next week",
+            "not pushed: moved": f"; the change was made on a commit {url} has moved on from, and is made again next "
+                                 "week on its new head",
             "created": f"; filed as {url}",
             "updated": f"; new feedback added to {url}",
             "unchanged": f"; already in {url}, with nothing new",
             "skipped-duplicate": f"; already in {url}",
             "closed": f"; closed earlier in {url}, and not filed again",
-            "waiting": "; waits for a later week: this week's new issues are filed",
+            "waiting": ("; waits for the fix step to try it, next week" if tried is None and point.answer in FIXED
+                        else "; waits for a later week: this week's new issues are filed"),
         }.get(action, f"; {action}")
     return standing + "."
 
 
-def _unread(collection: Collection, reflection: Reflection) -> list[str]:
-    """What the week could not read or place, so that its silence is not taken for none."""
+def _unread(collection: Collection, reflection: Reflection, fix_result: str = "") -> list[str]:
+    """What the week could not read, place or try, so that its silence is not taken for none."""
     lines: list[str] = []
     unread = [item for item in collection.items if item.unread]
+    fix_step = fix_result and fix_result != "success"
     # A workflow with feedback the reflection stopped before, out of time.
     stopped = [
         workflow for workflow in WORKFLOWS
         if workflow not in reflection.reached
         and any(item.feedback for item in collection.items if item.workflow == workflow)
     ]
-    if reflection.failed or reflection.unaccounted or unread or stopped:
+    if reflection.failed or reflection.unaccounted or unread or stopped or fix_step:
         lines += ["", "## Not read", ""]
+        if fix_step:
+            lines.append(f"- The fix step ended in {fix_result}: a point it did not reach waits for next week.")
         lines += [f"- The reflection stopped before the {workflow}." for workflow in stopped]
         lines += [f"- The reflection failed for {failure}." for failure in reflection.failed]
         if reflection.unaccounted:
@@ -225,7 +233,7 @@ def _unread(collection: Collection, reflection: Reflection) -> list[str]:
 def publish(
     gh: Any, agent_repo: str, collection: Collection, reflection: Reflection, *, week: str, run_id: str,
     max_new: int, earlier: Sequence[FiledPoint], fixes: Fixes | None = None, token: str = "",
-    filed: dict[str, tuple[str, str]] | None = None,
+    filed: dict[str, tuple[str, str]] | None = None, fix_result: str = "",
 ) -> dict[str, tuple[str, str]]:
     """Propose the week's changes, file the points that need code or a decision, and file the report.
 
@@ -254,9 +262,18 @@ def publish(
         # Nothing is published for a point whose attempt broke: it is tried again next week, as it stands.
         if tried is not None and tried.failed:
             continue
-        # A change made on what the point's pull request no longer is, or for one filed as an issue, is not proposed.
-        if tried is not None and tried.patch and (before is None or before.head == tried.base):
-            filed[name] = _propose(gh, agent_repo, point, tried, before, feedback, token=token, week=week)
+        # A point the fix step would have tried and did not, because it was past its limit or never ran, waits:
+        # filed as an issue now, it would never be tried.
+        if tried is None and point.answer in FIXED and (before is None or (before.head and new_feedback(point, before))):
+            filed[name] = ("waiting", "")
+            continue
+        if tried is not None and tried.patch:
+            if before is None or before.head == tried.base:
+                filed[name] = _propose(gh, agent_repo, point, tried, before, feedback, token=token, week=week)
+            else:
+                # The change was made on what the pull request no longer is: someone pushed to it since. Nothing is
+                # said on it, so the feedback stays new and the change is made again next week, on the new head.
+                filed[name] = ("not pushed: moved", before.url)
             continue
         if before is not None:
             fresh = new_feedback(point, before)
@@ -294,7 +311,7 @@ def publish(
         )
         # Counted whether this attempt filed it or an earlier attempt of the same run did.
         created += 1
-    report = render_report(collection, reflection, week=week, filed=filed, fixes=fixes)
+    report = render_report(collection, reflection, week=week, filed=filed, fixes=fixes, fix_result=fix_result)
     filed[""] = publisher.upsert(
         agent_repo,
         fingerprint=f"report:{week}",
@@ -459,6 +476,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--collection", type=Path, required=True)
     parser.add_argument("--reflection", type=Path, required=True)
     parser.add_argument("--fixes", type=Path, help="the fix step's changes, as JSON; none when the file is missing")
+    parser.add_argument("--fix-result", default="", help="how the fix step's job ended, as Actions names it")
     parser.add_argument("--publish", action="store_true", help="propose the changes and file the report and points")
     parser.add_argument("--out", type=Path, required=True, help="where to write what was filed, as JSON")
     args = parser.parse_args(argv)
@@ -475,11 +493,11 @@ def main(argv: list[str] | None = None) -> int:
             publish(
                 gh, agent_repo, collection, reflection, week=week, run_id=os.environ.get("GITHUB_RUN_ID", ""),
                 max_new=number_from_env(MAX_NEW_ISSUES_ENV, MAX_NEW_ISSUES), earlier=filed_points(gh, agent_repo),
-                fixes=fixes, token=token, filed=filed,
+                fixes=fixes, token=token, filed=filed, fix_result=args.fix_result,
             )
     finally:
         # The report is kept in the run whatever filing it did, or failed to do.
-        report = render_report(collection, reflection, week=week, filed=filed, fixes=fixes)
+        report = render_report(collection, reflection, week=week, filed=filed, fixes=fixes, fix_result=args.fix_result)
         summary = os.environ.get("GITHUB_STEP_SUMMARY", "")
         if summary:
             with open(summary, "a", encoding="utf-8") as handle:

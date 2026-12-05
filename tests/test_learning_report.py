@@ -159,15 +159,21 @@ def test_a_week_files_new_points_up_to_its_limit_and_adds_only_new_feedback_to_o
         _point("factory-point", NEEDS_CODE, _D, workflow=SOFTWARE_FACTORY),
     ))
 
+    # A point that needs code is filed only once the fix step tried a change for it and was refused.
+    fixes = Fixes(attempts=(
+        Attempt(RELEASE_NOTES, "bug-fix-in-any-release", "a" * 40, refused="the session made no change: not in code"),
+    ))
+
     filed = report.publish(
         SimpleNamespace(get_repo=lambda _name: repo), "valkey-io/valkey-ci-agent", collection, reflection,
-        week="2026-12-07", run_id="47179739608", max_new=1, earlier=collection.filed,
+        week="2026-12-07", run_id="47179739608", max_new=1, earlier=collection.filed, fixes=fixes,
     )
 
-    # The best supported new point is filed, and the others wait for a later week.
+    # The best supported new point is filed, and the others wait for a later week: one for the issue limit, one
+    # for the fix step, which did not reach it.
     new_point = repo.issues[3]
     assert filed["release-notes:bug-fix-in-any-release"] == ("created", new_point.html_url)
-    assert filed["release-notes:one-more"] == ("waiting", "") and filed["software-factory:factory-point"][0] == "waiting"
+    assert filed["release-notes:one-more"] == ("waiting", "") and filed["software-factory:factory-point"] == ("waiting", "")
     assert "<!-- valkey-ci-agent:learning:release-notes:bug-fix-in-any-release -->" in new_point.body
     assert "This needs a change to the bot's code" in new_point.body
     # An open point gets only the feedback it does not cite yet, and nothing when there is none.
@@ -183,13 +189,14 @@ def test_a_week_files_new_points_up_to_its_limit_and_adds_only_new_feedback_to_o
     weekly = repo.issues[4]
     assert filed[""] == ("created", weekly.html_url) and len(repo.issues) == 5
     assert weekly.title == "Learning from review: the week of 2026-12-07"
-    assert f"**needs code**, from 2 piece(s) of feedback on 2 item(s); filed as {new_point.html_url}." in weekly.body
+    assert ("**needs code**, from 2 piece(s) of feedback on 2 item(s); no change was made for it: the session made no "
+            f"change: not in code; filed as {new_point.html_url}.") in weekly.body
     assert "<!-- valkey-ci-agent:learning:report:2026-12-07 -->" in weekly.body
 
     # The same run again files and adds nothing twice.
     again = report.publish(
         SimpleNamespace(get_repo=lambda _name: repo), "valkey-io/valkey-ci-agent", collection, reflection,
-        week="2026-12-07", run_id="47179739608", max_new=1, earlier=collection.filed,
+        week="2026-12-07", run_id="47179739608", max_new=1, earlier=collection.filed, fixes=fixes,
     )
     assert again["release-notes:one-more"] == ("waiting", "")
     assert again["ci-fixes:stale-comments"][0] == "skipped-duplicate" and again[""][0] == "skipped-duplicate"
@@ -323,9 +330,9 @@ def test_a_change_is_proposed_as_a_draft_pull_request_and_added_to_one_that_is_o
         f"This came up again in the week of 2026-12-07:\n\n- [valkey#5440]({_E}): review comment by madolson, "
         f"2026-09-16\n\nA new commit, {'f' * 40}, changes it for that: It waits for less.",
     ]
-    # One that moved on since gets the feedback only, and none is filed as an issue.
-    assert filed["ci-fixes:moved-change"] == ("updated", f"{_PR_AGENT}/21")
-    assert moved_pr.comments[0].startswith("This came up again in the week of 2026-12-07:")
+    # One that moved on since gets nothing, not even the feedback: the change is made again next week on its new
+    # head, for feedback the pull request still does not cite.
+    assert filed["ci-fixes:moved-change"] == ("not pushed: moved", f"{_PR_AGENT}/21") and moved_pr.comments == []
     # A change turned down leaves the point as it was: needing code, it is an issue; a line, it is in the report.
     turned_down = repo.issues[2]
     assert filed["release-notes:turned-down"] == ("created", turned_down.html_url)
@@ -339,6 +346,51 @@ def test_a_change_is_proposed_as_a_draft_pull_request_and_added_to_one_that_is_o
             "proposed in https://github.com/valkey-io/valkey-ci-agent/pull/202.") in weekly.body
     assert ("no change was made for it: the review turned it down: Too broad.; "
             f"filed as {turned_down.html_url}.") in weekly.body
+    assert (f"the change was made on a commit {_PR_AGENT}/21 has moved on from, and is made again next week on its "
+            "new head.") in weekly.body
+
+
+def test_a_point_the_fix_step_did_not_reach_waits_and_is_not_filed_as_an_issue() -> None:
+    """Filed as an issue, a point that needs code would never be tried: the fix step leaves issues to maintainers."""
+    open_pr = _filed_issue(20, "ci-fixes", "open-change")
+    repo = _Repo([open_pr])
+    earlier = (
+        FiledPoint(CI_FIXES, "open-change", "Open change", f"{_PR_AGENT}/20", open=True, cited=(_C,), number=20,
+                   pull_request=True, head="b" * 40),
+    )
+    reflection = Reflection(since=_COLLECTION.since, collected_at=_COLLECTION.collected_at, points=(
+        _point("first", NEEDS_CODE, _A, _B),
+        _point("second", NEEDS_CODE, _A, _B),
+        _point("a-line", PROPOSE, _A, _B),
+        _point("a-decision", NEEDS_DECISION, _A, _B),
+        _point("open-change", NEEDS_CODE, _C, _E, workflow=CI_FIXES),
+    ))
+    # The fix step was capped at one: it tried the first point and was refused, and never reached the rest.
+    fixes = Fixes(attempts=(Attempt(RELEASE_NOTES, "first", "a" * 40, refused="the review turned it down: No."),))
+
+    filed = report.publish(
+        SimpleNamespace(get_repo=lambda _name: repo), "valkey-io/valkey-ci-agent", _COLLECTION, reflection,
+        week="2026-12-07", run_id="1", max_new=3, earlier=earlier, fixes=fixes, fix_result="success",
+    )
+
+    # Only the refused point and the decision are issues; the points the fix step did not reach wait, including the
+    # open pull request's, whose new feedback is kept for the commit that answers it.
+    assert filed["release-notes:first"][0] == "created" and filed["release-notes:a-decision"][0] == "created"
+    assert filed["release-notes:second"] == ("waiting", "") and filed["release-notes:a-line"] == ("waiting", "")
+    assert filed["ci-fixes:open-change"] == ("waiting", "") and open_pr.comments == []
+    assert len(repo.issues) == 4
+    weekly = repo.issues[3]
+    assert "**needs code**, from 2 piece(s) of feedback on 2 item(s); waits for the fix step to try it, next week." in weekly.body
+
+    # A fix step that failed before saving anything files no issue for a point that needs code.
+    repo = _Repo([])
+    filed = report.publish(
+        SimpleNamespace(get_repo=lambda _name: repo), "valkey-io/valkey-ci-agent", _COLLECTION, reflection,
+        week="2026-12-07", run_id="2", max_new=3, earlier=(), fixes=None, fix_result="failure",
+    )
+    assert [issue.title for issue in repo.issues] == ["A decision", "Learning from review: the week of 2026-12-07"]
+    assert filed["release-notes:first"] == ("waiting", "") and filed["release-notes:second"] == ("waiting", "")
+    assert "- The fix step ended in failure: a point it did not reach waits for next week." in repo.issues[1].body
 
 
 def test_a_dry_run_reports_what_the_fix_step_made_of_each_point() -> None:
