@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.blocking-timeout-kept-stream-race
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Two clients block on XREADGROUP for the same stream; one XADD wakes both, the
+    first consumes the entry and the second re-blocks while reprocessing. With the
+    fix the second keeps its original BLOCK deadline and times out; the parent extends
+    the deadline at re-block and steals a later entry.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: streamrace
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [XGROUP, CREATE, mystream, mygroup, "$", MKSTREAM], expect: {equals: OK}}
+    - {raw: "XREADGROUP GROUP mygroup u1 BLOCK 0 STREAMS mystream >\r\n", connection: s1}
+    - {command: [INFO, clients], wait_s: 10, compare: skip, expect: {contains: "blocked_clients:1"}}
+    - {raw: "XREADGROUP GROUP mygroup u2 BLOCK 6000 STREAMS mystream >\r\n", connection: s2}
+    - {command: [INFO, clients], wait_s: 10, compare: skip, expect: {contains: "blocked_clients:2"}}
+    - {command: [DEBUG, SLEEP, 2.5], expect: {equals: OK}}
+    - {command: [XADD, mystream, 1-1, f, v], expect: {equals: 1-1}}
+    - {command: [DEBUG, SLEEP, 4], expect: {equals: OK}}
+    - {command: [XADD, mystream, 2-2, f, v], expect: {equals: 2-2}}
+    - {command: [XREADGROUP, GROUP, mygroup, u3, COUNT, 10, STREAMS, mystream, ">"],
+      expect_difference: true, expect: {exists: true}}
+    - {read: true, connection: s2, expect_difference: true, expect: {exists: false}}
+    - {read: true, connection: s1}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [streamrace.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: streamrace}

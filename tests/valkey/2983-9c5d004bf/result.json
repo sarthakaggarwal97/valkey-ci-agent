@@ -6,63 +6,27 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix chained replica crash when doing dual channel replication (#2983)",
   "date": "2025-12-29",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 6,
+  "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 6,
+  "hunted": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": {
     "lines": 3,
-    "executed": 0,
-    "percent": 0,
-    "uncovered": [
-      "src/networking.c:1866",
-      "src/networking.c:1868",
-      "src/networking.c:1869"
-    ],
-    "rounds": 1
+    "executed": 3,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
   },
-  "cost_usd": 8.7457,
+  "cost_usd": 4.7826,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-b48c9d43bceb",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    },
-    {
-      "scenario": "ai-976452c68ec6",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    },
-    {
-      "scenario": "ai-435dd511c36f",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    },
-    {
-      "scenario": "ai-c916bab57222",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    },
-    {
-      "scenario": "ai-65f772ad9263",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    },
-    {
-      "scenario": "ai-0ba96211a8e7",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    }
-  ]
+  "recorded": [],
+  "recall_round": {
+    "tests": 0,
+    "recall": false
+  }
 }

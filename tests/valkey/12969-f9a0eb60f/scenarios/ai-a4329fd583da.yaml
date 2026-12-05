@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 12fd75244358..f9a0eb60f7bd.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a4329fd583da
+seed: 7000
+experiment:
+  id: proposed.check-rdb-type-string
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

@@ -1,0 +1,47 @@
+extends: [valkey.liveness]
+id: proposed.check-aof-resp-with-file-lines
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    valkey-check-aof must not treat an old-style RESP AOF as an MP-AOF manifest just
+    because a payload line starts with "file": detection now stops at the first line
+    that is neither a comment nor a "file" entry. The parent scans the whole file
+    and misdetects such AOFs, failing them with an AOF manifest format error and blocking
+    --fix.
+components:
+- use: valkey.action.tools
+  id: check-aof
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    ignore: ['^\d+:[A-Z] .*\n']
+    files:
+      resp-file-key.aof: "*3\r\n$3\r\nSET\r\n$4\r\nfile\r\n$4\r\nfile\r\n"
+      resp-manifest-line.aof: "*3\r\n$3\r\nSET\r\n$1\r\nk\r\n$43\r\nfile appendonly.aof.2.base.rdb\
+        \ seq 2 type b\r\n"
+      fix-file-key.aof: "*3\r\n$3\r\nSET\r\n$4\r\nfile\r\n$4\r\nfile\r\n*2\r\n$3\r\
+        \nDEL\r\n"
+      garbage-then-file.aof: "!!!\r\nfile appendonly.aof.1.base.aof seq 1 type b\r\
+        \n"
+      appendonly.aof.manifest: "file appendonly.aof.1.base.aof seq 1 type b\nfile\
+        \ appendonly.aof.1.incr.aof seq 1 type i\n"
+      appendonly.aof.1.base.aof: "*3\r\n$3\r\nSET\r\n$1\r\na\r\n$1\r\n1\r\n"
+      appendonly.aof.1.incr.aof: "*3\r\n$3\r\nSET\r\n$1\r\nb\r\n$1\r\n2\r\n"
+      manifest-with-garbage.manifest: "file appendonly.aof.1.base.aof seq 1 type b\n\
+        file appendonly.aof.1.incr.aof seq 1 type i\n!!!\n"
+    runs:
+    - {tool: valkey-check-aof, args: [resp-file-key.aof], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "AOF resp-file-key.aof is valid"}}}
+    - {tool: valkey-check-aof, args: [resp-manifest-line.aof], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "AOF resp-manifest-line.aof is\
+            \ valid"}}}
+    - {tool: valkey-check-aof, args: [--fix, fix-file-key.aof], stdin: "y\n", expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "Successfully truncated AOF fix-file-key.aof"}}}
+    - {tool: valkey-check-aof, args: [garbage-then-file.aof], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "Start checking Old-Style AOF"}}}
+    - {tool: valkey-check-aof, args: [appendonly.aof.manifest], expect: {exit: {equals: 0},
+        stdout: {contains: "All AOF files and manifest are valid"}}}
+    - {tool: valkey-check-aof, args: [manifest-with-garbage.manifest], expect: {exit: {
+          equals: 1}, stdout: {contains: "Start checking Multi Part AOF"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-aof}

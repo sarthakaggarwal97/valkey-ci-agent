@@ -6,43 +6,23 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Allow dual channel full sync in plain failover (#2659)",
   "date": "2025-11-15",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 3,
+  "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 5,
+  "hunted": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": {
     "lines": 1,
-    "executed": 0,
-    "percent": 0,
-    "uncovered": [
-      "src/replication.c:4100"
-    ],
-    "rounds": 1
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
   },
-  "cost_usd": 9.2454,
+  "cost_usd": 3.5819,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-95f3ac539a5d",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    },
-    {
-      "scenario": "ai-6974c32c1108",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    },
-    {
-      "scenario": "ai-c1388d578ebb",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    }
-  ]
+  "recorded": []
 }

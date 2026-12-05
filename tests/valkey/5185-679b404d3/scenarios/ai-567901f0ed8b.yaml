@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey a4ffea9387a3..679b404d3af2.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-567901f0ed8b
+seed: 51851
+experiment:
+  id: proposed.lua-log-linebreaks
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
+  server_config:
+    log-format: legacy

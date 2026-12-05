@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 3c8d15f8c3e3..da727ad445a6.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-018fffbaedc8
+seed: 1
+experiment:
+  id: proposed.check-aof-resp-with-file-lines
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

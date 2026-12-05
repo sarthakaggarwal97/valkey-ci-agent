@@ -1,0 +1,85 @@
+extends: [valkey.liveness]
+id: proposed.defrag-flushall-abort
+deployment:
+  modes: [standalone]
+metadata:
+  description: FLUSHALL ASYNC during an active defrag cycle with deferred large keys
+    must not abort the server
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: defrag
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 90
+    server_config:
+      activedefrag: "yes"
+      active-defrag-threshold-lower: 0
+      active-defrag-ignore-bytes: 1
+      active-defrag-cycle-min: 1
+      active-defrag-cycle-max: 1
+      active-defrag-cycle-us: 50
+      active-defrag-max-scan-fields: 1
+      hash-max-listpack-entries: 2
+      hash-max-listpack-value: 8
+    commands:
+    - {command: [EVAL, "for i=1,20000 do redis.call('SET','s'..i,string.rep('x',256))\
+          \ end for i=1,20000,2 do redis.call('DEL','s'..i) end for i=1,600 do for\
+          \ j=1,40 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j) end end\
+          \ return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,600 do for j=1,30 do redis.call('HSET','h'..i,'f'..j,string.rep('y',48)..j)\
+          \ end end return 'OK'", 0], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [PING], wait_s: 20, expect_difference: true, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: defrag}

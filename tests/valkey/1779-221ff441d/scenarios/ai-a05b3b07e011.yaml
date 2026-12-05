@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey aea3eadab53a..221ff441d92a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a05b3b07e011
+seed: 1779
+experiment:
+  id: proposed.defrag-swapdb-abort
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

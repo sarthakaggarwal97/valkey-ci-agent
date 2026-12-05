@@ -1,0 +1,27 @@
+extends: [valkey.liveness]
+id: proposed.randomkey-pause-expire-reached
+deployment:
+  modes: [standalone]
+metadata:
+  description: RANDOMKEY on a standalone primary with an all-volatile, logically-expired
+    DB during CLIENT PAUSE WRITE returns the key instead of looping forever
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: rk
+  config:
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [FLUSHALL], expect: {equals: OK}}
+    - {command: [SET, key, value, PX, 20], expect: {equals: OK}}
+    - {command: [CLIENT, PAUSE, 10000, WRITE], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, 0.1], expect: {equals: OK}}
+    - {command: [RANDOMKEY], expect: {equals: key}}
+    - {command: [CLIENT, UNPAUSE], expect: {equals: OK}}
+    - {command: [RANDOMKEY], expect: {exists: false}}
+required_events: [rk.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: rk}

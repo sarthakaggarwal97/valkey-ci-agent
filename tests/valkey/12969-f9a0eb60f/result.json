@@ -6,13 +6,13 @@
   "pr_repo": "redis/redis",
   "subject": "update redis-check-rdb types (#12969)",
   "date": "2024-01-23",
-  "unstable": "c98c0e2e6c271a24c829d17b2ed94d64c576c33f",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
   "proposed": 1,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 1,
+  "hunted": 1,
+  "dropped": 0,
   "recall": false,
   "coverage": {
     "lines": 0,
@@ -22,14 +22,14 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.9296,
+  "cost_usd": 2.3799,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-6776c400d041",
+      "scenario": "ai-a4329fd583da",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'check-rdb' returned ERROR: the candidate build has no valkey-check-rdb beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-check-rdb"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'check-rdb' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (valkey-check-rdb type20.rdb), 1 (valkey-check-rdb type21.rdb), 2 (valkey-check-rdb type19.rdb)"
     }
   ],
   "coverage_reason": "gcov counts none of the changed lines as code"

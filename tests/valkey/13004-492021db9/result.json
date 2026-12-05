@@ -6,75 +6,77 @@
   "pr_repo": "redis/redis",
   "subject": "Fix blocking commands timeout is reset due to re-processing command (#13004)",
   "date": "2024-01-30",
-  "unstable": "c98c0e2e6c271a24c829d17b2ed94d64c576c33f",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 7,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 7,
-  "recall": false,
+  "proposed": 10,
+  "proven": 2,
+  "hunted": 4,
+  "dropped": 6,
+  "recall": true,
   "coverage": {
     "lines": 8,
-    "executed": 0,
-    "percent": 0,
+    "executed": 4,
+    "percent": 50,
     "uncovered": [
-      "src/blocked.c:373",
-      "src/blocked.c:376",
       "src/module.c:7805",
       "src/module.c:7808",
       "src/module.c:7813",
-      "src/module.c:7829",
-      "src/server.c:3652",
-      "src/server.c:3661"
+      "src/module.c:7829"
     ],
     "unnoted": [],
-    "rounds": 1
+    "rounds": 2
   },
-  "cost_usd": 15.2722,
+  "cost_usd": 12.4158,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-8914444ef26c",
+      "scenario": "ai-f95ea538efcf",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-df036018d31b",
+      "scenario": "ai-ab9c05823ef4",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-e6002aace7f3",
+      "scenario": "ai-f71eb9c72fbc",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-bb7964c411ae",
+      "scenario": "ai-480c1eb45570",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-b4dad4c1bef2",
+      "scenario": "ai-fbcce93ba789",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-8663406f358e",
+      "scenario": "ai-a4e60a5af3b9",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-5d43912c6615",
+      "scenario": "ai-93edf86fcfa6",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'modblock' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (BLOCK.DEBUG 1500 200), 2 (BLOCK.DEBUG 1500 60000), 3 (BLOCK.DEBUG 300 0)"
+    },
+    {
+      "scenario": "ai-631ae8b1a69a",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'modblock' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (BLOCK.DEBUG 1500 200), 2 (BLOCK.DEBUG 1500 60000), 3 (BLOCK.DEBUG 300 0)"
     }
   ]
 }

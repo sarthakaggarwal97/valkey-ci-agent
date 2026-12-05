@@ -6,29 +6,39 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "defrag: remove assert on defrag_later (#1779)",
   "date": "2025-02-25",
-  "unstable": "2d84f93bbf1dcb3fdc656e671c191867cb318e14",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 1,
+  "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 1,
-  "recall": false,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
   "coverage": {
     "lines": 0,
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 3.0593,
-  "findings": [],
-  "recorded": [
+  "cost_usd": 4.6487,
+  "findings": [
     {
-      "scenario": "ai-007c02a6728d",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'defrag-churn' returned ERROR: valkey-0: command 28 (PING) got no reply: ConnectionError: Error while reading from 127.0.0.1:7000 : (104, 'Connection reset by peer')"
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 11",
+      "scenario": "ai-a57dc1bf561c",
+      "seed": 1780,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #1779, since fixed",
+      "fingerprint": "dd83aa3f66710e3f8986",
+      "issue": null
     }
-  ]
+  ],
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-05T01:04+00:00.
+Updated 2026-12-05T02:22+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2641 | 1 | #12477 (2023-08-14) | 18 | 9.1 |
+| valkey-io/valkey | 2641 | 1 | #12477 (2023-08-14) | 38 | 12.0 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 1 | 2.1 |
@@ -13,9 +13,28 @@ Updated 2026-12-05T01:04+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-05T01:04:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47456497117): 1 merge(s) tested, 0 without a code change.
+[2026-12-05T02:22:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47458875267): 20 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4962](https://github.com/valkey-io/valkey/pull/4962): to retry, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
+- [valkey-io/valkey#5185](https://github.com/valkey-io/valkey/pull/5185) ([tests](tests/valkey/5185-679b404d3/)): Replace line breaks in server.log() messages with spaces (#5185): 0 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#4759](https://github.com/valkey-io/valkey/pull/4759) ([tests](tests/valkey/4759-026d29167/)): Fix inline protocol parser stalling on an embedded '\0' (#4759): 0 of 4 test(s) reached the change, coverage 0%
+- [valkey-io/valkey#2846](https://github.com/valkey-io/valkey/pull/2846) ([tests](tests/valkey/2846-130befc81/)): Dual-channel-replication announces itself at replica-announce-ip if configured (#2846): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'announce': commands[4]: CONFIG SET is refused: replica-announce-ip is an option the harness manages
+- [valkey-io/valkey#3155](https://github.com/valkey-io/valkey/pull/3155) ([tests](tests/valkey/3155-666472c76/)): Fix arr bound err in test-sanitizer-undefined (gcc) (#3155): declined: This is a build/CI diagnostic fix: it moves the BIO_TLS_RELOAD entries of bio_job_to_worker[] and bio_workers[] out of a USE_OPENSSL guard so gcc's array-bounds check in the test-sanitizer-undefined CI job stops flagging the dead, unreachable indexing in bioCreateTlsReloadJob() on non-TLS 
+- [valkey-io/valkey#2983](https://github.com/valkey-io/valkey/pull/2983) ([tests](tests/valkey/2983-9c5d004bf/)): Fix chained replica crash when doing dual channel replication (#2983): 0 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#2872](https://github.com/valkey-io/valkey/pull/2872) ([tests](tests/valkey/2872-51f871ae5/)): Strictly check CRLF when parsing querybuf (#2872): 0 of 4 test(s) reached the change, coverage 0%
+- [valkey-io/valkey#2659](https://github.com/valkey-io/valkey/pull/2659) ([tests](tests/valkey/2659-a06cf15b2/)): Allow dual channel full sync in plain failover (#2659): 0 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#2829](https://github.com/valkey-io/valkey/pull/2829) ([tests](tests/valkey/2829-331a85282/)): Change DEFAULT_WAIT_BEFORE_RDB_CLIENT_FREE from 60s to 5s (#2829): 0 of 3 test(s) reached the change
+- [valkey-io/valkey#2287](https://github.com/valkey-io/valkey/pull/2287) ([tests](tests/valkey/2287-fc7c04e4f/)): Fix missing response when AUTH is errored inside a transaction (#2287): 0 of 4 test(s) reached the change, coverage 0%
+- [valkey-io/valkey#2131](https://github.com/valkey-io/valkey/pull/2131) ([tests](tests/valkey/2131-0b11d347a/)): Correct VM_Yield timing and deflake blockedclient.tcl (#2131): declined: The change only alters the cadence of VM_Yield's event processing for a busy (non-loading) module command: after the first yield, the next-yield interval becomes busy_reply_threshold instead of 1/hz (the initial yield time and the loading-mode hz cadence are reproduced unchanged by the ext
+- [valkey-io/valkey#1850](https://github.com/valkey-io/valkey/pull/1850) ([tests](tests/valkey/1850-aa8845344/)): Fix RANDOMKEY infinite loop during CLIENT PAUSE (#1850): 0 of 4 test(s) reached the change, coverage 0%
+- [valkey-io/valkey#1779](https://github.com/valkey-io/valkey/pull/1779) ([tests](tests/valkey/1779-221ff441d/)): defrag: remove assert on defrag_later (#1779): 0 of 2 test(s) reached the change; crash, predates #1779, since fixed (recorded)
+- [valkey-io/valkey#1171](https://github.com/valkey-io/valkey/pull/1171) ([tests](tests/valkey/1171-247a8f23c/)): Fix FUNCTION KILL error message being displayed as SCRIPT KILL (#1171): 0 of 4 test(s) reached the change, coverage 0%
+- [redis/redis#12958](https://github.com/redis/redis/pull/12958) ([tests](tests/valkey/12958-da727ad44/)): Fix redis-check-aof incorrectly considering data in manifest format as MP-AOF (#12958): 0 of 3 test(s) reached the change, coverage 0%
+- [redis/redis#12986](https://github.com/redis/redis/pull/12986) ([tests](tests/valkey/12986-3c8d15f8c/)): Pick random slot for a node to distribute operation across slots in redis-benchmark (#12986): 0 of 2 test(s) reached the change, coverage 0%
+- [redis/redis#13092](https://github.com/redis/redis/pull/13092) ([tests](tests/valkey/13092-763827c98/)): Fix redis-cli --count (for --scan, --bigkeys, etc) was ignored unless --pattern was also used (#13092): 1 of 1 test(s) reached the change, coverage 100%
+- [redis/redis#13017](https://github.com/redis/redis/pull/13017) ([tests](tests/valkey/13017-74a6e48a3/)): Fix module unblock crash due to no timeout_callback (#13017): 1 of 3 test(s) reached the change, coverage 50%; crash, fixed by redis/redis#13017 (recorded)
+- [redis/redis#10609](https://github.com/redis/redis/pull/10609) ([tests](tests/valkey/10609-76adbf6ff/)): Adds connection timeout option to redis-cli (#10609): 2 of 2 test(s) reached the change, coverage 86%
+- [redis/redis#13004](https://github.com/redis/redis/pull/13004) ([tests](tests/valkey/13004-492021db9/)): Fix blocking commands timeout is reset due to re-processing command (#13004): 2 of 10 test(s) reached the change, coverage 50%
+- [redis/redis#12969](https://github.com/redis/redis/pull/12969) ([tests](tests/valkey/12969-f9a0eb60f/)): update redis-check-rdb types (#12969): 0 of 1 test(s) reached the change
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +53,10 @@ Updated 2026-12-05T01:04+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1044 of 1675 tested (62%)
-- Changed-line coverage: median 100% of 1130 merge(s) measured, 80 under 50%
-- Recall: 279 parents flagged of 434 fix merges
-- Claude: $97.75 in the last 24 hours, $394.59 in the last 7 days, $12194.95 in all
+- Merges whose tests reached the change: 1048 of 1672 tested (63%)
+- Changed-line coverage: median 100% of 1129 merge(s) measured, 72 under 50%
+- Recall: 282 parents flagged of 433 fix merges
+- Claude: $225.20 in the last 24 hours, $522.03 in the last 7 days, $12184.73 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

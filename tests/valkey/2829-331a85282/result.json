@@ -6,35 +6,29 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Change DEFAULT_WAIT_BEFORE_RDB_CLIENT_FREE from 60s to 5s (#2829)",
   "date": "2025-11-14",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
   "proposed": 3,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
+  "hunted": 1,
+  "dropped": 2,
   "recall": false,
   "coverage": null,
-  "cost_usd": 3.1935,
+  "cost_usd": 5.9926,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-0c62808be1f3",
+      "scenario": "ai-a93036481017",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
+      "reason": "no trustworthy verdict is possible; required components did not do their part outside an oracle or action, depend on one that did not, judged a deployment whose teardown failed, or were skipped: stall-replica"
     },
     {
-      "scenario": "ai-e12a04ac4cab",
+      "scenario": "ai-1ae289baf146",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
-    },
-    {
-      "scenario": "ai-65065d906e6e",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'history' returned ERROR: cannot check the history: porcupine is not on PATH: build it from a valkey-fuzzer checkout with `go -C porcupine build -o <a directory on PATH>`"
+      "reason": "no trustworthy verdict is possible; required components did not do their part outside an oracle or action, depend on one that did not, judged a deployment whose teardown failed, or were skipped: stall-replica"
     }
   ],
   "coverage_reason": "the merge adds no line to a C file under src/"

@@ -6,35 +6,23 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Replace line breaks in server.log() messages with spaces (#5185)",
   "date": "2026-10-30",
-  "unstable": "4f3dba63fb4f2745c46857dc529d5f75d5989992",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
+  "hunted": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
+    "lines": 2,
+    "executed": 2,
+    "percent": 100,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 2.5031,
+  "cost_usd": 9.448,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-36bd90fc287e",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "required evidence was not observed: valkey.lua-log.eval-crlf-one-record from logs, valkey.lua-log.fcall-crlf-one-record from logs, valkey.lua-log.redis-alias-one-record from logs, valkey.lua-log.multi-lf-one-record from logs, valkey.lua-log.glued-args-one-record from logs, and 2 more; the run did no"
-    },
-    {
-      "scenario": "ai-d7d98c0a31c4",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "required evidence was not observed: valkey.lua-log.eval-crlf-one-record from logs, valkey.lua-log.fcall-crlf-one-record from logs, valkey.lua-log.redis-alias-one-record from logs, valkey.lua-log.multi-lf-one-record from logs, valkey.lua-log.glued-args-one-record from logs, and 2 more; the run did no"
-    }
-  ]
+  "recorded": []
 }

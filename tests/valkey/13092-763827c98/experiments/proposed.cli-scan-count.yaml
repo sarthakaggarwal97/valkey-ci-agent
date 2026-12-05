@@ -1,0 +1,30 @@
+extends: [valkey.liveness]
+id: proposed.cli-scan-count
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli --count is honored by --scan and --bigkeys without --pattern
+components:
+- use: valkey.action.tools
+  id: scan-count
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 60
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, DEBUG, POPULATE, 50], expect: {exit: {
+          equals: 0}, stdout: {contains: OK}}}
+    - {tool: valkey-cli, args: [-p, $port, CONFIG, RESETSTAT], expect: {exit: {equals: 0},
+        stdout: {contains: OK}}}
+    - {tool: valkey-cli, args: [-p, $port, --scan, --count, 1000], compare: unordered,
+      expect: {exit: {equals: 0}, stdout: {contains: "key:49"}}}
+    - {tool: valkey-cli, args: [-p, $port, INFO, commandstats], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "cmdstat_scan:calls=1,"}}}
+    - {tool: valkey-cli, args: [-p, $port, --scan, --count, 0], expect_difference: true,
+      expect: {exit: {equals: 1}, stderr: {contains: "syntax error"}}}
+    - {tool: valkey-cli, args: [-p, $port, --bigkeys, --count, 0], expect_difference: true,
+      expect: {exit: {equals: 1}, stderr: {contains: "syntax error"}}}
+    - {tool: valkey-cli, args: [-p, $port, --scan, --pattern, "key:*", --count, 0],
+      expect: {exit: {equals: 1}, stderr: {contains: "syntax error"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: scan-count}

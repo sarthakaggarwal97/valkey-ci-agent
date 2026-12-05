@@ -1,0 +1,40 @@
+extends: [valkey.liveness]
+id: proposed.module-block-client-timeout-lost
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    After the re-processing fix, moduleBlockClient computes the block deadline into
+    a local variable and no longer writes c->bstate.timeout, but the no-keys branch
+    still calls blockClient(), whose addClientToTimeoutTable reads c->bstate.timeout.
+    So RM_BlockClient timeouts never fire on a fresh client, and a stale expired bstate.timeout
+    left by an earlier key block makes a later RM_BlockClient block time out immediately,
+    even with timeout_ms=0. Exercised with the blockonbackground test module's BLOCK.DEBUG
+    command, compared against the parent build.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: modblock
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [BLOCK.DEBUG, 1500, 200], expect_difference: true, expect: {min: 0}}
+    - {command: [BLPOP, nokey, 0.1]}
+    - {command: [BLOCK.DEBUG, 1500, 60000], expect_difference: true, expect: {equals: "Request\
+          \ timedout"}}
+    - {command: [BLOCK.DEBUG, 300, 0], expect_difference: true, expect: {equals: "Request\
+          \ timedout"}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [modblock.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: modblock}

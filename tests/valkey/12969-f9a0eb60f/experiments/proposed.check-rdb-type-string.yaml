@@ -1,0 +1,26 @@
+extends: [valkey.liveness]
+id: proposed.check-rdb-type-string
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-rdb prints the corrected type name for RDB types 19, 20
+    and 21 when a key of that type fails to load
+components:
+- use: valkey.action.tools
+  id: check-rdb
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    ignore: ['^\d+:[A-Z] .*\n']
+    files:
+      type20.rdb: !!binary 'UkVESVMwMDEx/gAUAWs='
+      type21.rdb: !!binary 'UkVESVMwMDEx/gAVAWs='
+      type19.rdb: !!binary 'UkVESVMwMDEx/gATAWs='
+    runs:
+    - {tool: valkey-check-rdb, args: [type20.rdb], expect_difference: true, expect: {
+        stdout: {contains: "Reading type 20 (set-listpack)"}}}
+    - {tool: valkey-check-rdb, args: [type21.rdb], expect_difference: true, expect: {
+        stdout: {contains: "Reading type 21 (stream-v3)"}}}
+    - {tool: valkey-check-rdb, args: [type19.rdb], expect_difference: true, expect: {
+        stdout: {contains: "Reading type 19 (stream-v2)"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-rdb}

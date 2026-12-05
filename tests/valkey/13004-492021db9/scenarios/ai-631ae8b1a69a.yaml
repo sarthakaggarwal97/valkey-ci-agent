@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey af7ceeb76587..492021db9528.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-631ae8b1a69a
+seed: 130042
+experiment:
+  id: proposed.module-block-client-timeout-lost
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

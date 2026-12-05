@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix inline protocol parser stalling on an embedded '\\0' (#4759)",
   "date": "2026-09-29",
-  "unstable": "7836c5afe155c46d9093790b2e7f281d118b968c",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
   "proposed": 4,
@@ -27,31 +27,32 @@
       "src/networking.c:3935",
       "src/networking.c:3936"
     ],
+    "unnoted": [],
     "rounds": 1
   },
-  "cost_usd": 3.9547,
+  "cost_usd": 3.6392,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-0c1f1a9248c8",
+      "scenario": "ai-f1ee35f3256c",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-cbb4ecb8f285",
+      "scenario": "ai-34a6287585ff",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-9800d4be0862",
+      "scenario": "ai-fae7d3cfd474",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-1ce326efd429",
+      "scenario": "ai-81238599be55",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"

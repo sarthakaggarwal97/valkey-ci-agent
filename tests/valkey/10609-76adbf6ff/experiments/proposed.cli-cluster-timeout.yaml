@@ -1,0 +1,24 @@
+extends: [valkey.liveness]
+id: proposed.cli-cluster-timeout
+deployment:
+  modes: [standalone]
+metadata:
+  description: redis-cli --cluster manager connections honour -t, compared with the
+    parent build
+components:
+- use: valkey.action.tools
+  id: cluster-cli-timeout
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    cluster: true
+    timeout_s: 60
+    runs:
+    - {tool: valkey-cli, args: [--cluster, check, '127.0.0.1:$port'], compare: skip,
+      expect: {exit: {equals: 0}, stdout: {contains: "[OK] All 16384 slots covered"}}}
+    - {tool: valkey-cli, args: [-t, 5, --cluster, check, '127.0.0.1:$port'], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "[OK] All 16384 slots covered"}}}
+    - {tool: valkey-cli, args: [-t, 2.5, --cluster, info, '127.0.0.1:$port'], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "16384 slots"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cluster-cli-timeout}

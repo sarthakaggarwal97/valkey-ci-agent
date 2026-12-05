@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix missing response when AUTH is errored inside a transaction (#2287)",
   "date": "2025-07-01",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
   "proposed": 4,
@@ -21,34 +21,35 @@
     "uncovered": [
       "src/acl.c:1446"
     ],
+    "unnoted": [],
     "rounds": 1
   },
-  "cost_usd": 4.6667,
+  "cost_usd": 4.5762,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-b6c10a8ca9b9",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'authmulti' returned ERROR: the parent did not answer command 3 (EXEC on connection hello): TimeoutError: Timeout reading from /tmp/vfc-pxd2ny0d/s.sock"
-    },
-    {
-      "scenario": "ai-453f2ee7c6ac",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'authmulti' returned ERROR: the parent did not answer command 3 (EXEC on connection hello): TimeoutError: Timeout reading from /tmp/vfc-9dmob6yd/s.sock"
-    },
-    {
-      "scenario": "ai-226bf0a935b6",
+      "scenario": "ai-cd30453aca91",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-7423a5373cf1",
+      "scenario": "ai-9589706d57df",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    },
+    {
+      "scenario": "ai-1109c616f34c",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'authmulti' returned ERROR: the parent did not answer command 2 (EXEC): TimeoutError: Timeout reading from /tmp/vfc-oxnolias/s.sock"
+    },
+    {
+      "scenario": "ai-0e10b0bdabb7",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'authmulti' returned ERROR: the parent did not answer command 2 (EXEC): TimeoutError: Timeout reading from /tmp/vfc-qvgw_s2b/s.sock"
     }
   ]
 }

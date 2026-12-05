@@ -1,0 +1,72 @@
+extends: [valkey.base]
+id: proposed.dual-channel-psync-grace
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: >
+    Stall a replica at the start of a dual-channel full sync for longer than the RDB-client
+    grace period (DEFAULT_WAIT_BEFORE_RDB_CLIENT_FREE, now 5s): the primary frees
+    the protected RDB client and drops its replication-buffer reference, the woken
+    replica's late main-channel PSYNC is refused, and it must recover with a new full
+    sync, with no crash and no acknowledged write lost.
+inputs:
+  properties:
+    pause_s: {type: number, minimum: 6, maximum: 45, default: 8}
+components:
+- use: valkey.observer.log-trigger
+  id: repl-steps
+  config:
+    spec: replication
+    instances: all
+    poll_interval_s: 0.05
+    rules:
+    - {publish: replication.dual.started}
+    - {publish: replication.full.started}
+    - {publish: replication.link.lost}
+- use: valkey.observer.log
+  id: logs
+  config:
+    instances: all
+    expect:
+    - {evidence_id: valkey.replication.grace-expired-logged, pattern: "failed to establish\
+        \ PSYNC within the grace period"}
+- use: valkey.fault.process-signal
+  id: kick-replica
+  config:
+    when_event: warm-up.completed
+    instance: replica
+    signal: SIGKILL
+    restart_mode: immediate
+- use: valkey.fault.process-signal
+  id: stall-replica
+  config:
+    when_event: replication.dual.started
+    instance: replica
+    signal: SIGSTOP
+    pause_s: {$ref: inputs.pause_s}
+- use: valkey.action.sleep
+  id: warm-up
+  depends_on: [writes, repl-steps, logs, kick-replica, stall-replica]
+  config: {seconds: 2}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [warm-up]
+  config: {seconds: 3}
+- use: valkey.action.poll
+  id: links-up
+  depends_on: [settle]
+  config:
+    instances: replicas
+    section: replication
+    field: master_link_status
+    predicate: {equals: up}
+    timeout_s: 120
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5, converge_timeout_s: 120}
+required_events: [warm-up.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kick-replica}
+- {evidence_id: valkey.fault.injected, source: stall-replica}
+- {evidence_id: valkey.data.ledger-verified, source: data}

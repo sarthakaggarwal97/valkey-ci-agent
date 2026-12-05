@@ -1,0 +1,26 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 86db6092198f..a06cf15b20cd.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-322eb782110f
+seed: 91001
+experiment:
+  id: valkey.replication-chaos
+  inputs:
+    mutation_rate: 800
+    value_size: 16384
+    waves:
+    - - op: promote
+        target: replica
+        mode: graceful
+    - - op: promote
+        target: replica
+        mode: graceful
+    - - op: promote
+        target: replica
+        mode: graceful
+deployment:
+  mode: standalone
+  replicas_per_primary: 3
+  base_port: 7000
+  server_config:
+    dual-channel-replication-enabled: 'yes'
+    repl-backlog-size: 16384

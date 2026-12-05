@@ -1,0 +1,30 @@
+extends: [valkey.liveness]
+id: proposed.module-unblock-no-timeout-callback
+deployment:
+  modes: [standalone]
+metadata:
+  description: A module-blocked client given a timeout but no timeout callback must
+    not crash the server when the timeout fires
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: block
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [PING], expect: {equals: PONG}}
+    - {raw: "FSL.BPOP k 100 NO_TO_CB\r\n", connection: blocker, expect_difference: true,
+      expect: {exists: false}}
+    - {command: [PING], wait_s: 3, expect_difference: true, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: block}

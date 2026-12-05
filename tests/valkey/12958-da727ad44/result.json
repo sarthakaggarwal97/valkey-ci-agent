@@ -6,13 +6,13 @@
   "pr_repo": "redis/redis",
   "subject": "Fix redis-check-aof incorrectly considering data in manifest format as MP-AOF (#12958)",
   "date": "2024-03-12",
-  "unstable": "c98c0e2e6c271a24c829d17b2ed94d64c576c33f",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
   "proposed": 3,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
+  "hunted": 2,
+  "dropped": 1,
   "recall": false,
   "coverage": {
     "lines": 5,
@@ -28,26 +28,66 @@
     "unnoted": [],
     "rounds": 1
   },
-  "cost_usd": 7.5856,
+  "cost_usd": 16.703,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-d77fb5fdd598",
+      "scenario": "ai-27981c252add",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'check-aof' returned ERROR: the candidate build has no valkey-check-aof beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-check-aof"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'check-aof' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (valkey-check-aof old-file-key.aof), 1 (valkey-check-aof old-manifest-line.aof), 2 (valkey-check-aof --fix old-fix.aof), 3 (valkey-ch"
     },
     {
-      "scenario": "ai-fa8de74ca45e",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'checkaof' returned ERROR: the candidate build has no valkey-check-aof beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-check-aof"
+      "scenario": "ai-27981c252add",
+      "build": "unstable",
+      "seed": 12958,
+      "reason": "unexplained-difference"
     },
     {
-      "scenario": "ai-2d3a3ea69252",
+      "scenario": "ai-27981c252add",
+      "build": "unstable",
+      "seed": 12959,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-27981c252add",
+      "build": "unstable",
+      "seed": 12960,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b44788814962",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'liveaof' returned ERROR: the candidate build has no valkey-check-aof beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-check-aof"
+      "reason": "runner execution failed during action.run: RunnerError: action 'check-aof' returned ERROR: run 5 (valkey-check-aof .) did not exit within 30s"
+    },
+    {
+      "scenario": "ai-018fffbaedc8",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'check-aof' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (valkey-check-aof resp-file-key.aof), 1 (valkey-check-aof resp-manifest-line.aof), 2 (valkey-check-aof --fix fix-file-key.aof), 3 (va"
+    },
+    {
+      "scenario": "ai-018fffbaedc8",
+      "build": "unstable",
+      "seed": 1,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-018fffbaedc8",
+      "build": "unstable",
+      "seed": 2,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-018fffbaedc8",
+      "build": "unstable",
+      "seed": 3,
+      "reason": "unexplained-difference"
     }
-  ]
+  ],
+  "recall_round": {
+    "tests": 1,
+    "recall": false
+  }
 }

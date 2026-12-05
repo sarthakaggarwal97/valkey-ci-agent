@@ -1,0 +1,19 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8e0b375da4f9..331a85282152.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e21f14257ab1
+seed: 303
+experiment:
+  id: proposed.dual-channel-psync-grace
+  inputs:
+    pause_s: 20
+    mutation_rate: 2000
+    value_size: 16384
+    mutable_keys: 500
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7200
+  server_config:
+    dual-channel-replication-enabled: 'yes'
+    repl-diskless-sync: 'yes'
+    save: ''

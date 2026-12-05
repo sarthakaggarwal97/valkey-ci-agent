@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey f469dd8ca6f8..74a6e48a3d2a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ddd1e1323e84
+seed: 1301701
+experiment:
+  id: proposed.module-unblock-no-timeout-callback
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

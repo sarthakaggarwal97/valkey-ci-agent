@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.cli-connect-timeout
+deployment:
+  modes: [standalone]
+metadata:
+  description: redis-cli -t connection timeout, parsing boundaries and enforcement,
+    compared with the parent build
+components:
+- use: valkey.action.tools
+  id: cli-timeout
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 30
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, PING], expect: {exit: {equals: 0}, stdout: {
+          equals: "PONG\n"}}}
+    - {tool: valkey-cli, args: [-t], expect: {exit: {equals: 1}, stderr: {contains: "Unrecognized\
+            \ option"}}}
+    - {tool: valkey-cli, args: [-t, 5, -p, $port, PING], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {equals: "PONG\n"}}}
+    - {tool: valkey-cli, args: [-t, 0, -p, $port, PING], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {equals: "PONG\n"}}}
+    - {tool: valkey-cli, args: [-t, 0.5, -s, $socket, PING], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {equals: "PONG\n"}}}
+    - {tool: valkey-cli, args: [-t, "", -p, $port, PING], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {equals: "PONG\n"}}}
+    - {tool: valkey-cli, args: [-t, "-0", -p, $port, PING], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {equals: "PONG\n"}}}
+    - {tool: valkey-cli, args: [-t, abc, -p, $port, PING], expect_difference: true,
+      expect: {exit: {equals: 1}, stderr: {contains: "Invalid connection timeout"}}}
+    - {tool: valkey-cli, args: [-t, nan, -p, $port, PING], expect_difference: true,
+      expect: {exit: {equals: 1}, stderr: {contains: "Invalid connection timeout"}}}
+    - {tool: valkey-cli, args: [-t, "-1.5", -p, $port, PING], expect_difference: true,
+      expect: {exit: {equals: 1}, stderr: {contains: "Invalid connection timeout"}}}
+    - {tool: valkey-cli, args: [-t, inf, -p, $port, PING], compare: skip, expect: {
+        exit: {in: [0, 1]}}}
+    - {tool: valkey-cli, args: [-t, 2, -h, 192.0.2.1, -p, 6379, PING], expect_difference: true,
+      expect: {exit: {equals: 1}, stderr: {contains: "Could not connect"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-timeout}

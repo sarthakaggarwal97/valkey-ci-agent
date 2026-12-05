@@ -6,13 +6,13 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Strictly check CRLF when parsing querybuf (#2872)",
   "date": "2025-12-14",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 5,
+  "proposed": 4,
   "proven": 0,
   "hunted": 0,
-  "dropped": 5,
+  "dropped": 4,
   "recall": false,
   "coverage": {
     "lines": 9,
@@ -29,37 +29,32 @@
       "src/networking.c:3655",
       "src/networking.c:3657"
     ],
+    "unnoted": [],
     "rounds": 1
   },
-  "cost_usd": 4.5756,
+  "cost_usd": 2.71,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-9a8d388d1748",
+      "scenario": "ai-ed4613a7d52c",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-1513e8dce443",
+      "scenario": "ai-7ccbbd058aa1",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-dde78da0b7ed",
+      "scenario": "ai-df3ef7ea1048",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"
     },
     {
-      "scenario": "ai-fc042988f6ef",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-9dab319e1401",
+      "scenario": "ai-39b0858953ed",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: IndexError: list index out of range"

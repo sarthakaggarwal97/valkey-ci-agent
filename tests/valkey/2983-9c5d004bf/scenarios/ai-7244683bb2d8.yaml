@@ -1,0 +1,47 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey e179fddcfdf1..9c5d004bfebe.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-7244683bb2d8
+seed: 60473
+experiment:
+  id: valkey.replication-chaos
+  inputs:
+    mutation_rate: 900
+    value_size: 1024
+    wait_replicas: 1
+    waves:
+    - - op: repoint
+        target: replica
+        to: replica
+      - op: repoint
+        target: replica
+        to: replica
+    - - op: kill
+        target: primary
+        signal: SIGKILL
+        delay_s: 0.3
+      - op: promote
+        target: replica
+        mode: force
+        split_s: 0.5
+      - op: restart
+        target: killed
+        after: 0
+        delay_s: 1.0
+    - - op: repoint
+        target: replica
+        to: replica
+    - - op: promote
+        target: replica
+        mode: graceful
+      - op: repoint
+        target: replica
+        to: primary
+        delay_s: 0.2
+deployment:
+  mode: standalone
+  replicas_per_primary: 4
+  base_port: 7100
+  server_config:
+    dual-channel-replication-enabled: 'yes'
+    repl-diskless-sync: 'yes'
+    repl-diskless-sync-delay: 0

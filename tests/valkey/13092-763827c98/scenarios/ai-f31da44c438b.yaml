@@ -1,0 +1,9 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 0a12f380e899..763827c98144.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f31da44c438b
+seed: 20261205
+experiment:
+  id: proposed.cli-scan-count
+deployment:
+  mode: standalone
+  base_port: 7000

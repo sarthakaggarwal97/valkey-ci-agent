@@ -1,0 +1,59 @@
+extends: [valkey.liveness]
+id: proposed.lua-log-linebreaks
+deployment:
+  modes: [standalone]
+metadata:
+  description: server.log() with CR/LF in the message stays one log record, from EVAL
+    and FCALL
+components:
+- use: valkey.action.commands
+  id: logwrite
+  config:
+    timeout_s: 10
+    instances: primaries
+    commands:
+    - command: [EVAL, "redis.log(redis.LOG_WARNING, ARGV[1]) return 1", 0, "before\r\
+          \nafter"]
+      expect: {equals: 1}
+    - command: [EVAL, "redis.log(redis.LOG_WARNING, ARGV[1]) return 1", 0, "inject\n\
+          INJECTMARK 99999:M 05 Dec 2026 # fake crash record"]
+      expect: {equals: 1}
+    - command: [EVAL, "redis.log(redis.LOG_WARNING, ARGV[1], ARGV[2]) return 1", 0,
+        "argone\n", "argtwo"]
+      expect: {equals: 1}
+    - command: [EVAL, "redis.log(redis.LOG_WARNING, ARGV[1]) return 1", 0, "cronea\r\
+          croneb"]
+      expect: {equals: 1}
+    - command: [FUNCTION, LOAD, "#!lua name=liblog\nserver.register_function('logfn',\
+          \ function(keys, args) server.log(server.LOG_WARNING, 'fnlineone\\r\\nfnlinetwo')\
+          \ return 1 end)"]
+      expect: {equals: liblog}
+    - command: [FCALL, logfn, 0]
+      expect: {equals: 1}
+    - command: [EVAL, "local m = string.rep('x\\n', 600) redis.log(redis.LOG_WARNING,\
+          \ m) return 1", 0]
+      expect: {equals: 1}
+- use: valkey.observer.log
+  id: logs
+  config:
+    instances: all
+    expect:
+    - {evidence_id: valkey.lua-log.crlf-one-record, pattern: "<lua> before  after"}
+    - {evidence_id: valkey.lua-log.injection-flattened, pattern: "<lua> inject INJECTMARK\
+        \ 99999:M"}
+    - {evidence_id: valkey.lua-log.multiarg-flattened, pattern: "<lua> argone  argtwo"}
+    - {evidence_id: valkey.lua-log.cr-flattened, pattern: "<lua> cronea croneb"}
+    - {evidence_id: valkey.lua-log.function-flattened, pattern: "fnlineone fnlinetwo"}
+- use: valkey.oracle.evidence
+  id: one-record
+  depends_on: [logs]
+  config:
+    require:
+    - {evidence_id: valkey.lua-log.crlf-one-record, source: logs}
+    - {evidence_id: valkey.lua-log.injection-flattened, source: logs}
+    - {evidence_id: valkey.lua-log.multiarg-flattened, source: logs}
+    - {evidence_id: valkey.lua-log.cr-flattened, source: logs}
+    - {evidence_id: valkey.lua-log.function-flattened, source: logs}
+required_events: [logwrite.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: logwrite}

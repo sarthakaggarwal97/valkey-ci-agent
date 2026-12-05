@@ -6,10 +6,10 @@
   "pr_repo": "redis/redis",
   "subject": "Pick random slot for a node to distribute operation across slots in redis-benchmark (#12986)",
   "date": "2024-03-11",
-  "unstable": "c98c0e2e6c271a24c829d17b2ed94d64c576c33f",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 5,
+  "proposed": 2,
   "proven": 0,
   "hunted": 0,
   "dropped": 5,
@@ -24,38 +24,20 @@
     "unnoted": [],
     "rounds": 1
   },
-  "cost_usd": 11.9129,
+  "cost_usd": 14.1408,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-3a57d3798a15",
+      "scenario": "ai-57de1701aded",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'bench' returned ERROR: the candidate build has no valkey-benchmark beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-benchmark"
+      "reason": "runner execution failed during workload.start: RunnerError: workload 'bench' returned ERROR: no valkey-benchmark beside the build: ['/home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-benchmark']"
     },
     {
-      "scenario": "ai-191df8002e1c",
+      "scenario": "ai-e2e3278c3a6b",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'bench' returned ERROR: the candidate build has no valkey-benchmark beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-benchmark"
-    },
-    {
-      "scenario": "ai-1bd8e938a7bb",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'bench' returned ERROR: the candidate build has no valkey-benchmark beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-benchmark"
-    },
-    {
-      "scenario": "ai-5c2f3db0ac46",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'bench' returned ERROR: the candidate build has no valkey-benchmark beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-benchmark"
-    },
-    {
-      "scenario": "ai-43c882a62c62",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'bench' returned ERROR: the candidate build has no valkey-benchmark beside its valkey-server: /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-benchmark"
+      "reason": "runner execution failed during workload.start: RunnerError: workload 'bench' returned ERROR: no valkey-benchmark beside the build: ['/home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/src/valkey-benchmark']"
     }
   ]
 }

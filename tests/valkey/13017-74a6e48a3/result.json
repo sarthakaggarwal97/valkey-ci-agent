@@ -6,51 +6,53 @@
   "pr_repo": "redis/redis",
   "subject": "Fix module unblock crash due to no timeout_callback (#13017)",
   "date": "2024-01-31",
-  "unstable": "c98c0e2e6c271a24c829d17b2ed94d64c576c33f",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 4,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 4,
-  "recall": false,
+  "proposed": 3,
+  "proven": 1,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
   "coverage": {
     "lines": 2,
-    "executed": 0,
-    "percent": 0,
+    "executed": 1,
+    "percent": 50,
     "uncovered": [
-      "src/module.c:8441",
       "src/module.c:8444"
     ],
     "unnoted": [],
     "rounds": 1
   },
-  "cost_usd": 7.7752,
-  "findings": [],
+  "cost_usd": 8.1834,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 11",
+      "scenario": "ai-ddd1e1323e84",
+      "seed": 1301701,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by redis/redis#13017",
+      "fingerprint": "dd83aa3f66710e3f8986",
+      "issue": null
+    }
+  ],
   "recorded": [
     {
-      "scenario": "ai-6fcdcc0773ab",
+      "scenario": "ai-3d23611b91b3",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'blockcrash' returned ERROR: command 0 (FSL.BPOP nokey 100 NO_TO_CB on connection blocker) got no reply: TimeoutError: Timeout reading from /tmp/vfc-kpvn96r6/s.sock"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'timeout' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (block.debug 2000 50), 1 (block.block 50), 2 (block.is_blocked)"
     },
     {
-      "scenario": "ai-556945f707c4",
+      "scenario": "ai-b2b3427ba075",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'blockcrash' returned ERROR: command 0 (FSL.BPOP nokey 100 NO_TO_CB on connection blocker) got no reply: TimeoutError: Timeout reading from /tmp/vfc-5eylcz0h/s.sock"
-    },
-    {
-      "scenario": "ai-dd036ee540fe",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'block' returned ERROR: command 3 (FSL.BPOP nkey2 100 NO_TO_CB) got no reply: TimeoutError: Timeout reading from /tmp/vfc-nyhzyfsq/s.sock"
-    },
-    {
-      "scenario": "ai-d4f3e71f34d2",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'block' returned ERROR: command 3 (FSL.BPOP nkey2 100 NO_TO_CB) got no reply: TimeoutError: Timeout reading from /tmp/vfc-oww7v1nw/s.sock"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'timeout' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (block.debug 2000 50), 1 (block.block 50), 2 (block.is_blocked)"
     }
   ]
 }

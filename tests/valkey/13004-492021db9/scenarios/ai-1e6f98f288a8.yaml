@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey af7ceeb76587..492021db9528.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-1e6f98f288a8
+seed: 13007
+experiment:
+  id: proposed.blocking-timeout-kept-stream-race
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7300
