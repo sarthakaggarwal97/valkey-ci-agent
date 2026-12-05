@@ -30,8 +30,9 @@ repository allows (100 by default) is skipped.
 After each cherry-pick, the agent builds and tests the branch with the
 commands configured for that repository. A backport that breaks the build or
 a test is taken off the branch again, so one bad backport never holds up the
-ones behind it. The sweep keeps at most two new backports per run, which keeps
-each pull request small enough to review properly.
+ones behind it. Every waiting backport that passes goes onto the branch, so a
+day's board is cleared in one pull request; a hand run of the workflow can set
+`max_candidates` to stop after that many.
 
 The agent then pushes the branch and opens a pull request into the release
 branch, or updates the one that is already open. The PR description lists
