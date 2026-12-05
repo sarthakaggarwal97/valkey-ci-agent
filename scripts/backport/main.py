@@ -46,6 +46,10 @@ from scripts.common.logging_utils import configure_logging, log_outcome
 
 logger = logging.getLogger(__name__)
 
+# Ends a backport's result on its source pull request: which workflow wrote it, for the weekly review of the bot's
+# work (docs/learning.md).
+RESULT_MARKER = "<!-- valkey-ci-agent:backport-result -->"
+
 
 def build_summary(result: BackportResult) -> str:
     """Generate a human-readable summary string for a backport run.
@@ -504,7 +508,7 @@ def _post_comment(repo: object, pr_number: int, body: str) -> None:
             description=f"get PR #{pr_number} for comment",
         )
         retry_github_call(
-            lambda: pr.create_issue_comment(body),
+            lambda: pr.create_issue_comment(f"{body}\n\n{RESULT_MARKER}"),
             retries=3,
             description=f"post comment on PR #{pr_number}",
         )
