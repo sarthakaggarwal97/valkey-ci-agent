@@ -1,0 +1,163 @@
+name: Rehearsal seed (promote E2E)
+# Fork rehearsal only, do not merge. Seeds, reads and tidies the stand-in
+# private repository for the Agent Fix Promote E2E, with VALKEY_GITHUB_TOKEN
+# (the harness worker's local token sees public repositories only). Report
+# bodies are the files in .rehearsal/seeds; none names an upstream issue.
+# Never scheduled. Disable or delete after the E2E.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do on the stand-in"
+        required: true
+        type: choice
+        options: [seed, list, label, unlabel, close, probe]
+        default: list
+      seeds:
+        description: "seed: which .rehearsal/seeds files, space-separated (empty = all R*.md)"
+        required: false
+        type: string
+        default: ""
+      issue:
+        description: "label/unlabel/close: the report number"
+        required: false
+        type: string
+        default: ""
+      labels:
+        description: "label/unlabel: comma-separated label names"
+        required: false
+        type: string
+        default: ""
+      ref:
+        description: "probe: the valkey-ci-agent ref whose promote.py is run in dry-run with full reasons"
+        required: false
+        type: string
+        default: rehearsal/factory-trial-4
+
+permissions: {}
+
+env:
+  REPO: sarthakaggarwal97/valkey-security-rehearsal
+
+jobs:
+  issues:
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent' && inputs.action != 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the seeds
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Seed
+        if: inputs.action == 'seed'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.VALKEY_GITHUB_TOKEN }}
+          SEEDS: ${{ inputs.seeds }}
+        run: |
+          set -euo pipefail
+          files=(${SEEDS:-.rehearsal/seeds/R*.md})
+          existing="$(gh issue list -R "${REPO}" --state all --limit 200 --json title -q '.[].title')"
+          {
+            echo "## seed on ${REPO} (token user: $(gh api user -q .login))"
+            for f in "${files[@]}"; do
+              name="$(basename "${f}" .md)"
+              title="$(sed -n '1s/^title: //p' "${f}")"
+              labels="$(sed -n '2s/^labels: //p' "${f}")"
+              if grep -Fxq "${title}" <<<"${existing}"; then
+                echo "- ${name}: already there (title matches), not created"
+                continue
+              fi
+              tail -n +4 "${f}" > body.md
+              url="$(gh issue create -R "${REPO}" --title "${title}" --label "${labels}" --body-file body.md)"
+              echo "- ${name} -> ${url##*/} (${labels}) at $(date -u +%FT%TZ)"
+            done
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Label / unlabel / close
+        if: inputs.action == 'label' || inputs.action == 'unlabel' || inputs.action == 'close'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.VALKEY_GITHUB_TOKEN }}
+          ACTION: ${{ inputs.action }}
+          ISSUE: ${{ inputs.issue }}
+          LABELS: ${{ inputs.labels }}
+        run: |
+          set -euo pipefail
+          case "${ACTION}" in
+            label) gh issue edit "${ISSUE}" -R "${REPO}" --add-label "${LABELS}" ;;
+            unlabel) gh issue edit "${ISSUE}" -R "${REPO}" --remove-label "${LABELS}" ;;
+            close) gh issue close "${ISSUE}" -R "${REPO}" ;;
+          esac
+          echo "- ${ACTION} ${ISSUE} ${LABELS} at $(date -u +%FT%TZ)" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: List
+        if: inputs.action == 'list'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.VALKEY_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p listing
+          gh api "repos/${REPO}/issues?state=all&per_page=100" > listing/issues.json
+          for n in $(jq -r '.[].number' listing/issues.json); do
+            gh api "repos/${REPO}/issues/${n}/comments?per_page=100" > "listing/comments-${n}.json"
+            gh api "repos/${REPO}/issues/${n}/events?per_page=100" > "listing/events-${n}.json"
+          done
+          echo "- $(jq length listing/issues.json) issue(s) listed at $(date -u +%FT%TZ)" | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload the listing
+        if: inputs.action == 'list'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: private-listing-${{ github.run_id }}
+          path: listing
+          retention-days: 3
+
+  probe:
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent' && inputs.action == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the agent at the ref under test
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up agent dependencies
+        uses: ./.github/actions/setup-agent
+
+      - name: Dry run with the reasons
+        shell: bash
+        env:
+          PROMOTE_TOKEN: ${{ secrets.VALKEY_GITHUB_TOKEN }}
+          E2E_BOT_LOGIN: sarthakaggarwal97
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from dataclasses import asdict
+          from github import Auth, Github
+          from scripts.agent_fix import promote
+          client = Github(auth=Auth.Token(os.environ["PROMOTE_TOKEN"]))
+          source = client.get_repo(os.environ["REPO"])
+          decisions = promote.promote(
+              source, client, labelled="sarthakaggarwal97/valkey", bot_login=os.environ["E2E_BOT_LOGIN"],
+              max_per_day=5, dry_run=True,
+          )
+          with open("probe.json", "w") as f:
+              json.dump([asdict(d) for d in decisions], f, indent=2)
+          print(f"{len(decisions)} decision(s); _WAIT={promote._WAIT}; ORG={promote.ORG}")
+          PY
+
+      - name: Upload the probe
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: promote-probe-${{ github.run_id }}
+          path: probe.json
+          retention-days: 3
