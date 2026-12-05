@@ -27,6 +27,11 @@ MARKER_NAMESPACE = "valkey-ci-agent:test-failure"
 
 LABEL_NAME = "test-failure"
 
+# Ends the comment a recurrence leaves on the issue, a test's or a job's: it
+# says the comment is the detector's, which the weekly review of feedback
+# reads to tell what was said after it (scripts/learning/collect.py).
+FAILED_AGAIN_MARKER = f"<!-- {MARKER_NAMESPACE}:failed-again -->"
+
 
 
 
@@ -204,6 +209,8 @@ def _build_comment(
     When ``new_error`` is set, the failure recurred with a different error trace
     than the one recorded on the issue; the comment shows the new trace so a
     triager can notice the failure mode changed without diffing the body.
+
+    The comment ends with :data:`FAILED_AGAIN_MARKER`.
     """
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     ci_links = "\n".join(
@@ -216,6 +223,7 @@ def _build_comment(
     if new_error:
         lines.append(f"\n**New error stack trace**\n\n```\n{new_error}\n```")
     lines.append(f"\n**Failed in:**\n{ci_links}")
+    lines.append(f"\n{FAILED_AGAIN_MARKER}")
     return "\n".join(lines)
 
 
@@ -353,6 +361,7 @@ def render_job_issue(failure: JobFailure, marker: str, occurrences: int) -> Issu
     comment = f"Failed again on {today}: " + ", ".join(f"[`{ref.job}`]({ref.url})" for ref in jobs) + "."
     if failure.summary:
         comment += "\n\n```\n" + "\n".join(failure.summary) + "\n```"
+    comment += "\n\n" + FAILED_AGAIN_MARKER
     return IssueContent(
         title=job_title_for(failure), body=body, comment=comment, labels=(LABEL_NAME,),
     )

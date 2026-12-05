@@ -60,11 +60,14 @@ one of four things happens:
   `[TEST-FAILURE] <test> in <file>`, labelled `test-failure`, with the error,
   links to the failing jobs, and the environments it failed in.
 - If an issue is already open, the detector adds any new environments and a
-  comment noting that it failed again, and bumps the count. When the bot has
-  an open pull request that says it fixes the issue, that pull request gets
-  one comment too, naming the run the failure was seen again in, so whoever
-  reviews it learns the failure came back; one comment per pull request,
-  however many runs see the failure again, and no new issue or pull request.
+  comment noting that it failed again, and bumps the count. The comment ends
+  with a hidden marker that says the detector wrote it, which is how the
+  [weekly review of feedback](learning.md) tells that what is said after it
+  is about the test-failure issue. When the bot has an open pull request that
+  says it fixes the issue, that pull request gets one comment too, naming the
+  run the failure was seen again in, so whoever reviews it learns the failure
+  came back; one comment per pull request, however many runs see the failure
+  again, and no new issue or pull request.
 - If the issue already records this exact run, nothing happens. Running the
   detector twice on the same night doesn't double-count.
 - If there's no open issue but a matching one was closed within the last day,

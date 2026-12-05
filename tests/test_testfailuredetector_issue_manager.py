@@ -394,6 +394,37 @@ class TestRecurrenceCommentNewlyFailing:
         assert "Newly failing in" not in comment
 
 
+class TestRecurrenceCommentMarker:
+    """The recurrence comment ends with a marker in the detector's namespace,
+    as the note on the bot's open pull request does, so the comment says whose
+    it is whichever account posts it."""
+
+    # Spelled out, not imported: this is the text the weekly review of feedback
+    # tells the detector's writing by (scripts/learning/collect.py).
+    _MARKER = "<!-- valkey-ci-agent:test-failure:failed-again -->"
+
+    def test_ends_with_the_failed_again_marker(self) -> None:
+        renderer = renderer_for(_make_failure())  # job is test-ubuntu-latest
+        renderer.merge_environments("**Environments:** `test-ubuntu-latest`")
+        comment = renderer.render("<!-- m -->", 2).comment
+        assert comment.startswith("Test failed again on")
+        assert comment.endswith("[CI link](https://example.com/job/1)\n\n" + self._MARKER)
+        assert comment.count(self._MARKER) == 1
+
+    def test_marker_stays_last_after_a_new_environment_and_a_new_trace(self) -> None:
+        # Everything the comment can call out comes before the marker.
+        renderer = renderer_for(_make_failure(
+            error="NEW: segfault in dictResize", jobs=[("test-arm64", "suite", "url")],
+        ))
+        renderer.merge_environments(_build_body(
+            _make_failure(error="OLD: timeout waiting for sync"), marker="<!-- m -->", occurrences=1,
+        ))
+        comment = renderer.render("<!-- m -->", 2).comment
+        assert "**Newly failing in:** `test-arm64`" in comment
+        assert "**New error stack trace**" in comment
+        assert comment.endswith("\n\n" + self._MARKER)
+
+
 class TestExtractErrorFromBody:
     """Round-trips the Error stack trace section written by _build_body."""
 

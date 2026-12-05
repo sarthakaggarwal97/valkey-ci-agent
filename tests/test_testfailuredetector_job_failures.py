@@ -465,6 +465,17 @@ def test_a_merged_failure_lists_every_job_on_its_issue():
     assert issue_renderer.job_marker("a (unit)") in content.body
 
 
+@pytest.mark.parametrize("summary", [("[err]: x",), ()])
+def test_a_job_failures_recurrence_comment_ends_with_the_detectors_marker(summary):
+    """With a failure summary to quote and without one, as the test failure's comment does."""
+    failure = JobFailure(job="a (unit)", url="https://job/1", step="test", summary=summary)
+    comment = issue_renderer.render_job_issue(failure, "<!-- m -->", 2).comment
+    assert issue_renderer.FAILED_AGAIN_MARKER == f"<!-- {issue_renderer.MARKER_NAMESPACE}:failed-again -->"
+    assert comment.startswith("Failed again on ")
+    assert comment.endswith("\n\n" + issue_renderer.FAILED_AGAIN_MARKER)
+    assert comment.count(issue_renderer.FAILED_AGAIN_MARKER) == 1
+
+
 def test_daily_fingerprints_are_unchanged():
     # Existing Daily issues must keep matching.
     failure = UniqueFailure("t", "tests/unit/a.tcl")
