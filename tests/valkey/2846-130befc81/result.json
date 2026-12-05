@@ -8,15 +8,34 @@
   "date": "2026-02-23",
   "unstable": "15de98769d64830f5559fb747434581085424f53",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
+  "hunted": 2,
+  "dropped": 4,
   "recall": false,
-  "coverage": null,
-  "cost_usd": 8.9118,
+  "coverage": {
+    "lines": 14,
+    "executed": 2,
+    "percent": 14,
+    "uncovered": [
+      "src/replication.c:3036",
+      "src/replication.c:3037",
+      "src/replication.c:3038",
+      "src/replication.c:3039",
+      "src/replication.c:3082",
+      "src/replication.c:3083",
+      "src/replication.c:3084",
+      "src/replication.c:3085",
+      "src/replication.c:3086",
+      "src/replication.c:3088",
+      "src/replication.c:3089",
+      "src/replication.c:3090"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 22.4309,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'announce': commands[4]: CONFIG SET is refused: replica-announce-ip is an option the harness manages"
+  "recorded": []
 }

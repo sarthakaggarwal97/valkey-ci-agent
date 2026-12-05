@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-05T05:00+00:00.
+Updated 2026-12-05T05:20+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,8 +13,9 @@ Updated 2026-12-05T05:00+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-05T03:25:31+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47473099060): 0 merge(s) tested, 0 without a code change.
+[2026-12-05T05:20:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47475878084): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2846](https://github.com/valkey-io/valkey/pull/2846) ([tests](tests/valkey/2846-130befc81/)): Dual-channel-replication announces itself at replica-announce-ip if configured (#2846): 0 of 2 test(s) reached the change, coverage 14%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-05T05:00+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1051 of 1670 tested (63%)
-- Changed-line coverage: median 100% of 1129 merge(s) measured, 72 under 50%
+- Merges whose tests reached the change: 1051 of 1671 tested (63%)
+- Changed-line coverage: median 100% of 1130 merge(s) measured, 73 under 50%
 - Recall: 283 parents flagged of 433 fix merges
-- Claude: $324.92 in the last 24 hours, $621.75 in the last 7 days, $12194.16 in all
+- Claude: $338.44 in the last 24 hours, $635.27 in the last 7 days, $12207.68 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
