@@ -1,11 +1,11 @@
 # Fuzzer walk
 
-Updated 2026-12-05T02:25+00:00.
+Updated 2026-12-05T02:52+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2641 | 1 | #12477 (2023-08-14) | 38 | 12.0 |
-| valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
+| valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 3 | 0.4 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 0.1 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 1 | 2.1 |
 
@@ -18,8 +18,11 @@ Updated 2026-12-05T02:25+00:00.
 
 ### valkey-io/valkey-bloom
 
-[2026-12-05T00:29:34+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47454674592): 0 merge(s) tested, 0 without a code change.
+[2026-12-05T02:52:36+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47458322461): 3 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-bloom#93](https://github.com/valkey-io/valkey-bloom/pull/93) ([tests](tests/valkey-bloom/93-c6c1558fe/)): Moving metric increment to very end of decode (#93): declined: The change only reorders when valkey-bloom's process-global diagnostic counters (BLOOM_NUM_ITEMS/FILTERS/CAPACITY_ACROSS_OBJECTS and BLOOM_OBJECT_TOTAL_MEMORY_BYTES, exposed via `INFO bf`) are incremented inside BloomObject::decode_object. It has no effect on the success path (both builds 
+- [valkey-io/valkey-bloom#92](https://github.com/valkey-io/valkey-bloom/pull/92) ([tests](tests/valkey-bloom/92-8a897673d/)): Fixing bug in bloom defrag, adding digest checks to integration test, create new unit test that catches before mentioned bug (#92): 1 of 4 test(s) reached the change
+- [valkey-io/valkey-bloom#110](https://github.com/valkey-io/valkey-bloom/pull/110) ([tests](tests/valkey-bloom/110-9ab369980/)): Match bloom memory tracking by small over count of bytes after a defrag operation (#110): 0 of 2 test(s) reached the change
 
 ### valkey-io/valkey-json
 
@@ -33,10 +36,10 @@ Updated 2026-12-05T02:25+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1048 of 1672 tested (63%)
+- Merges whose tests reached the change: 1049 of 1671 tested (63%)
 - Changed-line coverage: median 100% of 1129 merge(s) measured, 72 under 50%
-- Recall: 282 parents flagged of 433 fix merges
-- Claude: $230.70 in the last 24 hours, $527.53 in the last 7 days, $12185.41 in all
+- Recall: 283 parents flagged of 433 fix merges
+- Claude: $241.49 in the last 24 hours, $538.32 in the last 7 days, $12165.19 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

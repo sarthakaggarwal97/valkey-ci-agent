@@ -6,29 +6,29 @@
   "pr_repo": "valkey-io/valkey-bloom",
   "subject": "Match bloom memory tracking by small over count of bytes after a defrag operation (#110)",
   "date": "2026-07-22",
-  "unstable": "7836c5afe155c46d9093790b2e7f281d118b968c",
-  "module_head": "74d7eb17c9ef25d36223120f46fd406ec5d52862",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "4d34db27991f5b53b3e63b70a414001647040601",
   "outcome": "tested",
   "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
+  "hunted": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 11.7453,
+  "cost_usd": 2.2068,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-da696066e107",
+      "scenario": "ai-63547b0c8a59",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'defrag-metric' returned ERROR: expectations both builds violate alike, so they are not about the change: 16 (CONFIG SET activedefrag yes), 17 (EVAL local s=redis.call('INFO','bf') local h=tonumber(string.match(s,'bf_bloom_defrag_hits:(%"
     },
     {
-      "scenario": "ai-1db6a672ea88",
+      "scenario": "ai-b2bf12973a58",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'defrag-metric' returned ERROR: expectations both builds violate alike, so they are not about the change: 16 (CONFIG SET activedefrag yes), 17 (EVAL local s=redis.call('INFO','bf') local h=tonumber(string.match(s,'bf_bloom_defrag_hits:(%"
     }
   ],
   "coverage_reason": "not measured for modules yet"

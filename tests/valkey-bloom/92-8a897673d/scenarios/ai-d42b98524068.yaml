@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-bloom 523e19a98426..8a897673d8f2.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-d42b98524068
+seed: 7002
+experiment:
+  id: proposed.bloom-defrag-vec-capacity
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

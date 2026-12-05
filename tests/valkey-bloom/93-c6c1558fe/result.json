@@ -6,24 +6,17 @@
   "pr_repo": "valkey-io/valkey-bloom",
   "subject": "Moving metric increment to very end of decode (#93)",
   "date": "2026-04-26",
-  "unstable": "d2466b90a281344b61256221616d5963a0b3ff52",
-  "module_head": "74d7eb17c9ef25d36223120f46fd406ec5d52862",
-  "outcome": "tested",
-  "proposed": 1,
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "4d34db27991f5b53b3e63b70a414001647040601",
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 1,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 8.3316,
+  "cost_usd": 5.2251,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-8638615a9d4c",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
-    }
-  ],
-  "coverage_reason": "not measured for modules yet"
+  "recorded": [],
+  "reason": "The change only reorders when valkey-bloom's process-global diagnostic counters (BLOOM_NUM_ITEMS/FILTERS/CAPACITY_ACROSS_OBJECTS and BLOOM_OBJECT_TOTAL_MEMORY_BYTES, exposed via `INFO bf`) are incremented inside BloomObject::decode_object. It has no effect on the success path (both builds increment once) or on the early error paths (empty vec, capacity<=0, num_items>capacity are unchanged and sit before the increment in both builds). The two builds diverge only when a payload deserializes successfully, passes the capacity/num_items checks, and then fails a LATE check (fp-rate or tightening-rat"
 }

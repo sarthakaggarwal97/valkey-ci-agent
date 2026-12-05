@@ -1,0 +1,72 @@
+extends: [valkey.liveness]
+id: proposed.bloom-defrag-memory-accounting
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    After a full defrag pass shrinks a scaled bloom object's filters Vec, bf_bloom_total_memory_bytes
+    must be decremented by the dropped spare capacity, so deleting every bloom key
+    returns the metric to exactly 0. The parent build keeps the pre-defrag capacity
+    counted and is left with a positive residual after the deletes.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: defrag-metric
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    server_config:
+      active-defrag-ignore-bytes: 1
+      active-defrag-threshold-lower: 2
+    commands:
+    - {command: [CONFIG, SET, bf.bloom-use-random-seed, no], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,1500 do redis.call('BF.INSERT','f'..i,'CAPACITY','100','ITEMS','x','y')\
+          \ end return redis.call('DBSIZE')", 0], expect: {equals: 1500}}
+    - {command: [BF.INSERT, t1, CAPACITY, 1, EXPANSION, 1, ITEMS, a1, a2, a3, a4,
+        a5, a6]}
+    - {command: [BF.INSERT, t2, CAPACITY, 1, EXPANSION, 1, ITEMS, b1, b2, b3, b4,
+        b5, b6]}
+    - {command: [BF.INSERT, t3, CAPACITY, 1, EXPANSION, 1, ITEMS, c1, c2, c3, c4,
+        c5, c6]}
+    - {command: [BF.INSERT, t4, CAPACITY, 1, EXPANSION, 1, ITEMS, d1, d2, d3, d4,
+        d5, d6]}
+    - {command: [BF.INSERT, t5, CAPACITY, 1, EXPANSION, 1, ITEMS, e1, e2, e3, e4,
+        e5, e6]}
+    - {command: [BF.INSERT, t6, CAPACITY, 1, EXPANSION, 1, ITEMS, g1, g2, g3, g4,
+        g5, g6]}
+    - {command: [BF.INSERT, t7, CAPACITY, 1, EXPANSION, 1, ITEMS, h1, h2, h3, h4,
+        h5, h6]}
+    - {command: [BF.INSERT, t8, CAPACITY, 1, EXPANSION, 1, ITEMS, i1, i2, i3, i4,
+        i5, i6]}
+    - {command: [BF.INSERT, t9, CAPACITY, 1, EXPANSION, 1, ITEMS, j1, j2, j3, j4,
+        j5, j6]}
+    - {command: [BF.INSERT, t10, CAPACITY, 1, EXPANSION, 1, ITEMS, k1, k2, k3, k4,
+        k5, k6]}
+    - {command: [EVAL, "for i=1501,3000 do redis.call('BF.INSERT','f'..i,'CAPACITY','100','ITEMS','x','y')\
+          \ end return redis.call('DBSIZE')", 0], expect: {equals: 3010}}
+    - {command: [BF.INFO, t1, SIZE]}
+    - {command: [EVAL, "local s=redis.call('INFO','bf') return tonumber(string.match(s,'bf_bloom_total_memory_bytes:(%d+)'))",
+        0]}
+    - {command: [EVAL, "for i=1,3000 do redis.call('DEL','f'..i) end return redis.call('DBSIZE')",
+        0], expect: {equals: 10}}
+    - {command: [CONFIG, SET, activedefrag, yes], expect: {equals: OK}}
+    - {command: [EVAL, "local s=redis.call('INFO','bf') local h=tonumber(string.match(s,'bf_bloom_defrag_hits:(%d+)'))\
+          \ local m=tonumber(string.match(s,'bf_bloom_defrag_misses:(%d+)')) return\
+          \ h+m", 0], wait_s: 120, expect: {min: 100}, compare: skip}
+    - {command: [CONFIG, SET, activedefrag, no], expect: {equals: OK}}
+    - {command: [DEL, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10], expect: {equals: 10}}
+    - {command: [EVAL, "local s=redis.call('INFO','bf') return tonumber(string.match(s,'bf_bloom_total_memory_bytes:(%d+)'))",
+        0], expect_difference: true, expect: {equals: 0}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [defrag-metric.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: defrag-metric}

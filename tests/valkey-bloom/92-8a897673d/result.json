@@ -6,30 +6,46 @@
   "pr_repo": "valkey-io/valkey-bloom",
   "subject": "Fixing bug in bloom defrag, adding digest checks to integration test, create new unit test that catches before mentioned bug (#92)",
   "date": "2026-04-22",
-  "unstable": "686abfe751a7cb0fb21e29d6999119ec80e2bb8f",
-  "module_head": "74d7eb17c9ef25d36223120f46fd406ec5d52862",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "4d34db27991f5b53b3e63b70a414001647040601",
   "outcome": "tested",
-  "proposed": 2,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
-  "recall": false,
+  "proposed": 4,
+  "proven": 1,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 10.9326,
+  "cost_usd": 3.3549,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-33168fe8e31a",
+      "scenario": "ai-f8e4a6ff4c92",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'defrag' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (CONFIG SET activedefrag yes)"
     },
     {
-      "scenario": "ai-03f4c5bc89dc",
+      "scenario": "ai-d42b98524068",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'defrag' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (CONFIG SET activedefrag yes)"
+    },
+    {
+      "scenario": "ai-f773b811acf7",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'defragscale' returned ERROR: expectations both builds violate alike, so they are not about the change: 12 (CONFIG SET activedefrag yes)"
+    },
+    {
+      "scenario": "ai-620c49c0cb06",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'defragfree' returned ERROR: expectations both builds violate alike, so they are not about the change: 9 (CONFIG SET activedefrag yes)"
     }
   ],
-  "coverage_reason": "not measured for modules yet"
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 2,
+    "recall": true
+  }
 }

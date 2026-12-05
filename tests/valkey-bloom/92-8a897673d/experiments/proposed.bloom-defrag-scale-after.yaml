@@ -1,0 +1,75 @@
+extends: [valkey.liveness]
+id: proposed.bloom-defrag-scale-after
+deployment:
+  modes: [standalone]
+metadata:
+  description: Adding an item that scales a bloom object after active defrag has relocated
+    its filter Vec must not corrupt the heap
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+components:
+- use: valkey.action.commands
+  id: defragscale
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: 2
+    timeout_s: 30
+    server_config:
+      activedefrag: 'no'
+      active-defrag-ignore-bytes: 1
+      active-defrag-threshold-lower: 1
+      active-defrag-threshold-upper: 100
+      active-defrag-cycle-min: 25
+      active-defrag-cycle-max: 75
+      maxmemory: 100mb
+    commands:
+    - {command: [BF.RESERVE, target, '0.01', 4, EXPANSION, 2], expect: {equals: OK}}
+    - {command: [BF.MADD, target, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12,
+        t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27,
+        t28], expect: {exists: true}}
+    - {command: [BF.INFO, target, SIZE], compare: skip}
+    - {command: [BF.RESERVE, f0, '0.01', 4, EXPANSION, 2], expect: {equals: OK}}
+    - {command: [BF.MADD, f0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13,
+        a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28],
+      expect: {exists: true}}
+    - {command: [BF.RESERVE, f1, '0.01', 4, EXPANSION, 2], expect: {equals: OK}}
+    - {command: [BF.MADD, f1, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13,
+        a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28],
+      expect: {exists: true}}
+    - {command: [BF.RESERVE, f2, '0.01', 4, EXPANSION, 2], expect: {equals: OK}}
+    - {command: [BF.MADD, f2, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13,
+        a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28],
+      expect: {exists: true}}
+    - {command: [BF.RESERVE, f3, '0.01', 4, EXPANSION, 2], expect: {equals: OK}}
+    - {command: [BF.MADD, f3, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13,
+        a14, a15, a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28],
+      expect: {exists: true}}
+    - {command: [DEL, f0, f2], expect: {equals: 2}}
+    - {command: [CONFIG, SET, activedefrag, 'yes'], expect: {equals: OK}}
+    - {command: [SET, idle, v, PX, 200], expect: {equals: OK}}
+    - {command: [GET, idle], wait_s: 9, expect: {exists: false}}
+    - {command: [BF.MADD, target, n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12,
+        n13, n14, n15, n16, n17, n18, n19, n20, n21, n22, n23, n24, n25, n26, n27,
+        n28, n29, n30, n31, n32], expect: {exists: true}}
+    - {command: [BF.ADD, target, scaletrigger], expect_difference: true, expect: {
+        in: [0, 1]}}
+    - {command: [BF.CARD, target], expect_difference: true, expect: {min: 1}}
+    - {command: [PING], expect_difference: true, expect: {equals: PONG}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: defragscale}
