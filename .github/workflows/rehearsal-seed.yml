@@ -2,7 +2,8 @@ name: Rehearsal seed (promote E2E)
 # Fork rehearsal only, do not merge. Seeds, reads and tidies the stand-in
 # private repository for the Agent Fix Promote E2E, with VALKEY_GITHUB_TOKEN
 # (the harness worker's local token sees public repositories only). Report
-# bodies are the files in .rehearsal/seeds; none names an upstream issue.
+# bodies are the files in .rehearsal/seeds (first run) and .rehearsal/seeds2
+# (second run); none names an upstream issue.
 # Never scheduled. Disable or delete after the E2E.
 on:
   workflow_dispatch:
@@ -11,7 +12,7 @@ on:
         description: "What to do on the stand-in"
         required: true
         type: choice
-        options: [seed, list, label, unlabel, close, probe]
+        options: [seed, list, label, unlabel, close, comment, mklabel, probe]
         default: list
       seeds:
         description: "seed: which .rehearsal/seeds files, space-separated (empty = all R*.md)"
@@ -24,7 +25,12 @@ on:
         type: string
         default: ""
       labels:
-        description: "label/unlabel: comma-separated label names"
+        description: "label/unlabel/mklabel: comma-separated label names"
+        required: false
+        type: string
+        default: ""
+      body:
+        description: "comment: the comment's text (\\n for a line break)"
         required: false
         type: string
         default: ""
@@ -77,20 +83,27 @@ jobs:
             done
           } | tee -a "${GITHUB_STEP_SUMMARY}"
 
-      - name: Label / unlabel / close
-        if: inputs.action == 'label' || inputs.action == 'unlabel' || inputs.action == 'close'
+      - name: Label / unlabel / close / comment / mklabel
+        if: inputs.action == 'label' || inputs.action == 'unlabel' || inputs.action == 'close' || inputs.action == 'comment' || inputs.action == 'mklabel'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.VALKEY_GITHUB_TOKEN }}
           ACTION: ${{ inputs.action }}
           ISSUE: ${{ inputs.issue }}
           LABELS: ${{ inputs.labels }}
+          BODY: ${{ inputs.body }}
         run: |
           set -euo pipefail
           case "${ACTION}" in
             label) gh issue edit "${ISSUE}" -R "${REPO}" --add-label "${LABELS}" ;;
             unlabel) gh issue edit "${ISSUE}" -R "${REPO}" --remove-label "${LABELS}" ;;
             close) gh issue close "${ISSUE}" -R "${REPO}" ;;
+            comment) printf '%b' "${BODY}" > body.md; gh issue comment "${ISSUE}" -R "${REPO}" --body-file body.md ;;
+            mklabel)
+              IFS=',' read -ra names <<<"${LABELS}"
+              for name in "${names[@]}"; do
+                gh label create "${name}" -R "${REPO}" --color 0e8a16 --description "Belongs to ${name#repo:}" --force
+              done ;;
           esac
           echo "- ${ACTION} ${ISSUE} ${LABELS} at $(date -u +%FT%TZ)" | tee -a "${GITHUB_STEP_SUMMARY}"
 
@@ -147,8 +160,7 @@ jobs:
           client = Github(auth=Auth.Token(os.environ["PROMOTE_TOKEN"]))
           source = client.get_repo(os.environ["REPO"])
           decisions = promote.promote(
-              source, client, labelled="sarthakaggarwal97/valkey", bot_login=os.environ["E2E_BOT_LOGIN"],
-              max_per_day=5, dry_run=True,
+              source, client, labelled="sarthakaggarwal97/valkey", bot_login=os.environ["E2E_BOT_LOGIN"], dry_run=True,
           )
           with open("probe.json", "w") as f:
               json.dump([asdict(d) for d in decisions], f, indent=2)
