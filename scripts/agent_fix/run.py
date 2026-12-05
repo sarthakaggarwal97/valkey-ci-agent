@@ -67,7 +67,6 @@ from scripts.agent_fix.models import (
     FixResult,
     FixTask,
     FrontDoor,
-    IssuePublication,
     ResultKind,
     TargetKind,
 )
@@ -408,15 +407,10 @@ def publish_and_report(
 
 def _published(gh: Any, fix_plan: FixPlan, candidate: FixCandidate, *, git_env: dict[str, str]) -> FixResult:
     """Publish ``candidate`` as its target says, after what only its front door can recheck."""
-    task, request = fix_plan.task, fix_plan.task.request
-    # Only an issue's fix reads the variable: a bad value cannot stop a PR's.
-    mode = IssuePublication.DRAFT_PR
-    if task.target.kind is TargetKind.DRAFT_PR and (request is None or not request.replay):
-        mode = labelled.publication()
     # A pull request the bot looks after is rechecked for a committer taking it over right before the push, with
     # the clone, the apply and the commit done: a review that lands during those is seen too.
     taken_over = (lambda: upkeep.taken_over_since(gh, fix_plan)) if fix_plan.front_door is FrontDoor.UPKEEP else None
-    return publish_candidate(gh, task, candidate, git_env=git_env, issue_publication=mode, pre_push_check=taken_over)
+    return publish_candidate(gh, fix_plan.task, candidate, git_env=git_env, pre_push_check=taken_over)
 
 
 def load_prior_plans(

@@ -4,9 +4,9 @@ A committer can hand a Valkey issue to the bot by putting the
 `needs-agent-fix` label on it. The bot writes a test that shows the bug, or
 that encodes the behaviour a small feature should have, checks that the test
 fails on `unstable`, and then makes the change that passes it. What comes back
-is one comment on the issue: the change as a patch, or a draft pull request
-that carries it, or the reason there is none. A committer reviews and merges.
-The bot never merges.
+is one comment on the issue: a draft pull request that carries the change (a
+patch, when the change could not be run here), or the reason there is none. A
+committer reviews and merges. The bot never merges.
 
 This is the general case of what the bot does: it makes a change from
 evidence, checks it, has it reviewed and proposes it. A [CI fix](ci-fix.md)
@@ -175,23 +175,21 @@ the unchanged code when the issue's own test did not.
 
 ## What you get back
 
-By default the bot posts the tested change on the issue as a patch, with the
-root cause, the acceptance criteria if there were any, and what it checked.
-Nothing is pushed.
+The bot pushes a branch named `agent/fix/issue-<issue>-<labelling>` and opens
+a draft pull request, and one comment on the issue names it. The pull
+request's description starts with a short summary fit for the squash commit
+and the line that closes the issue. The root cause, the acceptance criteria
+if there were any, the checks and Claude's own notes follow under "AI
+generated details". The commit carries the bot's DCO sign-off, as every
+commit the bot makes does, and a committer adds their own before it merges.
+A change the bot could not run here is never pushed: it is posted on the
+issue as a patch instead, with the root cause and what it checked.
 
 When there is no change, the comment says why in a line, and names what
 stopped the last round (a reviewer's rejection, a build that broke). What
 that round was told, and the last 40 lines of its output, are folded below
 it; every word of them is in the run's `agent-fix-result` artifact, which
 the comment links.
-
-If `AGENT_FIX_PUBLISH` is set to `draft-pr`, the bot pushes a branch named
-`agent/fix/issue-<issue>-<labelling>` and opens a draft pull request. Its
-description starts with a short summary fit for the squash commit and the
-line that closes the issue. The root cause, the criteria, the checks and
-Claude's own notes follow under "AI generated details". The commit carries
-the bot's DCO sign-off, as every commit the bot makes does, and a committer
-adds their own before it merges.
 
 Every labelled issue gets its pull request: a committer's label is what asks
 for one, and one labelling is answered once, with at most
@@ -323,13 +321,12 @@ next is turned on.
    the bot would have done, to compare with what was merged. A replay reads
    the issue's text and none of its comments, which would say how it was
    fixed. The commit has to be one of `unstable`'s own.
-2. **Comments.** Create the `needs-agent-fix` label in `valkey-io/valkey` and
+2. **Pull requests.** Create the `needs-agent-fix` label in `valkey-io/valkey`,
+   set `AGENT_FIX_PUSH_REPO` if the pull requests should come from a fork, and
    set `AGENT_FIX_DISPATCH` to `true`. That is the one switch for everything
    the bot does on its own schedule, the fixes for detector issues included
    ([Fixing detector issues](ci-fix.md#fixing-detector-issues)).
-3. **Pull requests.** Set `AGENT_FIX_PUBLISH` to `draft-pr`, and
-   `AGENT_FIX_PUSH_REPO` if the pull requests should come from a fork.
-4. **Review loop.** `@valkeyrie-ops address` works on the bot's pull requests
+3. **Review loop.** `@valkeyrie-ops address` works on the bot's pull requests
    as soon as they exist.
 
 Setting `AGENT_FIX_DISPATCH` to anything else stops the bot from picking up
@@ -374,7 +371,6 @@ gh workflow run agent-fix-labelled-dispatch.yml --repo valkey-io/valkey-ci-agent
 | Variable | Default | What it does |
 |---|---|---|
 | `AGENT_FIX_DISPATCH` | unset | Set to `true` to pick up labelled issues every five minutes and look after the bot's pull requests. |
-| `AGENT_FIX_PUBLISH` | `comment` | `comment` posts the change on the issue; `draft-pr` opens a draft PR. |
 | `AGENT_FIX_PUSH_REPO` | unset | The bot's own fork, `owner/name`, to push branches to. Unset, they are pushed to `valkey-io/valkey`. |
 
 The label is currently read on `valkey-io/valkey` only. The engine's checks

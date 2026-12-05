@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
@@ -23,31 +22,6 @@ class TargetKind(str, Enum):
     UPDATE_PR = "update-pr"
     SUGGEST = "suggest"
     DRAFT_PR = "draft-pr"
-
-
-class IssuePublication(str, Enum):
-    """How a fix for an issue is published, a detector's or a labelled one.
-
-    ``comment`` posts the patch on the issue for a maintainer to apply;
-    ``draft-pr`` pushes a branch and opens a draft PR. The
-    ``AGENT_FIX_PUBLISH`` repository variable chooses; comment is the
-    default while the bot earns its PRs.
-    """
-
-    COMMENT = "comment"
-    DRAFT_PR = "draft-pr"
-
-    @classmethod
-    def from_env(cls, variable: str) -> "IssuePublication":
-        """The mode the environment variable ``variable`` names; a comment unless told otherwise."""
-        value = os.environ.get(variable, "").strip().lower()
-        if not value:
-            return cls.COMMENT
-        try:
-            return cls(value)
-        except ValueError:
-            choices = ", ".join(mode.value for mode in cls)
-            raise ValueError(f"{variable} must be one of {choices}, not {value!r}") from None
 
 
 class CandidateAction(str, Enum):

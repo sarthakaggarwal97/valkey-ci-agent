@@ -17,7 +17,6 @@ from scripts.agent_fix.models import (
     FixPlan,
     FixResult,
     FrontDoor,
-    IssuePublication,
     ResultKind,
     TargetKind,
 )
@@ -76,11 +75,17 @@ def _repo(*issues, last_edited=None, compared=None, closing=()):
             raise GithubException(404, {"message": "Not Found"}, None)
         return _PERMISSIONS[login]
 
+    def branch(name):
+        """The default branch's tip; no change branch exists, so no earlier attempt is recovered."""
+        if name == "unstable":
+            return SimpleNamespace(commit=SimpleNamespace(sha=_TIP))
+        raise GithubException(404, {"message": "Not Found"}, None)
+
     by_number = {issue.number: issue for issue in issues}
     return SimpleNamespace(
         full_name=_REPO, default_branch="unstable",
         get_issue=by_number.__getitem__, get_issues=lambda **_kwargs: list(issues),
-        get_branch=lambda _branch: SimpleNamespace(commit=SimpleNamespace(sha=_TIP)),
+        get_branch=branch, get_pulls=lambda **_kwargs: [],
         get_collaborator_permission=permission,
         compare=lambda base, _head: SimpleNamespace(status=(compared or {}).get(base, "ahead")),
         requester=SimpleNamespace(graphql_query=lambda _query, variables: ({}, {"data": {
@@ -92,7 +97,6 @@ def _repo(*issues, last_edited=None, compared=None, closing=()):
 
 
 def _plan(issue, monkeypatch, *, request=None, **repo):
-    monkeypatch.delenv(labelled.PUBLICATION_ENV, raising=False)
     monkeypatch.delenv("AGENT_FIX_PUSH_REPO", raising=False)
     gh = SimpleNamespace(get_repo=lambda _name: _repo(issue, **repo))
     return labelled.plan_request(gh, None, {"repo": _REPO, "issue": issue.number, **(request or {})}, bot_login=_BOT)
@@ -209,16 +213,6 @@ def test_the_requests_that_wait_are_listed_bugs_first():
     assert {applied.event for _issue_, applied in waiting} == {500}
 
 
-def test_a_change_is_a_comment_unless_the_variable_asks_for_a_draft_pr(monkeypatch):
-    monkeypatch.delenv(labelled.PUBLICATION_ENV, raising=False)
-    assert labelled.publication() is IssuePublication.COMMENT
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, " Draft-PR ")
-    assert labelled.publication() is IssuePublication.DRAFT_PR
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, "merge")
-    with pytest.raises(ValueError, match="AGENT_FIX_PUBLISH must be one of comment, draft-pr"):
-        labelled.publication()
-
-
 def test_a_labelled_issues_change_is_known_by_its_branch():
     assert labelled.is_change_branch("agent/fix/issue-7-501")
     assert labelled.issue_of(_pull(7, ref="agent/fix/issue-7-501")) == (7, 501)
@@ -276,7 +270,6 @@ def test_a_decision_the_project_approved_is_a_committers_label(monkeypatch, acto
 
 def test_the_branch_goes_to_the_bots_fork_when_it_has_one(monkeypatch):
     issue = _issue()
-    monkeypatch.delenv(labelled.PUBLICATION_ENV, raising=False)
     monkeypatch.setenv("AGENT_FIX_PUSH_REPO", "valkeyrie-bot/valkey")
     gh = SimpleNamespace(get_repo=lambda _name: _repo(issue))
 
@@ -401,7 +394,6 @@ def test_an_edit_made_before_the_labelling_is_the_text_that_was_labelled(monkeyp
 
 def test_an_earlier_attempts_draft_pr_is_recovered_before_anything_runs(monkeypatch):
     issue = _issue()
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, "draft-pr")
     monkeypatch.delenv("AGENT_FIX_PUSH_REPO", raising=False)
     repo = _repo(issue)
     gh = SimpleNamespace(get_repo=lambda _name: repo)
@@ -484,7 +476,6 @@ def test_an_earlier_attempts_own_pull_request_is_recovered_not_taken_for_somebod
         return FixResult(kind=ResultKind.OPENED, summary="s", task=task, pr_number=31, pr_url="https://x/31")
 
     monkeypatch.setattr(labelled, "reconcile_draft_pr", reconcile)
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, "draft-pr")
     gh = SimpleNamespace(get_repo=lambda _name: _repo(issue))
 
     result = labelled.plan_request(gh, None, {"repo": _REPO, "issue": issue.number}, bot_login=_BOT)

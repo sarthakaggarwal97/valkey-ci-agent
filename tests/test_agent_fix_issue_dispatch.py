@@ -193,8 +193,7 @@ def _labelled_issue(number, *, title="[BUG] wrong reply", event=500):
     return issue
 
 
-def _dispatch_labelled(listed, workflow, monkeypatch, *, max_runs=3, publish="", dry_run=False):
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, publish)
+def _dispatch_labelled(listed, workflow, monkeypatch, *, max_runs=3, dry_run=False):
     dispatched = []
     decisions = issue_dispatch.dispatch_labelled(
         SimpleNamespace(get_issues=lambda **_kwargs: listed), workflow, bot_login=_BOT, max_runs=max_runs,

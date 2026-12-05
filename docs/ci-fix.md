@@ -252,15 +252,14 @@ normally `unstable`, using the original log and commit as evidence. Only the
 issue's own test is checked. Other tests that failed in the
 same job have issues of their own.
 
-By default the bot posts the tested patch on the issue, together with the root
-cause and what it checked. Nothing is pushed and no PR is opened. A maintainer
-can apply the patch or ignore it, and the issue isn't tried again until the
-test fails again. If the test fails again while a fix is being prepared, the
-fix is still posted, and it covers that newer failure too.
+The bot pushes a branch named `agent/fix/ci-issue-<issue>-<run>` and opens a
+draft PR that says `Fixes #<issue>`, with the root cause and what it checked.
+The issue isn't tried again until the test fails again. If the test fails
+again while a fix is being prepared, the fix is still published, and it covers
+that newer failure too. A patch the bot could not run here is never pushed: it
+is posted on the issue instead, for a maintainer to apply or ignore.
 
-If `AGENT_FIX_PUBLISH` is set to `draft-pr`, the bot instead pushes a
-branch named `agent/fix/ci-issue-<issue>-<run>` and opens a draft PR that says
-`Fixes #<issue>`. One test file often has several open issues, so if the patch
+One test file often has several open issues, so if the patch
 touches the test of another open detector issue, the bot runs that test as
 well and mentions the issue in the PR, without closing it. Once the draft's
 CI is green, the hourly upkeep of the bot's pull requests marks it ready for
@@ -425,7 +424,6 @@ behaviour can be adjusted with these repository variables:
 | Variable | Default | What it does |
 |---|---|---|
 | `AGENT_FIX_DISPATCH` | unset | Set to `true` for the hourly dispatcher to start fixes for detector issues: the same switch as for [labelled issues](labelled-issues.md#configuration). |
-| `AGENT_FIX_PUBLISH` | `comment` | `comment` posts the patch on the issue; `draft-pr` opens a draft PR. The same variable chooses for [labelled issues](labelled-issues.md#configuration). |
 | `CI_AGENT_CLAUDE_MODEL` | unset | Use a different model, for example `opus`. |
 
 Fix branches were under `agent/ci-fix/` before the bot's code was renamed from
