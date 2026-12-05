@@ -162,6 +162,11 @@ PROMPT_RULES_SINCE = "2026-12-04"
 # prompt's rule to propose probed experiments only for builds that know their configs): a merge whose every
 # test died before it on a startup config the builds predate gets one more walk.
 CONFIG_GATE_SINCE = "2026-11-14"
+# When the fuzzer learnt to find a redis-era build's tools by its server's prefix (redis/redis #12958, #12986,
+# #10609, #13092: every tool run errored with "has no valkey-cli beside its valkey-server", so every test was
+# dropped and the merge was tested by nothing): a merge whose every test was dropped before it gets one more
+# walk.
+TOOLS_PREFIX_SINCE = "2026-11-15"
 PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart")
 # What a model job's error says when preflight rejected the fuzzer's own register bundle: a harness fault
 # (the skip-gate bug, since fixed), not a verdict on the change, so the bundle missed its update.
@@ -415,6 +420,15 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         return (entry.get("outcome") == "tested" and not entry.get("hunted")
                 and bool(entry.get("skipped")) and str(entry.get("at") or "") < CONFIG_GATE_SINCE)
 
+    def dropped_whole_before_the_tools_fix(entry: dict[str, Any]) -> bool:
+        # "Tested", but every test was dropped (hunted 0 with no SKIP_UNSUPPORTED run, which the config gate's
+        # rule covers): nothing of the merge ran, and the state reads done. Most hit the tool lookup the fuzzer
+        # has since fixed (redis/redis #12958, #12986: a redis-era build ships redis-cli, and every tool run
+        # errored with "has no valkey-cli"). One more walk each, by the fix's date; one dropped whole again
+        # carries a later ``at``, so none is re-queued twice.
+        return (entry.get("outcome") == "tested" and entry.get("hunted") == 0
+                and not entry.get("skipped") and str(entry.get("at") or "") < TOOLS_PREFIX_SINCE)
+
     # A merge given up with an error before a skip rule learnt its cause (valkey-search's pre-CMake window ran
     # out of attempts before ``buildable`` landed) stays an error in the state, behind the cursor, forever: it
     # is re-done without a job here, so "Given up" keeps only the failures no rule explains. One whose error a
@@ -425,7 +439,8 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             continue
         if entry.get("outcome") != "error":
             if ((declined_on_the_validator_bug(entry) or declined_before_the_prompt_rule(entry)
-                    or unmeasured_before_coverage_was_fixed(entry) or skipped_whole_before_the_config_gate(entry))
+                    or unmeasured_before_coverage_was_fixed(entry) or skipped_whole_before_the_config_gate(entry)
+                    or dropped_whole_before_the_tools_fix(entry))
                     and sha not in state["failed"]):
                 redo.append(history[index[sha]])
             continue

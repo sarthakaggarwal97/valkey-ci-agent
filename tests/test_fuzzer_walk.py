@@ -379,6 +379,34 @@ def test_a_merge_skipped_whole_before_the_config_gate_gets_one_more_walk(json_re
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
 
+def test_a_merge_dropped_whole_before_the_tools_fix_gets_one_more_walk(json_repo):
+    # redis/redis #12958 and #12986 were recorded "tested" with hunted 0 and no skip: every test was dropped
+    # (the redis-era builds ship redis-cli, and every tool run errored with "has no valkey-cli"), so nothing of
+    # the merge ran. The fuzzer finds a build's tools by its server's prefix since: each is walked once more,
+    # by the fix's date; one dropped whole again carries a later ``at``, so it is never re-queued.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "tested", "hunted": 0,
+                              "at": "2026-11-14T06:53:57+00:00"}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "tested", "hunted": 2,
+                              "at": "2026-11-14T06:53:57+00:00"}
+    state["done"][shas[4]] = {"repo": JSON, "pr": 1, "outcome": "tested", "hunted": 0,
+                              "at": "2026-11-20T00:00:00+00:00"}
+    # An entry without a hunted count (walked before the count existed) is left alone.
+    state["done"][shas[5]] = {"repo": JSON, "outcome": "tested", "at": "2026-11-08T08:08:13+00:00"}
+    planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
+    assert _jobs(planned) == [4]
+
+    # Hunted this time, the merge is done and the next plan leaves it alone; one dropped whole again is
+    # recorded after the fix's date, so it too stays done.
+    redone = planned["merges"][0]
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [_result(redone)],
+                   now="2026-11-20T12:00:00+00:00")
+    assert after["done"][redone["sha"]]["outcome"] == "tested"
+    assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
+
+
 def test_a_pointer_off_the_history_stops_the_plan(json_repo):
     state = initial_state(JSON)
     state["pointer"] = {"head": "0" * 40, "cursor": _shas(json_repo)[0], "end": _shas(json_repo)[-1]}
