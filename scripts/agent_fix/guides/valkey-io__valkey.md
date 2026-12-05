@@ -33,6 +33,11 @@ What follows first is the bot's own policy, not a summary of those files.
 A comment says what the code does or why, briefly. No narration of the fix,
 no history ("previously", "now"), and no PR or issue numbers.
 
+Where the fix rests on something the line does not show (a check that looks
+redundant, an error path that is a callee's return value), the comment there
+names the case it is for and why the code needs it. A general note about the
+area is not that.
+
 ## Scope
 
 - Keep the change minimal and easy to backport: release branches take the

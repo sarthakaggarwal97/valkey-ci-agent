@@ -2247,6 +2247,17 @@ def test_only_a_failed_jobs_guide_says_to_look_for_the_fix_in_the_test_first():
     assert engine_mod.guide_for("nobody/nothing", failed_job=True) == ""
 
 
+def test_the_guide_asks_a_comment_to_name_the_case_a_check_that_looks_redundant_is_for():
+    """A reviewer reads such a check as a mistake when the comment at it is a general note about the area."""
+    comments = engine_mod.guide_for("valkey-io/valkey").split("\n## Comments\n", 1)[1].split("\n## ", 1)[0]
+    rule = " ".join(comments.split())
+
+    assert "a check that looks redundant, an error path that is a callee's return value" in rule
+    assert "names the case it is for and why the code needs it" in rule
+    # The rule that was there stays: naming the case is not narrating the fix.
+    assert "No narration of the fix" in rule
+
+
 # --- revising the bot's own pull request for its review comments -------------
 
 _REVISED_TEST = "tests/unit/wait.tcl"
