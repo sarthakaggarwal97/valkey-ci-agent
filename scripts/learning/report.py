@@ -81,6 +81,9 @@ _MAX_BODY_CHARS = 60_000
 _ISSUE_REF_RE = re.compile(r"(?<![\w/&])(#|GH-)(?=\d)", re.IGNORECASE)
 # A zero-width word joiner: it keeps the text as it reads and stops GitHub from linking it.
 _JOINER = "⁠"
+# A session that set aside more than this share of the feedback it was shown as asking nothing of the bot is
+# flagged: that is what one that read none of it would answer.
+_MOSTLY_NOTHING = 0.8
 
 
 class _Feedback:
@@ -211,7 +214,14 @@ def _unread(collection: Collection, reflection: Reflection, fix_result: str = ""
         if workflow not in reflection.reached
         and any(item.feedback for item in collection.items if item.workflow == workflow)
     ]
-    if reflection.failed or reflection.unaccounted or unread or stopped or fix_step:
+    # A workflow whose session made nothing, or nearly nothing, of what it was shown.
+    workflow_of = {feedback.url: item.workflow for item in collection.items for feedback in item.feedback}
+    nothing = Counter(workflow_of.get(url, "") for url in reflection.no_point)
+    set_aside = [
+        (workflow, shown, nothing[workflow]) for workflow, shown in reflection.shown.items()
+        if shown and nothing[workflow] > _MOSTLY_NOTHING * shown
+    ]
+    if reflection.failed or reflection.unaccounted or unread or stopped or fix_step or set_aside:
         lines += ["", "## Not read", ""]
         if fix_step:
             lines.append(f"- The fix step ended in {fix_result}: a point it did not reach waits for next week.")
@@ -220,6 +230,11 @@ def _unread(collection: Collection, reflection: Reflection, fix_result: str = ""
         if reflection.unaccounted:
             lines.append(f"- {len(reflection.unaccounted)} piece(s) of feedback were not placed in a point.")
         lines += [f"- {item.url}: {item.unread}" for item in unread]
+        lines += [
+            f"- The reflection set aside {nothing} of the {shown} piece(s) of feedback on the {workflow} as asking "
+            "nothing of the bot: read its answer before taking its word for it."
+            for workflow, shown, nothing in set_aside
+        ]
     others = sum(item.others for item in collection.items)
     lines += [
         "",

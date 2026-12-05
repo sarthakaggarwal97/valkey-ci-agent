@@ -86,10 +86,26 @@ def test_the_report_says_what_came_back_what_would_avoid_it_and_what_was_not_rea
     assert "What would avoid it: Change for stale-comments (`scripts/x.py`)" in text
     assert "- The reflection failed for backports: could not be read (exit 1)." in text
     assert "- 1 piece(s) of feedback were not placed in a point." in text
+    assert "set aside" not in text
     assert "3 item(s) of workflows this does not cover were left out." in text
     # What the session wrote mentions nobody and links no number to this repository; a full reference stays.
     assert "@\u200bmadolson asked for it on #⁠5437, and valkey-io/valkey#5440 too." in text
     assert "@madolson" not in text and " #5437" not in text
+
+
+def test_a_workflow_whose_feedback_was_nearly_all_set_aside_is_flagged() -> None:
+    reflection = Reflection(
+        since=_COLLECTION.since, collected_at=_COLLECTION.collected_at, points=(),
+        # Every piece of the CI fixes' feedback asked nothing; of the release notes', half did.
+        no_point=(_C, _D, _E, _A), shown={CI_FIXES: 3, RELEASE_NOTES: 2}, reached=(CI_FIXES, RELEASE_NOTES),
+    )
+
+    text = report.render_report(_COLLECTION, reflection, week="2026-12-07")
+
+    assert ("## Not read\n\n- The reflection set aside 3 of the 3 piece(s) of feedback on the CI fixes as asking "
+            "nothing of the bot: read its answer before taking its word for it.") in text
+    assert "on the release notes as asking nothing" not in text
+    assert "4 piece(s) of feedback asked nothing of the bot" in text
 
 
 class _Issue(SimpleNamespace):

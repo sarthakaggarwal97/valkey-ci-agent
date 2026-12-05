@@ -146,7 +146,9 @@ def reflect(
                 reflection, points=reflection.points + tuple(answer[0]), no_point=reflection.no_point + tuple(answer[1]),
                 unaccounted=reflection.unaccounted + tuple(answer[2]) + not_shown,
             )
-        reflection = dataclasses.replace(reflection, reached=reflection.reached + (workflow,))
+        reflection = dataclasses.replace(
+            reflection, reached=reflection.reached + (workflow,), shown={**reflection.shown, workflow: len(shown)},
+        )
         if done:
             done(reflection)
     return reflection
@@ -161,8 +163,12 @@ def _ask(
 ) -> tuple[tuple[list[Point], list[str], list[str]] | None, str]:
     """The workflow's points, the feedback that makes none, and what was left unplaced; or None and why.
 
-    A session that leaves feedback unplaced, or whose answer cannot be read,
-    is asked once more, told what was wrong; the better of the two answers is kept.
+    A session that leaves feedback unplaced, that makes no point of any of
+    it, or whose answer cannot be read, is asked once more, told what was
+    wrong; the better of the two answers is kept: the one with less
+    unplaced, then the one with points. An answer with no points is not
+    wrong in itself, a week's feedback can all be approvals, but it is what
+    a session that read nothing would say, so it is not taken the first time.
     """
     best: tuple[list[Point], list[str], list[str]] | None = None
     problem = ""
@@ -173,11 +179,12 @@ def _ask(
             problem = f"could not be read (exit {result.returncode})"
             continue
         checked = check(answer, workflow, shown)
-        if best is None or len(checked[2]) < len(best[2]):
+        if best is None or (len(checked[2]), not checked[0]) < (len(best[2]), not best[0]):
             best = checked
-        if not checked[2]:
+        if not checked[2] and checked[0]:
             break
-        problem = "left these feedback URLs unplaced: " + ", ".join(checked[2])
+        problem = ("left these feedback URLs unplaced: " + ", ".join(checked[2]) if checked[2]
+                   else "made no point of any of the feedback, and set it all aside as asking nothing of the bot")
     return best, problem
 
 

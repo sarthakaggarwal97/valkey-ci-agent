@@ -102,6 +102,10 @@ evidence.
 What the session hands back is checked, not trusted. Every piece of feedback
 it was given must be placed, in a point or as asking nothing, such as an
 approval; a session that leaves some out is asked once more and told which.
+So is one that makes no point at all and sets everything aside: that is what
+a session that read nothing would answer. If it stands by it, it is believed,
+and the report flags a workflow whose feedback was set aside by more than
+four in five.
 Evidence it cites that it was not given is struck out. A point that asks for
 code, a decision or a line, or that committers disagree on, must rest on
 feedback from two pull requests or issues, or on a committer's comment that

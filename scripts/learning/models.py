@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 # The workflows whose work is reviewed, named as the report names them.
 SOFTWARE_FACTORY = "software factory"
@@ -155,7 +155,10 @@ class Reflection:
     an approval; ``unaccounted`` is feedback it was given and did not place;
     ``failed`` names the workflows it could not reflect on, and why;
     ``reached`` names those it was done with, failed or not, so that one it
-    stopped before is not taken for one without points.
+    stopped before is not taken for one without points; ``shown`` counts
+    the feedback each workflow's session was given, which is what its
+    ``no_point`` share is of: a session that set nearly all of it aside is
+    not taken at its word.
     """
 
     since: str
@@ -165,6 +168,7 @@ class Reflection:
     unaccounted: tuple[str, ...] = ()
     failed: tuple[str, ...] = ()
     reached: tuple[str, ...] = ()
+    shown: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
