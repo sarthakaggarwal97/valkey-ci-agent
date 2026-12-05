@@ -23,9 +23,11 @@ holds what looks like a credential.
 
 What is published is the report's title and text without what belongs to
 the private repository: who reported it, mail addresses, the lines about
-the archive and the files it came with, links into the private repository,
-and its references to other private reports, which would link to unrelated
-public issues. Its comments are not published.
+the archive and the files it came with, and the lines that name the private
+repository, on any host; ``(line removed)`` stands where each was. Its
+references to other private reports, which would link to unrelated public
+issues, are kept from linking. A report whose title is such a line stays
+private. Its comments are not published.
 
 No report is published twice. Before the public issue is created the report
 gets a comment that says so, which is then completed with the issue's
@@ -88,23 +90,50 @@ _FOOTER = (
 
 _FOLD_RE = re.compile(r"</?details>|<summary>.*?</summary>", re.IGNORECASE | re.DOTALL)
 # The lines that say who reported it, and the ones about the archive and the files a report came with.
+# ``[^\w\n]*`` and not ``\W*`` before the first word: the markup a line starts with, never the blank lines above it.
 _PRIVATE_LINE_RE = re.compile(
     # "Reporter: x", "**Reporter**: x", "| Reporter | x |", "Co-authored-by: x"
-    r"^(?:\W*(?:Reporter|From|Credits?|Signed-off-by|Co-authored-by)\W*[:|]"
-    r"|\W*(?:Reported|Discovered|Found|Credited)[- ]by\b"
-    r"|\W*(?:Credit to\b|Thanks to\b|Thanks,)"
+    r"^(?:[^\w\n]*(?:Reporter|From|Credits?|Signed-off-by|Co-authored-by)\W*[:|]"
+    r"|[^\w\n]*(?:Reported|Discovered|Found|Credited)[- ]by\b"
+    r"|[^\w\n]*(?:Credit to\b|Thanks to\b|Thanks,)"
     r"|.*\b(?:archive|passphrase)\b"
     r"|.*(?:user-attachments/|private-user-images\.)).*\n?",
     re.IGNORECASE | re.MULTILINE,
 )
+# What stands where a line was taken out, so that the text does not read as if nothing was there.
+_REMOVED = "(line removed)"
 # A day's cap is counted over this much: the daily run starts late by a different amount each day, and
 # yesterday's reports must not count against a run that started a little earlier than yesterday's.
 _DAY = timedelta(hours=20)
 # How long a report waits after it was labelled a bug, so that a label put on by mistake can be taken off first.
 _WAIT = timedelta(days=7)
 _MAIL_RE = re.compile(r"<?\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b>?")
-# ``#12`` in the private repository is another report there; in public it would link issue 12.
-_REPORT_RE = re.compile(r"(?<![\w/#&])#(\d+)\b")
+# ``#12`` in the private repository is another report there; in public it would link issue 12. Whether
+# ``#12`` is a report or the twelfth step cannot be told, so it is left to read as it does and kept
+# from linking: a zero-width space after the ``#``, as :func:`scripts.common.text_utils.defused` does.
+_ISSUE_RE = re.compile(r"(?<![\w/#&])#(?=\d)")
+_BREAK = "\u200b"
+# ``GH-12``, and ``owner/private#12`` (:func:`_report_re`), can only be references to a report.
+_GH_RE = re.compile(r"(?<![\w/#&-])GH-(\d+)\b", re.IGNORECASE)
+
+
+def _report_re(private: str) -> re.Pattern[str]:
+    """``owner/private#12``: a reference to report 12 of ``private``, the private repository's full name."""
+    return re.compile(rf"(?<![\w/#&-]){re.escape(private)}#(\d+)\b", re.IGNORECASE)
+
+
+def _private_re(private: str) -> re.Pattern[str]:
+    """A line that names ``private``, the private repository, on any host and in any form.
+
+    ``github.com/owner/private/issues/5``, ``api.github.com/repos/owner/private``,
+    ``raw.githubusercontent.com/owner/private/...``, ``github.com/owner/private.git`` and
+    the bare ``github.com/owner/private``, but not ``owner/private-extra``.
+    """
+    return re.compile(rf"^.*(?<![\w-]){re.escape(private)}(?![\w-]).*\n?", re.IGNORECASE | re.MULTILINE)
+
+
+def _removed(match: re.Match[str]) -> str:
+    return _REMOVED + ("\n" if match[0].endswith("\n") else "")
 
 
 @dataclass(frozen=True)
@@ -118,10 +147,11 @@ def _labels(report: Any) -> set[str]:
     return {str(getattr(label, "name", "") or "") for label in getattr(report, "labels", ())}
 
 
-def held(report: Any, public: re.Pattern[str]) -> str:
+def held(report: Any, public: re.Pattern[str], private: str) -> str:
     """Why ``report``, which is not labelled a vulnerability, is not published, or "".
 
-    ``public`` matches a link to an issue or a pull request that is already public.
+    ``public`` matches a link to an issue or a pull request that is already
+    public; ``private`` is the private repository's full name.
     """
     labels = _labels(report)
     if BUG_LABEL not in labels:
@@ -132,6 +162,9 @@ def held(report: Any, public: re.Pattern[str]) -> str:
     title, body = str(getattr(report, "title", "") or ""), str(getattr(report, "body", "") or "")
     if public.search(body):
         return "it already names a public issue or pull request"
+    # The one line a title is would be taken out of a text: there would be no title left.
+    if _private_re(private).search(title) or _PRIVATE_LINE_RE.search(title):
+        return "its title holds what belongs to the private repository"
     found = secret_in(f"{title}\n{body}")
     return f"its text holds what looks like {found}" if found else ""
 
@@ -162,20 +195,30 @@ def waiting(report: Any, now: datetime) -> str:
     return ""
 
 
-def _cleaned(text: str) -> str:
-    return _REPORT_RE.sub(r"private report \1", _MAIL_RE.sub("(address removed)", text))
+def _cleaned(text: str, private: str) -> str:
+    """``text`` with no mail address, and no reference that would link a public issue."""
+    text = _report_re(private).sub(r"private report \1", _MAIL_RE.sub("(address removed)", text))
+    return _ISSUE_RE.sub(f"#{_BREAK}", _GH_RE.sub(r"private report \1", text))
 
 
 def public_text(body: str, private: str) -> str:
-    """``body`` as it is published: without what belongs to ``private``, and with nothing GitHub acts on."""
-    link = re.compile(rf"^.*github\.com/{re.escape(private)}/.*\n?", re.IGNORECASE | re.MULTILINE)
-    text = _PRIVATE_LINE_RE.sub("", link.sub("", _FOLD_RE.sub("", body)))
-    return f"{defused(_cleaned(text)).strip()}\n\n---\n\n{_FOOTER}\n{PROMOTED_MARKER}"
+    """``body`` as it is published: without what belongs to ``private``, and with nothing GitHub acts on.
+
+    A line that names the private repository, or who reported it, is replaced
+    by ``(line removed)``: the text does not read as if nothing was there.
+    """
+    text = _cleaned(_FOLD_RE.sub("", body), private)
+    text = _PRIVATE_LINE_RE.sub(_removed, _private_re(private).sub(_removed, text))
+    return f"{defused(text).strip()}\n\n---\n\n{_FOOTER}\n{PROMOTED_MARKER}"
 
 
-def public_title(title: str) -> str:
-    """``title`` as Valkey's issue template writes a bug's, cleaned as the text is."""
-    title = defused(_cleaned(" ".join(title.split())))
+def public_title(title: str, private: str) -> str:
+    """``title`` as Valkey's issue template writes a bug's, cleaned as the text is.
+
+    A title that is a line :func:`public_text` would take out holds the
+    report instead (:func:`held`): there is no title left to publish.
+    """
+    title = defused(_cleaned(" ".join(title.split()), private))
     return title if title.startswith("[") else f"[BUG] {title}"
 
 
@@ -214,13 +257,14 @@ def promote(
     if left <= 0:
         logger.info("%d reports were published in the last day (the most is %d)", max_per_day - left, max_per_day)
         return []
-    owner, private = str(source.full_name).split("/", 1)
+    full_name = str(source.full_name)
+    owner, private = full_name.split("/", 1)
     # In the same organisation and not in the private repository itself.
     public = re.compile(rf"github\.com/{re.escape(owner)}/(?!{re.escape(private)}/)[\w.-]+/(?:issues|pull)/\d+")
     reports = retry_github_call(
         lambda: list(source.get_issues(state="open", labels=[BUG_LABEL], sort="created", direction="asc")),
         retries=2,
-        description=f"list {source.full_name}'s bug-class reports",
+        description=f"list {full_name}'s bug-class reports",
     )
     targets: dict[str, Any] = {}
     decisions: list[Decision] = []
@@ -244,7 +288,7 @@ def promote(
             if not claims[-1].group("issue"):
                 decisions.append(Decision(number, "skipped", "an earlier run started publishing it and did not finish"))
             continue
-        why = held(report, public) or waiting(report, now) or (
+        why = held(report, public, full_name) or waiting(report, now) or (
             "a comment already names a public issue or pull request"
             if any(public.search(str(comment.body or "")) for comment in comments) else ""
         )
@@ -255,7 +299,7 @@ def promote(
             )
             if SECURITY_LABEL in _labels(report):
                 continue
-            why = held(report, public)
+            why = held(report, public, full_name)
         target = None if why else _target(report, client, owner, private, targets)
         if target is None:
             decisions.append(Decision(number, "skipped", why or "its label names no repository the bot can open"))
@@ -274,8 +318,8 @@ def promote(
             # One attempt: creating an issue again after an answer that never arrived could open two.
             issue = retry_github_call(
                 lambda: target.create_issue(
-                    title=public_title(str(report.title or "")),
-                    body=public_text(str(report.body or ""), str(source.full_name)),
+                    title=public_title(str(report.title or ""), full_name),
+                    body=public_text(str(report.body or ""), full_name),
                     labels=[AGENT_LABEL] if name == labelled else [],
                 ),
                 retries=1,

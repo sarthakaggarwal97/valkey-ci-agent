@@ -86,10 +86,12 @@ a credential.
 
 The public issue has the report's title and text without what belongs to the
 private repository: who reported it, mail addresses, the lines about the
-archive and the files it came with, links into the private repository, and
-its references to other private reports. The report's comments are not
-published. The report gets a comment with the public issue's number, and is
-never published twice.
+archive and the files it came with, and the lines that name the private
+repository, on any host; `(line removed)` stands where each was. Its
+references to other private reports are kept from linking a public issue of
+the same number. A report whose title is such a line stays private. The
+report's comments are not published. The report gets a comment with the
+public issue's number, and is never published twice.
 
 At most five reports are published a day, or the number in
 `AGENT_FIX_PROMOTE_MAX_PER_DAY`, whoever started the runs. The day is counted

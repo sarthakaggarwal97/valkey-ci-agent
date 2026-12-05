@@ -339,21 +339,90 @@ def test_what_belongs_to_the_private_repository_is_not_published():
     assert "archive" not in text and "passphrase" not in text
     assert "private-reports" not in text and "user-attachments" not in text
     assert "- Location: src/networking.c:2380" in text
-    # A private report's number would link an unrelated public issue.
-    assert "sub-issue of private report 541" in text and "Fixes private report 12" in text
+    # A private report's number would link an unrelated public issue: it reads the same and links nothing.
+    assert "sub-issue of #\u200b541" in text and "Fixes #\u200b12" in text and "#541" not in text
     assert "details>" not in text and "<summary>" not in text
     # Nothing GitHub acts on: no mention, no link.
     assert "@madolson" not in text and "https://example.com" not in text
     assert text.endswith(PROMOTED_MARKER)
+    # Each line taken out leaves its mark, and only its own: the blank lines around it stay.
+    assert text.count("(line removed)") == 12
+    assert "\n" + "(line removed)\n" * 12 + "- Location" in text
+
+
+def test_a_reference_to_a_private_report_reads_as_one_and_links_nothing():
+    text = undefused(promote.public_text(
+        f"Same root cause as {_PRIVATE}#541 and GH-12, see gh-7.\n"
+        "Step #1: run `CONFIG SET maxmemory 100mb`; crash at frame #3 in array[#3]; color #ff0000.\n",
+        _PRIVATE,
+    ))
+
+    # ``owner/private#N`` and ``GH-N`` can only be references: they are named for what they are.
+    assert "Same root cause as private report 541 and private report 12, see private report 7." in text
+    # ``#N`` may be a report or the first step: it reads as it did, and does not link.
+    assert "Step #1: run `CONFIG SET maxmemory 100mb`; crash at frame #3 in array[#3]; color #ff0000." in text
+    assert f"{_PRIVATE}#541" not in promote.public_text(f"{_PRIVATE}#541", _PRIVATE)
+    assert "#\u200b1" in promote.public_text("Step #1", _PRIVATE)
+
+
+@pytest.mark.parametrize("line", [
+    f"Filed first in https://github.com/{_PRIVATE}",
+    f"Clone https://github.com/{_PRIVATE}.git and run it",
+    f"Repro at https://raw.githubusercontent.com/{_PRIVATE}/main/x.tcl",
+    f"Also https://api.github.com/repos/{_PRIVATE}/issues/5",
+    f"Mirror: https://gitlab.example.com/{_PRIVATE}/-/issues/5",
+    f"See {_PRIVATE} for the thread",
+])
+def test_a_line_that_names_the_private_repository_on_any_host_is_taken_out(line):
+    text = promote.public_text(f"Before.\n{line}\nAfter.\n", _PRIVATE)
+
+    assert text.startswith("Before.\n(line removed)\nAfter.\n")
+    assert "private-reports" not in text
+
+
+def test_a_repository_whose_name_starts_with_the_private_ones_is_not_the_private_one():
+    text = promote.public_text(f"See https://github.com/{_PRIVATE}-public/issues/5\n", _PRIVATE)
+
+    assert "private-reports-public" in undefused(text)
+
+
+@pytest.mark.parametrize("body", [
+    "Para one.\n\n\nReporter: x\nPara two.\n",
+    "Para one.\n\n\n**Reporter**: x\nPara two.\n",
+    "Para one.\n\n\n- Reported-by: x\nPara two.\n",
+    "Para one.\n\n\n> Credit: x\nPara two.\n",
+])
+def test_only_the_line_itself_is_taken_out_not_the_blank_lines_above_it(body):
+    assert promote.public_text(body, _PRIVATE).startswith("Para one.\n\n\n(line removed)\nPara two.")
 
 
 @pytest.mark.parametrize(("title", "public"), [
     ("ANT-2026-X [low]:  RESET leaves\nSCRIPT DEBUG on", "[BUG] ANT-2026-X [low]: RESET leaves SCRIPT DEBUG on"),
     ("[CRASH] assert in replication", "[CRASH] assert in replication"),
-    ("Same as #541, from sam@example.com", "[BUG] Same as private report 541, from (address removed)"),
+    ("Same as #541, from sam@example.com", "[BUG] Same as #541, from (address removed)"),
+    (f"Same as {_PRIVATE}#541 and GH-12", "[BUG] Same as private report 541 and private report 12"),
 ])
 def test_the_title_is_written_as_a_bugs_and_cleaned_as_the_text_is(title, public):
-    assert undefused(promote.public_title(title)) == public
+    assert undefused(promote.public_title(title, _PRIVATE)) == public
+
+
+def test_a_bare_report_number_in_the_title_links_nothing():
+    assert "#\u200b541" in promote.public_title("Same as #541", _PRIVATE)
+
+
+@pytest.mark.parametrize("title", [
+    f"Crash, see https://github.com/{_PRIVATE}/issues/5",
+    "Reporter: Jane Roe, crash in RESET",
+    "Credit to Jane Roe: RESET leaves SCRIPT DEBUG on",
+])
+def test_a_report_whose_title_is_a_line_the_text_would_lose_stays_private(title):
+    decisions, created, _asked = _promote(_report(1, title=title), _report(2), max_per_day=1)
+
+    assert decisions == [
+        promote.Decision(1, "skipped", "its title holds what belongs to the private repository"),
+        promote.Decision(2, "published", "valkey-io/valkey#5001"),
+    ]
+    assert len(created) == 1
 
 
 def test_the_issue_is_created_with_one_request_whatever_github_answers(monkeypatch):
@@ -418,4 +487,4 @@ def test_only_a_line_of_thanks_to_someone_is_taken_out():
 
 
 def test_a_title_mentions_nobody():
-    assert "@madolson" not in promote.public_title("Ask @madolson about RESET")
+    assert "@madolson" not in promote.public_title("Ask @madolson about RESET", _PRIVATE)
