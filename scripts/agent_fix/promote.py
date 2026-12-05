@@ -68,7 +68,7 @@ from scripts.common.text_utils import defused, unlinked
 
 logger = logging.getLogger(__name__)
 
-ORG = "valkey-io"
+ORG = os.environ.get("E2E_BOT_LOGIN") or "valkey-io"  # Fork rehearsal only, do not merge: the fork owner
 BUG_LABEL = "impact:bug"
 SECURITY_LABEL = "impact:security"
 _REPO_LABEL = "repo:"
@@ -125,7 +125,7 @@ _PRIVATE_SECTION_RE = re.compile(
 _REMOVED = "(line removed)"
 _SECTION_REMOVED = "(section removed)"
 # How long a report waits after it was labelled a bug, so that a label put on by mistake can be taken off first.
-_WAIT = timedelta(days=7)
+_WAIT = timedelta(minutes=30) if os.environ.get("E2E_BOT_LOGIN") else timedelta(days=7)  # Fork rehearsal only, do not merge
 _MAIL_RE = re.compile(r"<?\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b>?")
 # ``#12`` in the private repository is another report there, kept from linking issue 12 in public
 # (:func:`scripts.common.text_utils.unlinked`, which what the bot writes about the issue goes through too).
@@ -418,7 +418,7 @@ def main(argv: list[str] | None = None) -> int:
         auth=Auth.Token(os.environ["PROMOTE_TOKEN"]), retry=GithubRetry(allowed_methods=Retry.DEFAULT_ALLOWED_METHODS),
     )
     decisions = promote(
-        client.get_repo(args.source), client, labelled=args.labelled, bot_login=f"{APP_LOGIN}[bot]",
+        client.get_repo(args.source), client, labelled=args.labelled, bot_login=os.environ.get("E2E_BOT_LOGIN") or f"{APP_LOGIN}[bot]",  # Fork rehearsal only
         dry_run=args.dry_run,
     )
     print(json.dumps([public_decision(decision) for decision in decisions], indent=2))
