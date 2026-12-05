@@ -413,12 +413,6 @@ def _published(gh: Any, fix_plan: FixPlan, candidate: FixCandidate, *, git_env: 
     mode = IssuePublication.DRAFT_PR
     if task.target.kind is TargetKind.DRAFT_PR and (request is None or not request.replay):
         mode = labelled.publication()
-        if request is not None and mode is IssuePublication.DRAFT_PR and candidate.action is not CandidateAction.REFUSE:
-            # As many are open as may be, since this one was dispatched: its change is posted on the issue.
-            held = labelled.hold_reason(gh.get_repo(task.failure.repo_full_name), upstream.BOT_LOGIN)
-            if held:
-                logger.info("No pull request is opened: %s", held)
-                mode = IssuePublication.COMMENT
     # A pull request the bot looks after is rechecked for a committer taking it over right before the push, with
     # the clone, the apply and the commit done: a review that lands during those is seen too.
     taken_over = (lambda: upkeep.taken_over_since(gh, fix_plan)) if fix_plan.front_door is FrontDoor.UPKEEP else None

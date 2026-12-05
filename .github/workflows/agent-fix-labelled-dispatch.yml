@@ -100,8 +100,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           MAX_RUNS: ${{ inputs.max_runs }}
           AGENT_FIX_PUBLISH: ${{ vars.AGENT_FIX_PUBLISH }}
-          AGENT_FIX_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_MAX_OPEN_PRS }}
-          AGENT_FIX_REVIEWED_THROUGH: ${{ vars.AGENT_FIX_REVIEWED_THROUGH }}
           # A scheduled run has no inputs and dispatches for real.
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           # A run started by hand reads the labelled issues once.

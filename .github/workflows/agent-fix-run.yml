@@ -129,8 +129,6 @@ jobs:
           # pushed to, if it has one (scripts/agent_fix/labelled.py).
           AGENT_FIX_PUBLISH: ${{ vars.AGENT_FIX_PUBLISH }}
           AGENT_FIX_PUSH_REPO: ${{ vars.AGENT_FIX_PUSH_REPO }}
-          # The cap on the bot's open fixes into the default branch, if set.
-          AGENT_FIX_UPSTREAM_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_UPSTREAM_MAX_OPEN_PRS }}
         run: |
           python -m scripts.agent_fix.run plan --front-door "${FRONT_DOOR}" \
             --request "${REQUEST}" --out agent-fix-plan --key "${KEY}"
@@ -392,10 +390,6 @@ jobs:
           # IssuePublication), and where a labelled issue's branch goes.
           AGENT_FIX_PUBLISH: ${{ vars.AGENT_FIX_PUBLISH }}
           AGENT_FIX_PUSH_REPO: ${{ vars.AGENT_FIX_PUSH_REPO }}
-          # Publishing checks the caps on open pull requests again, and the pause this lifts.
-          AGENT_FIX_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_MAX_OPEN_PRS }}
-          AGENT_FIX_UPSTREAM_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_UPSTREAM_MAX_OPEN_PRS }}
-          AGENT_FIX_REVIEWED_THROUGH: ${{ vars.AGENT_FIX_REVIEWED_THROUGH }}
           PUSH_TOKEN: ${{ steps.push-token.outputs.token }}
         run: |
           set -euo pipefail

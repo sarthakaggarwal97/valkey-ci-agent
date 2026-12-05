@@ -426,7 +426,6 @@ behaviour can be adjusted with these repository variables:
 |---|---|---|
 | `AGENT_FIX_DISPATCH` | unset | Set to `true` for the hourly dispatcher to start fixes for detector issues: the same switch as for [labelled issues](labelled-issues.md#configuration). |
 | `AGENT_FIX_PUBLISH` | `comment` | `comment` posts the patch on the issue; `draft-pr` opens a draft PR. The same variable chooses for [labelled issues](labelled-issues.md#configuration). |
-| `AGENT_FIX_UPSTREAM_MAX_OPEN_PRS` | `3` | How many of the bot's fixes into `unstable` can be open at once. While that many are open, a sweep's CI failures wait. |
 | `CI_AGENT_CLAUDE_MODEL` | unset | Use a different model, for example `opus`. |
 
 Fix branches were under `agent/ci-fix/` before the bot's code was renamed from

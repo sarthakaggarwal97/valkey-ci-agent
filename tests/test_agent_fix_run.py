@@ -971,15 +971,10 @@ def test_how_a_labelled_issues_change_is_published_is_the_same_variables_choice(
         return FixResult(kind=ResultKind.SUGGESTED, summary="s", task=task)
 
     monkeypatch.setattr(run, "publish_candidate", publish)
-    monkeypatch.setattr(run.labelled, "hold_reason", lambda _repo, _bot: "")
 
     _publish(tmp_path, tmp_path)
 
     assert seen["mode"] is mode
-    # As many pull requests are open as may be, since the run was dispatched: the change is posted instead.
-    monkeypatch.setattr(run.labelled, "hold_reason", lambda _repo, _bot: "5 are open")
-    _publish(tmp_path, tmp_path)
-    assert seen["mode"] is IssuePublication.COMMENT
 
 
 def _review_plan() -> FixPlan:
