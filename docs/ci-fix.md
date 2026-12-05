@@ -255,7 +255,7 @@ can apply the patch or ignore it, and the issue isn't tried again until the
 test fails again. If the test fails again while a fix is being prepared, the
 fix is still posted, and it covers that newer failure too.
 
-If `AGENT_FIX_CI_ISSUES_PUBLISH` is set to `draft-pr`, the bot instead pushes a
+If `AGENT_FIX_PUBLISH` is set to `draft-pr`, the bot instead pushes a
 branch named `agent/fix/ci-issue-<issue>-<run>` and opens a draft PR that says
 `Fixes #<issue>`. One test file often has several open issues, so if the patch
 touches the test of another open detector issue, the bot runs that test as
@@ -423,7 +423,7 @@ behaviour can be adjusted with these repository variables:
 |---|---|---|
 | `AGENT_FIX_CI_ISSUES_AUTO_DISPATCH` | unset | Set to `false` to stop the hourly dispatcher from starting fixes for detector issues. |
 | `AGENT_FIX_CI_ISSUES_MAX_RUNS` | `2` | How many detector issue fixes can run at once. |
-| `AGENT_FIX_CI_ISSUES_PUBLISH` | `comment` | `comment` posts the patch on the issue; `draft-pr` opens a draft PR. |
+| `AGENT_FIX_PUBLISH` | `comment` | `comment` posts the patch on the issue; `draft-pr` opens a draft PR. The same variable chooses for [labelled issues](labelled-issues.md#configuration). |
 | `AGENT_FIX_UPSTREAM_MAX_OPEN_PRS` | `3` | How many of the bot's fixes into `unstable` can be open at once. While that many are open, a sweep's CI failures wait. |
 | `CI_AGENT_CLAUDE_MODEL` | unset | Use a different model, for example `opus`. |
 

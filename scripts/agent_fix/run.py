@@ -91,9 +91,6 @@ RELEASE_FILE = "release.json"
 # And the default branch's commit it is made on.
 SHA_FILE = "sha"
 _PRIOR_PLAN_ARTIFACTS = 20
-# How a detector issue's fix is published (models.IssuePublication): a
-# repository variable, so that the draft PRs can be turned on without a change.
-ISSUE_PUBLICATION_ENV = "AGENT_FIX_CI_ISSUES_PUBLISH"
 
 Planner = Callable[..., "FixPlan | dict[str, Any]"]
 Reporter = Callable[..., "dict[str, Any]"]
@@ -414,11 +411,9 @@ def _published(gh: Any, fix_plan: FixPlan, candidate: FixCandidate, *, git_env: 
     task, request = fix_plan.task, fix_plan.task.request
     # Only an issue's fix reads the variable: a bad value cannot stop a PR's.
     mode = IssuePublication.DRAFT_PR
-    if task.target.kind is TargetKind.DRAFT_PR and request is None:
-        mode = issue_publication()
-    elif task.target.kind is TargetKind.DRAFT_PR and request is not None and not request.replay:
+    if task.target.kind is TargetKind.DRAFT_PR and (request is None or not request.replay):
         mode = labelled.publication()
-        if mode is IssuePublication.DRAFT_PR and candidate.action is not CandidateAction.REFUSE:
+        if request is not None and mode is IssuePublication.DRAFT_PR and candidate.action is not CandidateAction.REFUSE:
             # As many are open as may be, since this one was dispatched: its change is posted on the issue.
             held = labelled.hold_reason(gh.get_repo(task.failure.repo_full_name), upstream.BOT_LOGIN)
             if held:
@@ -465,11 +460,6 @@ def load_prior_plans(
                 exc,
             )
     return tuple(plans)
-
-
-def issue_publication() -> IssuePublication:
-    """How a detector issue's fix is published, from the environment; a comment unless told otherwise."""
-    return IssuePublication.from_env(ISSUE_PUBLICATION_ENV)
 
 
 def main(argv: list[str] | None = None) -> int:

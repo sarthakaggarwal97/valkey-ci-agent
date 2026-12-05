@@ -186,8 +186,7 @@ def _publish_issue_comment(gh: Any, task: FixTask, candidate: FixCandidate) -> F
         # The candidate was prepared under the draft PR's limit; a comment
         # holds less. Said plainly, rather than a comment without its patch.
         # A patch that was not run is never pushed, so a draft PR is no help.
-        variable = "AGENT_FIX_PUBLISH" if task.request is not None else "AGENT_FIX_CI_ISSUES_PUBLISH"
-        advice = "" if candidate.not_run else f" Set {variable}=draft-pr for a fix this size."
+        advice = "" if candidate.not_run else " Set AGENT_FIX_PUBLISH=draft-pr for a fix this size."
         return _refused(
             task,
             candidate,

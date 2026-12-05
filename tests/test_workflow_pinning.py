@@ -468,11 +468,12 @@ def test_only_the_plan_and_publish_jobs_hold_a_github_token():
             }
         if job_id == "publish":
             publish_step = next(step for step in steps if command in step.get("run", ""))
-            assert publish_step["env"]["AGENT_FIX_CI_ISSUES_PUBLISH"] == "${{ vars.AGENT_FIX_CI_ISSUES_PUBLISH }}"
+            # One variable says how an issue's fix is published, a detector's and a labelled one's alike.
+            assert publish_step["env"]["AGENT_FIX_PUBLISH"] == "${{ vars.AGENT_FIX_PUBLISH }}"
+            assert "AGENT_FIX_CI_ISSUES_PUBLISH" not in publish_step["env"]
             assert publish_step["env"]["TARGET_TOKEN"] == (
                 "${{ steps.ci-token.outputs.token || steps.target-token.outputs.token }}"
             )
-            assert publish_step["env"]["AGENT_FIX_PUBLISH"] == "${{ vars.AGENT_FIX_PUBLISH }}"
             # Publishing checks the pause again, so it reads what lifts it as the dispatcher does.
             assert publish_step["env"]["AGENT_FIX_REVIEWED_THROUGH"] == "${{ vars.AGENT_FIX_REVIEWED_THROUGH }}"
             # And the caps on open pull requests, which a variable changes without a change to the code.

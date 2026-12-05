@@ -125,7 +125,7 @@ jobs:
     if: >-
       github.repository == 'valkey-io/valkey-ci-agent' && github.event_name == 'schedule'
       && vars.AGENT_FIX_DISPATCH == 'true'
-      && (vars.AGENT_FIX_PUBLISH == 'draft-pr' || vars.AGENT_FIX_CI_ISSUES_PUBLISH == 'draft-pr')
+      && vars.AGENT_FIX_PUBLISH == 'draft-pr'
     concurrency:
       group: agent-fix-labelled-upkeep
       cancel-in-progress: false

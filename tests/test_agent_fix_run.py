@@ -624,7 +624,7 @@ def test_how_an_issue_fix_is_published_is_the_repository_variables_choice(
 ):
     save(tmp_path / run.PLAN_FILE, _issue_plan())
     save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
-    monkeypatch.setenv(run.ISSUE_PUBLICATION_ENV, value)
+    monkeypatch.setenv(run.labelled.PUBLICATION_ENV, value)
     seen = {}
 
     def publish(_gh, task, candidate, *, git_env, issue_publication, pre_push_check=None):
@@ -640,19 +640,19 @@ def test_how_an_issue_fix_is_published_is_the_repository_variables_choice(
 def test_an_unknown_publication_mode_is_a_reported_failure_not_a_guess(front_door, monkeypatch, tmp_path):
     save(tmp_path / run.PLAN_FILE, _issue_plan())
     save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
-    monkeypatch.setenv(run.ISSUE_PUBLICATION_ENV, "pr")
+    monkeypatch.setenv(run.labelled.PUBLICATION_ENV, "pr")
     monkeypatch.setattr(run, "publish_candidate", lambda *a, **k: pytest.fail("nothing is published"))
 
     _publish(tmp_path, tmp_path)
 
     (failed,) = front_door.reported
-    assert failed.kind is ResultKind.FAILED and "AGENT_FIX_CI_ISSUES_PUBLISH must be one of comment, draft-pr" in failed.summary
+    assert failed.kind is ResultKind.FAILED and "AGENT_FIX_PUBLISH must be one of comment, draft-pr" in failed.summary
 
 
-def test_a_prs_fix_does_not_read_the_issue_publication_variable(front_door, monkeypatch, tmp_path):
+def test_a_prs_fix_does_not_read_the_publication_variable(front_door, monkeypatch, tmp_path):
     save(tmp_path / run.PLAN_FILE, _pr_plan())
     save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
-    monkeypatch.setenv(run.ISSUE_PUBLICATION_ENV, "pr")  # wrong, and irrelevant to a PR
+    monkeypatch.setenv(run.labelled.PUBLICATION_ENV, "pr")  # wrong, and irrelevant to a PR
     monkeypatch.setattr(run, "publish_candidate", lambda _gh, task, *a, **k: FixResult(
         kind=ResultKind.PUSHED, summary="p", task=task,
     ))
@@ -960,12 +960,10 @@ def test_a_fix_job_that_was_stopped_is_a_failure_not_an_ending(monkeypatch, tmp_
 
 
 @pytest.mark.parametrize(("value", "mode"), [("", IssuePublication.COMMENT), ("draft-pr", IssuePublication.DRAFT_PR)])
-def test_how_a_labelled_issues_change_is_published_is_its_own_variables_choice(monkeypatch, tmp_path, value, mode):
+def test_how_a_labelled_issues_change_is_published_is_the_same_variables_choice(monkeypatch, tmp_path, value, mode):
     save(tmp_path / run.PLAN_FILE, _label_plan())
     save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
-    monkeypatch.setenv("AGENT_FIX_PUBLISH", value)
-    # The detector's variable is for the detector's issues.
-    monkeypatch.setenv(run.ISSUE_PUBLICATION_ENV, "draft-pr" if not value else "comment")
+    monkeypatch.setenv(run.labelled.PUBLICATION_ENV, value)
     monkeypatch.setitem(run._FRONT_DOORS, FrontDoor.LABEL, (MagicMock(), lambda _gh, _plan, result: result))
     seen = {}
 

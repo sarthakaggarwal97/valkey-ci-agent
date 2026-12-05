@@ -68,8 +68,9 @@ from scripts.common.text_utils import compact_text
 
 logger = logging.getLogger(__name__)
 
-# How a labelled issue's change is published (models.IssuePublication): a
-# repository variable, so that draft PRs are turned on without a change here.
+# How an issue's fix is published (models.IssuePublication), a labelled
+# issue's change and a detector issue's fix alike: a repository variable, so
+# that draft PRs are turned on without a change here.
 PUBLICATION_ENV = "AGENT_FIX_PUBLISH"
 # The most of the bot's pull requests for labelled issues that are open at once.
 MAX_OPEN_PRS = 5
@@ -213,7 +214,7 @@ def open_requests(repo: Any, bot_login: str, *, limit: int) -> list[tuple[Any, L
 
 
 def publication() -> IssuePublication:
-    """How a labelled issue's change is published, from the environment; a comment unless told otherwise."""
+    """How an issue's fix is published, from the environment; a comment unless told otherwise."""
     return IssuePublication.from_env(PUBLICATION_ENV)
 
 

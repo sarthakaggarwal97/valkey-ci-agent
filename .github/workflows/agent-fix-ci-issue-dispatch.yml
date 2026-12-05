@@ -6,7 +6,7 @@ name: Agent Fix CI Issue Dispatch
 # dispatched run handles one issue.
 #
 # The schedule runs unless the AGENT_FIX_CI_ISSUES_AUTO_DISPATCH repository variable
-# is "false". An issue's fix is posted on the issue unless AGENT_FIX_CI_ISSUES_PUBLISH
+# is "false". An issue's fix is posted on the issue unless AGENT_FIX_PUBLISH
 # asks for a draft PR, so nothing is pushed by default.
 on:
   schedule:
