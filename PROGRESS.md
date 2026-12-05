@@ -13,10 +13,8 @@ Updated 2026-12-05T10:39+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-05T10:38:38+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47506999104): 1 merge(s) tested, 0 without a code change.
+[2026-12-05T10:39:29+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47510430404): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5190](https://github.com/valkey-io/valkey/pull/5190) ([tests](tests/valkey/5190-82fdc0367/)): Index live slot migrations to avoid scanning finished history on writes (#5190): 0 of 4 test(s) reached the change, coverage 91%
-- model `slot-migration` for [valkey-io/valkey#5190](https://github.com/valkey-io/valkey/pull/5190): no model change: The rule checked is the model's write-feed guard: `Write(S)` appends the write to `toT` exactly when `Feeding == exp \in {"stream", "paused", "granted"}`, the model's abstraction of `clusterFeedSlotExportJobs` feeding the slot's writes to the one export job from the fork on, togethe
 
 ### valkey-io/valkey-bloom
 
