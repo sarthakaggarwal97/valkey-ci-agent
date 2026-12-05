@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Further improve performance of sdssplitargs (#2096)",
   "date": "2025-05-19",
-  "unstable": "caf5f2bfc20dd5371d87202ee338b348593e2a1b",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 1.6177,
+  "cost_usd": 0.3248,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "The change is a performance-only refactor of sdssplitargs in src/sds.c: it replaces a per-token s_realloc of the result vector with geometric capacity growth (start at 8, double). Token parsing (sdsparsearg), token contents, token order, *argc, the empty-input path and the error path are all unchanged; the error path and sdsfreesplitres free the whole vector allocation regardless of unused capacity, so no leak or ownership change is introduced. There is no observable behavior change in any reply, config parsing result, persistence or replication path, so no scenario can distinguish the change "
 }

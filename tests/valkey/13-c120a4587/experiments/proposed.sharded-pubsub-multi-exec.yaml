@@ -1,0 +1,115 @@
+extends: [valkey.liveness]
+id: proposed.sharded-pubsub-multi-exec
+deployment:
+  modes: [standalone]
+metadata:
+  description: MULTI/EXEC containing sharded pubsub takes the new cluster routing
+    paths - served on a replica, allowed through the pubsubshard cluster-down gate
+    (including a smuggled write), and skipping the open-slot missing-key ASK/TRYAGAIN
+    checks
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: replica-exec
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 1, wait_s: 30, expect: {
+        equals: OK}}
+    - {command: [INFO, replication], node: 1, wait_s: 60, compare: skip, expect: {
+        contains: "master_link_status:up"}}
+    - {command: [SSUBSCRIBE, foo], node: 1, connection: sub, expect: {exists: true}}
+    - {command: [SPUBLISH, foo, hello], node: 1, expect: {equals: 1}}
+    - {command: [MULTI], node: 1, expect: {equals: OK}}
+    - {command: [SPUBLISH, foo, hello], node: 1, expect: {equals: QUEUED}}
+    - {command: [EXEC], node: 1, expect_difference: true, expect: {equals: [1]}}
+    - {command: [PING], node: 1, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: down-exec
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [SET, foo, bar], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SPUBLISH, foo, hello], expect: {equals: QUEUED}}
+    - {command: [MULTI], connection: w, expect: {equals: OK}}
+    - {command: [SPUBLISH, foo, hello], connection: w, expect: {equals: QUEUED}}
+    - {command: [SET, foo, baz], connection: w, expect: {equals: QUEUED}}
+    - {command: [CLUSTER, DELSLOTS, 0], connection: admin, expect: {equals: OK}}
+    - {command: [CLUSTER, INFO], connection: admin, wait_s: 30, compare: skip, expect: {
+        contains: "cluster_state:fail"}}
+    - {command: [EXEC], expect_difference: true, expect: {equals: [0]}}
+    - {command: [EXEC], connection: w, expect_difference: true, expect: {equals: [
+          0, OK]}}
+    - {command: [CLUSTER, ADDSLOTS, 0], connection: admin, expect: {equals: OK}}
+    - {command: [CLUSTER, INFO], connection: admin, wait_s: 30, compare: skip, expect: {
+        contains: "cluster_state:ok"}}
+    - {command: [GET, foo], expect_difference: true, expect: {equals: baz}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: migration-exec
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [SET, "{foo}k", v], node: 0, expect: {equals: OK}}
+    - {command: [MULTI], node: 0, expect: {equals: OK}}
+    - {command: [SPUBLISH, foo, hello], node: 0, expect: {equals: QUEUED}}
+    - {command: [GET, foo], node: 0, expect: {equals: QUEUED}}
+    - {command: [MULTI], node: 0, connection: m2, expect: {equals: OK}}
+    - {command: [PUBLISH, chan, hello], node: 0, connection: m2, expect: {equals: QUEUED}}
+    - {command: [GET, foo], node: 0, connection: m2, expect: {equals: QUEUED}}
+    - {command: [MULTI], node: 0, connection: m3, expect: {equals: OK}}
+    - {command: [SPUBLISH, foo, hello], node: 0, connection: m3, expect: {equals: QUEUED}}
+    - {command: [GET, "{foo}k"], node: 0, connection: m3, expect: {equals: QUEUED}}
+    - {command: [CLUSTER, SETSLOT, 12182, MIGRATING, "<node.1.id>"], node: 0, connection: admin,
+      wait_s: 30, expect: {equals: OK}}
+    - {command: [CLUSTER, SETSLOT, 12182, IMPORTING, "<node.0.id>"], node: 1, connection: admin1,
+      wait_s: 30, expect: {equals: OK}}
+    - {command: [EXEC], node: 0, expect_difference: true, expect: {error: false}}
+    - {command: [EXEC], node: 0, connection: m2, expect_difference: true, expect: {
+        error: false}}
+    - {command: [EXEC], node: 0, connection: m3, expect_difference: true, expect: {
+        equals: [0, v]}}
+    - {command: [CLUSTER, SETSLOT, 12182, STABLE], node: 0, connection: admin, expect: {
+        equals: OK}}
+    - {command: [CLUSTER, SETSLOT, 12182, STABLE], node: 1, connection: admin1, expect: {
+        equals: OK}}
+    - {command: [PING], node: 0, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [replica-exec.completed, down-exec.completed, migration-exec.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: replica-exec}
+- {evidence_id: valkey.command.sequence, source: down-exec}
+- {evidence_id: valkey.command.sequence, source: migration-exec}

@@ -6,17 +6,151 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Convert pubsub dicts to hashtables (#2007)",
   "date": "2025-04-27",
-  "unstable": "dfdea17995729a50fd6ee2a5629d84e616500b11",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 5,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 5,
-  "recall": false,
-  "coverage": null,
-  "cost_usd": 2.5681,
-  "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "hunted": 5,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 109,
+    "executed": 94,
+    "percent": 86,
+    "uncovered": [
+      "src/acl.c:1935",
+      "src/defrag.c:764",
+      "src/defrag.c:765",
+      "src/defrag.c:766",
+      "src/defrag.c:769",
+      "src/defrag.c:770",
+      "src/defrag.c:772",
+      "src/defrag.c:778",
+      "src/defrag.c:780",
+      "src/defrag.c:781",
+      "src/defrag.c:782",
+      "src/defrag.c:783",
+      "src/defrag.c:785",
+      "src/defrag.c:789",
+      "src/defrag.c:790"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 11.541,
+  "findings": [
+    {
+      "rule": "check",
+      "detail": "variant-mismatch: command 34 (PUBSUB CHANNELS) replies otherwise with server_config {\"hash-max-listpack-entries\":0,\"list-max-listpack-size\":0,\"set-max-intset-entries\":0,\"set-max-listpack-entries\":0,\"zset-max-listpack-entries\":0}: {\"reply\":[\"b:07\",\"b:08\",\"b:09\",\"ch:a\",\"b:01\",\"b:10\",\"b:12\",\"b:15\",\"b:0",
+      "scenario": "ai-72a331346b4d",
+      "seed": 20071,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "not reproduced",
+      "fingerprint": "08441e79b6d465e1f315",
+      "issue": null
+    },
+    {
+      "rule": "check",
+      "detail": "variant-mismatch: command 34 (PUBSUB CHANNELS) replies otherwise with server_config {\"hash-max-listpack-entries\":0,\"list-max-listpack-size\":0,\"set-max-intset-entries\":0,\"set-max-listpack-entries\":0,\"zset-max-listpack-entries\":0}: {\"reply\":[\"b:06\",\"b:09\",\"b:15\",\"b:13\",\"b:01\",\"b:05\",\"b:02\",\"b:07\",\"b:0",
+      "scenario": "ai-72a331346b4d",
+      "seed": 20071,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "84ff962aa5d1d7067580",
+      "issue": null
+    },
+    {
+      "rule": "check",
+      "detail": "variant-mismatch: command 34 (PUBSUB CHANNELS) replies otherwise with server_config {\"hash-max-listpack-entries\":0,\"list-max-listpack-size\":0,\"set-max-intset-entries\":0,\"set-max-listpack-entries\":0,\"zset-max-listpack-entries\":0}: {\"reply\":[\"b:10\",\"b:11\",\"b:16\",\"b:06\",\"b:01\",\"b:04\",\"b:05\",\"b:09\",\"b:1",
+      "scenario": "ai-72a331346b4d",
+      "seed": 20071,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #2007",
+      "fingerprint": "c607cfd54ae996c1ec10",
+      "issue": null
+    },
+    {
+      "rule": "check",
+      "detail": "variant-mismatch: command 34 (PUBSUB CHANNELS) replies otherwise with server_config {\"hash-max-listpack-entries\":0,\"list-max-listpack-size\":0,\"set-max-intset-entries\":0,\"set-max-listpack-entries\":0,\"zset-max-listpack-entries\":0}: {\"reply\":[\"b:06\",\"ch:a\",\"b:03\",\"b:04\",\"b:07\",\"b:09\",\"b:02\",\"b:08\",\"b:0",
+      "scenario": "ai-69e8c034b6ac",
+      "seed": 20072,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "not reproduced",
+      "fingerprint": "dc9244cd4aee3aa5d94d",
+      "issue": null
+    },
+    {
+      "rule": "check",
+      "detail": "variant-mismatch: command 34 (PUBSUB CHANNELS) replies otherwise with server_config {\"hash-max-listpack-entries\":0,\"list-max-listpack-size\":0,\"set-max-intset-entries\":0,\"set-max-listpack-entries\":0,\"zset-max-listpack-entries\":0}: {\"reply\":[\"b:08\",\"b:12\",\"b:13\",\"ch:a\",\"\",\"b:03\",\"b:04\",\"b:07\",\"b:11\",\"",
+      "scenario": "ai-69e8c034b6ac",
+      "seed": 20072,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "b621c88a663a6c191d43",
+      "issue": null
+    },
+    {
+      "rule": "check",
+      "detail": "variant-mismatch: command 34 (PUBSUB CHANNELS) replies otherwise with server_config {\"hash-max-listpack-entries\":0,\"list-max-listpack-size\":0,\"set-max-intset-entries\":0,\"set-max-listpack-entries\":0,\"zset-max-listpack-entries\":0}: {\"reply\":[\"b:13\",\"b:02\",\"b:03\",\"b:05\",\"b:07\",\"b:08\",\"b:09\",\"b:10\",\"b:0",
+      "scenario": "ai-69e8c034b6ac",
+      "seed": 20072,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #2007",
+      "fingerprint": "2aae4c3c6ac1bf1a58c1",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: db.c:262 '(int)keyHashSlot(key, (int)sdslen(key)) == server.current_client->slot' is not true",
+      "scenario": "ai-0abe6abbe3af",
+      "seed": 20075,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #2007, since fixed",
+      "fingerprint": "57098609d05b16b40205",
+      "issue": null
+    }
+  ],
+  "recorded": [
+    {
+      "scenario": "ai-bf34f1c683ab",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'shard' returned ERROR: expectations both builds violate alike, so they are not about the change: 16 (SSUBSCRIBE foo on connection s4 on node 1), 17 (SPUBLISH foo m3 on node 1), 19 (PUBSUB SHARDCHANNELS on node 1)"
+    },
+    {
+      "scenario": "ai-81271f0df3c9",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'shard' returned ERROR: expectations both builds violate alike, so they are not about the change: 16 (SSUBSCRIBE foo on connection s4 on node 1), 17 (SPUBLISH foo m3 on node 1), 19 (PUBSUB SHARDCHANNELS on node 1)"
+    }
+  ]
 }

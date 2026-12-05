@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 699f62e8e3f5..c120a4587494.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-5f27431feec4
+seed: 2
+experiment:
+  id: proposed.sharded-pubsub-multi-exec
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

@@ -1,0 +1,52 @@
+extends: [valkey.liveness]
+id: proposed.pubsub-shard-slot-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Sharded Pub/Sub subscribe, publish and forced mass-unsubscribe via
+    CLUSTER SETSLOT giving the channel's slot away, compared across the pubsub dict-to-hashtable
+    conversion
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: shard
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [SSUBSCRIBE, foo], connection: s1, expect: {exists: true}}
+    - {command: [SSUBSCRIBE, foo], connection: s1, expect: {exists: true}}
+    - {command: [SSUBSCRIBE, foo], connection: s2, expect: {exists: true}}
+    - {command: [SSUBSCRIBE, "{foo}other"], connection: s3, expect: {exists: true}}
+    - {command: [PUBSUB, SHARDCHANNELS], compare: unordered, expect: {exists: true}}
+    - {command: [PUBSUB, SHARDNUMSUB, foo, "{foo}other"], expect: {equals: [foo, 2,
+          "{foo}other", 1]}}
+    - {command: [SPUBLISH, foo, m1], expect: {equals: 2}}
+    - {connection: s1, read: true}
+    - {connection: s2, read: true}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 12182], expect: {equals: 0}}
+    - {command: [CLUSTER, SETSLOT, 12182, NODE, "<node.1.id>"], expect: {equals: OK}}
+    - {connection: s1, read: true}
+    - {connection: s2, read: true}
+    - {connection: s3, read: true}
+    - {command: [PUBSUB, SHARDCHANNELS], expect: {equals: []}}
+    - {command: [SPUBLISH, foo, m2], expect: {error: MOVED}}
+    - {command: [SSUBSCRIBE, foo], connection: s4, node: 1, expect: {exists: true}}
+    - {command: [SPUBLISH, foo, m3], node: 1, expect: {equals: 1}}
+    - {connection: s4, node: 1, read: true}
+    - {command: [PUBSUB, SHARDCHANNELS], node: 1, expect: {equals: [foo]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [shard.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: shard}

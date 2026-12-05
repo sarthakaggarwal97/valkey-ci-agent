@@ -1,0 +1,105 @@
+extends: [valkey.liveness]
+id: proposed.pubsub-client-tables-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Pub/Sub subscribe/unsubscribe lifecycle, duplicate and empty channels,
+    publish fanout, RESET and QUIT mass-unsubscribe, and ACL channel-permission kills,
+    compared across the pubsub dict-to-hashtable conversion
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: pubsub
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [SUBSCRIBE, "ch:a"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "ch:a"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, ""], connection: sub1, expect: {exists: true}}
+    - {command: [PSUBSCRIBE, "news.*"], connection: sub1, expect: {exists: true}}
+    - {command: [PSUBSCRIBE, "news.*"], connection: sub1, expect: {exists: true}}
+    - {command: [PING], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "ch:a"], connection: sub2, expect: {exists: true}}
+    - {command: [SUBSCRIBE, fields], connection: sub2, expect: {exists: true}}
+    - {command: [PUBSUB, NUMSUB, "ch:a", "", fields], expect: {equals: ["ch:a", 2,
+          "", 1, fields, 1]}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 1}}
+    - {command: [PUBLISH, "ch:a", m1], expect: {equals: 2}}
+    - {command: [PUBLISH, news.sports, m2], expect: {equals: 1}}
+    - {command: [PUBLISH, "", m3], expect: {equals: 1}}
+    - {command: [PUBLISH, nobody-listens, m4], expect: {equals: 0}}
+    - {connection: sub1, read: true}
+    - {connection: sub2, read: true}
+    - {command: [UNSUBSCRIBE, fields], connection: sub2, expect: {exists: true}}
+    - {command: [PUBSUB, NUMSUB, fields], expect: {equals: [fields, 0]}}
+    - {command: [SUBSCRIBE, "b:01"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:02"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:03"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:04"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:05"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:06"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:07"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:08"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:09"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:10"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:11"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:12"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:13"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:14"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:15"], connection: sub1, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "b:16"], connection: sub1, expect: {exists: true}}
+    - {command: [PUBSUB, CHANNELS], compare: unordered, expect: {exists: true}}
+    - {command: [PUBSUB, CHANNELS, "b:*"], compare: unordered, expect: {exists: true}}
+    - {command: [CLIENT, LIST], compare: skip, expect: {contains: "sub=18 psub=1 ssub=0"}}
+    - {command: [UNSUBSCRIBE, "b:01"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:02"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:03"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:04"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:05"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:06"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:07"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:08"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:09"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:10"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:11"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:12"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:13"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:14"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:15"], connection: sub1, expect: {exists: true}}
+    - {command: [UNSUBSCRIBE, "b:16"], connection: sub1, expect: {exists: true}}
+    - {command: [RESET], connection: sub1, expect: {equals: RESET}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 0}}
+    - {command: [PUBSUB, CHANNELS], compare: unordered, expect: {equals: ["ch:a"]}}
+    - {command: [SUBSCRIBE, "v:1"], connection: victim, expect: {exists: true}}
+    - {command: [PSUBSCRIBE, "v*"], connection: victim, expect: {exists: true}}
+    - {command: [QUIT], connection: victim, expect: {exists: false}}
+    - {command: [PUBSUB, NUMPAT], wait_s: 10, expect: {equals: 0}}
+    - {command: [SUBSCRIBE, "ch:a"], connection: sub1, expect: {exists: true}}
+    - {command: [PUBLISH, "ch:a", m5], expect: {equals: 2}}
+    - {connection: sub1, read: true}
+    - {connection: sub2, read: true}
+    - {command: [ACL, SETUSER, psuser, on, ">pw", "~*", "+@all", resetchannels, "&alerts",
+        "&news.*"], expect: {equals: OK}}
+    - {command: [AUTH, psuser, pw], connection: aclvictim, expect: {equals: OK}}
+    - {command: [AUTH, psuser, pw], connection: aclok, expect: {equals: OK}}
+    - {command: [SUBSCRIBE, alerts], connection: aclok, expect: {exists: true}}
+    - {command: [SUBSCRIBE, alerts], connection: aclvictim, expect: {exists: true}}
+    - {command: [PSUBSCRIBE, "news.*"], connection: aclvictim, expect: {exists: true}}
+    - {command: [ACL, SETUSER, psuser, resetchannels, "&alerts"], expect: {equals: OK}}
+    - {command: [PING], connection: aclvictim, wait_s: 10, expect: {exists: false}}
+    - {command: [PING], connection: aclok, expect: {exists: true}}
+    - {command: [PUBSUB, NUMSUB, alerts], expect: {equals: [alerts, 1]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [pubsub.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: pubsub}

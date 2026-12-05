@@ -6,17 +6,32 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Cleanup aof temp files in sigShutdownHandler before exiting (#1482)",
   "date": "2025-06-25",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 4,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
+  "hunted": 4,
+  "dropped": 0,
   "recall": false,
-  "coverage": null,
-  "cost_usd": 5.8809,
+  "coverage": {
+    "lines": 21,
+    "executed": 13,
+    "percent": 61,
+    "uncovered": [
+      "src/aof.c:2501",
+      "src/aof.c:2502",
+      "src/aof.c:2505",
+      "src/aof.c:2506",
+      "src/server.c:6559",
+      "src/server.c:6560",
+      "src/server.c:6561",
+      "src/server.c:6562"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 19.4811,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "recorded": []
 }

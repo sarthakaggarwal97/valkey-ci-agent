@@ -1,0 +1,23 @@
+extends: [valkey.liveness]
+id: proposed.cli-command-noauth-reply-leak
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli command-table hint init against a NOAUTH server leaks the
+    COMMAND reply on the parent; the fixed build frees it
+components:
+- use: valkey.action.tools
+  id: cli
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 60
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, CONFIG, SET, requirepass, "12345"], expect: {
+        stdout: {equals: "OK\n"}}}
+    - {tool: valkey-cli, args: [-p, $port, --test_hint, "GET k"], expect_difference: true,
+      expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-p, $port, help, GET], expect_difference: true, expect: {
+        exit: {equals: 0}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli}

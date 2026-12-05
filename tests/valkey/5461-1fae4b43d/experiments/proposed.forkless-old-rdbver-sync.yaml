@@ -1,0 +1,92 @@
+extends: [valkey.liveness]
+id: proposed.forkless-old-rdbver-sync
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    A full-sync cohort that negotiated an RDB version older than 81 is served forkless
+    after the change (FULLRESYNC at offset -1, no fork), where the parent falls back
+    to a forked save (FULLRESYNC at offset 0, one fork). A fake replica sends REPLCONF
+    capa eof capa psync2 capa inband-repl and an old version, then PSYNC, against
+    both builds.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: sync-v90
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      save: ""
+      appendonly: "no"
+      repl-diskless-sync: "yes"
+      repl-diskless-sync-delay: 0
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [SET, k1, hello], expect: {equals: OK}}
+    - {command: [SETRANGE, big, 65535, x], expect: {equals: 65536}}
+    - {command: [RPUSH, l, a, b, c, d, e, f, g, ""], expect: {equals: 8}}
+    - {command: [SADD, si, 1, 2, 3, 4294967296, 9223372036854775807], expect: {equals: 5}}
+    - {command: [SADD, ss, a, b, ""], expect: {equals: 3}}
+    - {command: [ZADD, z, 1, a, 2, b, 3, ""], expect: {equals: 3}}
+    - {command: [HSET, h, f1, v1, f2, ""], expect: {equals: 2}}
+    - {command: [HEXPIRE, h, 10000, FIELDS, 1, f1], expect: {equals: [1]}}
+    - {command: [XADD, st, 1-1, f, v], expect: {equals: 1-1}}
+    - {command: [REPLCONF, capa, eof, capa, psync2, capa, inband-repl], connection: repl,
+      expect: {equals: OK}}
+    - {command: [REPLCONF, version, 9.0.0], connection: repl, expect: {equals: OK}}
+    - {command: [PSYNC, "?", -1], connection: repl, expect_difference: true, expect: {
+        contains: "-1"}}
+    - {command: [INFO, stats], compare: skip, wait_s: 10, expect: {contains: "sync_full:1"}}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "total_forks:0"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: sync-v72
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      save: ""
+      appendonly: "no"
+      repl-diskless-sync: "yes"
+      repl-diskless-sync-delay: 0
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [SET, k1, hello], expect: {equals: OK}}
+    - {command: [SETRANGE, big, 65535, x], expect: {equals: 65536}}
+    - {command: [RPUSH, l, a, b, c, d, e, f, g, ""], expect: {equals: 8}}
+    - {command: [SADD, si, 1, 2, 3, 4294967296, 9223372036854775807], expect: {equals: 5}}
+    - {command: [SADD, ss, a, b, ""], expect: {equals: 3}}
+    - {command: [ZADD, z, 1, a, 2, b, 3, ""], expect: {equals: 3}}
+    - {command: [HSET, h, f1, v1, f2, ""], expect: {equals: 2}}
+    - {command: [XADD, st, 1-1, f, v], expect: {equals: 1-1}}
+    - {command: [REPLCONF, capa, eof, capa, psync2, capa, inband-repl], connection: repl,
+      expect: {equals: OK}}
+    - {command: [REPLCONF, version, 7.2.0], connection: repl, expect: {equals: OK}}
+    - {command: [PSYNC, "?", -1], connection: repl, expect_difference: true, expect: {
+        contains: "-1"}}
+    - {command: [INFO, stats], compare: skip, wait_s: 10, expect: {contains: "sync_full:1"}}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "total_forks:0"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [sync-v90.completed, sync-v72.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: sync-v90}
+- {evidence_id: valkey.command.sequence, source: sync-v72}

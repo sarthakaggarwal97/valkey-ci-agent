@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 5065fcf12d32..249495a3ff36.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-81271f0df3c9
+seed: 20074
+experiment:
+  id: proposed.pubsub-shard-slot-compare
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7300

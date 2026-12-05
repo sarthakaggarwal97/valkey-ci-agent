@@ -1,0 +1,53 @@
+extends: [valkey.base]
+id: proposed.aof-rewrite-interrupted-shutdown
+deployment:
+  modes: [standalone]
+metadata:
+  description: Signal the primary the moment an AOF rewrite child starts, so shutdown
+    cleanup (killAppendOnlyChild -> the rewritten aofRemoveTempFile) runs while the
+    child is live; after restart the server must not crash and no acknowledged write
+    may be lost
+inputs:
+  properties:
+    signal: {type: string, enum: [SIGTERM, SIGKILL], default: SIGTERM}
+    loss_window_s: {type: number, minimum: 0, maximum: 10, default: 0}
+components:
+- use: valkey.observer.log-trigger
+  id: rewrite-watch
+  config:
+    instances: primary
+    rules:
+    - {pattern: "Background append only file rewriting started by pid", publish: aofrw.started}
+- use: valkey.fault.process-signal
+  id: kill-primary
+  config:
+    when_event: aofrw.started
+    instance: primary
+    signal: {$ref: inputs.signal}
+    restart: true
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: warm-up
+  depends_on: [writes, rewrite-watch, kill-primary]
+  config: {seconds: 2}
+- use: valkey.action.commands
+  id: start-rewrite
+  depends_on: [warm-up]
+  config:
+    instances: primary
+    timeout_s: 10
+    commands:
+    - {command: [BGREWRITEAOF], expect: {contains: "Background append only file rewriting"}}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [start-rewrite]
+  config: {seconds: 6}
+- use: valkey.oracle.ledger
+  id: data
+  config:
+    workload: writes
+    loss_window_s: {$ref: inputs.loss_window_s}
+required_events: [aofrw.started, start-rewrite.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-primary}
+- {evidence_id: valkey.command.sequence, source: start-rewrite}

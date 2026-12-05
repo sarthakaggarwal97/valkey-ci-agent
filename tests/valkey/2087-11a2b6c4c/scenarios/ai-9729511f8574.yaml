@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey c4f9b4635be4..11a2b6c4c640.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-9729511f8574
+seed: 20873
+experiment:
+  id: proposed.embstr-key-embedding-boundary
+  inputs:
+    resp: 2
+    appendonly: 'yes'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

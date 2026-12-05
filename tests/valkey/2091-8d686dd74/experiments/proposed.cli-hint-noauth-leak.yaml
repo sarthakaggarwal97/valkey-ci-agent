@@ -1,0 +1,25 @@
+extends: [valkey.liveness]
+id: proposed.cli-hint-noauth-leak
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli --test_hint under NOAUTH frees the failed COMMAND reply
+    instead of leaking it
+components:
+- use: valkey.action.tools
+  id: cli-hint
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 60
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, --test_hint, SET], expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-p, $port, CONFIG, SET, requirepass, hunter2], expect: {
+        stdout: {equals: "OK\n"}}}
+    - {tool: valkey-cli, args: [-p, $port, --test_hint, SET], expect_difference: true,
+      expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-p, $port, PING]}
+    - {tool: valkey-cli, args: [-p, $port, CONFIG, SET, requirepass, ""], env: {VALKEYCLI_AUTH: hunter2},
+      expect: {stdout: {equals: "OK\n"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-hint}

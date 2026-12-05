@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dfd91bf6729d..8d686dd74fcc.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-aac47a2496c4
+seed: 20911
+experiment:
+  id: proposed.cli-hint-noauth-leak
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

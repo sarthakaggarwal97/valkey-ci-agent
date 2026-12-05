@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-05T16:55+00:00.
+Updated 2026-12-05T16:58+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2643 | 1 | #12477 (2023-08-14) | 52 | 15.1 |
+| valkey-io/valkey | 2643 | 1 | #12477 (2023-08-14) | 67 | 17.3 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 7 | 1.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 0.1 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 12 | 3.9 |
@@ -13,28 +13,23 @@ Updated 2026-12-05T16:55+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-05T15:13:00+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47521041817): 20 merge(s) tested, 0 without a code change.
+[2026-12-05T16:58:44+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47534908661): 15 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5065](https://github.com/valkey-io/valkey/pull/5065) ([tests](tests/valkey/5065-9b4dcf617/)): Cap the length of inbound cluster bus packets (#5065): 0 of 5 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5128](https://github.com/valkey-io/valkey/pull/5128) ([tests](tests/valkey/5128-41fb27b2f/)): Propagate PFADD elements applied before an INVALIDOBJ error (#5128): 2 of 2 test(s) reached the change, coverage 100%; check, fixed by #5128 (recorded)
-- [valkey-io/valkey#5210](https://github.com/valkey-io/valkey/pull/5210) ([tests](tests/valkey/5210-1f88b16b2/)): Mark sorted-set increments and weights as doubles (#5210): 2 of 2 test(s) reached the change
-- [valkey-io/valkey#4852](https://github.com/valkey-io/valkey/pull/4852) ([tests](tests/valkey/4852-d379883ae/)): Optimize B+tree ZPOP by detaching edge items (#4852): 0 of 4 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#4190](https://github.com/valkey-io/valkey/pull/4190) ([tests](tests/valkey/4190-01857eb35/)): Reclaim dead client IDs from the tracking table (#4143) (#4190): 3 of 9 test(s) reached the change, coverage 96%
-- [valkey-io/valkey#4567](https://github.com/valkey-io/valkey/pull/4567) ([tests](tests/valkey/4567-329309165/)): Fix valkey-benchmark spin on would-block writes (#4567): 4 of 4 test(s) reached the change, coverage 68%
-- [valkey-io/valkey#4342](https://github.com/valkey-io/valkey/pull/4342) ([tests](tests/valkey/4342-ee7f28805/)): Fix malformed AOF after a short read in MULTI (#4342): 3 of 3 test(s) reached the change, coverage 100%; crash, fixed by #4342 (recorded)
-- [valkey-io/valkey#4376](https://github.com/valkey-io/valkey/pull/4376) ([tests](tests/valkey/4376-2fa20454a/)): Fix re-entry into processPendingCommandAndInputBuffer on blocked clients (#4376): 2 of 2 test(s) reached the change, coverage 100%; crash, fixed by #4376 (recorded)
-- [valkey-io/valkey#4072](https://github.com/valkey-io/valkey/pull/4072) ([tests](tests/valkey/4072-debe5c500/)): Share pubsub pattern and watched key across clients (#4072): 0 of 4 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#4055](https://github.com/valkey-io/valkey/pull/4055) ([tests](tests/valkey/4055-3c1233c21/)): Validate cluster-announce-ip is an IP address or hostname (#4055): 1 of 1 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#3843](https://github.com/valkey-io/valkey/pull/3843) ([tests](tests/valkey/3843-2253589b2/)): Increase max proctitle length from 255 to 1024 (#3843): declined: The change only raises SPT_MAXTITLE, the size of a local stack buffer used to format the process title shown in ps. All writes remain bounded after the change: vsnprintf is capped at sizeof buf and the copy into the argv region is clamped to spt_min(sizeof buf, SPT.end - SPT.base) - 1, so 
-- [valkey-io/valkey#3848](https://github.com/valkey-io/valkey/pull/3848) ([tests](tests/valkey/3848-d7384b919/)): Fix cluster AUX-field control-character and delimiter injection (#3848): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'nodename': commands[0]: CONFIG SET is refused: cluster-announce-human-nodename is an option the harness manages
-- [valkey-io/valkey#3625](https://github.com/valkey-io/valkey/pull/3625) ([tests](tests/valkey/3625-c7c92db43/)): Delay full sync during yielding Lua scripts to prevent use-after-free (CVE-2026-23631) (#3625): 0 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#3548](https://github.com/valkey-io/valkey/pull/3548) ([tests](tests/valkey/3548-a3e44a55d/)): Fix lua-enable-insecure-api default value cannot be changed to yes (#3548): 3 of 3 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#2915](https://github.com/valkey-io/valkey/pull/2915) ([tests](tests/valkey/2915-2a9a1731e/)): Fix CLUSTER SLOTS crash when called from module timer callback (#2915): 0 of 4 test(s) reached the change, coverage 0%
-- [valkey-io/valkey#2661](https://github.com/valkey-io/valkey/pull/2661) ([tests](tests/valkey/2661-f39a80971/)): Fix module key memory usage accounting (#2661): declined: no proposed test validated: Error: scenario validation failed: experiment.inputs is missing required field 'module'
-- [valkey-io/valkey#2358](https://github.com/valkey-io/valkey/pull/2358) ([tests](tests/valkey/2358-c039b691c/)): Fix module context object re-usage in scripting engines (#2358): declined: The fix only changes behaviour for scripting engines registered by a module: engineSetupModuleCtx/engineTeardownModuleCtx are no-ops when e->module is NULL, and the only engine present without a module is the built-in Lua engine, registered with module=NULL (src/lua/engine_lua.c:388), whic
-- [valkey-io/valkey#2431](https://github.com/valkey-io/valkey/pull/2431) ([tests](tests/valkey/2431-7a9ef29f1/)): Change the same shard failover assert to if condition to avoid crash (#2431): 0 of 5 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#2452](https://github.com/valkey-io/valkey/pull/2452) ([tests](tests/valkey/2452-cc465383c/)): Adding backup directory check for valkey-cli --cluster backup (#2452): 1 of 1 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#2365](https://github.com/valkey-io/valkey/pull/2365) ([tests](tests/valkey/2365-663dac97a/)): Prevent calling `lookupkey` twice in some module functions that use `setkey` (#2365): declined: This is a performance-only refactor with no observable behaviour change. The change adds SETKEY_DOESNT_EXIST to the setKey calls in VM_StringSet, VM_StringTruncate and VM_ModuleTypeSetValue so setKey skips a redundant lookupKeyWrite (db.c:418-419) and goes straight to dbAdd. In all three f
+- [valkey-io/valkey#1482](https://github.com/valkey-io/valkey/pull/1482) ([tests](tests/valkey/1482-94a95cd36/)): Cleanup aof temp files in sigShutdownHandler before exiting (#1482): 0 of 4 test(s) reached the change, coverage 61%
+- [valkey-io/valkey#2193](https://github.com/valkey-io/valkey/pull/2193) ([tests](tests/valkey/2193-c41ffc340/)): valkey-check-rdb: Fix truncated long aux fields (#2193): 1 of 3 test(s) reached the change, coverage 50%
+- [valkey-io/valkey#2096](https://github.com/valkey-io/valkey/pull/2096) ([tests](tests/valkey/2096-8b0d952c2/)): Further improve performance of sdssplitargs (#2096): declined: The change is a performance-only refactor of sdssplitargs in src/sds.c: it replaces a per-token s_realloc of the result vector with geometric capacity growth (start at 8, double). Token parsing (sdsparsearg), token contents, token order, *argc, the empty-input path and the error path are a
+- [valkey-io/valkey#2091](https://github.com/valkey-io/valkey/pull/2091) ([tests](tests/valkey/2091-8d686dd74/)): Fix minor memory leak in valkey-cli when command table hint fails due to NOAUTH (#2091): 0 of 3 test(s) reached the change, coverage 100%; [crash, shown by ASan on unstable, the one build with it](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/266); crash, predates #2091, since fixed (recorded); [crash, shown by ASan on unstable, the one build with it](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/81)
+- [valkey-io/valkey#2087](https://github.com/valkey-io/valkey/pull/2087) ([tests](tests/valkey/2087-11a2b6c4c/)): Fix string embedding decision with keys (#2087): 3 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#2007](https://github.com/valkey-io/valkey/pull/2007) ([tests](tests/valkey/2007-249495a3f/)): Convert pubsub dicts to hashtables (#2007): 0 of 5 test(s) reached the change, coverage 86%; check, not reproduced (recorded); check, introduced and since fixed (recorded); check, fixed by #2007 (recorded); check, not reproduced (recorded); check, introduced and since fixed (recorded); check, fixed by #2007 (recorded); crash, predates #2007, since fixed (recorded)
+- [valkey-io/valkey#1517](https://github.com/valkey-io/valkey/pull/1517) ([tests](tests/valkey/1517-921ba19ac/)): Incr expired_keys if the unix-time is already expired for EXPIREAT and other commands(#1517): 0 of 5 test(s) reached the change, coverage 0%
+- [valkey-io/valkey#1414](https://github.com/valkey-io/valkey/pull/1414) ([tests](tests/valkey/1414-2d9240452/)): Avoid defragging scripts during EVAL command execution (#1414): 0 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#1265](https://github.com/valkey-io/valkey/pull/1265) ([tests](tests/valkey/1265-3672f9b2c/)): Revert "Decline unsubscribe related command in non-subscribed mode" (#1265): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'unsub': commands[0]: UNSUBSCRIBE takes one channel: each is confirmed by a reply of its own
+- [valkey-io/valkey#1140](https://github.com/valkey-io/valkey/pull/1140) ([tests](tests/valkey/1140-9b8a06137/)): Fix empty response for ACL CAT category subcommand for module defined categories (#1140): declined: no proposed test validated: Error: scenario validation failed: experiment.inputs.module must be an environment reference, got str
+- [valkey-io/valkey#759](https://github.com/valkey-io/valkey/pull/759) ([tests](tests/valkey/759-959dd3485/)): Decline unsubscribe related command in non-subscribed mode (#759): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'nosub': commands[0]: UNSUBSCRIBE takes one channel: each is confirmed by a reply of its own
+- [valkey-io/valkey#874](https://github.com/valkey-io/valkey/pull/874) ([tests](tests/valkey/874-6dfb8203c/)): Add debug-context config (#874): 2 of 2 test(s) reached the change
+- [valkey-io/valkey#13](https://github.com/valkey-io/valkey/pull/13) ([tests](tests/valkey/13-c120a4587/)): Sharded pubsub command execution within multi/exec (#13): 2 of 2 test(s) reached the change, coverage 100%
+- [redis/redis#12924](https://github.com/redis/redis/pull/12924) ([tests](tests/valkey/12924-f7b1d0287/)): Fix possible corruption in sdsResize (CVE-2023-41056) (#12924): 0 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5461](https://github.com/valkey-io/valkey/pull/5461) ([tests](tests/valkey/5461-1fae4b43d/)): Remove the old RDB version forkless fallback (#5461): 2 of 4 test(s) reached the change
 
 ### valkey-io/valkey-bloom
 
@@ -53,11 +48,11 @@ Updated 2026-12-05T16:55+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1062 of 1689 tested (63%)
-- Changed-line coverage: median 100% of 1145 merge(s) measured, 74 under 50%
-- Recall: 287 parents flagged of 438 fix merges
-- Claude: $443.04 in the last 24 hours, $786.12 in the last 7 days, $12224.34 in all
-- Issues filed: 86
+- Merges whose tests reached the change: 1067 of 1700 tested (63%)
+- Changed-line coverage: median 100% of 1154 merge(s) measured, 75 under 50%
+- Recall: 289 parents flagged of 442 fix merges
+- Claude: $560.12 in the last 24 hours, $903.19 in the last 7 days, $12271.84 in all
+- Issues filed: 87
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/102
@@ -94,6 +89,7 @@ Updated 2026-12-05T16:55+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/167
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/168
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/259
+  - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/266
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/40
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/41
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/42

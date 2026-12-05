@@ -6,17 +6,46 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "valkey-check-rdb: Fix truncated long aux fields (#2193)",
   "date": "2025-06-10",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 1,
+  "hunted": 3,
   "dropped": 0,
-  "recall": false,
-  "coverage": null,
-  "cost_usd": 3.1005,
+  "recall": true,
+  "coverage": {
+    "lines": 10,
+    "executed": 5,
+    "percent": 50,
+    "uncovered": [
+      "src/valkey-check-rdb.c:147",
+      "src/valkey-check-rdb.c:148",
+      "src/valkey-check-rdb.c:149",
+      "src/valkey-check-rdb.c:150",
+      "src/valkey-check-rdb.c:151"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 8.3414,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "recorded": [
+    {
+      "scenario": "ai-ba28811f853c",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'check-rdb' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (valkey-check-rdb long-aux.rdb)"
+    },
+    {
+      "scenario": "ai-158b466ca958",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'check-rdb' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (valkey-check-rdb long-aux.rdb)"
+    }
+  ],
+  "recall_round": {
+    "tests": 1,
+    "recall": true
+  }
 }

@@ -6,17 +6,57 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Incr expired_keys if the unix-time is already expired for EXPIREAT and other commands(#1517)",
   "date": "2025-01-16",
-  "unstable": "39f27052bf9ee985c9d52a0aa908749f12633eb4",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 5,
   "proven": 0,
   "hunted": 0,
-  "dropped": 3,
+  "dropped": 5,
   "recall": false,
-  "coverage": null,
-  "cost_usd": 1.2535,
+  "coverage": {
+    "lines": 2,
+    "executed": 0,
+    "percent": 0,
+    "uncovered": [
+      "src/db.c:1853",
+      "src/db.c:1854"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 4.3619,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "recorded": [
+    {
+      "scenario": "ai-22a57a1d6222",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    },
+    {
+      "scenario": "ai-8f2b2644c421",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    },
+    {
+      "scenario": "ai-a41ac382e9b8",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    },
+    {
+      "scenario": "ai-a57b64e44d80",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    },
+    {
+      "scenario": "ai-f4f41b937e9d",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    }
+  ]
 }

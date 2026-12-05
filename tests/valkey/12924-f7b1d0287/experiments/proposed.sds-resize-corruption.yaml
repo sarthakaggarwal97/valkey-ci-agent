@@ -1,0 +1,33 @@
+extends: [valkey.liveness]
+id: proposed.sds-resize-corruption
+deployment:
+  modes: [standalone]
+metadata:
+  description: Exercise the sdsResize header-type-change paths (HLL sparse growth
+    with would_regrow, and Lua-arg string trims via sdsRemoveFreeSpace) and verify
+    no corruption of length or payload
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: resize
+  config:
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - command: [EVAL, "redis.call('flushall'); for i=1,800 do local n=45+(i%19); local\
+          \ v=string.rep('x',n); redis.call('set','k'..(i%40),v); local g=redis.call('get','k'..(i%40));\
+          \ if g~=v then return 'STRBAD:'..i..':'..tostring(g) end end; redis.call('del','hll');\
+          \ for i=1,3000 do redis.call('pfadd','hll','el:'..i) end; local c=redis.call('pfcount','hll');\
+          \ if c<2700 or c>3300 then return 'HLLBAD:'..c end; local s=redis.call('get','k0');\
+          \ if string.len(s)<45 or string.len(s)>63 then return 'LENBAD:'..string.len(s)\
+          \ end; return 'OK'", "0"]
+      expect: {equals: "OK"}
+    - command: [PFCOUNT, hll]
+      expect: {min: 2700, max: 3300}
+    - command: [DBSIZE]
+      expect: {equals: 41}
+required_events: [resize.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: resize}

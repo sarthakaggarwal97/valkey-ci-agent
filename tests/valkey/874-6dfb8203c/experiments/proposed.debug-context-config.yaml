@@ -1,0 +1,43 @@
+extends: [valkey.liveness]
+id: proposed.debug-context-config
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    The new debug-context config is settable and gettable by exact name, hidden from
+    glob CONFIG GET, accepts empty and special-character values, survives CONFIG REWRITE
+    plus restart, and does not exist on the parent build.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: debug-context}}
+    - {command: [CONFIG, SET, debug-context, ci-run-874], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: ci-run-874}}
+    - {command: [CONFIG, GET, "debug-conte?t"], expect: {exists: true}}
+    - {command: [CONFIG, SET, debug-context, ""], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [CONFIG, SET, debug-context, "spaced \"quotes\" # hash\nnewline \\\
+          \ backslash"], expect_difference: true, expect: {equals: OK}}
+    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: quotes}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: newline}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

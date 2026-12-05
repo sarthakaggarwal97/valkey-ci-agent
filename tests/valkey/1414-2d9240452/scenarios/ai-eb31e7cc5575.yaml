@@ -1,0 +1,18 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 5f7fe9ef21f1..2d924045223a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-eb31e7cc5575
+seed: 11
+experiment:
+  id: proposed.eval-defrag-running-script
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7000
+  server_config:
+    activedefrag: true
+    active-defrag-ignore-bytes: 100kb
+    active-defrag-threshold-lower: 1
+    active-defrag-cycle-min: 65
+    active-defrag-cycle-max: 75
+    busy-reply-threshold: 20
+    maxmemory: 0

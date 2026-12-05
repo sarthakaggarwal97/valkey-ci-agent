@@ -1,0 +1,89 @@
+extends: [valkey.liveness]
+id: proposed.embstr-key-embedding-boundary
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    The fixed embedding estimate counts the real sds header of keys of 32+ bytes,
+    so key+value sums of 40-41 bytes (32-33 with an expire) flip from EMBSTR on the
+    parent to RAW on the fix. Checked via OBJECT ENCODING at initial SET, overwrite,
+    EXPIRE reallocation, and reload after a restart, with GETs guarding the value
+    bytes across the encoding change.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    appendonly: {type: string, enum: ["yes", "no"], default: "no"}
+components:
+- use: valkey.action.commands
+  id: embed
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: {$ref: inputs.appendonly}}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [SET, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, vvvvvvv], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa], expect: {equals: embstr}}
+    - {command: [SET, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, wwwwwwww], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [GET, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb], expect: {equals: wwwwwwww}}
+    - {command: [SET, cccccccccccccccccccccccccccccccc, xxxxxxxxx], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, cccccccccccccccccccccccccccccccc], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [GET, cccccccccccccccccccccccccccccccc], expect: {equals: xxxxxxxxx}}
+    - {command: [SET, dddddddddddddddddddddddddddddddd, yyyyyyyyyy], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, dddddddddddddddddddddddddddddddd], expect: {equals: raw}}
+    - {command: [SET, eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee, ""], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [GET, eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee], expect: {equals: ""}}
+    - {command: [SET, ffffffffffffffffffffffffffffffffffffffffff, ""], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, ffffffffffffffffffffffffffffffffffffffffff], expect: {
+        equals: raw}}
+    - {command: [SET, ggggggggggggggggggggggggggggggg, yyyyyyyyyy], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, ggggggggggggggggggggggggggggggg], expect: {equals: embstr}}
+    - {command: [SET, hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh, ""], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh], expect: {equals: embstr}}
+    - {command: [EXPIRE, hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh, 1000], expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [SET, iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii, "", EX, 1000], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [SET, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, vvvvvvv], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb], expect: {equals: embstr}}
+    - {command: [SET, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb, wwwwwwww], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [DBSIZE], expect: {equals: 9}}
+    - {command: [OBJECT, ENCODING, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa], expect: {equals: embstr}}
+    - {command: [OBJECT, ENCODING, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [GET, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb], expect: {equals: wwwwwwww}}
+    - {command: [OBJECT, ENCODING, eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [GET, eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee], expect: {equals: ""}}
+    - {command: [OBJECT, ENCODING, ggggggggggggggggggggggggggggggg], expect: {equals: embstr}}
+    - {command: [OBJECT, ENCODING, hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [OBJECT, ENCODING, iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii], expect_difference: true,
+      expect: {equals: raw}}
+    - {command: [TTL, iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii], compare: skip, expect: {
+        min: 1}}
+    - {command: [GET, hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh], expect: {equals: ""}}
+    - {command: [APPEND, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, z], expect: {equals: 8}}
+    - {command: [OBJECT, ENCODING, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa], expect: {equals: raw}}
+    - {command: [GET, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa], expect: {equals: vvvvvvvz}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [embed.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: embed}

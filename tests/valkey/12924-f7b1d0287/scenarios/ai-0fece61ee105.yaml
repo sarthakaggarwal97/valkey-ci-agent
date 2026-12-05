@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8bb9a2895ee3..f7b1d0287d62.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-0fece61ee105
+seed: 2
+experiment:
+  id: proposed.sds-resize-corruption
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100
+  server_config:
+    hll-sparse-max-bytes: 15000
+    hz: 100

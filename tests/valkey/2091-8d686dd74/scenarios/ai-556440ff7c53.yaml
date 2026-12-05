@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dfd91bf6729d..8d686dd74fcc.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-556440ff7c53
+seed: 41
+experiment:
+  id: proposed.cli-command-noauth-reply-leak
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7000
+  replicas_per_primary: 0

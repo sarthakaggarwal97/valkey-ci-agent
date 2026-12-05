@@ -1,0 +1,19 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 2aea99b26f65..94a95cd3680e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-55dc59a003f9
+seed: 101
+experiment:
+  id: proposed.aof-rewrite-interrupted-shutdown
+  inputs:
+    signal: SIGTERM
+    loss_window_s: 0
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
+  server_config:
+    appendonly: 'yes'
+    appendfsync: always
+    rdb-key-save-delay: 5000
+    save: ''
+    shutdown-timeout: 2

@@ -6,17 +6,27 @@
   "pr_repo": "redis/redis",
   "subject": "Fix possible corruption in sdsResize (CVE-2023-41056) (#12924)",
   "date": "2024-01-09",
-  "unstable": "c98c0e2e6c271a24c829d17b2ed94d64c576c33f",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
+  "hunted": 2,
+  "dropped": 3,
   "recall": false,
-  "coverage": null,
-  "cost_usd": 2.3379,
+  "coverage": {
+    "lines": 7,
+    "executed": 7,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 9.6981,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "recall_round": {
+    "tests": 0,
+    "recall": false
+  }
 }

@@ -1,0 +1,20 @@
+extends: [valkey.liveness]
+id: proposed.check-rdb-aux-truncation
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-rdb prints a long RDB AUX field value in full rather than
+    truncating it at the 1024-byte stack buffer
+components:
+- use: valkey.action.tools
+  id: check-rdb
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    files:
+      long-aux.rdb: !!binary "UkVESVMwMDEx+gFrwxxEugBh4P8A4P8A4P8A4P8A4IYACVRBSUxNQVJLRVL/AAAAAAAAAAA="
+    ignore: ['^\d+:[A-Z] .*\n']
+    runs:
+    - {tool: valkey-check-rdb, args: [long-aux.rdb], expect_difference: true, expect: {
+        exit: {equals: 0}, stdout: {contains: TAILMARKER}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-rdb}

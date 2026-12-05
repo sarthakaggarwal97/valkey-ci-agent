@@ -1,0 +1,55 @@
+extends: [valkey.liveness]
+id: proposed.cli-legacy-help-noauth-free
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    valkey-cli help/hint initialization against a requirepass-locked server: COMMAND
+    DOCS fails with NOAUTH, the legacy fallback runs, and its COMMAND also fails with
+    NOAUTH, reaching the early return in cliLegacyIntegrateHelp that the change makes
+    free its reply. Output is identical on plain builds (the fix only frees memory),
+    so the NOAUTH runs are recorded, never compared; on a sanitizer build the parent's
+    leak report lands in its recorded stderr while a candidate sanitizer report is
+    a failure.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: cli-hint
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 30
+    files:
+      hints.txt: '"get " "key"'
+    runs:
+    - tool: valkey-cli
+      args: [-p, $port, CONFIG, SET, requirepass, hint-test-pass]
+      expect: {exit: {equals: 0}, stdout: {contains: OK}}
+    - tool: valkey-cli
+      args: [-p, $port, --test_hint, 'get ']
+      compare: skip
+    - tool: valkey-cli
+      args: [-p, $port, help, get]
+      compare: skip
+    - tool: valkey-cli
+      args: [-p, $port, -a, wrong-pass, help, set]
+      compare: skip
+    - tool: valkey-cli
+      args: [-p, $port, --test_hint_file, hints.txt]
+      compare: skip
+    - tool: valkey-cli
+      args: [-p, $port, CONFIG, SET, requirepass, '']
+      env: {VALKEYCLI_AUTH: hint-test-pass}
+      expect: {exit: {equals: 0}, stdout: {contains: OK}}
+    - tool: valkey-cli
+      args: [-p, $port, --test_hint, 'get ']
+      compare: skip
+      expect: {stdout: {contains: key}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-hint}

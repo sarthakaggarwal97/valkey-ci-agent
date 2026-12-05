@@ -6,17 +6,112 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix minor memory leak in valkey-cli when command table hint fails due to NOAUTH (#2091)",
   "date": "2025-05-16",
-  "unstable": "caf5f2bfc20dd5371d87202ee338b348593e2a1b",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 3,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 1,
+  "hunted": 3,
+  "dropped": 0,
   "recall": false,
-  "coverage": null,
-  "cost_usd": 8.5431,
-  "findings": [],
+  "coverage": {
+    "lines": 3,
+    "executed": 3,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 16.398,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: AddressSanitizer: SEGV in __sanitizer",
+      "scenario": "ai-aac47a2496c4",
+      "seed": 20911,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": true
+      },
+      "verdict": "shown by ASan on unstable, the one build with it",
+      "fingerprint": "98eeb7424c98a257ebea",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/266"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: killed by signal 11",
+      "scenario": "ai-aac47a2496c4",
+      "seed": 20911,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #2091, since fixed",
+      "fingerprint": "3c9b6d82c5da2b04c973",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: LeakSanitizer: detected",
+      "scenario": "ai-b0a6b00339b5",
+      "seed": 2091,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": true
+      },
+      "verdict": "shown by ASan on unstable, the one build with it",
+      "fingerprint": "407cf7f564b273e3887a",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/81"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: killed by signal 11",
+      "scenario": "ai-b0a6b00339b5",
+      "seed": 2091,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #2091, since fixed",
+      "fingerprint": "3c9b6d82c5da2b04c973",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: LeakSanitizer: detected",
+      "scenario": "ai-556440ff7c53",
+      "seed": 41,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": true
+      },
+      "verdict": "shown by ASan on unstable, the one build with it",
+      "fingerprint": "407cf7f564b273e3887a",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/81"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: killed by signal 11",
+      "scenario": "ai-556440ff7c53",
+      "seed": 41,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #2091, since fixed",
+      "fingerprint": "3c9b6d82c5da2b04c973",
+      "issue": null
+    }
+  ],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "recall_round": {
+    "tests": 1,
+    "recall": false
+  }
 }

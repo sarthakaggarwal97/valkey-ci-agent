@@ -1,0 +1,24 @@
+extends: [valkey.liveness]
+id: proposed.eval-defrag-running-script
+deployment:
+  modes: [standalone]
+metadata:
+  description: A long EVAL that times out keeps re-entering the event loop while active
+    defrag runs a cycle; the script-dict defrag stage must not relocate the script
+    that is executing, or the running EVAL dereferences a freed luaScript struct.
+components:
+- use: valkey.action.commands
+  id: run
+  config:
+    timeout_s: 120
+    commands:
+    - {command: [DEBUG, POPULATE, "300000", key, "64"], expect: {equals: OK}}
+    - {command: [EVAL, "for i=0,299999,2 do redis.call('del','key:'..i) end return\
+          \ 'frag'", "0"], expect: {equals: frag}}
+    - {command: [SCRIPT, LOAD, "return 1"], expect: {exists: true}}
+    - {command: [EVAL, "local x=0 for i=1,300000000 do x=x+1 end return 'done'", "0"],
+      expect: {equals: done}}
+    - {command: [PING], expect: {equals: PONG}}
+required_events: [run.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: run}

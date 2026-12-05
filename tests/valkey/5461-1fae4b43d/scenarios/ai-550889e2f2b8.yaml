@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 0be4771957c2..1fae4b43dc2d.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-550889e2f2b8
+seed: 102
+experiment:
+  id: proposed.forkless-old-rdbver-sync
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

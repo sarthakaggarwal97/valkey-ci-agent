@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dfd91bf6729d..8d686dd74fcc.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b0a6b00339b5
+seed: 2091
+experiment:
+  id: proposed.cli-legacy-help-noauth-free
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
