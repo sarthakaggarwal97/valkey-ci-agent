@@ -10,6 +10,12 @@ on:
         required: false
         type: string
         default: sarthakaggarwal97/valkey-security-rehearsal
+      token:
+        description: "Which of the fork's secrets to use"
+        required: false
+        type: choice
+        options: [REHEARSAL_PAT, VALKEY_GITHUB_TOKEN]
+        default: REHEARSAL_PAT
 
 permissions: {}
 
@@ -22,7 +28,7 @@ jobs:
       - name: Create the labels
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.REHEARSAL_PAT }}
+          GH_TOKEN: ${{ inputs.token == 'VALKEY_GITHUB_TOKEN' && secrets.VALKEY_GITHUB_TOKEN || secrets.REHEARSAL_PAT }}
           REPO: ${{ inputs.repo }}
         run: |
           set -euo pipefail
