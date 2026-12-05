@@ -732,5 +732,5 @@
 },
 "failed": {
 },
-"last_run": {"at": "2026-12-05T03:45:41+00:00", "cost_usd": 83.4325, "merges": ["dd28a1246728937fdc00a15672cc01e16f419c37", "7e7adf25ef79b7603047680b08bbbf20e1a29487", "8360dc56eceb0bd3ba5f49ff3199ec58466b1b02", "b4bdc1535bf4fd0d9215a1dcb5d88bc610526e5a", "5a1f3ab6170c05821d3ae15e05ed83f57ea6b162", "c04c5bab0e9202246324b6877e5f2cc0667d43ef", "bf3685a48e61c357824d1bc08de90973c32df926", "ab244e1e2de03c257faa5ab3cdb2e99c6f40b5e1", "1d8e30e25ae640522f809f839ed2a81fb191e5c1", "9304c8ccfa55179e513e3233905c69c7b1884cba", "a332bc0080fa8b88a097b15ae073221b1f94b84d", "964a49832f77e735e830101c17621e54b662c280"], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47457609057"}
+"last_run": {"at": "2026-12-05T03:46:32+00:00", "cost_usd": 0.0, "merges": [], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47475026321"}
 }
