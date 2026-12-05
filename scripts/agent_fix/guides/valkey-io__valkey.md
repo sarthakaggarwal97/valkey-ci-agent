@@ -45,6 +45,10 @@ area is not that.
 
 - Keep the change minimal and easy to backport: release branches take the
   same change.
+- When the fix needs the same expression or check in more than one place in
+  a function, compute it once, in a local, or in a small static helper when
+  no existing one does the job, and use that everywhere. Do not repeat the
+  line: copies drift apart. This is part of the fix, not an extra change.
 - Do not reorder or rename tests; other tests in a file may depend on state
   that earlier ones leave behind.
 - A tag that skips a test is not a fix for a race. Skipping is right only

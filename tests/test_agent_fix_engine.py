@@ -2270,6 +2270,20 @@ def test_the_guide_asks_a_test_of_an_error_reply_to_assert_the_whole_message():
     assert "Check a result by reading the data back" in rule
 
 
+def test_the_guide_asks_a_fix_to_compute_a_repeated_expression_or_check_once():
+    """Copies of a line in a function drift apart, so a committer sends back a fix that repeats one instead of factoring it."""
+    scope = engine_mod.guide_for("valkey-io/valkey").split("\n## Scope\n", 1)[1].split("\n## ", 1)[0]
+    rule = " ".join(scope.split())
+
+    assert "the same expression or check in more than one place in a function, compute it once" in rule
+    assert "in a local, or in a small static helper when no existing one does the job, and use that everywhere" in rule
+    assert "Do not repeat the line: copies drift apart" in rule
+    # Or the reviewer, who reads the same guide, turns the local or the helper down as more than the failure needs.
+    assert "This is part of the fix, not an extra change" in rule
+    # The rule that was there stays: the one local or helper is all the fix adds.
+    assert "Keep the change minimal and easy to backport" in rule
+
+
 # --- revising the bot's own pull request for its review comments -------------
 
 _REVISED_TEST = "tests/unit/wait.tcl"
