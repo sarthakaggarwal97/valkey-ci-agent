@@ -1,0 +1,67 @@
+extends: [valkey.liveness]
+id: proposed.search-json-api-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    The rewritten IsJsonModuleSupported gate (FT.CREATE ON JSON without valkey-json,
+    sent twice since the change caches only a positive probe) and the new open-key
+    fetch in GetContent/GetContentNoReturnJson on a hash index, compared across the
+    search module at the change and at its parent. No reply should differ; a crash
+    or an unexplained difference in the rewritten fetch path is the finding.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [FT.CREATE, jidx, ON, JSON, PREFIX, 1, "j:", SCHEMA, "$.t", AS, t,
+        TAG], expect: {error: "JSON module is not loaded"}}
+    - {command: [FT.CREATE, jidx, ON, JSON, PREFIX, 1, "j:", SCHEMA, "$.t", AS, t,
+        TAG], expect: {error: "JSON module is not loaded"}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "d:", SCHEMA, v, VECTOR, FLAT,
+        6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2, tag, TAG, n, NUMERIC, t, TEXT],
+      expect: {equals: OK}}
+    - {command: [HSET, "d:1", v, !!binary "AACAPwAAAAA=", tag, red, n, "1", t, "alpha\
+          \ beta"], expect: {equals: 4}}
+    - {command: [HSET, "d:2", v, !!binary "AAAAAAAAgD8=", tag, blue, n, "2", t, "beta\
+          \ gamma"], expect: {equals: 4}}
+    - {command: [HSET, "d:3", v, !!binary "AACAPwAAgD8=", tag, "", n, "-3.5", t, ""],
+      expect: {equals: 4}}
+    - {command: [HSET, "d:4", v, !!binary "AAAAQAAAAAA=", tag, red, n, "2147483648",
+        t, "alpha of the alps"], expect: {equals: 4}}
+    - {command: [HSET, "d:5", v, !!binary "AAAAPwAAAD8=", tag, "red,blue", n, "0",
+        fields, keyword, t, gamma], expect: {equals: 5}}
+    - {command: [HSET, "d:6", v, !!binary "AACAPwAAAAA=", n, "6"], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, "*", LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          6]}}
+    - {command: [FT.SEARCH, idx, "*"], compare: unordered}
+    - {command: [FT.SEARCH, idx, "*", RETURN, 2, tag, n], compare: unordered}
+    - {command: [FT.SEARCH, idx, "@tag:{red}", RETURN, 1, t], compare: unordered}
+    - {command: [FT.SEARCH, idx, "@tag:{red}", RETURN, 1, nosuchfield], compare: unordered}
+    - {command: [FT.SEARCH, idx, "@n:[0 10]"], compare: unordered}
+    - {command: [FT.SEARCH, idx, "@n:[2147483647 2147483649]", RETURN, 1, n], compare: unordered}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $q]", PARAMS, 2, q, !!binary "AACAPwAAAAA=",
+        DIALECT, 2], compare: unordered}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $q]", PARAMS, 2, q, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], compare: unordered}
+    - {command: [DEL, "d:2"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "*", LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          5]}}
+    - {command: [FT.SEARCH, idx, "*", RETURN, 1, n], compare: unordered}
+    - {command: [FT.SEARCH, nosuchindex, "*"], expect: {error: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

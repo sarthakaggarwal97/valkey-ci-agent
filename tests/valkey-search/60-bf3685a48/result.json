@@ -6,30 +6,17 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Automatically configure threadpool size based on physical cpu core count. (#60)",
   "date": "2025-03-25",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
-  "outcome": "tested",
-  "proposed": 2,
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 5,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 13.3046,
+  "cost_usd": 3.3093,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-092fe0d20c85",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'ft' returned ERROR: command 23 (EXEC) got no reply: TimeoutError: Timeout reading from /tmp/vfc-w1vtastv/s.sock"
-    },
-    {
-      "scenario": "ai-ca9b047e07d9",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'ft' returned ERROR: command 23 (EXEC) got no reply: TimeoutError: Timeout reading from /tmp/vfc-vbut47s7/s.sock"
-    }
-  ],
-  "coverage_reason": "not measured for modules yet"
+  "recorded": [],
+  "reason": "The change only alters the default size of the reader/writer thread pools, replacing fixed constants (10/30) with a /proc/cpuinfo-derived physical-core count. The pool size affects only concurrency/resourcing: FT.SEARCH and index mutations run either across the pool or, when the count is 0, through the pre-existing synchronous paths, both of which are already supported and produce identical replies, stored data, and replication output. The thread count is never exposed in any command reply, config, or INFO field, so no compared command sequence, tools comparison, or fault scenario can observe "
 }

@@ -6,30 +6,34 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "fix: copy FT.AGGREGATE/FT.HYBRID params into owned storage (#1650)",
   "date": "2026-11-04",
-  "unstable": "9b4dcf617dfd0dc5f267624973f25877a44c66a6",
-  "module_head": "dd28a1246728937fdc00a15672cc01e16f419c37",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
   "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
+  "hunted": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 1.6638,
+  "cost_usd": 6.8231,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-2bd0f4c48ac5",
+      "scenario": "ai-1501cf3a746e",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'params' returned ERROR: expectations both builds violate alike, so they are not about the change: 3 (FT.AGGREGATE idx @price:[0 100] LOAD 1 price APPLY $p AS out PARAMS 2 p distinctive-param-value-abcdef DIALECT 2), 4 (FT.AGGREGATE idx "
     },
     {
-      "scenario": "ai-c574a12cd7bf",
+      "scenario": "ai-9cd47e246c0d",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'params' returned ERROR: expectations both builds violate alike, so they are not about the change: 3 (FT.AGGREGATE idx @price:[0 100] LOAD 1 price APPLY $p AS out PARAMS 2 p distinctive-param-value-abcdef DIALECT 2), 4 (FT.AGGREGATE idx "
     }
   ],
-  "coverage_reason": "not measured for modules yet"
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 0,
+    "recall": false
+  }
 }

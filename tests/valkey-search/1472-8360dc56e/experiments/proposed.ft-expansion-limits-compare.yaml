@@ -1,0 +1,57 @@
+extends: [valkey.liveness]
+id: proposed.ft-expansion-limits-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Prefix, suffix, fuzzy (byte and code-point distance) and stem expansion
+    truncation at max-term-expansions 1, 2 and 200, where the change rewrote the walk
+    early-stop into sink callbacks; matched sets and scores must agree with the parent
+    build
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 180
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'w:', SCHEMA, content, TEXT,
+        WITHSUFFIXTRIE], expect: {equals: OK}}
+    - {command: [HSET, 'w:1', content, 'gamble stake'], expect: {equals: 1}}
+    - {command: [HSET, 'w:2', content, 'gamma ray'], expect: {equals: 1}}
+    - {command: [HSET, 'w:3', content, 'gamut colors'], expect: {equals: 1}}
+    - {command: [HSET, 'w:4', content, 'running fast'], expect: {equals: 1}}
+    - {command: [HSET, 'w:5', content, 'runs far'], expect: {equals: 1}}
+    - {command: [HSET, 'w:6', content, 'hello there'], expect: {equals: 1}}
+    - {command: [HSET, 'w:7', content, 'hallo welt'], expect: {equals: 1}}
+    - {command: [HSET, 'w:8', content, "h\xE9llo monde"], expect: {equals: 1}}
+    - {command: [HSET, 'w:9', content, 'runner lane'], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], wait_s: 30, expect: {contains: 9}}
+    - {command: [CONFIG, SET, search.max-term-expansions, 1], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, '@content:gam*', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:*ay', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:%hallo%', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:running', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:runs', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [CONFIG, SET, search.max-term-expansions, 2], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, '@content:gam*', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:%hallo%', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:%%hllo%%', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [CONFIG, SET, search.max-term-expansions, 200], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, '@content:gam*', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:%hallo%', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, "@content:%h\xE9llo%", WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:runs', WITHSCORES, NOCONTENT], compare: unordered}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

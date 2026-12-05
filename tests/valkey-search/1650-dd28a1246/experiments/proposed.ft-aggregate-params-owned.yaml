@@ -1,0 +1,47 @@
+extends: [valkey.liveness]
+id: proposed.ft-aggregate-params-owned
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.AGGREGATE/FT.HYBRID $param echoed through an APPLY must survive
+    argv being freed by the async reply path
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: params
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "d:", SCHEMA, price, NUMERIC],
+      expect: {equals: OK}}
+    - {command: [HSET, "d:1", price, 10], expect: {equals: 1}}
+    - {command: [FT.INFO, idx], wait_s: 10, expect: {contains: num_docs}}
+    - {command: [FT.AGGREGATE, idx, "@price:[0 100]", LOAD, 1, price, APPLY, "$p",
+        AS, out, PARAMS, 2, p, distinctive-param-value-abcdef, DIALECT, 2], expect_difference: true,
+      expect: {contains: distinctive-param-value-abcdef}}
+    - {command: [FT.AGGREGATE, idx, "@price:[0 100]", LOAD, 1, price, FILTER, "$p\
+          \ == 'distinctive-param-value-abcdef'", PARAMS, 2, p, distinctive-param-value-abcdef,
+        DIALECT, 2], expect_difference: true, expect: {contains: price}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [params.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: params}

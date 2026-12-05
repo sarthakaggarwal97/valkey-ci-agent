@@ -6,34 +6,64 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Add support to retrieving JSON values via the JSON shared API (#287)",
   "date": "2025-08-26",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
-  "proposed": 3,
+  "proposed": 2,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
+  "hunted": 2,
+  "dropped": 2,
   "recall": false,
   "coverage": null,
-  "cost_usd": 1.2039,
+  "cost_usd": 7.3543,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-21aa4bb53ac8",
+      "scenario": "ai-b88acb40239c",
       "build": "merge",
-      "status": "ERROR",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'seq' returned ERROR: expectations both builds violate alike, so they are not about the change: 2 (FT.CREATE idx ON HASH PREFIX 1 d: SCHEMA v VECTOR FLAT 6 TYPE FLOAT32 DIM 2 DISTANCE_METRIC L2 tag TAG n NUMERIC t TEXT), 9 (FT.SEARCH idx"
+    },
+    {
+      "scenario": "ai-b88acb40239c",
+      "build": "unstable",
+      "seed": 101,
       "reason": "unexplained-difference"
     },
     {
-      "scenario": "ai-14f783be0d65",
-      "build": "merge",
-      "status": "ERROR",
+      "scenario": "ai-b88acb40239c",
+      "build": "unstable",
+      "seed": 102,
       "reason": "unexplained-difference"
     },
     {
-      "scenario": "ai-43df01eb4400",
+      "scenario": "ai-b88acb40239c",
+      "build": "unstable",
+      "seed": 103,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-ec53a5c1ab33",
       "build": "merge",
-      "status": "ERROR",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'seq' returned ERROR: expectations both builds violate alike, so they are not about the change: 2 (FT.CREATE idx ON HASH PREFIX 1 d: SCHEMA v VECTOR FLAT 6 TYPE FLOAT32 DIM 2 DISTANCE_METRIC L2 tag TAG n NUMERIC t TEXT), 9 (FT.SEARCH idx"
+    },
+    {
+      "scenario": "ai-ec53a5c1ab33",
+      "build": "unstable",
+      "seed": 102,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-ec53a5c1ab33",
+      "build": "unstable",
+      "seed": 103,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-ec53a5c1ab33",
+      "build": "unstable",
+      "seed": 104,
       "reason": "unexplained-difference"
     }
   ],

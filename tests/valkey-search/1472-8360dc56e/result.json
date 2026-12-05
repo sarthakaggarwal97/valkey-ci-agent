@@ -6,29 +6,53 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Filtering/scoring caching and main thread locking improvements (#1472)",
   "date": "2026-10-21",
-  "unstable": "9b4dcf617dfd0dc5f267624973f25877a44c66a6",
-  "module_head": "dd28a1246728937fdc00a15672cc01e16f419c37",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
-  "proposed": 2,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
-  "recall": false,
+  "proposed": 7,
+  "proven": 4,
+  "hunted": 7,
+  "dropped": 0,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 9.7964,
+  "cost_usd": 17.5036,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-4be977dff10f",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "scenario": "ai-30a56c52b323",
+      "build": "unstable",
+      "seed": 21,
+      "reason": "unexplained-difference"
     },
     {
-      "scenario": "ai-7760dd8b0552",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "scenario": "ai-30a56c52b323",
+      "build": "unstable",
+      "seed": 22,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-30a56c52b323",
+      "build": "unstable",
+      "seed": 23,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-16fad7cf6e13",
+      "build": "unstable",
+      "seed": 22,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-16fad7cf6e13",
+      "build": "unstable",
+      "seed": 23,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-16fad7cf6e13",
+      "build": "unstable",
+      "seed": 24,
+      "reason": "unexplained-difference"
     }
   ],
   "coverage_reason": "not measured for modules yet"

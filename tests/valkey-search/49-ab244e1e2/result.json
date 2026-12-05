@@ -6,47 +6,65 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Add ACL support to Valkey Search. (#49)",
   "date": "2025-03-17",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
-  "proposed": 5,
+  "proposed": 8,
   "proven": 0,
   "hunted": 0,
-  "dropped": 5,
+  "dropped": 8,
   "recall": false,
   "coverage": null,
-  "cost_usd": 5.5696,
+  "cost_usd": 7.8097,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-0f9d306850ec",
+      "scenario": "ai-239a4540fecf",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/work/"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftsearch' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/"
     },
     {
-      "scenario": "ai-08ca42faaddf",
+      "scenario": "ai-ce02e25681a6",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/work/"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftsearch' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/"
     },
     {
-      "scenario": "ai-3a07dddf1523",
+      "scenario": "ai-509cbf18db31",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/work/"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/"
     },
     {
-      "scenario": "ai-3932eb5e61e0",
+      "scenario": "ai-db6743cdcd60",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/work/"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/"
     },
     {
-      "scenario": "ai-afe718368747",
+      "scenario": "ai-c8a94abb9223",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/work/"
+      "reason": "runner execution failed during action.run: RunnerError: action 'infodrop' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/"
+    },
+    {
+      "scenario": "ai-994c228c3af9",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'infodrop' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/"
+    },
+    {
+      "scenario": "ai-02a16d57c997",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'matcher' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/w"
+    },
+    {
+      "scenario": "ai-e29f982261f9",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'matcher' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/w"
     }
   ],
   "coverage_reason": "not measured for modules yet"

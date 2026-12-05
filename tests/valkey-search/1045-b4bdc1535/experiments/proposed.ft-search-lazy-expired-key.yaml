@@ -1,0 +1,57 @@
+extends: [valkey.liveness]
+id: proposed.ft-search-lazy-expired-key
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH over a lazily-expired but still-indexed hash key, driving
+    the changed NOEXPIRE key open (was NOEFFECTS) in GetContent through both the HashGet
+    and scan fetch paths
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: expired
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    server_config: {enable-debug-command: "yes"}
+    timeout_s: 120
+    commands:
+    - {command: [DEBUG, SET-ACTIVE-EXPIRE, 0], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx3, ON, HASH, PREFIX, 1, "doc:", SCHEMA, t1, TEXT, NOSTEM],
+      expect: {equals: OK}}
+    - {command: [HSET, "doc:1", t1, "alpha one", x1, a, x2, b, x3, c, x4, d, x5, e,
+        x6, f, x7, g, x8, h, x9, i], expect: {equals: 10}}
+    - {command: [HSET, "doc:2", t1, "alpha two", x1, a, x2, b, x3, c, x4, d, x5, e,
+        x6, f, x7, g, x8, h, x9, i], expect: {equals: 10}}
+    - {command: [FT.SEARCH, idx3, alpha, RETURN, 0], wait_s: 30, expect: {contains: "doc:1"}}
+    - {command: [FT.SEARCH, idx3, alpha, RETURN, 0], wait_s: 30, expect: {contains: "doc:2"}}
+    - {command: [PEXPIRE, "doc:1", 150], expect: {equals: 1}}
+    - {command: [SET, sentinel, 1, PX, 400], expect: {equals: OK}}
+    - {command: [GET, sentinel], wait_s: 15, expect: {exists: false}}
+    - {command: [FT.SEARCH, idx3, alpha, RETURN, 1, x1], expect: {contains: "doc:2"}}
+    - {command: [FT.SEARCH, idx3, alpha, RETURN, 2, x1, x2], expect: {contains: "doc:2"}}
+    - {command: [FT.SEARCH, idx3, alpha], compare: skip, expect: {contains: "doc:2"}}
+    - {command: [GET, "doc:1"], expect: {exists: false}}
+    - {command: [FT.SEARCH, idx3, alpha, RETURN, 1, x1], expect: {contains: "doc:2"}}
+    - {command: [DEBUG, SET-ACTIVE-EXPIRE, 1], expect: {equals: OK}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [expired.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: expired}

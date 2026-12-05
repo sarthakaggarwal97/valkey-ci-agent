@@ -1,0 +1,82 @@
+extends: [valkey.liveness]
+id: proposed.ft-vector-filter-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Filtered KNN under both hybrid policies and VECTOR_RANGE with prefix
+    and negated-prefix filters, compared across module builds; negation forces the
+    per-candidate PrefilterEvaluator whose per-key tree is now fetched lazily and
+    reused across candidates
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 180
+    commands:
+    - {command: [FT.CREATE, idxv, ON, HASH, PREFIX, 1, 'p:', SCHEMA, body, TEXT, WITHSUFFIXTRIE,
+        cat, TAG, vec, VECTOR, HNSW, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2],
+      expect: {equals: OK}}
+    - {command: [HSET, 'p:0', body, 'alpha beta', cat, a, vec, !!binary "AAAAAAAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, 'p:1', body, 'alpha gamma', cat, a, vec, !!binary "AACAPwAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, 'p:2', body, 'beta gamut', cat, a, vec, !!binary "AAAAQAAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, 'p:3', body, 'alpha hello', cat, b, vec, !!binary "AABAQAAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, 'p:4', body, 'gamble words', cat, a, vec, !!binary "AACAQAAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, 'p:5', body, 'nothing here', cat, b, vec, !!binary "AACgQAAAAAA="],
+      expect: {equals: 3}}
+    - {command: [FT.SEARCH, idxv, '*', LIMIT, 0, 0], wait_s: 30, expect: {contains: 6}}
+    - {command: [FT.SEARCH, idxv, '(@cat:{a})=>[KNN 6 @vec $q HYBRID_POLICY ADHOC_BF]',
+        PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(@cat:{a})=>[KNN 6 @vec $q HYBRID_POLICY BATCHES]',
+        PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(@body:alpha)=>[KNN 6 @vec $q HYBRID_POLICY ADHOC_BF]',
+        PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(@body:alpha)=>[KNN 6 @vec $q HYBRID_POLICY BATCHES]',
+        PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(@cat:{a} -@body:gam*)=>[KNN 6 @vec $q HYBRID_POLICY
+          ADHOC_BF]', PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES,
+        NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(@cat:{a} -@body:gam*)=>[KNN 6 @vec $q HYBRID_POLICY
+          BATCHES]', PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES,
+        NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(-@body:gam*)=>[KNN 6 @vec $q HYBRID_POLICY ADHOC_BF]',
+        PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(@body:(alpha|hello))=>[KNN 6 @vec $q HYBRID_POLICY
+          ADHOC_BF]', INORDER, PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2,
+        WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(@body:(alpha|hello))=>[KNN 6 @vec $q HYBRID_POLICY
+          BATCHES]', INORDER, PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES,
+        NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idxv, '(@body:hello)=>[KNN 6 @vec $q HYBRID_POLICY ADHOC_BF]',
+        PARAMS, 2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idxv, '@vec:[VECTOR_RANGE 5 $q] @body:gam*', PARAMS, 2,
+        q, !!binary "AAAAAAAAAAA=", DIALECT, 2, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idxv, '@vec:[VECTOR_RANGE 5 $q] -@body:gam*', PARAMS,
+        2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idxv, '@vec:[VECTOR_RANGE 5 $q] @body:(alpha|gam*)', PARAMS,
+        2, q, !!binary "AAAAAAAAAAA=", DIALECT, 2, NOCONTENT], compare: unordered}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

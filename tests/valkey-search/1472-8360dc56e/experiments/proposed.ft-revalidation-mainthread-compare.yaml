@@ -1,0 +1,69 @@
+extends: [valkey.liveness]
+id: proposed.ft-revalidation-mainthread-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: A document mutated while its background search is paused at background_search_completing
+    forces the main-thread VerifyFilter revalidation and rescore, which the change
+    moved from the time-sliced mutex to short locks; replies and recomputed scores
+    must match the parent build
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 240
+    commands:
+    - {command: [CONFIG, SET, search.info-developer-visible, yes], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'doc:', SCHEMA, content, TEXT,
+        WITHSUFFIXTRIE, kind, TAG], expect: {equals: OK}}
+    - {command: [HSET, 'doc:1', content, 'hello world running fast', kind, a], expect: {
+        equals: 2}}
+    - {command: [HSET, 'doc:2', content, 'world hello runner', kind, a], expect: {
+        equals: 2}}
+    - {command: [HSET, 'doc:3', content, 'hello big wide world runs', kind, b], expect: {
+        equals: 2}}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], wait_s: 30, expect: {contains: 3}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, background_search_completing], expect: {
+        error: false}}
+    - {raw: "FT.SEARCH idx \"@content:fast\" WITHSCORES RETURN 1 content\r\n", connection: bg1}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, background_search_completing], wait_s: 30,
+      expect: {min: 1}}
+    - {command: [HSET, 'doc:1', content, 'hello world jumping fast'], expect: {equals: 0}}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, background_search_completing], expect: {
+        error: false}}
+    - {read: true, connection: bg1, expect: {contains: 'doc:1'}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, background_search_completing], expect: {
+        error: false}}
+    - {raw: "FT.SEARCH idx \"@content:fas*\" WITHSCORES RETURN 1 content\r\n", connection: bg2}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, background_search_completing], wait_s: 30,
+      expect: {min: 1}}
+    - {command: [HSET, 'doc:1', content, 'hello world running fast'], expect: {equals: 0}}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, background_search_completing], expect: {
+        error: false}}
+    - {read: true, connection: bg2, expect: {contains: 'doc:1'}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, background_search_completing], expect: {
+        error: false}}
+    - {raw: "FT.SEARCH idx \"@kind:{a} @content:(hello world)\" INORDER WITHSCORES\
+        \ RETURN 1 content\r\n", connection: bg3}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, background_search_completing], wait_s: 30,
+      expect: {min: 1}}
+    - {command: [HSET, 'doc:1', content, 'hello world jumping fast'], expect: {equals: 0}}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, background_search_completing], expect: {
+        error: false}}
+    - {read: true, connection: bg3, expect: {contains: 'doc:1'}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: 'search_predicate_revalidation:3'}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

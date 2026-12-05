@@ -1,0 +1,55 @@
+extends: [valkey.liveness]
+id: proposed.ft-return-adversarial-fields
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH RETURN of empty and NUL-embedded hash field names, where
+    the new HashGet CFIELDS lookup (strlen-terminated) can diverge from the parent's
+    length-aware scan match
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    hash_listpack_entries: {type: integer, default: 128}
+components:
+- use: valkey.action.commands
+  id: adv
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    server_config: {hash-max-listpack-entries: {$ref: inputs.hash_listpack_entries}}
+    timeout_s: 90
+    commands:
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "doc:", SCHEMA, t1, TEXT, NOSTEM],
+      expect: {equals: OK}}
+    - {command: [HSET, "doc:1", t1, alpha, "", eno, !!binary "YQBi", nulvalue, a,
+        avalue, x1, f1, x2, f2, x3, f3, x4, f4, x5, f5, x6, f6], expect: {equals: 10}}
+    - {command: [FT.SEARCH, idx2, alpha, RETURN, 0], wait_s: 30, expect: {contains: "doc:1"}}
+    - {command: [FT.SEARCH, idx2, alpha, RETURN, 1, a]}
+    - {command: [FT.SEARCH, idx2, alpha, RETURN, 1, ""], expect_difference: true,
+      expect: {exists: true}}
+    - {command: [FT.SEARCH, idx2, alpha, RETURN, 1, !!binary "YQBi"], expect_difference: true,
+      expect: {exists: true}}
+    - {command: [FT.SEARCH, idx2, alpha, RETURN, 2, "", a], expect_difference: true,
+      expect: {exists: true}}
+    - {command: [FT.SEARCH, idx2, alpha, RETURN, 6, !!binary "YQBi", x1, x2, x3, x4,
+        x5]}
+    - {command: [HGETALL, "doc:1"], compare: unordered-pairs}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [adv.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: adv}

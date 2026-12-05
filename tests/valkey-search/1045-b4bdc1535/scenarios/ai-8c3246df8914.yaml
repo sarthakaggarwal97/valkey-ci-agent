@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 147b0b2bf99c..b4bdc1535bf4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8c3246df8914
+seed: 103
+experiment:
+  id: proposed.ft-return-content-parity
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    resp: 2
+    hash_listpack_entries: 0
+deployment:
+  mode: standalone
+  base_port: 7200

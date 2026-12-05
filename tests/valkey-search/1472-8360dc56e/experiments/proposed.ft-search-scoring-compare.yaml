@@ -1,0 +1,79 @@
+extends: [valkey.liveness]
+id: proposed.ft-search-scoring-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH membership and BM25 scores across term, stem, positional,
+    expansion, tag, negation and mixed shapes must be unchanged by the QueryContext
+    leaf-cache refactor
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 180
+    commands:
+    - {command: [CONFIG, SET, search.info-developer-visible, yes], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'doc:', SCHEMA, content, TEXT,
+        WITHSUFFIXTRIE, kind, TAG, num, NUMERIC], expect: {equals: OK}}
+    - {command: [HSET, 'doc:1', content, 'hello world running fast', kind, a, num,
+        1], expect: {equals: 3}}
+    - {command: [HSET, 'doc:2', content, 'world hello runner', kind, a, num, 2], expect: {
+        equals: 3}}
+    - {command: [HSET, 'doc:3', content, 'hello big wide world runs', kind, b, num,
+        3], expect: {equals: 3}}
+    - {command: [HSET, 'doc:4', content, 'world then hello runs', kind, a, num, 4],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:5', content, 'hello hello world', kind, b, num, 5], expect: {
+        equals: 3}}
+    - {command: [HSET, 'doc:6', content, 'nothing to see gamble', kind, c, num, 6],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:7', content, 'gamma rays', kind, a, num, 7], expect: {
+        equals: 3}}
+    - {command: [HSET, 'doc:8', content, 'gamut of colors', kind, 'a,b', num, 8],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:9', content, '', kind, a, num, 9], expect: {equals: 3}}
+    - {command: [HSET, 'doc:10', content, 'zebra stripes', kind, Red, num, 10], expect: {
+        equals: 3}}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], wait_s: 30, expect: {contains: 10}}
+    - {command: [FT.SEARCH, idx, '@content:hello', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:running', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:"running"', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:(hello world)', INORDER, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:(hello world)', SLOP, 0, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:(hello world)', SLOP, 2, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:(hello|world)', INORDER, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:(hel*|wor*)', INORDER, WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:hel*', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:*rld', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@content:%helo%', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@kind:{a} @content:hello', WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, '@kind:{red|Red}', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@kind:{re*}', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '-@content:hello', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, '@num:[1 5] @content:run*', WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, '(@content:run* | @kind:{b})', WITHSCORES, NOCONTENT],
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, '*', WITHSCORES, NOCONTENT], compare: unordered}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: search_tag_value_lookups}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}
