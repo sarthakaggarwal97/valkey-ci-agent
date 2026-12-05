@@ -1,0 +1,100 @@
+extends: [valkey.liveness]
+id: proposed.search-sharded-atomic-counter
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-search ShardedAtomic memory counter under writer/reader thread-pool
+    resize churn, cross-thread alloc/free (indexing, DEL, FT.DROPINDEX), RDB save
+    and restart; module at the change vs its parent compared on one pinned Valkey
+    build
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [CONFIG, SET, search.writer-threads, "2"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, "2"], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, v, VECTOR,
+        HNSW, "6", TYPE, FLOAT32, DIM, "2", DISTANCE_METRIC, L2, t, TAG, n, NUMERIC],
+      expect: {equals: OK}}
+    - {command: [HSET, "doc:1", v, !!binary "AACAPwAAAAA=", t, red, n, "1"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:2", v, !!binary "AAAAAACAPw==", t, red, n, "2"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:3", v, !!binary "AACAPwAAgD8=", t, blue, n, "3"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:4", v, !!binary "AAAAQAAAAAA=", t, blue, n, "4"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:5", v, !!binary "AAAAAAAAAEA=", t, red, n, "5"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:6", v, !!binary "AABAQAAAAAA=", t, blue, n, "6"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:7", v, !!binary "AAAAAABAQA==", t, red, n, "7"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:8", v, !!binary "AAAAQAAAAEA=", t, blue, n, "8"], expect: {
+        equals: 3}}
+    - {command: [FT.SEARCH, idx, "*", LIMIT, "0", "0"], wait_s: 30, expect: {equals: [
+          8]}}
+    - {command: [FT.INFO, idx], compare: skip}
+    - {command: [CONFIG, SET, search.writer-threads, "16"], expect: {equals: OK}}
+    - {command: [HSET, "doc:9", v, !!binary "AACAPwAAAAA=", t, red, n, "9"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:10", v, !!binary "AAAAAACAPw==", t, blue, n, "10"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:11", v, !!binary "AACAPwAAgD8=", t, red, n, "11"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:12", v, !!binary "AAAAQAAAAEA=", t, blue, n, "12"], expect: {
+        equals: 3}}
+    - {command: [DEL, "doc:1"], expect: {equals: 1}}
+    - {command: [DEL, "doc:2"], expect: {equals: 1}}
+    - {command: [DEL, "doc:3"], expect: {equals: 1}}
+    - {command: [DEL, "doc:4"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "*", LIMIT, "0", "0"], wait_s: 30, expect: {equals: [
+          8]}}
+    - {command: [CONFIG, SET, search.writer-threads, "1"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, "16"], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 10 @v $B]", PARAMS, "2", B, !!binary "AACAPwAAAAA=",
+        DIALECT, "2", NOCONTENT], compare: unordered, expect: {exists: true}}
+    - {command: [CONFIG, SET, search.reader-threads, "1"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.writer-threads, "64"], expect: {equals: OK}}
+    - {command: [DEL, "doc:5"], expect: {equals: 1}}
+    - {command: [DEL, "doc:6"], expect: {equals: 1}}
+    - {command: [DEL, "doc:7"], expect: {equals: 1}}
+    - {command: [DEL, "doc:8"], expect: {equals: 1}}
+    - {command: [HSET, "doc:13", v, !!binary "AABAQAAAAAA=", t, red, n, "13"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:14", v, !!binary "AAAAAABAQA==", t, blue, n, "14"], expect: {
+        equals: 3}}
+    - {command: [FT.SEARCH, idx, "*", LIMIT, "0", "0"], wait_s: 30, expect: {equals: [
+          6]}}
+    - {command: [CONFIG, SET, search.writer-threads, "1"], expect: {equals: OK}}
+    - {command: [INFO, everything], compare: skip}
+    - {command: [FT.DROPINDEX, idx], expect: {equals: OK}}
+    - {command: [INFO, everything], compare: skip}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, "1", "doc:", SCHEMA, t, TAG],
+      expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx2, "*", LIMIT, "0", "0"], wait_s: 30, expect: {equals: [
+          6]}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [FT.SEARCH, idx2, "*", LIMIT, "0", "0"], wait_s: 30, expect: {equals: [
+          6]}}
+    - {command: [FT.INFO, idx2], compare: skip}
+    - {command: [INFO, everything], compare: skip}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

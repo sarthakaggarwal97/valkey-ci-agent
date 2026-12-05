@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Add multi/lua integration tests with search commands (#806)",
   "date": "2026-02-24",
-  "unstable": "c77a4e8da1d0c311d8c0c4b4295fcc7021f108ed",
-  "module_head": "dd28a1246728937fdc00a15672cc01e16f419c37",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 3,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 3.6455,
+  "cost_usd": 4.5626,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "The diff is almost entirely new Python integration tests (test_multi_lua.py, utils.py), which need no fuzzer scenario. The one product change, in src/commands/commands.cc, makes FT.SEARCH/FT.AGGREGATE inside MULTI/EXEC or Lua return 'MULTI/EXEC or Lua script are not supported in CME mode.' instead of silently running a local-only query \u2014 but only when do_fanout is true, which requires cluster mode AND an active coordinator (UsingCoordinator()). The coordinator can only be enabled with the '--use-coordinator' module load argument: use-coordinator is a Hidden config that ModuleConfigManager::Ini"
 }

@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-05T21:26+00:00.
+Updated 2026-12-05T21:33+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2643 | 1 | #12477 (2023-08-14) | 61 | 17.1 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 7 | 1.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 0.1 |
-| valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 32 | 6.7 |
+| valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 49 | 9.1 |
 
 ## Last runs
 
@@ -28,35 +28,32 @@ Updated 2026-12-05T21:26+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-05T17:43:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47522915852): 20 merge(s) tested, 0 without a code change.
+[2026-12-05T21:33:26+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47549498396): 17 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1361](https://github.com/valkey-io/valkey-search/pull/1361) ([tests](tests/valkey-search/1361-1ce64680f/)): Skip orphan multi/exec keys in SaveIndexExtension instead of aborting (#1361): 2 of 2 test(s) reached the change; check, not reproduced (recorded); check, introduced and since fixed (recorded); crash, fixed by #1361 (recorded)
-- [valkey-io/valkey-search#1507](https://github.com/valkey-io/valkey-search/pull/1507) ([tests](tests/valkey-search/1507-5ec61f4c4/)): Sync INFO SEARCH metrics doc with current App metrics (#1507): 2 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1487](https://github.com/valkey-io/valkey-search/pull/1487) ([tests](tests/valkey-search/1487-c24e74581/)): perf: Restore HNSW ingestion and search throughput to 1.2 levels (#1487): 0 of 4 test(s) reached the change; crash, predates #1487, since fixed (recorded)
-- [valkey-io/valkey-search#1273](https://github.com/valkey-io/valkey-search/pull/1273) ([tests](tests/valkey-search/1273-6a5644a23/)): Fix FT.AGGREGATE alias re-use corrupting record state (#1251) (#1273): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1168](https://github.com/valkey-io/valkey-search/pull/1168) ([tests](tests/valkey-search/1168-0f3c267cd/)): Hnswlib templatized vectors (#1168): 0 of 4 test(s) reached the change; crash, predates #1168, since fixed (recorded)
-- [valkey-io/valkey-search#1265](https://github.com/valkey-io/valkey-search/pull/1265) ([tests](tests/valkey-search/1265-bb1f1c723/)): Fix replica reporting incorrect search_number_of_indexes after full sync (#1265): 2 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1226](https://github.com/valkey-io/valkey-search/pull/1226) ([tests](tests/valkey-search/1226-a9a8b9ad2/)): Handle kOneReplicaPerShard in GetTargetsForSlot for single-slot indexes (#1226): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1015](https://github.com/valkey-io/valkey-search/pull/1015) ([tests](tests/valkey-search/1015-067b45462/)): Replace deque with flat hash map for tracked_vectors (#1015): 0 of 4 test(s) reached the change
-- [valkey-io/valkey-search#1087](https://github.com/valkey-io/valkey-search/pull/1087) ([tests](tests/valkey-search/1087-417428561/)): Drain in-flight async query operations before shutting down in cancel/timeout tests (#1087): 2 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1046](https://github.com/valkey-io/valkey-search/pull/1046) ([tests](tests/valkey-search/1046-ada7859e8/)): Fix coordinator bytes-in counting before response mutation (#1046): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1117](https://github.com/valkey-io/valkey-search/pull/1117) ([tests](tests/valkey-search/1117-ac4ced138/)): Fix GetTargetsForSlot to resolve slots in the middle/end of a range (#1117): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1112](https://github.com/valkey-io/valkey-search/pull/1112) ([tests](tests/valkey-search/1112-e38a5d9c4/)): Update CME error message for MULTI/EXEC and Lua (#1112): declined: The change only rewords an error string (no logic change): the CME MULTI/EXEC/Lua rejection in QueryCommand::Execute gains '...unless the query targets a single-slot index on the local node.' That branch fires only when do_fanout is true, which requires the module's coordinator (UsingCoord
-- [valkey-io/valkey-search#1019](https://github.com/valkey-io/valkey-search/pull/1019) ([tests](tests/valkey-search/1019-b668a7173/)): Fix allow_replace_deleted_ not set before LoadIndex (#1019): 0 of 1 test(s) reached the change
-- [valkey-io/valkey-search#1062](https://github.com/valkey-io/valkey-search/pull/1062) ([tests](tests/valkey-search/1062-fe65a492f/)): Fix ThreadPool Shutdown timing holes (#1062): declined: no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker
-- [valkey-io/valkey-search#1040](https://github.com/valkey-io/valkey-search/pull/1040) ([tests](tests/valkey-search/1040-7cb0d02c4/)): Use protobuf Arena for fanout response deserialization (#1040): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1029](https://github.com/valkey-io/valkey-search/pull/1029) ([tests](tests/valkey-search/1029-1b85d1acc/)): Fix RunByMain shutdown leak by draining pending one-shots (#1029): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#958](https://github.com/valkey-io/valkey-search/pull/958) ([tests](tests/valkey-search/958-541453bb0/)): Fix heap-use-after-free in PausePoint during server shutdown for mult… (#958): 0 of 3 test(s) reached the change
-- [valkey-io/valkey-search#941](https://github.com/valkey-io/valkey-search/pull/941) ([tests](tests/valkey-search/941-6362bc1b0/)): Fix RDB load memory leak (#941): declined: no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker
-- [valkey-io/valkey-search#913](https://github.com/valkey-io/valkey-search/pull/913) ([tests](tests/valkey-search/913-4293fddfd/)): Mark ft info metrics as Dev configs (#913): 2 of 2 test(s) reached the change
-- [valkey-io/valkey-search#855](https://github.com/valkey-io/valkey-search/pull/855) ([tests](tests/valkey-search/855-fa3ee82d3/)): raxMutate() optimization (#855): 0 of 2 test(s) reached the change; crash, predates #855, since fixed (recorded); crash, predates #855, since fixed (recorded)
+- [valkey-io/valkey-search#806](https://github.com/valkey-io/valkey-search/pull/806) ([tests](tests/valkey-search/806-406e1e3eb/)): Add multi/lua integration tests with search commands (#806): declined: The diff is almost entirely new Python integration tests (test_multi_lua.py, utils.py), which need no fuzzer scenario. The one product change, in src/commands/commands.cc, makes FT.SEARCH/FT.AGGREGATE inside MULTI/EXEC or Lua return 'MULTI/EXEC or Lua script are not supported in CME mode.'
+- [valkey-io/valkey-search#712](https://github.com/valkey-io/valkey-search/pull/712) ([tests](tests/valkey-search/712-945d29388/)): Ensure content is always retrieved on correct DB during search (#712): 0 of 3 test(s) reached the change
+- [valkey-io/valkey-search#622](https://github.com/valkey-io/valkey-search/pull/622) ([tests](tests/valkey-search/622-69658d902/)): Introduce ShardedAtomic for zero-contention, high-concurrency counters (#622): 0 of 2 test(s) reached the change; crash, predates #622, since fixed (recorded); crash, predates #622, since fixed (recorded)
+- [valkey-io/valkey-search#630](https://github.com/valkey-io/valkey-search/pull/630) ([tests](tests/valkey-search/630-06ea5f2a1/)): Add fulltext metrics to info (#630): 2 of 4 test(s) reached the change; crash, predates #630, since fixed (recorded)
+- [valkey-io/valkey-search#633](https://github.com/valkey-io/valkey-search/pull/633) ([tests](tests/valkey-search/633-357043189/)): Allow local node to have no primary endpoint (#633): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#629](https://github.com/valkey-io/valkey-search/pull/629) ([tests](tests/valkey-search/629-016e983be/)): Avoid deadlock while processing  MULTI/EXEC mutations (#629): 0 of 9 test(s) reached the change; crash, predates #629, since fixed (recorded)
+- [valkey-io/valkey-search#620](https://github.com/valkey-io/valkey-search/pull/620) ([tests](tests/valkey-search/620-143f2c61e/)): Add SeekForwardPosition API to TextIterator interface and all the derived iterators (#620): 0 of 4 test(s) reached the change; crash, predates #620, since fixed (recorded); crash, introduced and since fixed (recorded)
+- [valkey-io/valkey-search#611](https://github.com/valkey-io/valkey-search/pull/611) ([tests](tests/valkey-search/611-5a230b259/)): Eliminate redundant mainthread filter invokations (#611): 0 of 4 test(s) reached the change
+- [valkey-io/valkey-search#435](https://github.com/valkey-io/valkey-search/pull/435) ([tests](tests/valkey-search/435-c71e26a83/)): Cluster Map Implementation (#435): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#320](https://github.com/valkey-io/valkey-search/pull/320) ([tests](tests/valkey-search/320-022beaa64/)): End to end test for JSON backfill replication. Plus enhances to pytest environment. (#320): 2 of 4 test(s) reached the change
+- [valkey-io/valkey-search#284](https://github.com/valkey-io/valkey-search/pull/284) ([tests](tests/valkey-search/284-fba1a3822/)): Add coordinator metadata health monitoring info field (#284): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#268](https://github.com/valkey-io/valkey-search/pull/268) ([tests](tests/valkey-search/268-0e8cc8c89/)): Handle OOM during search command fanout (#268): 0 of 3 test(s) reached the change
+- [valkey-io/valkey-search#177](https://github.com/valkey-io/valkey-search/pull/177) ([tests](tests/valkey-search/177-221d4c602/)): Add coordinator port info metric (#177): declined: The change adds one read-only INFO field, coordinator_server_listening_port, emitted only inside `if (UsingCoordinator())` (src/valkey_search.cc:252). The coordinator is created at startup only when the `use-coordinator` option is set, and that option is registered with REDISMODULE_CONFIG_
+- [valkey-io/valkey-search#107](https://github.com/valkey-io/valkey-search/pull/107) ([tests](tests/valkey-search/107-0a803337b/)): Support counting cores on aarch64 (#107): 0 of 2 test(s) reached the change; crash, predates #107, since fixed (recorded)
+- [valkey-io/valkey-search#144](https://github.com/valkey-io/valkey-search/pull/144) ([tests](tests/valkey-search/144-cd26f4d1d/)): Fix GetRedisLocalPort function to support TLS (#144): declined: The fix only runs inside GetRedisLocalPort, which is called solely from ValkeySearch::Startup when the use-coordinator option is enabled. That option is hidden (never registered as a Valkey config) and can only be passed as the module load argument --use-coordinator, but the fuzzer loads m
+- [valkey-io/valkey-search#159](https://github.com/valkey-io/valkey-search/pull/159) ([tests](tests/valkey-search/159-1a4e2db86/)): Use a managed pointer for thread safe context in coordinator (#159): declined: The change is a leak fix with no externally visible behaviour change: the coordinator's gRPC SearchIndexPartition handler previously leaked a thread-safe context per content-carrying remote FT.SEARCH reply, and now frees it via a managed pointer (plus a deleter rename, pure refactor). Repl
+- [valkey-io/valkey-search#77](https://github.com/valkey-io/valkey-search/pull/77) ([tests](tests/valkey-search/77-902b8fa19/)): fixing rdb load to use a detached context (#77): declined: no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker
 
 ## Totals
 
-- Merges whose tests reached the change: 1075 of 1721 tested (62%)
+- Merges whose tests reached the change: 1077 of 1733 tested (62%)
 - Changed-line coverage: median 100% of 1156 merge(s) measured, 75 under 50%
 - Recall: 291 parents flagged of 450 fix merges
-- Claude: $676.98 in the last 24 hours, $1045.08 in the last 7 days, $12265.98 in all
+- Claude: $770.26 in the last 24 hours, $1138.36 in the last 7 days, $12228.83 in all
 - Issues filed: 87
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

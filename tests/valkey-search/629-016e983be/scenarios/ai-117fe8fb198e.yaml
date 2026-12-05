@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 130e9274e823..016e983bea94.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-117fe8fb198e
+seed: 103
+experiment:
+  id: proposed.search-multi-exec-flush
+  inputs:
+    resp: 2
+    writer_threads: 1
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

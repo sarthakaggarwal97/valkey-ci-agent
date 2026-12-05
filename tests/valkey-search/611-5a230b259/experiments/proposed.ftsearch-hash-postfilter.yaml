@@ -1,0 +1,59 @@
+extends: [valkey.liveness]
+id: proposed.ftsearch-hash-postfilter
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH filter results stay correct across in-range/out-of-range
+    overwrites, deletes, invalid values and a 2^31 boundary on a HASH index, compared
+    across the two module builds
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: ftsearch
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, n, NUMERIC,
+        t, TAG], expect: {equals: OK}}
+    - {command: [HSET, "doc:0", n, "0", t, x], expect: {equals: 2}}
+    - {command: [HSET, "doc:1", n, "1", t, y], expect: {equals: 2}}
+    - {command: [HSET, "doc:2", n, "2", t, x], expect: {equals: 2}}
+    - {command: [HSET, "doc:3", n, "3", t, y], expect: {equals: 2}}
+    - {command: [HSET, "doc:4", n, "4", t, x], expect: {equals: 2}}
+    - {command: [HSET, "doc:5", n, "5", t, y], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, "@n:[-1000 1000]", NOCONTENT, LIMIT, "0", "0"], wait_s: 30,
+      expect: {equals: [6]}}
+    - {command: [FT.SEARCH, idx, "@n:[2 4]"], compare: unordered}
+    - {command: [FT.SEARCH, idx, "@t:{x}", NOCONTENT], compare: unordered}
+    - {command: [HSET, "doc:2", n, "500", t, x], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "@n:[2 4]", NOCONTENT, LIMIT, "0", "0"], wait_s: 30,
+      expect: {equals: [2]}}
+    - {command: [FT.SEARCH, idx, "@n:[2 4]"], compare: unordered}
+    - {command: [HSET, "doc:2", n, "3", t, x], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "@n:[2 4]", NOCONTENT, LIMIT, "0", "0"], wait_s: 30,
+      expect: {equals: [3]}}
+    - {command: [DEL, "doc:3"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "@n:[2 4]", NOCONTENT, LIMIT, "0", "0"], wait_s: 30,
+      expect: {equals: [2]}}
+    - {command: [FT.SEARCH, idx, "@n:[2 4]"], compare: unordered}
+    - {command: [HSET, "doc:4", n, badvalue, t, x], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "@n:[-1000 1000]", NOCONTENT, LIMIT, "0", "0"], wait_s: 30,
+      expect: {equals: [4]}}
+    - {command: [FT.SEARCH, idx, "@n:[-1000 1000]"], compare: unordered}
+    - {command: [HSET, "doc:0", n, "2147483648", t, x], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "@n:[2147483647 2147483649]", NOCONTENT, LIMIT, "0",
+        "0"], wait_s: 30, expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "@n:[2147483647 2147483649]"], compare: unordered}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ftsearch}

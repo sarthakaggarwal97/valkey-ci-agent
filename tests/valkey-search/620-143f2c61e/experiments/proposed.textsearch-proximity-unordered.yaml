@@ -1,0 +1,70 @@
+extends: [valkey.liveness]
+id: proposed.textsearch-proximity-unordered
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH unordered SLOP and number-token phrase result counts, module
+    change vs parent
+inputs:
+  required: [module, module_parent]
+  properties:
+    module: {type: environment_reference, reference_kinds: [artifacts]}
+    module_parent: {type: environment_reference, reference_kinds: [artifacts]}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: prox
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, SCHEMA, content, TEXT, NOSTEM, title, TEXT,
+        NOSTEM], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", content, "alpha beta gamma delta epsilon"], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:2", content, "alpha word beta word gamma"], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:3", content, "gamma beta alpha"], expect: {equals: 1}}
+    - {command: [HSET, "doc:5", content, "alpha word word word beta word word word\
+          \ gamma"], expect: {equals: 1}}
+    - {command: [HSET, "doc:8", content, "word1 gamma word beta word word word alpha",
+        title, "blah word2 word3"], expect: {equals: 2}}
+    - {command: [HSET, "doc:10", content, "version 1 beta 2 release"], expect: {equals: 1}}
+    - {command: [HSET, "doc:11", content, "version 1 release 2 beta"], expect: {equals: 1}}
+    - {command: [HSET, "doc:12", content, "version 2 beta 1 release"], expect: {equals: 1}}
+    - {command: [HSET, "doc:13", content, "version word 1 word beta word 2 word release"],
+      expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, alpha, LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          5]}}
+    - {command: [FT.SEARCH, idx, version, LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          4]}}
+    - {command: [FT.SEARCH, idx, "gamma beta alpha", SLOP, 0, LIMIT, 0, 0], expect: {
+        equals: [2]}}
+    - {command: [FT.SEARCH, idx, "alpha beta gamma", SLOP, 1, LIMIT, 0, 0], expect: {
+        equals: [2]}}
+    - {command: [FT.SEARCH, idx, "alpha beta gamma", SLOP, 3, LIMIT, 0, 0], expect: {
+        equals: [3]}}
+    - {command: [FT.SEARCH, idx, "alpha beta gamma", LIMIT, 0, 0], expect: {equals: [
+          4]}}
+    - {command: [FT.SEARCH, idx, '@content:"version 1 beta"', LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, "version 1 beta", SLOP, 1, INORDER, LIMIT, 0, 0],
+      expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "version 1 beta", SLOP, 1, LIMIT, 0, 0], expect: {
+        equals: [2]}}
+    - {command: [FT.SEARCH, idx, "version beta 1", SLOP, 0, LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, "1 beta 2", SLOP, 0, INORDER, LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, "version 1 release", SLOP, 2, INORDER, LIMIT, 0,
+        0], expect: {equals: [3]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: prox}

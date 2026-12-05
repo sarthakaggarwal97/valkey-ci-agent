@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "fixing rdb load to use a detached context (#77)",
   "date": "2025-03-26",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 5,
+  "dropped": 4,
   "recall": false,
   "coverage": null,
-  "cost_usd": 9.1999,
+  "cost_usd": 3.5101,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker"
 }

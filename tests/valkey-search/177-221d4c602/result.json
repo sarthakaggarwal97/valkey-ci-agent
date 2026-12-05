@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Add coordinator port info metric (#177)",
   "date": "2025-06-13",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 3,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 2.6905,
+  "cost_usd": 2.6482,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "The change adds one read-only INFO field, coordinator_server_listening_port, emitted only inside `if (UsingCoordinator())` (src/valkey_search.cc:252). The coordinator is created at startup only when the `use-coordinator` option is set, and that option is registered with REDISMODULE_CONFIG_HIDDEN and skipped by ModuleConfigManager::Init (vmsdk/src/module_config.cc:97-105), so it is not a Valkey config: CONFIG SET and server_config cannot set it, and the only way to enable it is the `--use-coordinator` module load argument parsed from module argv. The fuzzer loads modules as a bare path without "
 }

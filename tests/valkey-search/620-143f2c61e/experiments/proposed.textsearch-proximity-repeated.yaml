@@ -1,0 +1,48 @@
+extends: [valkey.liveness]
+id: proposed.textsearch-proximity-repeated
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH proximity over a heavily repeated term and boundary SLOP
+    values, module change vs parent
+inputs:
+  required: [module, module_parent]
+  properties:
+    module: {type: environment_reference, reference_kinds: [artifacts]}
+    module_parent: {type: environment_reference, reference_kinds: [artifacts]}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: prox
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, SCHEMA, content, TEXT, NOSTEM], expect: {
+        equals: OK}}
+    - {command: [HSET, "doc:1", content, "tok tok tok tok tok tok tok tok tok tok\
+          \ end"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, tok, LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          1]}}
+    - {command: [FT.SEARCH, idx, '@content:"tok tok tok end"', LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, '@content:"tok tok tok tok tok tok tok tok tok tok
+          end"', LIMIT, 0, 0], expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "tok end", SLOP, 2147483647, LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, "tok end", SLOP, 9, INORDER, LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, "end tok", SLOP, 0, INORDER, LIMIT, 0, 0], expect: {
+        equals: [0]}}
+    - {command: [FT.SEARCH, idx, "end tok", SLOP, 9, LIMIT, 0, 0], expect: {equals: [
+          1]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: prox}

@@ -1,0 +1,36 @@
+extends: [valkey.liveness]
+id: proposed.coordinator-metadata-info-crash
+deployment:
+  modes: [standalone]
+metadata:
+  description: INFO reads the new coordinator_last_time_since_healthy_metadata dev
+    field with use-coordinator on in standalone mode, where MetadataManager is never
+    initialized and its singleton is null
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: info
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    server_config:
+      search.use-coordinator: "yes"
+      search.info-developer-visible: "yes"
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, GET, search.use-coordinator], compare: unordered, expect: {
+        contains: "yes"}}
+    - {command: [INFO, everything], compare: skip}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [info.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: info}

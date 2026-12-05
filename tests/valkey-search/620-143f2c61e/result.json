@@ -6,17 +6,60 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Add SeekForwardPosition API to TextIterator interface and all the derived iterators (#620)",
   "date": "2026-01-20",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
-  "outcome": "declined",
-  "proposed": 0,
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
+  "outcome": "tested",
+  "proposed": 4,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 5,
-  "recall": false,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 7.5035,
-  "findings": [],
+  "cost_usd": 2.9311,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from VM_GetDetachedThreadSafeContext",
+      "scenario": "ai-d08cacae5d5a",
+      "seed": 101,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #620, since fixed",
+      "fingerprint": "8e34ec2f6e4b8cd2856a",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 11 in _ZNK13valkey_search11IndexSchema24InTrackedMutationRecordsERKNS_17InternedStringPtrERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE",
+      "scenario": "ai-7b3fc3bfe072",
+      "seed": 202,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "e91de74136928025afbf",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from VM_GetDetachedThreadSafeContext",
+      "scenario": "ai-7b3fc3bfe072",
+      "seed": 202,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #620",
+      "fingerprint": "8e34ec2f6e4b8cd2856a",
+      "issue": null
+    }
+  ],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "coverage_reason": "not measured for modules yet"
 }

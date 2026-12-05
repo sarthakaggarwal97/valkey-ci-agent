@@ -1,0 +1,69 @@
+extends: [valkey.liveness]
+id: proposed.textsearch-proximity-inorder
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH INORDER/SLOP proximity and exact-phrase result counts, module
+    change vs parent
+inputs:
+  required: [module, module_parent]
+  properties:
+    module: {type: environment_reference, reference_kinds: [artifacts]}
+    module_parent: {type: environment_reference, reference_kinds: [artifacts]}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: prox
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, SCHEMA, content, TEXT, NOSTEM, title, TEXT,
+        NOSTEM], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", content, "alpha beta gamma delta epsilon"], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:2", content, "alpha word beta word gamma"], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:3", content, "gamma beta alpha"], expect: {equals: 1}}
+    - {command: [HSET, "doc:4", content, "word4 word5 blah alpha word word word beta",
+        title, "blah blah word6"], expect: {equals: 2}}
+    - {command: [HSET, "doc:5", content, "alpha word word word beta word word word\
+          \ gamma"], expect: {equals: 1}}
+    - {command: [HSET, "doc:7", content, "word10 word11 word12 gamma delta", title,
+        "word10 word11 word12 blah"], expect: {equals: 2}}
+    - {command: [HSET, "doc:8", content, "word1 gamma word beta word word word alpha",
+        title, "blah word2 word3"], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, alpha, LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          6]}}
+    - {command: [FT.SEARCH, idx, '@content:"alpha beta"', LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, '@content:"alpha gamma"', LIMIT, 0, 0], expect: {
+        equals: [0]}}
+    - {command: [FT.SEARCH, idx, '@content:"alpha beta gamma"', LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, '@content:"alpha beta gamma delta"', LIMIT, 0, 0],
+      expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "beta alpha", SLOP, 0, INORDER, LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, "gamma beta alpha", SLOP, 0, INORDER, LIMIT, 0, 0],
+      expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "alpha beta gamma", SLOP, 1, INORDER, LIMIT, 0, 0],
+      expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "alpha beta gamma", SLOP, 2, INORDER, LIMIT, 0, 0],
+      expect: {equals: [2]}}
+    - {command: [FT.SEARCH, idx, "alpha beta gamma", SLOP, 5, INORDER, LIMIT, 0, 0],
+      expect: {equals: [2]}}
+    - {command: [FT.SEARCH, idx, "alpha beta gamma", SLOP, 6, INORDER, LIMIT, 0, 0],
+      expect: {equals: [3]}}
+    - {command: [FT.SEARCH, idx, "alpha beta gamma", INORDER, LIMIT, 0, 0], expect: {
+        equals: [3]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: prox}

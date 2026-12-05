@@ -1,0 +1,51 @@
+extends: [valkey.liveness]
+id: proposed.search-multi-queue-rdb
+deployment:
+  modes: [standalone]
+metadata:
+  description: The refactored multi_mutations_keys_ deque is saved by SaveIndexExtension
+    and reloaded by reload_queues; queued MULTI/EXEC keys must survive a SAVE and
+    restart
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: rdbqueue
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, search.writer-threads, 64], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'd:', SCHEMA, n, NUMERIC, t,
+        TAG], expect: {equals: OK}}
+    - {command: [HSET, 'd:1', n, 1, t, red], expect: {equals: 2}}
+    - {command: [HSET, 'd:2', n, 2, t, red], expect: {equals: 2}}
+    - {command: [HSET, 'd:3', n, 3, t, red], expect: {equals: 2}}
+    - {command: [HSET, 'd:4', n, 4, t, red], expect: {equals: 2}}
+    - {command: [HSET, 'd:5', n, 5, t, red], expect: {equals: 2}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: 5}, compare: skip}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], expect: {equals: [5]}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [HSET, 'd:q1', n, 101, t, red], expect: {equals: QUEUED}}
+    - {command: [HSET, 'd:q2', n, 102, t, red], expect: {equals: QUEUED}}
+    - {command: [HSET, 'd:q3', n, 103, t, red], expect: {equals: QUEUED}}
+    - {command: [DEL, 'd:1'], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {exists: true}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          7]}}
+    - {command: [FT.SEARCH, idx, '@n:[100 200]', LIMIT, 0, 0], expect: {equals: [
+          3]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [rdbqueue.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: rdbqueue}

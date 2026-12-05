@@ -1,0 +1,43 @@
+extends: [valkey.liveness]
+id: proposed.ftsearch-hash-reload
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH stays correct after a SAVE and restart that reloads the index
+    from RDB (repopulating the per-key sequence-number maps), then after a further
+    overwrite, compared across module builds
+components:
+- use: valkey.action.commands
+  id: ftreload
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: 2
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, n, NUMERIC],
+      expect: {equals: OK}}
+    - {command: [HSET, "doc:0", n, "0"], expect: {equals: 1}}
+    - {command: [HSET, "doc:1", n, "1"], expect: {equals: 1}}
+    - {command: [HSET, "doc:2", n, "2"], expect: {equals: 1}}
+    - {command: [HSET, "doc:3", n, "3"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "@n:[-1000 1000]", NOCONTENT, LIMIT, "0", "0"], wait_s: 30,
+      expect: {equals: [4]}}
+    - {command: [FT.SEARCH, idx, "@n:[0 1000]"], compare: unordered}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [FT.SEARCH, idx, "@n:[-1000 1000]", NOCONTENT, LIMIT, "0", "0"], wait_s: 30,
+      expect: {equals: [4]}}
+    - {command: [FT.SEARCH, idx, "@n:[0 1000]"], compare: unordered}
+    - {command: [HSET, "doc:0", n, "500"], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "@n:[0 100]", NOCONTENT, LIMIT, "0", "0"], wait_s: 30,
+      expect: {equals: [3]}}
+    - {command: [FT.SEARCH, idx, "@n:[0 100]"], compare: unordered}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ftreload}

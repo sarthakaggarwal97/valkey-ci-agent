@@ -1,0 +1,76 @@
+extends: [valkey.liveness]
+id: proposed.search-content-db-select
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    FT.SEARCH, FT.AGGREGATE and MULTI-wrapped searches against indexes in DBs 0, 5
+    and 15, with the same key name holding conflicting field values in each DB. Content
+    must come from the index's DB (the invariant PR 712's ValkeySelectDbGuard enforces),
+    the guard must not leak a DB switch into the client connection, and nothing may
+    crash. The parent-visible wrong-DB bug sits behind the coordinator (a module load
+    argument the harness cannot pass), so no command is marked expect_difference;
+    the expects judge both builds against the correct-DB invariant.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    hash_listpack_entries: {type: integer, default: 128}
+components:
+- use: valkey.action.commands
+  id: multidb
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    server_config:
+      hash-max-listpack-entries: {$ref: inputs.hash_listpack_entries}
+    commands:
+    - {command: [HSET, "doc:1", t, db0, v, !!binary "AAAAQAAAAAA="], expect: {equals: 2}}
+    - {command: [HSET, "doc:2", t, db0zwei, v, !!binary "AABAQAAAAAA="], expect: {
+        equals: 2}}
+    - {command: [FT.CREATE, idx0, ON, HASH, PREFIX, "1", "doc:", SCHEMA, t, TAG, v,
+        VECTOR, FLAT, "6", TYPE, FLOAT32, DIM, "2", DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [SELECT, "5"], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", t, db5, v, !!binary "AACAPwAAAAA="], expect: {equals: 2}}
+    - {command: [FT.CREATE, idx5, ON, HASH, PREFIX, "1", "doc:", SCHEMA, t, TAG, v,
+        VECTOR, FLAT, "6", TYPE, FLOAT32, DIM, "2", DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [SELECT, "15"], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", t, db15, v, !!binary "AAAQQQAAAAA="], expect: {equals: 2}}
+    - {command: [FT.CREATE, idx15, ON, HASH, PREFIX, "1", "doc:", SCHEMA, t, TAG,
+        v, VECTOR, FLAT, "6", TYPE, FLOAT32, DIM, "2", DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [SELECT, "5"], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx5, "@t:{db5}", RETURN, "1", t], wait_s: 30, expect: {
+        equals: [1, "doc:1", [t, db5]]}}
+    - {command: [FT.SEARCH, idx5, "*=>[KNN 1 @v $B AS s]", PARAMS, "2", B, !!binary "AACAPwAAAAA=",
+        RETURN, "1", t, DIALECT, "2"], expect: {equals: [1, "doc:1", [t, db5]]}}
+    - {command: [FT.AGGREGATE, idx5, "@t:{db5}", LOAD, "1", "@t"], expect: {equals: [
+          1, [t, db5]]}}
+    - {command: [FT.SEARCH, idx5, "@t:{db0zwei}", RETURN, "1", t], expect: {equals: [
+          0]}}
+    - {command: [HGET, "doc:1", t], expect: {equals: db5}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx5, "@t:{db5}", RETURN, "1", t], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [[1, "doc:1", [t, db5]]]}}
+    - {command: [SELECT, "15"], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx15, "@t:{db15}", RETURN, "1", t], wait_s: 30, expect: {
+        equals: [1, "doc:1", [t, db15]]}}
+    - {command: [HGET, "doc:1", t], expect: {equals: db15}}
+    - {command: [SELECT, "0"], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx0, "@t:{db0}", RETURN, "1", t], wait_s: 30, expect: {
+        equals: [1, "doc:1", [t, db0]]}}
+    - {command: [FT.SEARCH, idx0, "*=>[KNN 1 @v $B AS s]", PARAMS, "2", B, !!binary "AACAPwAAAAA=",
+        RETURN, "1", t, DIALECT, "2"], expect: {equals: [1, "doc:1", [t, db0]]}}
+    - {command: [HGET, "doc:1", t], expect: {equals: db0}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [multidb.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: multidb}

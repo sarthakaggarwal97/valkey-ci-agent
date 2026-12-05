@@ -6,17 +6,30 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Allow local node to have no primary endpoint (#633)",
   "date": "2026-01-28",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
-  "outcome": "declined",
-  "proposed": 0,
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
+  "outcome": "tested",
+  "proposed": 2,
   "proven": 0,
   "hunted": 0,
-  "dropped": 2,
+  "dropped": 3,
   "recall": false,
   "coverage": null,
-  "cost_usd": 11.1728,
+  "cost_usd": 9.8876,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "recorded": [
+    {
+      "scenario": "ai-0b823e1ce541",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'seq' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes'} an"
+    },
+    {
+      "scenario": "ai-0d62d5d71610",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'seq' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes'} an"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
 }

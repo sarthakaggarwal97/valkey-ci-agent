@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.search-force-replicas-config
+deployment:
+  modes: [standalone]
+metadata:
+  description: New search.test-force-replicas-only config registers and parses on
+    the change build and leaves standalone FT.SEARCH untouched
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: cfg
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [HSET, "doc:1", vec, !!binary "AACAPwAAgD8AAIA/"], expect: {equals: 1}}
+    - {command: [HSET, "doc:2", vec, !!binary "AAAAQAAAAEAAAABA"], expect: {equals: 1}}
+    - {command: [HSET, "doc:3", vec, !!binary "AABAQAAAQEAAAEBA"], expect: {equals: 1}}
+    - {command: [FT.CREATE, idx, "ON", HASH, PREFIX, 1, "doc:", SCHEMA, vec, VECTOR,
+        FLAT, 6, TYPE, FLOAT32, DIM, 3, DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @vec $B]", PARAMS, 2, B, !!binary "AAAAAAAAAAAAAAAA",
+        NOCONTENT], wait_s: 30, compare: unordered, expect: {equals: [3, "doc:1",
+          "doc:2", "doc:3"]}}
+    - {command: [CONFIG, SET, search.test-force-replicas-only, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.test-force-replicas-only, banana], expect_difference: true,
+      expect: {error: true}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @vec $B]", PARAMS, 2, B, !!binary "AAAAAAAAAAAAAAAA",
+        NOCONTENT], compare: unordered, expect: {equals: [3, "doc:1", "doc:2", "doc:3"]}}
+    - {command: [CONFIG, SET, search.test-force-replicas-only, "no"], expect_difference: true,
+      expect: {equals: OK}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [cfg.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: cfg}

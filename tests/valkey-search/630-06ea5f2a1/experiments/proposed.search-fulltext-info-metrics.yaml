@@ -1,0 +1,82 @@
+extends: [valkey.liveness]
+id: proposed.search-fulltext-info-metrics
+deployment:
+  modes: [standalone]
+metadata:
+  description: New fulltext INFO metrics (per-type attribute counts, text memory,
+    corpus text items, per-query-type counters) compared across module builds
+inputs:
+  required: [module, module_parent]
+  properties:
+    module: {type: environment_reference, reference_kinds: [artifacts]}
+    module_parent: {type: environment_reference, reference_kinds: [artifacts]}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: ftmetrics
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, search.info-developer-visible, "yes"], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, SCHEMA, content, TEXT, price, NUMERIC,
+        tags, TAG, vector, VECTOR, HNSW, "6", TYPE, FLOAT32, DIM, "3", DISTANCE_METRIC,
+        COSINE], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx2, ON, HASH, SCHEMA, content, TEXT, WITHSUFFIXTRIE,
+        price, NUMERIC, tags, TAG, vector, VECTOR, HNSW, "6", TYPE, FLOAT32, DIM,
+        "3", DISTANCE_METRIC, COSINE], expect: {equals: OK}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_number_of_text_attributes:2"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_number_of_tag_attributes:2"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_number_of_numeric_attributes:2"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_number_of_vector_attributes:2"}}
+    - {command: [INFO, SEARCH], compare: skip, expect: {contains: "search_number_of_attributes:8"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_used_text_memory_bytes:0"}}
+    - {command: [HSET, doc1, content, "document number one"], expect: {equals: 1}}
+    - {command: [HSET, doc3, content, "document number three"], expect: {equals: 1}}
+    - {command: [HSET, doc5, content, "document number five"], expect: {equals: 1}}
+    - {command: [HSET, doc2, price, "110", tags, "tag1|category1", vector, !!binary "AACAPwAAAEAAAEBA"],
+      expect: {equals: 3}}
+    - {command: [HSET, doc4, price, "140", tags, "tag4|category2", vector, !!binary "AACAPwAAAEAAAEBA"],
+      expect: {equals: 3}}
+    - {command: [INFO, SEARCH], wait_s: 60, compare: skip, expect: {contains: "search_total_indexed_documents:10"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_corpus_num_text_items:6"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_ingest_field_text:6"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_used_text_memory_human:"}}
+    - {command: [DEL, doc5], expect: {equals: 1}}
+    - {command: [INFO, SEARCH], wait_s: 60, compare: skip, expect: {contains: "search_total_indexed_documents:8"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_corpus_num_text_items:4"}}
+    - {command: [FT.SEARCH, idx, document, NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, "@tags:{tag1}", NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx, "(@price:[100 150]) (@price:[120 200])", NOCONTENT,
+        DIALECT, "2"], compare: unordered}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vector $BLOB]", NOCONTENT, PARAMS, "2",
+        BLOB, !!binary "AACAPwAAAEAAAEBA", DIALECT, "2"], compare: unordered}
+    - {command: [FT.SEARCH, idx, "(@tags:{tag1}) (@price:[100 200]) (document)=>[KNN\
+          \ 2 @vector $BLOB]", NOCONTENT, PARAMS, "2", BLOB, !!binary "AACAPwAAAEAAAEBA",
+        DIALECT, "2"], compare: unordered}
+    - {command: [FT.SEARCH, idx2, "docum*", NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx2, "*ument", NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx2, "%documnt%", NOCONTENT], compare: unordered}
+    - {command: [FT.SEARCH, idx2, '"document number"', NOCONTENT], compare: unordered}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_nonvector_requests_count:7"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_vector_requests_count:1"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_text_requests_count:6"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_query_text_term_count:3"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_query_text_prefix_count:1"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_query_text_suffix_count:1"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_query_text_fuzzy_count:1"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_query_text_proximity_count:1"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_query_numeric_count:2"}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_query_tag_count:2"}}
+    - {command: [INFO, SEARCH], compare: skip, expect: {contains: "search_hybrid_requests_count:1"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [ftmetrics.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ftmetrics}

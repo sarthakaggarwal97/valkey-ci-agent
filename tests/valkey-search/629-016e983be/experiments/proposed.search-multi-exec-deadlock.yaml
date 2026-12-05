@@ -1,0 +1,63 @@
+extends: [valkey.liveness]
+id: proposed.search-multi-exec-deadlock
+deployment:
+  modes: [standalone]
+metadata:
+  description: MULTI/EXEC mutation flush under concurrent FT.SEARCH must not deadlock
+    the main thread on the time-sliced write lock
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    writers: {type: integer, default: 1}
+    readers: {type: integer, default: 4}
+    keys: {type: integer, default: 8}
+    concurrency: {type: integer, default: 16}
+components:
+- use: valkey.action.commands
+  id: multideadlock
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    server_config:
+      search.writer-threads: {$ref: inputs.writers}
+      search.reader-threads: {$ref: inputs.readers}
+    timeout_s: 20
+    checks: {concurrency: {$ref: inputs.concurrency}}
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, n, NUMERIC,
+        t, TAG], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", n, 1, t, a], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:2", n, 2, t, a], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:3", n, 3, t, a], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:4", n, 4, t, a], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:5", n, 5, t, a], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:6", n, 6, t, a], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:7", n, 7, t, a], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:8", n, 8, t, a], expect: {equals: QUEUED}}
+    - {command: [EXEC]}
+    - {command: [FT.INFO, idx], wait_s: 10, expect: {contains: num_docs}, compare: skip}
+    - {command: [FT.SEARCH, idx, "*", LIMIT, 0, 0], compare: skip}
+    - {command: [FT.SEARCH, idx, "@t:{a}", NOCONTENT], compare: unordered}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", n, 11, t, b], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:2", n, 12, t, b], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:3", n, 13, t, b], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:4", n, 14, t, b], expect: {equals: QUEUED}}
+    - {command: [DEL, "doc:5"], expect: {equals: QUEUED}}
+    - {command: [DEL, "doc:6"], expect: {equals: QUEUED}}
+    - {command: [EXEC]}
+    - {command: [FT.SEARCH, idx, "*", LIMIT, 0, 0], compare: skip}
+    - {command: [FT.SEARCH, idx, "@t:{b}", NOCONTENT], compare: unordered}
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: multideadlock}

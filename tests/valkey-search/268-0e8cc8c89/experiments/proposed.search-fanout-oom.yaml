@@ -1,0 +1,66 @@
+extends: [valkey.liveness]
+id: proposed.search-fanout-oom
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH coordinator fanout aborts with an OOM error when any cluster
+    node is over maxmemory
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    partial_results: {type: string, enum: ["yes", "no"], default: "yes"}
+components:
+- use: valkey.action.commands
+  id: fanout
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    cluster: true
+    nodes: 3
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    server_config:
+      search.use-coordinator: "yes"
+      search.enable-partial-results: {$ref: inputs.partial_results}
+    commands:
+    - {command: [FT.CREATE, idx, SCHEMA, vec, VECTOR, HNSW, "6", TYPE, FLOAT32, DIM,
+        "3", DISTANCE_METRIC, COSINE, tag, TAG], expect: {equals: OK}}
+    - {command: [HSET, d1, vec, !!binary "AACAPwAAAEAAAEBA", tag, red], expect: {
+        equals: 2}}
+    - {command: [HSET, d2, vec, !!binary "AABAQAAAAEAAAIA/", tag, red], expect: {
+        equals: 2}}
+    - {command: [FT._LIST], node: 1, wait_s: 60, expect: {contains: idx}}
+    - {command: [FT._LIST], node: 2, wait_s: 60, expect: {contains: idx}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $v]", PARAMS, "2", v, !!binary "AACAPwAAAEAAAEBA",
+        NOCONTENT], wait_s: 60, compare: unordered, expect: {contains: d2}}
+    - {command: [CONFIG, SET, maxmemory, "1"], node: 1, expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $v]", PARAMS, "2", v, !!binary "AACAPwAAAEAAAEBA",
+        NOCONTENT], expect_difference: true, expect: {error: "OOM command not allowed"}}
+    - {command: [FT.SEARCH, idx, "@tag:{red}"], expect_difference: true, expect: {
+        error: "OOM command not allowed"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $v]", PARAMS, "2", v, !!binary "AACAPwAAAEAAAEBA",
+        NOCONTENT], node: 2, expect_difference: true, expect: {error: "OOM command\
+          \ not allowed"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $v]", PARAMS, "2", v, !!binary "AACAPwAAAEAAAEBA",
+        NOCONTENT], node: 1, expect: {error: "OOM"}}
+    - {command: [CONFIG, SET, maxmemory, "0"], node: 1, expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $v]", PARAMS, "2", v, !!binary "AACAPwAAAEAAAEBA",
+        NOCONTENT], wait_s: 60, compare: unordered, expect: {contains: d2}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [fanout.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: fanout}

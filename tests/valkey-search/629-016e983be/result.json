@@ -6,17 +6,209 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Avoid deadlock while processing  MULTI/EXEC mutations (#629)",
   "date": "2026-01-27",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
-  "outcome": "declined",
-  "proposed": 0,
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
+  "outcome": "tested",
+  "proposed": 9,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
+  "hunted": 9,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 4.1034,
-  "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "cost_usd": 5.3244,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from VM_GetDetachedThreadSafeContext",
+      "scenario": "ai-7779465fdb1e",
+      "seed": 101,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #629, since fixed",
+      "fingerprint": "8e34ec2f6e4b8cd2856a",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from VM_GetDetachedThreadSafeContext",
+      "scenario": "ai-117fe8fb198e",
+      "seed": 103,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #629, since fixed",
+      "fingerprint": "8e34ec2f6e4b8cd2856a",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from VM_GetDetachedThreadSafeContext",
+      "scenario": "ai-c5fcc2124d3a",
+      "seed": 104,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #629, since fixed",
+      "fingerprint": "8e34ec2f6e4b8cd2856a",
+      "issue": null
+    }
+  ],
+  "recorded": [
+    {
+      "scenario": "ai-7779465fdb1e",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'multiflush' returned ERROR: expectations both builds violate alike, so they are not about the change: 11 (FT.SEARCH idx * LIMIT 0 0), 28 (FT.SEARCH idx * LIMIT 0 0), 36 (FT.SEARCH idx * LIMIT 0 0)"
+    },
+    {
+      "scenario": "ai-7779465fdb1e",
+      "build": "unstable",
+      "seed": 101,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-7779465fdb1e",
+      "build": "unstable",
+      "seed": 102,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-7779465fdb1e",
+      "build": "unstable",
+      "seed": 103,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-8bebcd3bc600",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'multiflush' returned ERROR: expectations both builds violate alike, so they are not about the change: 11 (FT.SEARCH idx * LIMIT 0 0), 28 (FT.SEARCH idx * LIMIT 0 0), 36 (FT.SEARCH idx * LIMIT 0 0)"
+    },
+    {
+      "scenario": "ai-8bebcd3bc600",
+      "build": "unstable",
+      "seed": 102,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-8bebcd3bc600",
+      "build": "unstable",
+      "seed": 103,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-8bebcd3bc600",
+      "build": "unstable",
+      "seed": 104,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-117fe8fb198e",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'multiflush' returned ERROR: expectations both builds violate alike, so they are not about the change: 11 (FT.SEARCH idx * LIMIT 0 0), 28 (FT.SEARCH idx * LIMIT 0 0), 36 (FT.SEARCH idx * LIMIT 0 0)"
+    },
+    {
+      "scenario": "ai-117fe8fb198e",
+      "build": "unstable",
+      "seed": 103,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-117fe8fb198e",
+      "build": "unstable",
+      "seed": 104,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-117fe8fb198e",
+      "build": "unstable",
+      "seed": 105,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-c5fcc2124d3a",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'multiflush' returned ERROR: expectations both builds violate alike, so they are not about the change: 11 (FT.SEARCH idx * LIMIT 0 0), 28 (FT.SEARCH idx * LIMIT 0 0), 36 (FT.SEARCH idx * LIMIT 0 0)"
+    },
+    {
+      "scenario": "ai-c5fcc2124d3a",
+      "build": "unstable",
+      "seed": 104,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-c5fcc2124d3a",
+      "build": "unstable",
+      "seed": 105,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-c5fcc2124d3a",
+      "build": "unstable",
+      "seed": 106,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-cbcca300b911",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'rdbqueue' returned ERROR: expectations both builds violate alike, so they are not about the change: 8 (FT.SEARCH idx * LIMIT 0 0), 17 (FT.SEARCH idx * LIMIT 0 0)"
+    },
+    {
+      "scenario": "ai-cbcca300b911",
+      "build": "unstable",
+      "seed": 105,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-cbcca300b911",
+      "build": "unstable",
+      "seed": 106,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-cbcca300b911",
+      "build": "unstable",
+      "seed": 107,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-cb6d6c03f625",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'multideadlock' returned ERROR: expectations both builds violate alike, so they are not about the change: 12 (FT.SEARCH idx * LIMIT 0 0), 22 (FT.SEARCH idx * LIMIT 0 0)"
+    },
+    {
+      "scenario": "ai-9200147d2590",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'multideadlock' returned ERROR: expectations both builds violate alike, so they are not about the change: 12 (FT.SEARCH idx * LIMIT 0 0), 22 (FT.SEARCH idx * LIMIT 0 0)"
+    },
+    {
+      "scenario": "ai-b8de2aef6a6c",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'multideadlock' returned ERROR: expectations both builds violate alike, so they are not about the change: 12 (FT.SEARCH idx * LIMIT 0 0), 22 (FT.SEARCH idx * LIMIT 0 0)"
+    },
+    {
+      "scenario": "ai-868d6226ce96",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'multideadlock' returned ERROR: expectations both builds violate alike, so they are not about the change: 12 (FT.SEARCH idx * LIMIT 0 0), 22 (FT.SEARCH idx * LIMIT 0 0)"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 4,
+    "recall": false
+  }
 }

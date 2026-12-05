@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Fix GetRedisLocalPort function to support TLS (#144)",
   "date": "2025-06-08",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
-  "module_head": "6e403afa19bd5e3835a1da6c88f78b21f80ecdee",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 6,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 10.8248,
+  "cost_usd": 5.2793,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "The fix only runs inside GetRedisLocalPort, which is called solely from ValkeySearch::Startup when the use-coordinator option is enabled. That option is hidden (never registered as a Valkey config) and can only be passed as the module load argument --use-coordinator, but the fuzzer loads modules by bare path only (deployment loadmodule and a compared sequence's modules both refuse module arguments, and MODULE LOAD is refused in sequences), so no scenario can start the coordinator at all. Even with the coordinator running, the new code diverges from the parent only when tls-port is non-zero; tl"
 }

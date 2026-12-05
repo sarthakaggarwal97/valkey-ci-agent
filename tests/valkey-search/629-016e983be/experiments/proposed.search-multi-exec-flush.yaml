@@ -1,0 +1,91 @@
+extends: [valkey.liveness]
+id: proposed.search-multi-exec-flush
+deployment:
+  modes: [standalone]
+metadata:
+  description: MULTI/EXEC index mutations flushed by FT.SEARCH (ProcessMultiQueue
+    holding the time-sliced writer lock with ignore_time_quota) must index correctly
+    and never deadlock under concurrent searches
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    writer_threads: {type: integer, minimum: 1, maximum: 8, default: 2}
+components:
+- use: valkey.action.commands
+  id: multiflush
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    checks: {concurrency: 8, replica: true, faults: true}
+    commands:
+    - {command: [CONFIG, SET, search.writer-threads, {$ref: inputs.writer_threads}],
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, 3], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'doc:', SCHEMA, n, NUMERIC,
+        t, TAG, v, VECTOR, HNSW, 6, TYPE, FLOAT32, DIM, 4, DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [HSET, 'doc:1', n, 1, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:2', n, 2, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:3', n, 3, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:4', n, 4, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:5', n, 5, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:6', n, 6, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: 3}}
+    - {command: [HSET, 'doc:7', n, 7, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: 3}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: 7}, compare: skip}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], expect: {equals: [7]}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [HSET, 'doc:8', n, 108, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:9', n, 109, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:10', n, 110, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:11', n, 111, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:12', n, 112, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:13', n, 113, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:14', n, 114, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:15', n, 115, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:16', n, 116, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:17', n, 117, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:18', n, 118, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:19', n, 119, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [DEL, 'doc:1'], expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:2', n, 102, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {exists: true}}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          18]}}
+    - {command: [FT.SEARCH, idx, '@n:[100 200]', LIMIT, 0, 0], expect: {equals: [
+          13]}}
+    - {command: [FT.SEARCH, idx, '*=>[KNN 5 @v $q]', PARAMS, 2, q, !!binary 'AACAPwAAAAAAAAAAAAAAAA==',
+        DIALECT, 2], compare: skip}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [DEL, 'doc:8'], expect: {equals: QUEUED}}
+    - {command: [DEL, 'doc:9'], expect: {equals: QUEUED}}
+    - {command: [HSET, 'doc:30', n, 300, t, red, v, !!binary 'AACAPwAAAAAAAAAAAAAAAA=='],
+      expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {exists: true}}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          17]}}
+    - {command: [FT.SEARCH, idx, '@t:{red}', LIMIT, 0, 0], expect: {equals: [17]}}
+required_events: [multiflush.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: multiflush}

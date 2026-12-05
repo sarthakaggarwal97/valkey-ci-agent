@@ -1,0 +1,55 @@
+extends: [valkey.liveness]
+id: proposed.textsearch-proximity-compat
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.SEARCH with proximity-inorder-compat-mode on, nested and unordered
+    proximity, module change vs parent
+inputs:
+  required: [module, module_parent]
+  properties:
+    module: {type: environment_reference, reference_kinds: [artifacts]}
+    module_parent: {type: environment_reference, reference_kinds: [artifacts]}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: prox
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, SCHEMA, content, TEXT, NOSTEM], expect: {
+        equals: OK}}
+    - {command: [CONFIG, SET, search.proximity-inorder-compat-mode, yes], expect: {
+        equals: OK}}
+    - {command: [HSET, "doc:1", content, "apple red blue banana yellow green grape\
+          \ purple orange cherry pink violet one two three four five six seven eight\
+          \ nine ten zero"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, apple, LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          1]}}
+    - {command: [FT.SEARCH, idx, "apple purple one", DIALECT, 2, INORDER, SLOP, 9,
+        LIMIT, 0, 0], expect: {equals: [0]}}
+    - {command: [FT.SEARCH, idx, "apple purple one", DIALECT, 2, INORDER, SLOP, 10,
+        LIMIT, 0, 0], expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "apple (banana) purple", DIALECT, 2, INORDER, SLOP,
+        4, LIMIT, 0, 0], expect: {equals: [0]}}
+    - {command: [FT.SEARCH, idx, "apple (banana) purple", DIALECT, 2, INORDER, SLOP,
+        5, LIMIT, 0, 0], expect: {equals: [1]}}
+    - {command: [FT.SEARCH, idx, "apple (purple) purple", DIALECT, 2, INORDER, SLOP,
+        4, LIMIT, 0, 0], expect: {equals: [0]}}
+    - {command: [FT.SEARCH, idx, "one two three", SLOP, 0, LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, "three two one", SLOP, 0, LIMIT, 0, 0], expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, idx, "(apple banana) one", DIALECT, 2, SLOP, 20, LIMIT,
+        0, 0], expect: {exists: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: prox}

@@ -1,0 +1,47 @@
+extends: [valkey.liveness]
+id: proposed.search-ft-debug-list-metrics
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT._DEBUG LIST_METRICS subcommand (new) and the FT._DEBUG HELP reply-array
+    fix, compared across module builds
+inputs:
+  required: [module, module_parent]
+  properties:
+    module: {type: environment_reference, reference_kinds: [artifacts]}
+    module_parent: {type: environment_reference, reference_kinds: [artifacts]}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: listmetrics
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT._DEBUG, LIST_METRICS, DEV], expect: {error: true}}
+    - {command: [CONFIG, SET, search.debug-mode, "yes"], expect: {equals: OK}}
+    - {command: [FT._DEBUG, LIST_METRICS, APP], expect_difference: true, expect: {
+        error: false}}
+    - {command: [FT._DEBUG, LIST_METRICS, DEV, NAMES_ONLY], expect_difference: true,
+      expect: {error: false}}
+    - {command: [FT._DEBUG, LIST_METRICS, dev, names_only], expect_difference: true,
+      expect: {error: false}}
+    - {command: [FT._DEBUG, LIST_METRICS, BOGUS], expect_difference: true, expect: {
+        error: "Invalid metric type"}}
+    - {command: [FT._DEBUG, LIST_METRICS, DEV, WRONGFLAG], expect_difference: true,
+      expect: {error: "Invalid flag"}}
+    - {command: [FT._DEBUG, LIST_METRICS, DEV, NAMES_ONLY, EXTRA], expect_difference: true,
+      expect: {error: true}}
+    - {command: [FT._DEBUG, LIST_METRICS], expect_difference: true, expect: {error: true}}
+    - {command: [FT._DEBUG, HELP], expect_difference: true, expect: {error: false}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [listmetrics.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: listmetrics}
