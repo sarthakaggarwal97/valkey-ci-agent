@@ -222,7 +222,7 @@ def run_backport_sweep(
     branch_fields: list[str] | None = None,
     test_commands_override: list[str] | None = None,
     discover_only: bool = False,
-    max_candidates: int = 5,
+    max_candidates: int = 0,
 ) -> BranchSweepResult:
     """Run both phases with one token for compatibility with direct callers."""
     result, prepared = prepare_backport_sweep(
@@ -252,7 +252,7 @@ def prepare_backport_sweep(
     branch_fields: list[str] | None = None,
     test_commands_override: list[str] | None = None,
     discover_only: bool = False,
-    max_candidates: int = 5,
+    max_candidates: int = 0,
     work_root: str | None = None,
 ) -> tuple[BranchSweepResult, PreparedBranchSweep | None]:
     """Prepare and validate a local branch without publishing it."""
@@ -293,15 +293,7 @@ def prepare_backport_sweep(
     candidates = discovery.discover([target_branch]).get(target_branch, [])
     candidates.sort(key=lambda candidate: candidate.merged_at or "")
 
-    if max_candidates > 0:
-        logger.info(
-            "Branch %s: %d candidate(s) found, will apply up to %d successful cherry-pick(s)",
-            target_branch,
-            len(candidates),
-            max_candidates,
-        )
-    else:
-        logger.info("Branch %s: %d candidate(s)", target_branch, len(candidates))
+    logger.info("Branch %s: %d candidate(s)", target_branch, len(candidates))
 
     if discover_only:
         for candidate in candidates:
@@ -1285,8 +1277,8 @@ def main() -> None:
     parser.add_argument(
         "--max-candidates",
         type=int,
-        default=5,
-        help="Cap the number of applied cherry-picks per branch (0 = unlimited)",
+        default=0,
+        help="Apply at most this many cherry-picks per branch (0 = every validated candidate)",
     )
     state_mode = parser.add_mutually_exclusive_group()
     state_mode.add_argument(
