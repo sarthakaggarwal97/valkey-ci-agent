@@ -67,11 +67,10 @@ from scripts.agent_fix.models import (
     FixResult,
     FixTask,
     FrontDoor,
-    IssuePublication,
     ResultKind,
     TargetKind,
 )
-from scripts.agent_fix.policy import allows_ci_changes, number_from_env, push_repo
+from scripts.agent_fix.policy import allows_ci_changes, push_repo
 from scripts.agent_fix.publish import publish_candidate
 from scripts.agent_fix.state import decode, load, save
 from scripts.ai.runtime import spent_usd
@@ -91,9 +90,6 @@ RELEASE_FILE = "release.json"
 # And the default branch's commit it is made on.
 SHA_FILE = "sha"
 _PRIOR_PLAN_ARTIFACTS = 20
-# How a detector issue's fix is published (models.IssuePublication): a
-# repository variable, so that the draft PRs can be turned on without a change.
-ISSUE_PUBLICATION_ENV = "AGENT_FIX_CI_ISSUES_PUBLISH"
 
 Planner = Callable[..., "FixPlan | dict[str, Any]"]
 Reporter = Callable[..., "dict[str, Any]"]
@@ -411,23 +407,10 @@ def publish_and_report(
 
 def _published(gh: Any, fix_plan: FixPlan, candidate: FixCandidate, *, git_env: dict[str, str]) -> FixResult:
     """Publish ``candidate`` as its target says, after what only its front door can recheck."""
-    task, request = fix_plan.task, fix_plan.task.request
-    # Only an issue's fix reads the variable: a bad value cannot stop a PR's.
-    mode = IssuePublication.DRAFT_PR
-    if task.target.kind is TargetKind.DRAFT_PR and request is None:
-        mode = issue_publication()
-    elif task.target.kind is TargetKind.DRAFT_PR and request is not None and not request.replay:
-        mode = labelled.publication()
-        if mode is IssuePublication.DRAFT_PR and candidate.action is not CandidateAction.REFUSE:
-            # As many are open as may be, since this one was dispatched: its change is posted on the issue.
-            held = labelled.hold_reason(gh.get_repo(task.failure.repo_full_name), upstream.BOT_LOGIN)
-            if held:
-                logger.info("No pull request is opened: %s", held)
-                mode = IssuePublication.COMMENT
     # A pull request the bot looks after is rechecked for a committer taking it over right before the push, with
     # the clone, the apply and the commit done: a review that lands during those is seen too.
     taken_over = (lambda: upkeep.taken_over_since(gh, fix_plan)) if fix_plan.front_door is FrontDoor.UPKEEP else None
-    return publish_candidate(gh, task, candidate, git_env=git_env, issue_publication=mode, pre_push_check=taken_over)
+    return publish_candidate(gh, fix_plan.task, candidate, git_env=git_env, pre_push_check=taken_over)
 
 
 def load_prior_plans(
@@ -465,11 +448,6 @@ def load_prior_plans(
                 exc,
             )
     return tuple(plans)
-
-
-def issue_publication() -> IssuePublication:
-    """How a detector issue's fix is published, from the environment; a comment unless told otherwise."""
-    return IssuePublication.from_env(ISSUE_PUBLICATION_ENV)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -532,7 +510,7 @@ def main(argv: list[str] | None = None) -> int:
                 issue_dispatch.LABELLED_WORKFLOW,
             )
             held = issue_dispatch.deferral(
-                workflow, max_runs=number_from_env(issue_dispatch.MAX_RUNS_ENV, issue_dispatch.MAX_RUNS),
+                workflow, max_runs=issue_dispatch.MAX_RUNS,
                 run_id=int(os.environ.get("GITHUB_RUN_ID", "0") or 0),
             )
             if held:

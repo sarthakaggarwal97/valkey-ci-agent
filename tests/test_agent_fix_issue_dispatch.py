@@ -193,9 +193,7 @@ def _labelled_issue(number, *, title="[BUG] wrong reply", event=500):
     return issue
 
 
-def _dispatch_labelled(listed, workflow, monkeypatch, *, max_runs=3, publish="", held="", dry_run=False):
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, publish)
-    monkeypatch.setattr(labelled, "hold_reason", lambda _repo, _bot: held)
+def _dispatch_labelled(listed, workflow, monkeypatch, *, max_runs=3, dry_run=False):
     dispatched = []
     decisions = issue_dispatch.dispatch_labelled(
         SimpleNamespace(get_issues=lambda **_kwargs: listed), workflow, bot_login=_BOT, max_runs=max_runs,
@@ -256,32 +254,6 @@ def test_a_dry_run_tells_no_issue_its_attempts_are_used_up(monkeypatch):
 
     assert skipped == {7: f"{MAX_FAILED_ATTEMPTS} attempts at this labelling failed; the issue would be told"}
     assert issue.comments == [] and issue.removed == []
-
-
-def test_labelled_issues_wait_while_no_more_pull_requests_may_be_opened(monkeypatch):
-    listed = [_labelled_issue(7), _labelled_issue(6)]
-    held = "5 of the bot's pull requests for labelled issues are open (the most is 5)"
-
-    dispatched, skipped = _dispatch_labelled(listed, _workflow(), monkeypatch, publish="draft-pr", held=held)
-
-    assert dispatched == [] and skipped == {7: held, 6: held}
-    # A change posted as a comment opens no pull request, so nothing holds it.
-    assert _dispatch_labelled(listed, _workflow(), monkeypatch, held=held)[0] == [(7, 500, 1), (6, 500, 1)]
-    assert _dispatch_labelled(listed, _workflow(), monkeypatch, publish="draft-pr")[0] == [(7, 500, 1), (6, 500, 1)]
-
-
-def test_a_labelling_whose_attempts_are_used_up_is_told_while_publication_is_held(monkeypatch):
-    """A hold lasts until a pull request merges or someone looks: the label must not stay on that long, unanswered."""
-    failed = ["Agent fix issue #7 (label 500)"] * MAX_FAILED_ATTEMPTS
-    given_up, waiting = _labelled_issue(7), _labelled_issue(6)
-    held = "5 of the bot's pull requests for labelled issues are open (the most is 5)"
-
-    dispatched, skipped = _dispatch_labelled(
-        [given_up, waiting], _workflow(failed=failed), monkeypatch, publish="draft-pr", held=held,
-    )
-
-    assert dispatched == [] and skipped[6] == held
-    assert len(given_up.comments) == 1 and given_up.removed == [AGENT_LABEL] and waiting.comments == []
 
 
 def test_the_dispatcher_starts_the_labelled_workflow_with_inputs_it_declares(monkeypatch):
@@ -412,6 +384,20 @@ def test_a_run_started_by_hand_reads_the_labelled_issues_once(monkeypatch, capsy
     assert [d["issue"] for d in json.loads(capsys.readouterr().out)] == [7]
     # It reads once and ends: nothing follows it.
     assert queued == []
+
+
+def test_a_run_not_told_a_bound_keeps_to_the_constant(monkeypatch, capsys):
+    """The scheduled dispatchers pass ``--max-runs`` only when the ``max_runs`` input is set: without it, ``MAX_RUNS``."""
+    _main_env(monkeypatch, [[]])
+    monkeypatch.delenv(issue_dispatch.POLL_INTERVAL_ENV, raising=False)
+    monkeypatch.delenv(issue_dispatch.POLL_DURATION_ENV, raising=False)
+    asked = {}
+    monkeypatch.setattr(issue_dispatch, "dispatch_labelled", lambda *_args, **kwargs: asked.update(kwargs) or [])
+
+    issue_dispatch.main(["--repo", "valkey-io/valkey", "--queue", "labelled"])
+
+    assert asked["max_runs"] == issue_dispatch.MAX_RUNS == 10
+    assert json.loads(capsys.readouterr().out) == []
 
 
 @pytest.mark.parametrize(("runs", "queues"), [
