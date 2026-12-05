@@ -171,6 +171,12 @@ to change product source only when the failure cannot be fixed correctly
 anywhere else. Of eleven fixes people merged for failures the bot replayed,
 eight changed only tests or the harness.
 
+The guide keeps a change minimal, but not by repeating a line. A fix that
+needs the same expression or check at more than one place in a function
+computes it once, in a local or a small static helper, and the reviewer,
+which reads the same guide, sends back one that repeats it. Committers sent
+three product fixes back for that.
+
 **Code checks what Claude handed back.** The bot rejects anything that doesn't
 add up: a commit Claude made itself, a fix with no root cause or reasoning, a
 port that isn't a real merged
