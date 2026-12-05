@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search ec0c01a13367..067b45462160.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-bd2dedafe135
+seed: 202
+experiment:
+  id: proposed.hnsw-tracked-vectors
+  inputs:
+    resp: 3
+    replace_deleted: 'no'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

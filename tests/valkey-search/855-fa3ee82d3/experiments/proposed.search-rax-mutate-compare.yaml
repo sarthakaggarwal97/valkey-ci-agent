@@ -1,0 +1,100 @@
+extends: [valkey.liveness]
+id: proposed.search-rax-mutate-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: raxMutate() single-pass rewrite - subtree_items accounting across compressed-node
+    splits (ALGO1/ALGO2), removals with node merging, suffix-tree mirrors and RDB-reload
+    rebuild, observed through FT._DEBUG TEXTINFO word dumps and the prefilter/inline
+    planner counters that consume raxGetSubtreeItemCount()
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: rax
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'doc:', SCHEMA, txt, TEXT, WITHSUFFIXTRIE,
+        vec, VECTOR, HNSW, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [CONFIG, SET, search.prefiltering-threshold-ratio, '0.3'], expect: {
+        equals: OK}}
+    - {command: [HSET, 'doc:1', txt, annibale, vec, !!binary 'AACAPwAAAAA='], expect: {
+        equals: 2}}
+    - {command: [HSET, 'doc:2', txt, anni, vec, !!binary 'AAAAAAAAgD8='], expect: {
+        equals: 2}}
+    - {command: [HSET, 'doc:3', txt, annientare, vec, !!binary 'AAAAQAAAAAA='], expect: {
+        equals: 2}}
+    - {command: [HSET, 'doc:4', txt, ago, vec, !!binary 'AAAAAAAAAEA='], expect: {
+        equals: 2}}
+    - {command: [HSET, 'doc:5', txt, annibali, vec, !!binary 'AABAQAAAAAA='], expect: {
+        equals: 2}}
+    - {command: [HSET, 'doc:6', txt, zoo, vec, !!binary 'AAAAAAAAQEA='], expect: {
+        equals: 2}}
+    - {command: [HSET, 'doc:7', txt, qqqqqqqqqqqqa, vec, !!binary 'AACAQAAAAAA='],
+      expect: {equals: 2}}
+    - {command: [HSET, 'doc:8', txt, qqqqqqqqqqqqb, vec, !!binary 'AAAAAAAAgEA='],
+      expect: {equals: 2}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: 8}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, ''], wait_s: 30, expect: {equals: [
+          ago, anni, annibale, annibali, annientare, qqqqqqqqqqqqa, qqqqqqqqqqqqb,
+          zoo]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, SUFFIX, ''], expect: {equals: [aqqqqqqqqqqqq,
+          bqqqqqqqqqqqq, elabinna, eratneinna, ilabinna, inna, oga, ooz]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, '', WITHKEYS, WITHPOSITIONS], compare: skip,
+      expect: {error: false}}
+    - {command: [FT.SEARCH, idx, '(@txt:anni*)=>[KNN 4 @vec $v]', PARAMS, 2, v, !!binary 'AACAPwAAAAA=',
+        NOCONTENT, DIALECT, 2], compare: unordered, expect: {contains: 'doc:2'}}
+    - {command: [INFO, everything], compare: skip, expect: {contains: 'query_prefiltering_requests_cnt:0'}}
+    - {command: [FT.SEARCH, idx, '(@txt:zoo*)=>[KNN 4 @vec $v]', PARAMS, 2, v, !!binary 'AACAPwAAAAA=',
+        NOCONTENT, DIALECT, 2], compare: unordered, expect: {contains: 'doc:6'}}
+    - {command: [FT.SEARCH, idx, '(@txt:*ale)=>[KNN 4 @vec $v]', PARAMS, 2, v, !!binary 'AACAPwAAAAA=',
+        NOCONTENT, DIALECT, 2], compare: unordered, expect: {contains: 'doc:1'}}
+    - {command: [FT.SEARCH, idx, '(@txt:qqqqqqqqqqqq*)=>[KNN 4 @vec $v]', PARAMS,
+        2, v, !!binary 'AACAPwAAAAA=', NOCONTENT, DIALECT, 2], compare: unordered,
+      expect: {contains: 'doc:7'}}
+    - {command: [INFO, everything], compare: skip, expect: {contains: 'query_prefiltering_requests_cnt:3'}}
+    - {command: [DEL, 'doc:3'], expect: {equals: 1}}
+    - {command: [DEL, 'doc:5'], expect: {equals: 1}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, ''], wait_s: 30, expect: {equals: [
+          ago, anni, annibale, qqqqqqqqqqqqa, qqqqqqqqqqqqb, zoo]}}
+    - {command: [FT.SEARCH, idx, '(@txt:anni*)=>[KNN 4 @vec $v]', PARAMS, 2, v, !!binary 'AACAPwAAAAA=',
+        NOCONTENT, DIALECT, 2], compare: unordered, expect: {contains: 'doc:2'}}
+    - {command: [INFO, everything], compare: skip, expect: {contains: 'query_prefiltering_requests_cnt:3'}}
+    - {command: [HSET, 'doc:1', txt, 'anniversary zoom'], expect: {equals: 0}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, ''], wait_s: 30, expect: {equals: [
+          ago, anni, anniversary, qqqqqqqqqqqqa, qqqqqqqqqqqqb, zoo, zoom]}}
+    - {command: [FT.SEARCH, idx, '(@txt:anni*)=>[KNN 4 @vec $v]', PARAMS, 2, v, !!binary 'AACAPwAAAAA=',
+        NOCONTENT, DIALECT, 2], compare: unordered, expect: {contains: 'doc:1'}}
+    - {command: [FT.SEARCH, idx, '(@txt:*oom)=>[KNN 4 @vec $v]', PARAMS, 2, v, !!binary 'AACAPwAAAAA=',
+        NOCONTENT, DIALECT, 2], compare: unordered, expect: {contains: 'doc:1'}}
+    - {command: [INFO, everything], compare: skip, expect: {contains: 'query_prefiltering_requests_cnt:4'}}
+    - {command: [FT.SEARCH, idx, '@txt:anni*', NOCONTENT, DIALECT, 2], compare: unordered,
+      expect: {contains: 'doc:2'}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.prefiltering-threshold-ratio, '0.3'], expect: {
+        equals: OK}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, ''], wait_s: 60, expect: {equals: [
+          ago, anni, anniversary, qqqqqqqqqqqqa, qqqqqqqqqqqqb, zoo, zoom]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, SUFFIX, ''], expect: {equals: [aqqqqqqqqqqqq,
+          bqqqqqqqqqqqq, inna, mooz, oga, ooz, yrasrevinna]}}
+    - {command: [FT.SEARCH, idx, '(@txt:anni*)=>[KNN 4 @vec $v]', PARAMS, 2, v, !!binary 'AACAPwAAAAA=',
+        NOCONTENT, DIALECT, 2], compare: unordered, expect: {contains: 'doc:2'}}
+    - {command: [FT.SEARCH, idx, '(@txt:*oom)=>[KNN 4 @vec $v]', PARAMS, 2, v, !!binary 'AACAPwAAAAA=',
+        NOCONTENT, DIALECT, 2], compare: unordered, expect: {contains: 'doc:1'}}
+    - {command: [INFO, everything], compare: skip, expect: {contains: 'query_prefiltering_requests_cnt:1'}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [rax.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: rax}

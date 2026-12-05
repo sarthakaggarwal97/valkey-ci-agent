@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Update CME error message for MULTI/EXEC and Lua (#1112)",
   "date": "2026-06-06",
-  "unstable": "c96bdec601529c26fee831a1fca7b9e1eea14a8f",
-  "module_head": "dd28a1246728937fdc00a15672cc01e16f419c37",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 4.794,
+  "cost_usd": 2.9398,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "The change only rewords an error string (no logic change): the CME MULTI/EXEC/Lua rejection in QueryCommand::Execute gains '...unless the query targets a single-slot index on the local node.' That branch fires only when do_fanout is true, which requires the module's coordinator (UsingCoordinator()), enabled solely by the hidden 'use-coordinator' config settable only via the --use-coordinator module-load argument (valkey_search_options.cc builds it .Hidden(), so it is never registered with Valkey and CONFIG SET cannot reach it). The fuzzer loads modules as bare paths with no arguments, both in "
 }

@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search c19e19a4ce21..0f3c267cd65a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-662fd71bfe4f
+seed: 7104
+experiment:
+  id: proposed.search-vector-rdb-reload
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7300

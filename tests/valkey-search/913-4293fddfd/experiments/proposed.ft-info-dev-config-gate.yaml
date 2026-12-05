@@ -1,0 +1,60 @@
+extends: [valkey.liveness]
+id: proposed.ft-info-dev-config-gate
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    After the change, ft-info-timeout-ms and ft-info-rpc-timeout-ms are Dev configs:
+    CONFIG SET fails with a debug-mode error while search.debug-mode is off, where
+    the parent build accepts the new value. Both stay visible via CONFIG GET, out-of-range
+    values are still rejected by the core range check on both builds, and FT.INFO/FT.SEARCH
+    keep working on the default timeouts after the refused sets.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: devgate
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, t, TAG], expect: {
+        equals: OK}}
+    - {command: [HSET, "doc:1", t, hello], expect: {equals: 1}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: num_docs}}
+    - {command: [FT.SEARCH, idx, "@t:{hello}"], wait_s: 30, compare: unordered, expect: {
+        contains: "doc:1"}}
+    - {command: [CONFIG, GET, search.ft-info-timeout-ms], expect: {contains: "5000"}}
+    - {command: [CONFIG, GET, search.ft-info-rpc-timeout-ms], expect: {contains: "2500"}}
+    - {command: [CONFIG, SET, search.ft-info-timeout-ms, 200], expect_difference: true,
+      expect: {error: "debug-mode"}}
+    - {command: [CONFIG, GET, search.ft-info-timeout-ms], expect_difference: true,
+      expect: {contains: "5000"}}
+    - {command: [CONFIG, SET, search.ft-info-rpc-timeout-ms, 300000], expect_difference: true,
+      expect: {error: "debug-mode"}}
+    - {command: [CONFIG, GET, search.ft-info-rpc-timeout-ms], expect_difference: true,
+      expect: {contains: "2500"}}
+    - {command: [CONFIG, SET, search.ft-info-timeout-ms, 100], expect_difference: true,
+      expect: {error: "debug-mode"}}
+    - {command: [CONFIG, GET, search.ft-info-*], expect_difference: true, expect: {
+        contains: ft-info-rpc-timeout-ms}}
+    - {command: [CONFIG, SET, search.ft-info-timeout-ms, 99], expect: {error: true}}
+    - {command: [CONFIG, SET, search.ft-info-rpc-timeout-ms, 9223372036854775807],
+      expect: {error: true}}
+    - {command: [CONFIG, SET, search.debug-mode, "yes"], expect: {error: true}}
+    - {command: [FT._DEBUG, LIST_CONFIGS, DEV], expect: {error: true}}
+    - {command: [CONFIG, SET, search.local-fanout-queue-wait-threshold, 100], expect: {
+        equals: OK}}
+    - {command: [FT.SEARCH, idx, "*"], compare: unordered, expect: {contains: "doc:1"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [devgate.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: devgate}

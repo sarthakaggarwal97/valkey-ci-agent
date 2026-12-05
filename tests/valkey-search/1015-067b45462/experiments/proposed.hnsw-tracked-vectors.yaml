@@ -1,0 +1,99 @@
+extends: [valkey.liveness]
+id: proposed.hnsw-tracked-vectors
+deployment:
+  modes: [standalone]
+metadata:
+  description: HNSW modify/skip/delete/re-add paths after tracked_vectors deque->flat_hash_map,
+    replies compared across the module builds
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    replace_deleted: {type: string, enum: ["yes", "no"], default: "no"}
+components:
+- use: valkey.action.commands
+  id: hnsw
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [CONFIG, SET, search.hnsw-allow-replace-deleted, {$ref: inputs.replace_deleted}],
+      expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, v, VECTOR, HNSW,
+        6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", v, !!binary "AACAPwAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "doc:2", v, !!binary "AAAAQAAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "doc:3", v, !!binary "AABAQAAAAAA="], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {contains: "doc:3"}, compare: unordered}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [1, "doc:1"]}}
+    - {command: [HSET, "doc:1", v, !!binary "AAAAAAAAgD8="], expect: {equals: 0}}
+    - {command: [HSET, "doc:1", v, !!binary "AACAQAAAAAA="], expect: {equals: 0}}
+    - {command: [HSET, "doc:1", v, !!binary "AAAAAAAAgD8="], expect: {equals: 0}}
+    - {command: [HSET, "doc:1", v, !!binary "AACAQAAAAAA="], expect: {equals: 0}}
+    - {command: [HSET, "doc:1", v, !!binary "AAAAAAAAgD8="], expect: {equals: 0}}
+    - {command: [HSET, "doc:1", v, !!binary "AACgQAAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [1, "doc:2"]}}
+    - {command: [HSET, "doc:2", v, !!binary "AAAAQAAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 10, expect: {equals: [1, "doc:2"]}}
+    - {command: [HSET, "doc:1", v, !!binary "AACAPwAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [1, "doc:1"]}}
+    - {command: [HSET, "doc:3", v, !!binary "AACAPw=="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [2, "doc:1", "doc:2"]}}
+    - {command: [DEL, "doc:2"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [1, "doc:1"]}}
+    - {command: [HSET, "doc:2", v, !!binary "AAAAAAAAgD8="], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [2, "doc:1", "doc:2"]}}
+    - {command: [HSET, "doc:3", v, !!binary "AABAQAAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [3, "doc:1", "doc:2",
+          "doc:3"]}}
+    - {command: [HSET, "doc:1", v, !!binary "AACAQAAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], compare: skip}
+    - {command: [HSET, "doc:1", v, !!binary "AACgQAAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], compare: skip}
+    - {command: [HSET, "doc:1", v, !!binary "AAAAAAAAgD8="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], compare: skip}
+    - {command: [HSET, "doc:1", v, !!binary "AACAQAAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], compare: skip}
+    - {command: [HSET, "doc:1", v, !!binary "AACAPwAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [1, "doc:1"]}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "c:", SCHEMA, v, VECTOR, HNSW,
+        6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, COSINE], expect: {equals: OK}}
+    - {command: [HSET, "c:1", v, !!binary "AACAPwAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "c:2", v, !!binary "AAAAAAAAgD8="], expect: {equals: 1}}
+    - {command: [HSET, "c:3", v, !!binary "AACAPwAAgD8="], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx2, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [1, "c:1"]}}
+    - {command: [HSET, "c:1", v, !!binary "AACAvwAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx2, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {equals: [1, "c:3"]}}
+    - {command: [HSET, "c:1", v, !!binary "AAAAwAAAAAA="], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx2, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 10, expect: {equals: [1, "c:3"]}}
+    - {command: [FT.INFO, idx], compare: skip}
+    - {command: [FT.INFO, idx2], compare: skip}
+    - {command: [FT.DROPINDEX, idx], expect: {equals: OK}}
+    - {command: [FT.DROPINDEX, idx2], expect: {equals: OK}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [hnsw.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: hnsw}

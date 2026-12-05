@@ -1,0 +1,90 @@
+extends: [valkey.liveness]
+id: proposed.hnsw-vector-lifecycle-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Full vector-record lifecycle on HNSW and FLAT indexes (ingest, overwrite,
+    dedup fast path, delete/tombstone, foreground SAVE, restart-reload, search, drop)
+    compared between the module at the change and at its parent
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    metric: {type: string, enum: [COSINE, L2, IP], default: COSINE}
+    type: {type: string, enum: [FLOAT32, FLOAT16, BFLOAT16], default: FLOAT32}
+    dim: {type: integer, enum: [2, 4], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, vec, VECTOR,
+        HNSW, 10, TYPE, {$ref: inputs.type}, DIM, {$ref: inputs.dim}, DISTANCE_METRIC,
+        {$ref: inputs.metric}, M, 8, EF_CONSTRUCTION, 32, vecf, VECTOR, FLAT, 6, TYPE,
+        {$ref: inputs.type}, DIM, {$ref: inputs.dim}, DISTANCE_METRIC, {$ref: inputs.metric}],
+      expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, SCHEMA, vec, VECTOR, FLAT, 6, TYPE, FLOAT32,
+        DIM, 2, DISTANCE_METRIC, L2], expect: {error: true}}
+    - {command: [HSET, "doc:0", vec, "00000000", vecf, "00000000"], expect: {equals: 2}}
+    - {command: [HSET, "doc:1", vec, "01010101", vecf, "01010101"], expect: {equals: 2}}
+    - {command: [HSET, "doc:2", vec, "02020202", vecf, "02020202"], expect: {equals: 2}}
+    - {command: [HSET, "doc:3", vec, "03030303", vecf, "03030303"], expect: {equals: 2}}
+    - {command: [HSET, "doc:4", vec, "04040404", vecf, "04040404"], expect: {equals: 2}}
+    - {command: [HSET, "doc:5", vec, "05050505", vecf, "05050505"], expect: {equals: 2}}
+    - {command: [HSET, "doc:6", vec, "06060606", vecf, "06060606"], expect: {equals: 2}}
+    - {command: [HSET, "doc:7", vec, "07070707", vecf, "07070707"], expect: {equals: 2}}
+    - {command: [HSET, "doc:8", vec, "08080808", vecf, "08080808"], expect: {equals: 2}}
+    - {command: [HSET, "doc:9", vec, "09090909", vecf, "09090909"], expect: {equals: 2}}
+    - {command: [HSET, "doc:10", vec, "10101010", vecf, "10101010"], expect: {equals: 2}}
+    - {command: [HSET, "doc:11", vec, "11111111", vecf, "11111111"], expect: {equals: 2}}
+    - {command: [HSET, "doc:12", vec, "12121212", vecf, "12121212"], expect: {equals: 2}}
+    - {command: [HSET, "doc:13", vec, "13131313", vecf, "13131313"], expect: {equals: 2}}
+    - {command: [HSET, "doc:14", vec, "14141414", vecf, "14141414"], expect: {equals: 2}}
+    - {command: [HSET, "doc:15", vec, "15151515", vecf, "15151515"], expect: {equals: 2}}
+    - {command: [HSET, "doc:16", vec, "16161616", vecf, "16161616"], expect: {equals: 2}}
+    - {command: [FT.INFO, idx], wait_s: 60, compare: skip, expect: {contains: "17"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 17 @vec $q EF_RUNTIME 100]", PARAMS, 2,
+        q, "55555555", DIALECT, 2, NOCONTENT, LIMIT, 0, 20], wait_s: 30, compare: unordered,
+      expect: {contains: "doc:16"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 17 @vecf $q]", PARAMS, 2, q, "55555555",
+        DIALECT, 2, NOCONTENT, LIMIT, 0, 20], wait_s: 30, compare: unordered, expect: {
+        contains: "doc:16"}}
+    - {command: [HSET, "doc:0", vec, "90909090", vecf, "90909090"], expect: {equals: 0}}
+    - {command: [HSET, "doc:1", vec, "91919191", vecf, "91919191"], expect: {equals: 0}}
+    - {command: [HSET, "doc:2", vec, "02020202", vecf, "02020202"], expect: {equals: 0}}
+    - {command: [HSET, "doc:3", vec, "93939393", vecf, "93939393"], expect: {equals: 0}}
+    - {command: [DEL, "doc:6", "doc:7", "doc:8"], expect: {equals: 3}}
+    - {command: [HSET, "doc:6", vec, "66666666", vecf, "66666666"], expect: {equals: 2}}
+    - {command: [FT.INFO, idx], wait_s: 60, compare: skip, expect: {contains: "15"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 15 @vec $q EF_RUNTIME 100]", PARAMS, 2,
+        q, "55555555", DIALECT, 2, NOCONTENT, LIMIT, 0, 20], wait_s: 30, compare: unordered,
+      expect: {contains: "doc:6"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 15 @vecf $q]", PARAMS, 2, q, "55555555",
+        DIALECT, 2, NOCONTENT, LIMIT, 0, 20], wait_s: 30, compare: unordered, expect: {
+        contains: "doc:6"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 5 @vec $q]", PARAMS, 2, q, zz, DIALECT,
+        2, NOCONTENT], expect: {error: true}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [FT.INFO, idx], wait_s: 90, compare: skip, expect: {contains: "15"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 15 @vec $q EF_RUNTIME 100]", PARAMS, 2,
+        q, "55555555", DIALECT, 2, NOCONTENT, LIMIT, 0, 20], wait_s: 60, compare: unordered,
+      expect: {contains: "doc:6"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 15 @vecf $q]", PARAMS, 2, q, "55555555",
+        DIALECT, 2, NOCONTENT, LIMIT, 0, 20], wait_s: 60, compare: unordered, expect: {
+        contains: "doc:16"}}
+    - {command: [FT.DROPINDEX, idx], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $q]", PARAMS, 2, q, "55555555", DIALECT,
+        2], expect: {error: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

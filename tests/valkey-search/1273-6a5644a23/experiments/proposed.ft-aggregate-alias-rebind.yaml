@@ -1,0 +1,51 @@
+extends: [valkey.liveness]
+id: proposed.ft-aggregate-alias-rebind
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.AGGREGATE re-using an alias for a different field must shadow the
+    previous slot, not corrupt record state or crash
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: agg
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'doc:', SCHEMA, n1, NUMERIC,
+        n2, NUMERIC, n3, NUMERIC], expect: {equals: OK}}
+    - {command: [HSET, 'doc:1', n1, '10', n2, '20', n3, '30'], expect: {equals: 3}}
+    - {command: [HSET, 'doc:2', n1, '11', n2, '21', n3, '31'], expect: {equals: 3}}
+    - {command: [FT.INFO, idx], wait_s: 20, expect: {contains: num_docs}, compare: skip}
+    - {command: [FT.AGGREGATE, idx, '*', LOAD, 2, '@n2', '@n3', APPLY, '@n2', AS,
+        n1, APPLY, '@n3', AS, n1, SORTBY, 2, '@n1', ASC, DIALECT, 2], expect_difference: true,
+      expect: {exists: true}, compare: unordered}
+    - {command: [FT.AGGREGATE, idx, '*', LOAD, 2, '@n1', '@n2', GROUPBY, 1, '@n1',
+        REDUCE, SUM, 1, '@n2', AS, n1, DIALECT, 2], expect_difference: true, expect: {
+        exists: true}, compare: unordered}
+    - {command: [FT.AGGREGATE, idx, '*', LOAD, 3, '@n1', '@n2', '@n3', APPLY, '@n1+@n2',
+        AS, n3, APPLY, '@n3*2', AS, n3, DIALECT, 2], expect_difference: true, expect: {
+        exists: true}, compare: unordered}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [agg.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: agg}

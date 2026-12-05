@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 92efaa600413..bb1f1c723122.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-de177bc5d997
+seed: 12651002
+experiment:
+  id: proposed.search-index-count-fullsync-compare
+  inputs:
+    resp: 2
+    diskless_sync: 'yes'
+    diskless_load: swapdb
+deployment:
+  mode: standalone
+  base_port: 7100

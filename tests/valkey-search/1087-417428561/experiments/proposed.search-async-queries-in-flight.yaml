@@ -1,0 +1,60 @@
+extends: [valkey.liveness]
+id: proposed.search-async-queries-in-flight
+deployment:
+  modes: [standalone]
+metadata:
+  description: New developer-visible INFO field search_async_queries_in_flight exists,
+    reads 0 at idle, and drains back to 0 after FT.SEARCH/FT.AGGREGATE success, error
+    and index-drop paths; query replies themselves unchanged
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: inflight
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, SET, search.info-developer-visible, "yes"], expect: {equals: OK}}
+    - {command: [INFO, SEARCH], expect_difference: true, expect: {contains: "search_async_queries_in_flight:0"}}
+    - {command: [FT.CREATE, idx, "ON", HASH, PREFIX, 1, "doc:", SCHEMA, "v", VECTOR,
+        HNSW, 6, TYPE, FLOAT32, DIM, 3, DISTANCE_METRIC, L2, "n", NUMERIC, "t", TAG],
+      expect: {equals: OK}}
+    - {command: [HSET, "doc:1", "v", !!binary "AACAPwAAAAAAAAAA", "n", 1, "t", "a"],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:2", "v", !!binary "AAAAQAAAAAAAAAAA", "n", 2, "t", "b"],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:3", "v", !!binary "AABAQAAAAAAAAAAA", "n", 3, "t", "a"],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:4", "v", !!binary "AAAAAACAPwAAAAAA", "n", 4, "t", "b"],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:5", "v", !!binary "AAAAAAAAAAAAAIA/", "n", 5, "t", "a"],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:6", "v", !!binary "AACAPwAAAAAAAAAA", "n", 6, "t", "b"],
+      expect: {equals: 3}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 4 @v $BLOB]", PARAMS, 2, BLOB, !!binary "AAAgQQAAIEEAACBB",
+        TIMEOUT, 10000], compare: skip, expect: {exists: true}}
+    - {command: [FT.SEARCH, idx, "(@n:[0 3])=>[KNN 3 @v $BLOB]", PARAMS, 2, BLOB,
+        !!binary "AAAgQQAAIEEAACBB", TIMEOUT, 10000], compare: skip, expect: {exists: true}}
+    - {command: [FT.SEARCH, idx, "@t:{a}", LIMIT, 0, 10], compare: skip, expect: {
+        exists: true}}
+    - {command: [FT.SEARCH, idx, "@nosuchfield:[0 1]"], compare: skip, expect: {error: true}}
+    - {command: [FT.SEARCH, noidx, "*"], compare: skip, expect: {error: true}}
+    - {command: [FT.AGGREGATE, idx, "*", GROUPBY, 1, "@t", REDUCE, COUNT, 0, AS, c],
+      compare: skip, expect: {exists: true}}
+    - {command: [INFO, SEARCH], wait_s: 20, expect_difference: true, expect: {contains: "search_async_queries_in_flight:0"}}
+    - {command: [FT.DROPINDEX, idx], expect: {equals: OK}}
+    - {command: [INFO, SEARCH], wait_s: 20, expect_difference: true, expect: {contains: "search_async_queries_in_flight:0"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [inflight.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: inflight}

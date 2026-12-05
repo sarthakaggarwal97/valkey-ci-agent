@@ -1,0 +1,49 @@
+extends: [valkey.liveness]
+id: proposed.search-orphan-multi-exec-save
+deployment:
+  modes: [standalone]
+metadata:
+  description: SAVE with orphan multi/exec queue keys (present in the queue deque
+    but already erased from the mutation map) must skip them instead of crashing valkey-search
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: orphan
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "k:", SCHEMA, n, NUMERIC, t,
+        TAG], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.writer-threads, 20], expect: {equals: OK}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, block_mutation_queue], expect: {equals: OK}}
+    - {raw: "HSET k:0 n 0 t x\r\n", connection: w0}
+    - {raw: "HSET k:1 n 1 t x\r\n", connection: w1}
+    - {raw: "HSET k:2 n 2 t x\r\n", connection: w2}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, block_mutation_queue], wait_s: 20, expect: {
+        min: 3}, compare: skip}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [HSET, "k:0", n, 0, t, x]}
+    - {command: [HSET, "k:1", n, 1, t, x]}
+    - {command: [HSET, "k:2", n, 2, t, x]}
+    - {command: [EXEC], compare: skip}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, block_mutation_queue], expect: {equals: OK}}
+    - {read: true, connection: w0}
+    - {read: true, connection: w1}
+    - {read: true, connection: w2}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, block_mutation_queue], wait_s: 20, expect: {
+        equals: 0}, compare: skip}
+    - {command: [SAVE], expect_difference: true, expect: {equals: OK}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [orphan.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: orphan}

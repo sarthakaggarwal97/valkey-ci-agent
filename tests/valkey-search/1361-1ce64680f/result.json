@@ -6,17 +6,81 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Skip orphan multi/exec keys in SaveIndexExtension instead of aborting (#1361)",
   "date": "2026-10-13",
-  "unstable": "9b4dcf617dfd0dc5f267624973f25877a44c66a6",
-  "module_head": "dd28a1246728937fdc00a15672cc01e16f419c37",
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
-  "recall": false,
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 6.8092,
-  "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "cost_usd": 2.5961,
+  "findings": [
+    {
+      "rule": "check",
+      "detail": "reload-failed: DEBUG RELOAD on node 0 before command 4 failed: {\"error\":\"TimeoutError: Timeout reading from /tmp/vfc-kz_baaqo/s.sock\",\"unanswered\":true}",
+      "scenario": "ai-e8fe0ed46ac8",
+      "seed": 1361,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "not reproduced",
+      "fingerprint": "e97244fc0d0e0f84768d",
+      "issue": null
+    },
+    {
+      "rule": "check",
+      "detail": "reload-failed: DEBUG RELOAD on node 0 before command 4 failed: {\"error\":\"TimeoutError: Timeout reading from /tmp/vfc-r0oxsh9u/s.sock\",\"unanswered\":true}",
+      "scenario": "ai-e8fe0ed46ac8",
+      "seed": 1361,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "1cf89c03e70c9f39fd86",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 6 in pthread_kill",
+      "scenario": "ai-e8fe0ed46ac8",
+      "seed": 1361,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #1361",
+      "fingerprint": "582d3de9123b07058573",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: crashed by signal: 6 in pthread_kill",
+      "scenario": "ai-e278b20bbb26",
+      "seed": 7420,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #1361",
+      "fingerprint": "582d3de9123b07058573",
+      "issue": null
+    }
+  ],
+  "recorded": [
+    {
+      "scenario": "ai-e278b20bbb26",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'orphan' returned ERROR: expectations both builds violate alike, so they are not about the change: 16 (FT._DEBUG PAUSEPOINT TEST block_mutation_queue)"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
 }

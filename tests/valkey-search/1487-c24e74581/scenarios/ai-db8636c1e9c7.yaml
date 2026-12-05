@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 2c41b1e412fa..c24e74581860.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-db8636c1e9c7
+seed: 14
+experiment:
+  id: proposed.hnsw-vector-lifecycle-compare
+  inputs:
+    resp: 2
+    metric: COSINE
+    type: BFLOAT16
+    dim: 4
+deployment:
+  mode: standalone
+  base_port: 7300
