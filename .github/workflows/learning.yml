@@ -121,6 +121,8 @@ jobs:
 
       - name: Reflect
         shell: bash
+        # Short of the job's own limit, so that what was found is uploaded before the job is cancelled.
+        timeout-minutes: 280
         run: python -m scripts.learning.reflect --collection learning/collection.json --out learning/reflection.json
 
       - name: Upload the reflection
@@ -182,6 +184,8 @@ jobs:
           path: learning
 
       - name: Download the reflection
+        # A reflect step that saved nothing leaves no artifact: there is then no point to make a change for.
+        continue-on-error: true
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
           name: learning-reflection-${{ github.run_id }}
@@ -202,6 +206,8 @@ jobs:
 
       - name: Make the changes
         shell: bash
+        # Short of the job's own limit, so that what was made is uploaded before the job is cancelled.
+        timeout-minutes: 280
         env:
           LEARNING_MAX_FIXES: ${{ vars.LEARNING_MAX_FIXES }}
         run: python -m scripts.learning.fix --collection learning/collection.json --reflection learning/reflection.json --out learning/fixes.json
@@ -259,6 +265,8 @@ jobs:
           path: learning
 
       - name: Download the reflection
+        # A reflect step that saved nothing leaves no artifact: there is then no point to make a change for.
+        continue-on-error: true
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
           name: learning-reflection-${{ github.run_id }}
@@ -291,10 +299,12 @@ jobs:
           AGENT_TOKEN: ${{ steps.agent-token.outputs.token }}
           LEARNING_MAX_ISSUES: ${{ vars.LEARNING_MAX_ISSUES }}
           E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
+          # How the fix step ended: a point it never reached is not filed as an issue, it waits for next week.
+          FIX_RESULT: ${{ needs.fix.result }}
         run: |
           set -euo pipefail
           args=(--collection learning/collection.json --reflection learning/reflection.json
-                --fixes learning/fixes.json --out learning/filed.json)
+                --fixes learning/fixes.json --fix-result "${FIX_RESULT}" --out learning/filed.json)
           if [[ "${PUBLISH}" == "true" ]]; then
             args+=(--publish)
           fi
