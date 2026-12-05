@@ -2076,6 +2076,123 @@ def test_a_patchs_c_unit_tests_are_found_like_its_tcl_tests():
     )
 
 
+# --- a fix to cluster source: both cluster suites ---------------------------------
+
+_CHANGES_CLUSTER = """\
+diff --git a/src/cluster_legacy.c b/src/cluster_legacy.c
+--- a/src/cluster_legacy.c
++++ b/src/cluster_legacy.c
+@@ -1 +1 @@
+-int epoch = 0;
++int epoch = 1;
+"""
+
+
+def _cluster_repo(tmp_path: Path) -> tuple[Path, str]:
+    """A checkout with cluster source and both cluster suites, as a release branch has them."""
+    repo, _ = _source_repo(tmp_path)
+    for path in ("runtest", "runtest-cluster", "src/cluster_legacy.c", "tests/unit/cluster/failover.tcl"):
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text("", encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-m", "cluster source and its suites")
+    return repo, git(repo, "rev-parse", "HEAD")
+
+
+def _runner(command: str) -> str:
+    """What a verification command runs once it has built."""
+    return command.split(" && ")[-1].split()[0]
+
+
+def test_a_fix_to_cluster_source_runs_both_cluster_suites_and_records_both_results(tmp_path):
+    """A committer's rule on three of the bot's fixes: one test alone does not check a change to cluster source."""
+    repo, _ = _cluster_repo(tmp_path)
+    seen, checks = [], []
+
+    def run(_repo, command, _timeout):
+        seen.append(command)
+        return TestRun(True, "")
+
+    def verify(patch):
+        return engine_mod._verify_cluster_suites(
+            _task("a" * 40), SimpleNamespace(patch=patch), str(repo), run, time.monotonic() + 7200, checks, None,
+        )
+
+    # A fix that leaves cluster source alone runs neither suite.
+    assert verify(_ADDS_TESTS) == "" and seen == [] and checks == []
+    assert verify(_CHANGES_CLUSTER) == ""
+    # Each once, with the build: the legacy suite, then every file under tests/unit/cluster.
+    assert [_runner(command) for command in seen] == ["./runtest-cluster", "./runtest"]
+    assert all(command.startswith("make ") for command in seen) and "tests/unit/cluster" in seen[1]
+    assert checks == [f"With the fix, `{command}` passed." for command in seen]
+
+    # A branch without the legacy suite says so, and still runs the other.
+    (repo / "runtest-cluster").unlink()
+    seen.clear(), checks.clear()
+    assert verify(_CHANGES_CLUSTER) == "" and [_runner(command) for command in seen] == ["./runtest"]
+    assert checks[0] == "The fix changes `src/cluster_legacy.c`, and no command here can run `./runtest-cluster`."
+
+
+def test_cluster_suites_that_do_not_fit_their_share_of_the_budget_are_a_failed_attempt(tmp_path):
+    """Nothing is known about the fix: the attempt is retried, and nothing is published."""
+    repo, _ = _cluster_repo(tmp_path)
+    timeouts = []
+
+    def run(_repo, _command, timeout):
+        timeouts.append(timeout)
+        return TestRun(False, f"timed out after {timeout}s", timed_out=True)
+
+    for left in (engine_mod.PREPARE_BUDGET_S, 5 * 60):
+        with pytest.raises(RuntimeError, match="did not finish in the time left"):
+            engine_mod._verify_cluster_suites(
+                _task("a" * 40), SimpleNamespace(patch=_CHANGES_CLUSTER), str(repo), run, time.monotonic() + left, [], None,
+            )
+
+    # Their own share, however much of the budget is left, and never past the deadline.
+    assert engine_mod._CLUSTER_SUITES_S - 60 <= timeouts[0] <= engine_mod._CLUSTER_SUITES_S
+    assert timeouts[1] <= 5 * 60
+    # A first round still has that share after its longest session and its verification.
+    assert engine_mod._MAX_AGENT_ROUND_S + engine_mod._VERIFY_RESERVE_S + engine_mod._CLUSTER_SUITES_S \
+        <= engine_mod.PREPARE_BUDGET_S
+
+
+def test_a_fix_to_cluster_source_is_reviewed_only_once_both_cluster_suites_pass(tmp_path, monkeypatch):
+    """In the loop, after the failing test's own runs: a suite that fails is the next round's feedback."""
+    source, head_sha = _cluster_repo(tmp_path)
+    _install_clone(monkeypatch, source)
+    ran, told, reviewed = [], [], []
+    epochs = iter([1, 2])
+
+    def agent(task, repo_dir, job_log, *, feedback="", **_kwargs):  # noqa: ARG001
+        told.append(feedback)
+        (Path(repo_dir) / "src" / "cluster_legacy.c").write_text(f"int epoch = {next(epochs)};\n", encoding="utf-8")
+        return FixCandidate(
+            action=CandidateAction.PATCH, failing_check="failover", root_cause="stale epoch",
+            reasoning="bump the epoch", changed_paths=("src/cluster_legacy.c",),
+        )
+
+    def run(repo_dir, command, _timeout):
+        ran.append(_runner(command))
+        first = "= 1;" in (Path(repo_dir) / "src" / "cluster_legacy.c").read_text(encoding="utf-8")
+        return TestRun(not (first and "runtest-cluster" in command), "12:00:01> Failover: FAILED: no replica was promoted")
+
+    def review(candidate, *_args, **_kwargs):
+        reviewed.append(candidate.verification)
+        return True, "fixes the epoch"
+
+    candidate = engine_mod.prepare_fix(_task(head_sha), _LOG, agent_func=agent, review_func=review, test_func=run)
+
+    assert candidate.action is CandidateAction.PATCH
+    # Each round: the build, the failing test once and looped, then the suites. The first round's legacy suite fails.
+    own = ["true", "true", "true"]
+    assert ran == [*own, "./runtest-cluster", *own, "./runtest-cluster", "./runtest"]
+    assert told[1].startswith("Your change to `src/cluster_legacy.c` has to pass both cluster suites, and `make ")
+    assert "./runtest-cluster` does not." in told[1] and "Failover: FAILED" in told[1]
+    # Only the round whose suites passed reached the review, and the report has both results.
+    assert len(reviewed) == 1 and reviewed[0].count("` passed.") == 2
+    assert "./runtest-cluster` passed." in candidate.verification and "--timeout 600` passed." in candidate.verification
+
+
 def test_a_command_can_be_kept_off_the_network_and_out_of_the_log(tmp_path, monkeypatch, caplog):
     seen = {}
 

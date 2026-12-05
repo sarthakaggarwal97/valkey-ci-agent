@@ -140,9 +140,12 @@ way CI builds it, with `-Werror`. If that job cannot be replayed, the bot
 falls back to a plain `make`. The test has to pass once and then looped, 40
 times, or as many as fit in the time, and at least ten. Every test file the
 change touches has to pass in full, and the test has to pass once more in a
-build with AddressSanitizer. When the change edits test files that were there
-before it, the test also has to pass with those files put back: the change to
-the product has to be what makes it pass, not a helper the change loosened.
+build with AddressSanitizer. A change to cluster source also has to pass both
+cluster suites, as a CI fix does
+([How the fix is tested](ci-fix.md#how-the-fix-is-tested)). When the change
+edits test files that were there before it, the test also has to pass with
+those files put back: the change to the product has to be what makes it pass,
+not a helper the change loosened.
 
 Code, not Claude, formats the lines the change touches in C files, with the
 `clang-format` release Valkey's CI pins, and regenerates `commands.def` when a

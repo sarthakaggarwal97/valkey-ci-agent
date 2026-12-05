@@ -9,7 +9,8 @@ tests (``--single <unit> --only <name>``) many times in one invocation
 (``--loops N --fastfail``). For a C unit test (Google Test), the unit-test
 binary runs only the failing tests (``--gtest_filter``) as many times
 (``--gtest_repeat``). When a test cannot run alone, a plan's fallbacks run
-its own top-level block, then its whole file once.
+its own top-level block, then its whole file once. A fix that changes cluster
+source runs both cluster suites once as well (:func:`cluster_plans`).
 """
 
 from __future__ import annotations
@@ -615,6 +616,51 @@ def upstream_plan(job: JobCommands | None) -> VerifyPlan:
                "A port of a merged upstream commit is pushed, for the pull request's own CI to run the check; "
                "a patch written here is posted for a person to apply, not pushed.",),
     )
+
+
+# Valkey's cluster source: its bus and failover, and slot migration. A fix
+# that changes one of these has to pass both cluster suites besides its own
+# test (``cluster_plans``).
+CLUSTER_SOURCES = ("src/cluster_legacy.c", "src/cluster.c", "src/cluster_migrateslots.c")
+_CLUSTER_TESTS = "tests/unit/cluster"
+# Every test file under ``_CLUSTER_TESTS`` as runtest's ``--single
+# unit/cluster/<name>``, listed when the command runs: a release branch's
+# runtest takes no directory, and a report quotes the command that ran, which
+# a name for each file would make too long to read.
+_EVERY_CLUSTER_TEST = (
+    f"$(find {_CLUSTER_TESTS} -name '*.tcl' | sort | sed -e 's|^tests/|--single |' -e 's|\\.tcl$||')"
+)
+
+
+def cluster_plans(
+    repo_dir: str, *, scheduled: bool, job: JobCommands | None = None,
+) -> tuple[tuple[str, VerifyPlan | None], ...]:
+    """Both cluster suites, each run once with the job's build, as (what it is, its plan).
+
+    What a fix to ``CLUSTER_SOURCES`` has to pass besides the failing test:
+    the legacy suite, ``./runtest-cluster``, and every file under
+    ``tests/unit/cluster``. Both run plain, as Daily runs the legacy suite,
+    and not with the job's own test options: with valgrind's one client the
+    directory alone is a job of its own, and the pull request's own CI runs
+    every configuration. Without the job's own commands, plain ``make``
+    stands in for its build. The plan is None for a suite the checkout does
+    not have.
+    """
+    plain = default_commands(scheduled=scheduled)
+    build = _one_line_build(job.build if job is not None and job.build else plain.build)
+    root = Path(repo_dir)
+    legacy = (
+        VerifyPlan(build=build, test="./runtest-cluster", single_run=True)
+        if (root / "runtest-cluster").is_file() else None
+    )
+    # Without --loops, under which runtest runs a run_solo block alongside the other clients.
+    tests = (
+        VerifyPlan(
+            build=build, test=f"{plain.runtest} {_EVERY_CLUSTER_TEST} --timeout {_RUNTEST_TIMEOUT_S}", single_run=True,
+        )
+        if (root / "runtest").is_file() and any((root / _CLUSTER_TESTS).rglob("*.tcl")) else None
+    )
+    return ("`./runtest-cluster`", legacy), (f"the tests under `{_CLUSTER_TESTS}`", tests)
 
 
 def _job_timeout(command: str) -> int:

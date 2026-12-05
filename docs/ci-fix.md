@@ -197,6 +197,19 @@ in a loop: 40 times, or 4 under valgrind, or as many as fit in 45 minutes
 when one loop is slow. The test has to run and pass every loop. A whole-file
 run is not looped.
 
+A fix that changes Valkey's cluster source (`src/cluster_legacy.c`,
+`src/cluster.c` or `src/cluster_migrateslots.c`) has more to pass, because one
+test says little about the rest of the cluster. After its own test, the bot
+runs the legacy cluster suite, `./runtest-cluster`, and every test file under
+`tests/unit/cluster`, each once, with the job's build. Both run plain, not
+under the job's valgrind or with its other test options: the PR's own CI runs
+every configuration. A suite that fails goes back to Claude like a failing
+test, and both results are listed with what the bot checked. A branch that
+does not have one of the suites says so there instead. The two suites have an
+hour of the fix's time budget between them. If they do not finish in it,
+nothing is known about the fix: the attempt fails and is tried again, and
+nothing is published.
+
 The bot does not first reproduce the failure: the failed job is the evidence
 that it fails, and a flaky test rarely fails on demand. A passing loop shows
 that the test passes with the fix, not that it failed without it.
@@ -305,7 +318,9 @@ There are a few limits:
   not in a recreated CI job, and only the Tcl tests whose own blocks the PR
   changes, and the C unit tests it adds, are run. A PR with none, such as one
   that only touches product source, is not revised: the bot never pushes a
-  change it could not run, and says so in each thread.
+  change it could not run, and says so in each thread. A revision that
+  changes cluster source also has to pass both cluster suites, as a fix does
+  ([How the fix is tested](#how-the-fix-is-tested)).
 - One revision takes up at most 20 threads, oldest first; what was added to
   an `address` command takes one of those places. The threads left over are
   taken up by the next run.

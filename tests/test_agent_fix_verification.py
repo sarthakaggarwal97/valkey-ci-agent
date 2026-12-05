@@ -14,6 +14,7 @@ from scripts.agent_fix.verification import (
     TestRun,
     VerifyPlan,
     build_plan,
+    cluster_plans,
     crash_named,
     failure_report,
     frames_named_in,
@@ -527,6 +528,52 @@ def test_evidence_runs_to_the_end_and_reports_an_error_reply_as_the_test_failing
     # A unit test's command takes neither option.
     unit = VerifyPlan(build="make", test="./src/unit/valkey-unit-gtests --gtest_repeat=1")
     assert to_the_end(unit, checkout) == unit
+
+
+# --- a fix to cluster source: both cluster suites --------------------------------
+
+def _cluster_tests(checkout, *names):
+    (Path(checkout) / "tests" / "unit" / "cluster").mkdir(parents=True)
+    for name in names:
+        (Path(checkout) / "tests" / "unit" / "cluster" / f"{name}.tcl").write_text("", encoding="utf-8")
+
+
+def test_both_cluster_suites_run_once_and_plain_with_the_jobs_build(checkout):
+    """A committer's rule for a fix to cluster source: `./runtest-cluster` and the tests under tests/unit/cluster."""
+    (Path(checkout) / "runtest-cluster").write_text("#!/bin/sh\n", encoding="utf-8")
+    _cluster_tests(checkout, "slot-migration", "failover")
+    job = JobCommands(build="make valgrind", runtest="./runtest --valgrind --clients 1 --timeout 2400 --dump-logs")
+
+    (legacy_suite, legacy), (tests_suite, tests) = cluster_plans(checkout, scheduled=True, job=job)
+
+    assert (legacy_suite, tests_suite) == ("`./runtest-cluster`", "the tests under `tests/unit/cluster`")
+    assert legacy.command(40) == 'make -j"$(getconf _NPROCESSORS_ONLN)" valgrind && ./runtest-cluster'
+    # Not under the job's valgrind, whose one client makes the directory a job of its own, and never looped.
+    command = tests.command(40)
+    assert command.startswith('make -j"$(getconf _NPROCESSORS_ONLN)" valgrind && ./runtest --dump-logs --accurate $(find ')
+    assert command.endswith(" --timeout 600") and "--loops" not in command and "\n" not in command
+    assert legacy.loops == tests.loops == 1 and not tests.valgrind
+
+    # The files are listed when the command runs, each as runtest names it: run it as far as runtest.
+    listed = cluster_plans(checkout, scheduled=False, job=JobCommands(build="true", runtest="./runtest"))[1][1]
+    out = subprocess.run(["bash", "-c", listed.command(1).replace("./runtest", "echo")], cwd=checkout,
+                         capture_output=True, text=True, check=False)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.split() == [
+        "--dump-logs", "--single", "unit/cluster/failover", "--single", "unit/cluster/slot-migration", "--timeout", "600",
+    ]
+
+
+def test_a_checkout_without_a_cluster_suite_has_no_plan_for_it(checkout):
+    """A branch without the legacy suite still has the tests under tests/unit/cluster to run."""
+    assert [plan for _suite, plan in cluster_plans(checkout, scheduled=False)] == [None, None]
+
+    _cluster_tests(checkout, "failover")
+    (_, legacy), (_, tests) = cluster_plans(checkout, scheduled=False)
+
+    assert legacy is None
+    # With plain make where no job hosts the fix.
+    assert tests.command(1).startswith('make -j"$(getconf _NPROCESSORS_ONLN)" && ./runtest --dump-logs $(find tests/unit/cluster ')
 
 
 _CRASH_REPORT = """\

@@ -14,7 +14,8 @@ that job's own setup and build (``scripts/agent_fix/job.sh``):
    checkout first) must build and pass the failing test, once and then
    looped, the way its CI job runs it (:mod:`scripts.agent_fix.verification`
    plans the command; when the test cannot run alone, its own block, then
-   its whole file), and a separate read-only review must approve it.
+   its whole file), a candidate that changes cluster source must pass both
+   cluster suites too, and a separate read-only review must approve it.
    Otherwise the result goes back to the agent, up to ``MAX_ROUNDS`` times.
 
 On a backport branch, and for a failure no command here can run, a change
@@ -80,11 +81,13 @@ from scripts.agent_fix.prior_fixes import (
 )
 from scripts.agent_fix.push import PushFailed, PushRefused, check_port, cherry_pick_refusal
 from scripts.agent_fix.verification import (
+    CLUSTER_SOURCES,
     ISOLATED_COPY_PATTERN,
     JobCommands,
     TestRun,
     VerifyPlan,
     build_plan,
+    cluster_plans,
     default_commands,
     failure_report,
     plan_for,
@@ -132,6 +135,12 @@ _MAX_AGENT_ROUND_S = 2 * 60 * 60
 # What the looped run of a verification may take. A slow test gets as many
 # loops as fit (a 79s test cannot loop 40 times in the time kept back).
 _LOOP_BUDGET_S = 45 * 60
+# What both cluster suites may take, which a fix to cluster source runs after
+# its own test (``_verify_cluster_suites``): a share of the budget of their
+# own, which a failed job's first round still has after its longest session
+# and its verification. Suites that do not finish in it say nothing about
+# the fix: the attempt failed, and is retried.
+_CLUSTER_SUITES_S = 60 * 60
 _TEST_OUTPUT_CHARS = 40_000
 # At most this many of a job's failing tests are searched for and verified.
 _MAX_TESTS = 3
@@ -958,6 +967,8 @@ def _fix_loop(
                 failed = _verify(reviewed, repo_dir, round_plan, run_test, deadline, checks, min_loops=min_loops)
                 if not failed:
                     failed = _verify_added_tests(task, reviewed, repo_dir, run_test, deadline, checks, job)
+                if not failed:
+                    failed = _verify_cluster_suites(task, reviewed, repo_dir, run_test, deadline, checks, job)
                 if not failed and also is not None:
                     failed = also(reviewed, checks)
             if not failed:
@@ -1261,6 +1272,45 @@ def _verify_added_tests(
         failed = _verify_with_plan(replace(plan, single_run=True), repo_dir, run_test, deadline, checks)
         if failed:
             return f"Your patch adds {named}, which does not pass. {failed}"
+    return ""
+
+
+def _verify_cluster_suites(
+    task: FixTask,
+    candidate: FixCandidate,
+    repo_dir: str,
+    run_test: TestFunc,
+    deadline: float,
+    checks: list[str],
+    job: JobCommands | None,
+) -> str:
+    """Run both cluster suites once for a change to cluster source; "" when they pass, else feedback for the agent.
+
+    The failing test passing does not show that the rest of the cluster
+    still works with the change: committers send back a fix to cluster
+    source that one test alone checked. Both results go to ``checks``, which
+    the pull request's description prints. The suites share
+    ``_CLUSTER_SUITES_S``, or what the deadline leaves of it: one that does
+    not finish in that says nothing about the change, so the attempt fails,
+    and is retried.
+    """
+    changed = [path for path in changed_lines(candidate.patch) if path in CLUSTER_SOURCES]
+    if not changed:
+        return ""
+    named = ", ".join(f"`{path}`" for path in changed)
+    within = min(deadline, time.monotonic() + _CLUSTER_SUITES_S)
+    for suite, plan in cluster_plans(repo_dir, scheduled=task.failure.scheduled, job=job):
+        if plan is None:
+            checks.append(f"The fix changes {named}, and no command here can run {suite}.")
+            continue
+        command = plan.command(1)
+        result = _run(run_test, repo_dir, command, within)
+        if not result.passed:
+            return (
+                f"Your change to {named} has to pass both cluster suites, and `{command}` does not.\n\n"
+                f"Its output:\n{result.output}"
+            )
+        checks.append(f"With the fix, `{command}` passed.")
     return ""
 
 
