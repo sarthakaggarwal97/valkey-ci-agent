@@ -285,11 +285,12 @@ def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
     planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
     assert _jobs(planned) == [4]
 
-    # Declined again, without the bug's reason, the merge is done and the next plan leaves it alone.
+    # Declined again, without the bug's reason (and after the decline detail's date, as any redo is), the
+    # merge is done and the next plan leaves it alone.
     redone = planned["merges"][0]
     result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
               "hunted": 0, "recall": False, "cost_usd": 0.1, "reason": "no proposed test validated"}
-    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now=NOW)
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-05T12:00:00+00:00")
     assert after["done"][redone["sha"]]["outcome"] == "declined"
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
@@ -327,6 +328,34 @@ def test_a_merge_declined_before_a_prompt_rule_gets_one_more_walk(json_repo):
     after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-05T12:00:00+00:00")
     assert after["done"][redone["sha"]]["outcome"] == "declined"
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == [3, 2]
+
+
+def test_a_merge_declined_bare_before_the_detail_gets_one_more_walk(json_repo):
+    # 76 merges declined as "no proposed test validated" alone before the decline named the first validation
+    # error: the redo rules keyed on reasons cannot tell whether a since-fixed bug refused every proposal, so
+    # each sits untested forever. Each is walked once more, by the detail's date; a later decline carries the
+    # error or Claude's reason, so it is never re-queued.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "declined", "at": "2026-11-10T09:03:08+00:00",
+                              "reason": "no proposed test validated"}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "declined", "at": "2026-11-22T00:00:00+00:00",
+                              "reason": "no proposed test validated"}
+    state["done"][shas[3]] = {"repo": JSON, "pr": 2, "outcome": "declined", "at": "2026-11-10T09:03:08+00:00",
+                              "reason": "no proposed test validated: scenario references artifacts.module.path "
+                                        "but no module is built"}
+    planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
+    assert _jobs(planned) == [4]
+
+    # Declined again, now with the first validation error, the merge is done and the next plan leaves it alone.
+    redone = planned["merges"][0]
+    result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
+              "hunted": 0, "recall": False, "cost_usd": 0.1,
+              "reason": "no proposed test validated: Error: scenario validation failed: unknown component"}
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now=NOW)
+    assert after["done"][redone["sha"]]["outcome"] == "declined"
+    assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
 
 def test_a_merge_whose_coverage_failed_on_a_bug_since_fixed_gets_one_more_walk(json_repo):

@@ -159,6 +159,11 @@ COVERAGE_MEASURES_SINCE = "2026-11-12"
 # option, of which the prompt named only a few): a merge declined on one before it gets one more walk. A
 # timestamp, not a date: #2846 was declined earlier the same day the prompt learnt the managed-option rule.
 PROMPT_RULES_SINCE = "2026-12-05T06:00:00+00:00"
+# When a decline without Claude's reason learnt to name the first validation error (76 merges declined as
+# "no proposed test validated" alone, their errors only in proposals.json, among them the validator bugs the
+# rules above re-walk by their reasons): a merge declined bare before it gets one more walk.
+DECLINE_DETAIL_SINCE = "2026-11-21"
+BARE_DECLINE = "no proposed test validated"
 # When proposals learnt to set only configs the checkout's src/config.c has (the server_config gate, and the
 # prompt's rule to propose probed experiments only for builds that know their configs): a merge whose every
 # test died before it on a startup config the builds predate gets one more walk.
@@ -406,6 +411,14 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
                 and any(error in str(entry.get("reason") or "") for error in PROMPT_RULE_ERRORS)
                 and str(entry.get("at") or "") < PROMPT_RULES_SINCE)
 
+    def declined_bare_before_the_detail(entry: dict[str, Any]) -> bool:
+        # Declined as "no proposed test validated" alone, before the decline named the first validation error:
+        # the rules above cannot tell whether a since-fixed bug refused every proposal, so the merge sits
+        # untested forever. One more walk each, by the detail's date: a later decline carries the error or
+        # Claude's reason, so none is re-queued twice.
+        return (entry.get("outcome") == "declined" and str(entry.get("reason") or "") == BARE_DECLINE
+                and str(entry.get("at") or "") < DECLINE_DETAIL_SINCE)
+
     def unmeasured_before_coverage_was_fixed(entry: dict[str, Any]) -> bool:
         # Tested, but the coverage measurement failed on a bug since fixed (valkey #4526 and #5183: deps/lua
         # linked uninstrumented; #2309: a file without functions; #740: a file another compiles): its changed
@@ -441,6 +454,7 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             continue
         if entry.get("outcome") != "error":
             if ((declined_on_the_validator_bug(entry) or declined_before_the_prompt_rule(entry)
+                    or declined_bare_before_the_detail(entry)
                     or unmeasured_before_coverage_was_fixed(entry) or skipped_whole_before_the_config_gate(entry)
                     or dropped_whole_before_the_tools_fix(entry))
                     and sha not in state["failed"]):
