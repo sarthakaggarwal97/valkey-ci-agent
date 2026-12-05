@@ -37,6 +37,8 @@ logger = logging.getLogger(__name__)
 
 # agent-fix.yml's App token covers this repository only.
 _SCOPE = "valkey-io/valkey"
+# Ends the bot's answer to a command on a pull request.
+COMMAND_MARKER = "<!-- valkey-ci-agent:ci-fix-command -->"
 
 
 def plan_request(
@@ -156,8 +158,10 @@ def _report(
 
 
 def _post_comment(gh: Any, repo_full_name: str, pr_number: int, body: str) -> None:
+    # The marker says which workflow wrote the comment, for the weekly review of the bot's work (docs/learning.md).
+    marked = f"{body}\n\n{COMMAND_MARKER}"
     retry_github_call(
-        lambda: gh.get_repo(repo_full_name).get_issue(pr_number).create_comment(body),
+        lambda: gh.get_repo(repo_full_name).get_issue(pr_number).create_comment(marked),
         retries=3,
         description=f"comment on PR #{pr_number}",
     )
