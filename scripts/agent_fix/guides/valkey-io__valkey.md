@@ -18,6 +18,12 @@ What follows first is the bot's own policy, not a summary of those files.
 - Assert an exact value only while the state it reads cannot move. While the
   server is still doing work in the background, assert a bound
   (`assert_range`, `assert_morethan`) or wait for the state first.
+- Assert with a helper whose failure prints the values: `assert_equal`,
+  `assert_match`, `assert_error`, or `assert_range` and `assert_morethan` for
+  a bound. Never a bare `assert {...}`: its failure does not show what the
+  server replied. In a test your fix changes, replace its bare asserts too;
+  that is part of the fix, not extra scope. Only a port or an adaptation of a
+  merged commit keeps the asserts that commit has.
 - Fix a race by holding the moving part still, not by waiting longer:
   `pause_process` and `resume_process` stop and resume a server, and
   `tests/support/util.tcl` has more.

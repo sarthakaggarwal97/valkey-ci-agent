@@ -2130,6 +2130,19 @@ def test_only_a_failed_jobs_guide_says_to_look_for_the_fix_in_the_test_first():
     assert engine_mod.guide_for("nobody/nothing", failed_job=True) == ""
 
 
+def test_the_guide_has_a_test_assert_with_a_helper_whose_failure_prints_the_values():
+    """What committers send back, a bare `assert {...}`, is ruled out in the guide the fixer and the reviewer both read."""
+    guide = engine_mod.guide_for("valkey-io/valkey", failed_job=True)
+    writing = " ".join(guide.split("## Writing the test\n")[1].split("\n## ")[0].split())
+
+    assert "`assert_equal`, `assert_match`, `assert_error`" in writing
+    assert "Never a bare `assert {...}`" in writing
+    # The reviewer rejects a change larger than the failure needs: the guide says this is not one.
+    assert "replace its bare asserts too; that is part of the fix, not extra scope" in writing
+    # A patch that adapts a merged commit has to be that commit's change, and is rejected for anything else.
+    assert "Only a port or an adaptation of a merged commit keeps the asserts that commit has" in writing
+
+
 # --- revising the bot's own pull request for its review comments -------------
 
 _REVISED_TEST = "tests/unit/wait.tcl"

@@ -171,6 +171,13 @@ to change product source only when the failure cannot be fixed correctly
 anywhere else. Of eleven fixes people merged for failures the bot replayed,
 eight changed only tests or the harness.
 
+A Tcl test that Claude writes or changes asserts with a helper whose failure
+prints the values, such as `assert_equal`, `assert_match` or `assert_error`,
+and never with a bare `assert {...}`. Claude also replaces the bare asserts
+already in a test its fix changes. The guide counts that as part of the fix,
+so a fix's diff can show assert lines the failure did not involve. A port or
+an adaptation of a merged commit keeps that commit's asserts.
+
 **Code checks what Claude handed back.** The bot rejects anything that doesn't
 add up: a commit Claude made itself, a fix with no root cause or reasoning, a
 port that isn't a real merged
