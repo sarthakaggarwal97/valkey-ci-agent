@@ -33,6 +33,13 @@ What follows first is the bot's own policy, not a summary of those files.
 A comment says what the code does or why, briefly. No narration of the fix,
 no history ("previously", "now"), and no PR or issue numbers.
 
+When the fix depends on something its line does not show (a check that looks
+redundant, what a callee returns for a bad argument, which path is the error
+path), say so in one sentence at that place, naming the case that breaks
+without it. A general note about the area is not that. When the fix changes
+what a function relies on, bring the comment above the function up to date:
+that is part of the fix. Both give the reason in the present tense, as above.
+
 ## Scope
 
 - Keep the change minimal and easy to backport: release branches take the

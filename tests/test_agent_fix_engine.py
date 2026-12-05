@@ -2130,6 +2130,20 @@ def test_only_a_failed_jobs_guide_says_to_look_for_the_fix_in_the_test_first():
     assert engine_mod.guide_for("nobody/nothing", failed_job=True) == ""
 
 
+def test_the_guide_asks_for_a_comment_on_what_the_fix_relies_on():
+    """Fork PRs 627 and 625: a check the fix needs read as redundant under a general note, and a function's comment
+    said nothing of the out-of-range path the fix relies on. A reviewer had to ask for each."""
+    comments = engine_mod.guide_for("valkey-io/valkey").split("\n## Comments\n", 1)[1].split("\n## ", 1)[0]
+    comments = " ".join(comments.split())
+
+    assert "When the fix depends on something its line does not show" in comments
+    assert "naming the case that breaks without it" in comments
+    assert "A general note about the area is not that" in comments
+    assert "bring the comment above the function up to date" in comments
+    # It adds to the rule on comments and does not loosen it.
+    assert "No narration of the fix" in comments and "in the present tense" in comments
+
+
 # --- revising the bot's own pull request for its review comments -------------
 
 _REVISED_TEST = "tests/unit/wait.tcl"
