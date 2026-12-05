@@ -131,8 +131,6 @@ jobs:
           AGENT_FIX_PUSH_REPO: ${{ vars.AGENT_FIX_PUSH_REPO }}
           # The cap on the bot's open fixes into the default branch, if set.
           AGENT_FIX_UPSTREAM_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_UPSTREAM_MAX_OPEN_PRS }}
-          # The most labelled runs at once, which a labelled run started by hand keeps to too.
-          AGENT_FIX_MAX_RUNS: ${{ vars.AGENT_FIX_MAX_RUNS }}
         run: |
           python -m scripts.agent_fix.run plan --front-door "${FRONT_DOOR}" \
             --request "${REQUEST}" --out agent-fix-plan --key "${KEY}"

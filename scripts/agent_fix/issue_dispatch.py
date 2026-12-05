@@ -21,7 +21,8 @@ issue is skipped while:
   commented on the issue): a newer occurrence makes it eligible again.
 
 At most ``max_runs`` agent-fix-ci-issues runs are active at once, counting the ones
-already running. One run still handles exactly one issue.
+already running: ``MAX_RUNS`` unless the workflow's input says fewer. One run
+still handles exactly one issue.
 """
 
 from __future__ import annotations
@@ -76,9 +77,16 @@ class Decision:
 # are after the issue and the occurrence; ``run`` is that labelling's event.
 LABELLED_WORKFLOW = "agent-fix-labelled.yml"
 LABELLED_RUN_NAME = re.compile(r"^Agent fix issue #(?P<issue>\d+)(?: \(label (?P<run>\d+)\))?")
-# The most labelled runs active at once, which a run started by hand keeps to as well (``deferral``).
-MAX_RUNS = 2
-MAX_RUNS_ENV = "AGENT_FIX_MAX_RUNS"
+# The most fix runs active at once, for each queue: a bound on this
+# repository's runner pool, so that many issues labelled or filed together
+# cannot take every runner from the other workflows for hours. A run's jobs
+# (plan, fix, publish, and the default branch's fix for a release branch's)
+# follow one another, so a run holds one hosted runner at a time: the two
+# queues hold at most 20 of the organization's concurrent jobs, a third of
+# the 60 a GitHub Team plan allows, and the backport poller, the release-notes
+# watchers and the dispatchers keep the rest. A labelled run started by hand
+# keeps to it as well (``deferral``, by the ``dispatched`` input).
+MAX_RUNS = 10
 # The workflow this runs in: a run that reads the labelled queue for most of
 # an hour queues its next run as it starts (``queue_next``).
 DISPATCH_WORKFLOW = "agent-fix-labelled-dispatch.yml"
@@ -274,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", required=True, help="the repository whose issues are fixed")
     parser.add_argument("--queue", choices=("detector", "labelled"), default="detector")
-    parser.add_argument("--max-runs", type=int, required=True)
+    parser.add_argument("--max-runs", type=int, default=MAX_RUNS, help=f"the most runs active at once ({MAX_RUNS})")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     if args.max_runs < 1:

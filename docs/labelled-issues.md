@@ -351,9 +351,14 @@ To answer one labelled issue now instead of waiting for the next hour:
 gh workflow run agent-fix-labelled.yml --repo valkey-io/valkey-ci-agent --field issue=1234
 ```
 
-A run started this way keeps to `AGENT_FIX_MAX_RUNS` too: while that many
+A run started this way keeps to the bound on labelled runs at once too
+(`MAX_RUNS` in `scripts/agent_fix/issue_dispatch.py`, ten): while that many
 labelled runs started before it are active, it stops at once and leaves the
-label on, for the dispatcher to start later.
+label on, for the dispatcher to start later. The dispatcher kept to the bound
+when it started its runs, and says so with the workflow's `dispatched` input;
+a run without it checks for itself (`issue_dispatch.deferral`). The bound
+holds the two queues to twenty runners at once, a third of what a GitHub Team
+plan allows an organization, so the other workflows keep theirs.
 
 To replay an issue on a commit, writing nothing to Valkey:
 
@@ -374,7 +379,6 @@ gh workflow run agent-fix-labelled-dispatch.yml --repo valkey-io/valkey-ci-agent
 |---|---|---|
 | `AGENT_FIX_DISPATCH` | unset | Set to `true` to pick up labelled issues every five minutes and look after the bot's pull requests. |
 | `AGENT_FIX_MAX_OPEN_PRS` | `5` | How many of the bot's pull requests for labelled issues can be open at once. |
-| `AGENT_FIX_MAX_RUNS` | `2` | How many labelled issues are worked on at once. |
 | `AGENT_FIX_PUBLISH` | `comment` | `comment` posts the change on the issue; `draft-pr` opens a draft PR. |
 | `AGENT_FIX_PUSH_REPO` | unset | The bot's own fork, `owner/name`, to push branches to. Unset, they are pushed to `valkey-io/valkey`. |
 | `AGENT_FIX_REVIEWED_THROUGH` | unset | A pull request number. The bot's pull requests up to it no longer count towards the pause after three closed unmerged. |

@@ -71,7 +71,7 @@ from scripts.agent_fix.models import (
     ResultKind,
     TargetKind,
 )
-from scripts.agent_fix.policy import allows_ci_changes, number_from_env, push_repo
+from scripts.agent_fix.policy import allows_ci_changes, push_repo
 from scripts.agent_fix.publish import publish_candidate
 from scripts.agent_fix.state import decode, load, save
 from scripts.ai.runtime import spent_usd
@@ -522,7 +522,7 @@ def main(argv: list[str] | None = None) -> int:
                 issue_dispatch.LABELLED_WORKFLOW,
             )
             held = issue_dispatch.deferral(
-                workflow, max_runs=number_from_env(issue_dispatch.MAX_RUNS_ENV, issue_dispatch.MAX_RUNS),
+                workflow, max_runs=issue_dispatch.MAX_RUNS,
                 run_id=int(os.environ.get("GITHUB_RUN_ID", "0") or 0),
             )
             if held:
