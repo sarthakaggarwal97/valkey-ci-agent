@@ -369,6 +369,22 @@ def test_agent_fix_issue_runs_are_named_for_the_dispatcher():
     assert RUN_NAME.match(without).group("issue", "run") == ("123", None)
 
 
+def test_the_weekly_review_publishes_only_while_the_one_dispatch_switch_is_on():
+    """The learning run follows AGENT_FIX_DISPATCH like the other agent-fix workflows; it has no switch of its own."""
+    text = Path(".github/workflows/learning.yml").read_text(encoding="utf-8")
+    workflow = yaml.load(text, Loader=yaml.BaseLoader)
+    assert workflow["on"]["schedule"] == [{"cron": "17 5 * * 1"}]
+    # A scheduled run reflects and fixes only with the switch on; one started by hand does either way.
+    assert workflow["jobs"]["reflect"]["if"] == (
+        "github.event_name == 'workflow_dispatch' || vars.AGENT_FIX_DISPATCH == 'true'"
+    )
+    # It publishes only with the switch on: on the schedule as is, by hand only with dry_run off.
+    assert workflow["jobs"]["report"]["env"]["PUBLISH"] == (
+        "${{ vars.AGENT_FIX_DISPATCH == 'true' && (github.event_name == 'schedule' || inputs.dry_run == false) }}"
+    )
+    assert "LEARNING_PUBLISH" not in text
+
+
 # --- agent-fix-run.yml: every fix is plan -> fix -> [plan-upstream -> fix-upstream] -> publish,
 # each fix job one of agent-fix-job.yml's fix-in-job | fix-in-container | fix-local
 
