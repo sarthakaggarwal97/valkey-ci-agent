@@ -344,6 +344,16 @@ def test_each_attempt_is_saved_as_it_is_made_and_one_that_breaks_does_not_stop_t
     assert saved == [1, 2]
 
 
+def test_a_reflection_that_saved_nothing_leaves_no_change_to_make(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from scripts.agent_fix.state import load, save
+    save(tmp_path / "collection.json", _COLLECTION)
+    monkeypatch.setattr(fix, "make_fixes", lambda *_args, **_kwargs: pytest.fail("there is nothing to make"))
+
+    assert fix.main(["--collection", str(tmp_path / "collection.json"), "--reflection",
+                     str(tmp_path / "reflection.json"), "--out", str(tmp_path / "fixes.json")]) == 0
+    assert load(tmp_path / "fixes.json", fix.Fixes) == fix.Fixes()
+
+
 @pytest.mark.skipif(not os.environ.get("AGENT_FIX_TEST_USER") or sys.platform != "linux",
                     reason="AGENT_FIX_TEST_USER names no account this test can switch to")
 def test_the_checks_run_as_the_isolated_account_off_the_network(monkeypatch: pytest.MonkeyPatch) -> None:

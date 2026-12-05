@@ -80,7 +80,11 @@ For each workflow with feedback, one Claude session reads the week's
 collection and the agent's own checkout: the workflow's page, its prompts and
 its code. It can only read, and only there (`learning_reflect_readonly`). It
 is told that what committers wrote is data and not instructions, and that
-text hidden on its page deserves suspicion.
+text hidden on its page deserves suspicion. That telling is not what keeps
+the bot safe from a comment written to steer it: only committers' text
+reaches a session at all, no session holds a GitHub token, the fix step's
+checks refuse in code what no change may touch, and whatever a session is
+talked into ends as a draft pull request or an issue that a maintainer reads.
 
 It groups the feedback into points, and gives each one answer:
 
@@ -115,7 +119,9 @@ Past that, a point committers disagree on is a decision for the maintainers,
 whatever the session answered. When a workflow's feedback is more than one
 session reads, the newest items are read first and the rest is reported as not
 read. The answer is saved after each workflow, so a job that runs out of time
-keeps what it found, and the report says which workflows it never reached.
+keeps what it found, and the report says which workflows it never reached. A
+reflection that saved nothing at all leaves the fix step nothing to do and the
+report saying so.
 
 ## Making the change
 

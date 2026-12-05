@@ -489,10 +489,19 @@ def _ref(item: Item) -> str:
     return f"{item.repo.split('/', 1)[1]}#{item.number}"
 
 
+def unreflected(collection: Collection) -> Reflection:
+    """The reflection of a week whose reflect step saved nothing: no points, and every workflow failed."""
+    return Reflection(
+        since=collection.since, collected_at=collection.collected_at, points=(),
+        failed=("every workflow: the reflection saved no answer",),
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collection", type=Path, required=True)
-    parser.add_argument("--reflection", type=Path, required=True)
+    parser.add_argument("--reflection", type=Path, required=True, help="the week's reflection, as JSON; a missing "
+                        "file is a reflection that saved nothing")
     parser.add_argument("--fixes", type=Path, help="the fix step's changes, as JSON; none when the file is missing")
     parser.add_argument("--fix-result", default="", help="how the fix step's job ended, as Actions names it")
     parser.add_argument("--publish", action="store_true", help="propose the changes and file the report and points")
@@ -500,7 +509,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     configure_logging()
     collection = load(args.collection, Collection)
-    reflection = load(args.reflection, Reflection)
+    reflection = load(args.reflection, Reflection) if args.reflection.exists() else unreflected(collection)
     fixes = load(args.fixes, Fixes) if args.fixes and args.fixes.exists() else Fixes()
     week = collection.collected_at[:10]
     filed: dict[str, tuple[str, str]] = {}

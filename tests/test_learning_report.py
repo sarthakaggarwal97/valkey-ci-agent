@@ -264,6 +264,16 @@ def test_a_dry_run_files_nothing(tmp_path, monkeypatch) -> None:
                         str(tmp_path / "reflection.json"), "--out", str(tmp_path / "filed.json")]) == 0
 
 
+def test_a_reflection_that_saved_nothing_is_reported_as_a_failure_of_every_workflow(tmp_path, monkeypatch, capsys) -> None:
+    save(tmp_path / "collection.json", _COLLECTION)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+
+    assert report.main(["--collection", str(tmp_path / "collection.json"), "--reflection",
+                        str(tmp_path / "reflection.json"), "--out", str(tmp_path / "filed.json")]) == 0
+
+    assert "- The reflection failed for every workflow: the reflection saved no answer." in capsys.readouterr().out
+
+
 def test_a_reflection_that_ran_out_of_time_says_which_workflows_it_never_reached() -> None:
     reflection = Reflection(since=_COLLECTION.since, collected_at=_COLLECTION.collected_at,
                             points=(_point("x-point", NEEDS_CODE, _A, _B, summary="See GH-12 and gh-3."),),

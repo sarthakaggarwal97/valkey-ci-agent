@@ -313,10 +313,16 @@ def _text(value: Any) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--collection", type=Path, required=True, help="the week's collection, as JSON")
-    parser.add_argument("--reflection", type=Path, required=True, help="the week's reflection, as JSON")
+    parser.add_argument("--reflection", type=Path, required=True, help="the week's reflection, as JSON; a missing "
+                        "file is a reflection that saved nothing, with no point to make a change for")
     parser.add_argument("--out", type=Path, required=True, help="where to write the attempts, as JSON")
     args = parser.parse_args(argv)
     configure_logging()
+    if not args.reflection.exists():
+        logger.warning("%s is missing: the reflection saved nothing, so there is no point to make a change for",
+                       args.reflection)
+        save(args.out, Fixes())
+        return 0
     base = agent_commit()
     if not base:
         raise RuntimeError("the agent's own commit is not known: there is nothing to make a change on")
