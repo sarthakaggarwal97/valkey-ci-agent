@@ -58,6 +58,14 @@ automation then carries the merged PR through to a tagged, published release,
 with two human approvals on the way. See [Release notes](docs/release-notes.md)
 and [Release automation](docs/release-automation.md).
 
+**Learning from review.** Once a week the agent reads back what committers
+said and changed on its work, and finds with Claude what keeps coming back in
+each workflow and what would have avoided it. Where that is a change to its
+code or instructions, it makes the change, checks it with a test that fails
+without it, and proposes it as a draft pull request; a question for the
+maintainers is filed as an issue. A maintainer decides on each. See
+[Learning from review](docs/learning.md).
+
 **Container vulnerabilities.** Once a week the agent scans the published
 Valkey container images for known CVEs. When a rebuild would fix one, it builds
 the image itself and scans it to prove the fix before asking valkey-container
@@ -118,6 +126,7 @@ scripts/
   release_notes/          Release notes and review comments on release PRs
   release/                Release preparation and publication
   cve_scan/               Container CVE scan and verified rebuilds
+  learning/               What committers say about the bot's work, read back weekly
   ai/                     Running Claude Code, and what each session may do
   common/                 Shared git, GitHub, artifact and isolation code
 .github/workflows/        The workflows themselves
