@@ -133,9 +133,13 @@ the fix agent runs a contributor's tests:
 
 - it changes the bot's code or instructions under `scripts/`, and nothing
   outside `scripts/`, `tests/` and `docs/`. A change under `.github/` runs with
-  this repository's credentials once it is pushed, so a person makes it;
+  this repository's credentials once it is pushed, so a person makes it; so
+  does a change to this review's own code (`scripts/learning/`), to how
+  sessions are run and confined (`scripts/ai/`, `scripts/common/isolation.py`),
+  or one that deletes a test;
 - a change to Python code changes a test under `tests/`, and that test fails
-  without the change to `scripts/`;
+  without the change to `scripts/`, as a test and not in an import or a
+  fixture;
 - ruff and mypy pass, and so does the test, with the change.
 
 What a check finds goes back to the session once, which goes on from the

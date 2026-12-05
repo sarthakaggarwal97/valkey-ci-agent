@@ -458,6 +458,18 @@ def test_a_change_is_pushed_on_its_base_and_never_over_someone_elses_commit(tmp_
         report._push("valkey-io/valkey-ci-agent", "agent/learning/ci-fixes/ci", Attempt(
             CI_FIXES, "ci", base, patch=workflow, title="t", summary="s"), "")
     assert git(origin, "branch", "--list", "agent/learning/ci-fixes/ci") == ""
+    # Nor the review's own gates, nor a deleted test, whatever the fix step let through.
+    gate = "--- /dev/null\n+++ b/scripts/learning/models.py\n@@ -0,0 +1 @@\n+CHANGEABLE = ()\n"
+    with pytest.raises(ValueError, match=r"scripts/learning/models\.py: the weekly review's own code"):
+        report._push("valkey-io/valkey-ci-agent", "agent/learning/ci-fixes/gate", Attempt(
+            CI_FIXES, "gate", base, patch=gate, title="t", summary="s"), "")
+    test_base = commit(origin, "tests/test_thing.py", "def test_x():\n    assert True\n", "a test")
+    deletion = ("--- a/tests/test_thing.py\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-def test_x():\n-    assert True\n"
+                "--- a/scripts/thing.py\n+++ b/scripts/thing.py\n@@ -1 +1 @@\n-x = 1\n+x = 5\n")
+    with pytest.raises(ValueError, match=r"deletes tests/test_thing\.py"):
+        report._push("valkey-io/valkey-ci-agent", "agent/learning/ci-fixes/gone", Attempt(
+            CI_FIXES, "gone", test_base, patch=deletion, title="t", summary="s"), "")
+    assert git(origin, "branch", "--list", "agent/learning/ci-fixes/gone") == ""
 
 
 def test_what_a_session_wrote_cannot_plant_a_marker_mention_anyone_or_link_an_issue_here() -> None:

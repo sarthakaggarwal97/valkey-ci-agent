@@ -46,7 +46,6 @@ from scripts.common.proc import git_output, git_paths, run_git
 from scripts.common.text_utils import defused
 from scripts.learning.collect import POINT_MARKER_NAMESPACE, filed_points
 from scripts.learning.models import (
-    CHANGEABLE,
     FILED,
     FIXED,
     NEEDS_CODE,
@@ -60,6 +59,7 @@ from scripts.learning.models import (
     Item,
     Point,
     Reflection,
+    misplaced,
     point_branch,
     slug,
 )
@@ -393,8 +393,8 @@ def _push(agent_repo: str, branch: str, tried: Attempt, token: str, *, replaces:
 
     The push makes the branch, or moves it on from the base, and is refused
     when someone has moved the branch since. With ``replaces``, it replaces
-    that commit, and only while the branch is still at it. Nothing outside
-    :data:`~scripts.learning.models.CHANGEABLE` is pushed, whatever the
+    that commit, and only while the branch is still at it. Nothing
+    :func:`~scripts.learning.models.misplaced` names is pushed, whatever the
     patch holds.
     """
     with tempfile.TemporaryDirectory(prefix="learning-push-") as work, GitAuth(token) as auth:
@@ -404,9 +404,10 @@ def _push(agent_repo: str, branch: str, tried: Attempt, token: str, *, replaces:
         run_git(repo_dir, "checkout", "--quiet", "--detach", tried.base)
         run_git(repo_dir, "apply", "--index", "--whitespace=nowarn", "-", input=tried.patch)
         staged = git_paths(repo_dir, "diff", "--cached", "--no-renames", "--name-only", "-z", "HEAD")
-        outside = [path for path in staged if not path.startswith(CHANGEABLE)]
-        if outside:
-            raise ValueError(f"the change touches {', '.join(outside)}, outside {', '.join(CHANGEABLE)}")
+        deleted = git_paths(repo_dir, "diff", "--cached", "--no-renames", "--diff-filter=D", "--name-only", "-z", "HEAD")
+        wrong_place = misplaced(staged, deleted)
+        if wrong_place:
+            raise ValueError(wrong_place)
         run_git(repo_dir, "commit", "--quiet", "-s", "-m", _commit_message(tried))
         lease = [f"--force-with-lease=refs/heads/{branch}:{replaces}"] if replaces else []
         run_git(repo_dir, "push", "--quiet", *lease, "origin", f"HEAD:refs/heads/{branch}", env=env)

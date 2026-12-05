@@ -255,6 +255,48 @@ def test_a_change_outside_what_the_bot_may_change_is_refused_at_once(
     assert len(sessions.prompts) == 1 and runs == []
 
 
+def test_a_change_to_the_reviews_own_gates_or_one_that_deletes_a_test_is_refused_at_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, origin: tuple[Path, str], runs: list[tuple[str, bool]],
+) -> None:
+    gates = _change(test=_FAILS_WITHOUT, **{"scripts/learning/models.py": "CHANGEABLE = ('.github/',)\n",
+                                             "scripts/ai/runtime.py": "x = 1\n"})
+    monkeypatch.setattr(fix, "run_agent", _Sessions([gates]))
+    attempt = _attempt(tmp_path, origin[1])
+    assert attempt.refused == ("It changes scripts/ai/runtime.py, scripts/learning/models.py: the weekly review's own "
+                               "code, and how sessions are run and confined, are a person's to change.")
+
+    def deletes_the_test(repo: Path) -> dict[str, Any]:
+        (repo / "scripts/thing.py").write_text("def answer() -> int:\n    return 42\n", encoding="utf-8")
+        (repo / "tests/test_thing.py").unlink()
+        (repo / "tests/test_other.py").write_text(_TEST + _FAILS_WITHOUT, encoding="utf-8")
+        return {"action": "change", "title": "t", "summary": "s"}
+
+    monkeypatch.setattr(fix, "run_agent", _Sessions([deletes_the_test]))
+    attempt = _attempt(tmp_path / "again", origin[1])
+    assert attempt.refused == "It deletes tests/test_thing.py: a test may be changed, not removed."
+    assert runs == []
+
+
+def test_a_test_that_errors_without_the_change_is_not_one_that_fails_on_the_point(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, origin: tuple[Path, str], runs: list[tuple[str, bool]],
+) -> None:
+    """A test that imports a name the change adds fails without it for that reason alone."""
+    imports_the_new_name = _change(thing=_THING.replace("41", "42") + "\n\nANSWER = 42\n",
+                                   test="from scripts.thing import ANSWER\n\n\ndef test_answer():\n    assert ANSWER == 42\n")
+    sessions = _Sessions([imports_the_new_name, _change(test=_FAILS_WITHOUT)])
+    monkeypatch.setattr(fix, "run_agent", sessions)
+
+    attempt = _attempt(tmp_path, origin[1])
+
+    # The error goes back to the session once, with pytest's output; its second change is a test that fails.
+    assert attempt.patch and "test_answer_is_42" in attempt.patch
+    retry = sessions.prompts[1][1]
+    assert "tests/test_thing.py did not fail as a test but errored, in an import or a fixture" in retry
+    assert "ImportError" in retry or "cannot import name" in retry
+    assert fix._failed_as_a_test("F\n1 failed, 2 passed in 0.10s") and not fix._failed_as_a_test("E\n1 error in 0.1s")
+    assert not fix._failed_as_a_test("1 failed, 1 error in 0.1s")
+
+
 def test_what_the_sessions_turn_down_is_refused_and_what_breaks_is_tried_again_next_week(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, origin: tuple[Path, str], runs: list[tuple[str, bool]],
 ) -> None:

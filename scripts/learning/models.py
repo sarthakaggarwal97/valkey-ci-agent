@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 # The workflows whose work is reviewed, named as the report names them.
@@ -95,6 +96,28 @@ FIXED = (NEEDS_CODE, PROPOSE)
 # Where such a change may go: the bot's code and instructions, its tests and its documentation. Never
 # ``.github/``, whose workflows run with this repository's credentials: a person changes those.
 CHANGEABLE = ("scripts/", "tests/", "docs/")
+# What a change may not touch even there: this review's own code and gates, and how every session is run and
+# confined. A change there could widen what the next week's change may do; a person makes it.
+GUARDED = ("scripts/learning/", "scripts/ai/", "scripts/common/isolation.py")
+
+
+def misplaced(paths: Iterable[str], deleted: Iterable[str] = ()) -> str:
+    """Why a change to ``paths``, of which ``deleted`` are removed, may not go in; "" when it may.
+
+    It goes only in :data:`CHANGEABLE`, never in :data:`GUARDED`, and it
+    may change a test but not remove one: a deleted test fails nothing.
+    """
+    outside = [path for path in paths if not path.startswith(CHANGEABLE)]
+    if outside:
+        return f"It changes {', '.join(outside)}: a change goes only in {', '.join(CHANGEABLE)}."
+    guarded = [path for path in paths if path.startswith(GUARDED)]
+    if guarded:
+        return (f"It changes {', '.join(guarded)}: the weekly review's own code, and how sessions are run and "
+                "confined, are a person's to change.")
+    removed = [path for path in deleted if path.startswith("tests/")]
+    if removed:
+        return f"It deletes {', '.join(removed)}: a test may be changed, not removed."
+    return ""
 
 
 def slug(workflow: str) -> str:
