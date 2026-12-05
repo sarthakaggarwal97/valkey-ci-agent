@@ -298,6 +298,27 @@ def test_an_issue_that_may_exist_is_created_once_and_keeps_its_claim(error):
     assert report.comments[0].body.endswith("<!-- valkey-ci-agent:promoted issue= -->")
 
 
+@pytest.mark.parametrize("status", [422, 400, 409])
+def test_an_issue_github_refused_was_not_created_and_the_claim_goes(status):
+    """A 422 (a text too long, a label the repository has not got) is an answer: nothing was opened."""
+    report = _report(1)
+    source, client, created, _asked = _repos(report, _report(2))
+    attempts = []
+
+    def refused(**_kwargs):
+        attempts.append(1)
+        raise GithubException(status, {"message": "Validation Failed"}, None)
+
+    client.repos["valkey-io/valkey"].create_issue = refused
+
+    decisions = _run(source, client, max_per_day=2)
+
+    # The next run is free to try again, and the run goes on to the next report.
+    assert decisions[0] == promote.Decision(1, "skipped", f"GitHub answered {status} to the issue in valkey-io/valkey")
+    assert len(attempts) == 2 and report.comments == [] and created == []
+    assert decisions[1].report == 2 and decisions[1].action == "skipped"
+
+
 def test_no_more_are_published_in_a_run_than_are_left_of_the_day_oldest_first():
     decisions, created, _asked = _promote(*(_report(number) for number in (1, 2, 3)), max_per_day=2)
 

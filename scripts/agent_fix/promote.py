@@ -328,12 +328,18 @@ def promote(
                 description=f"publish report #{number}",
             )
         except GithubException as exc:
-            if exc.status not in _NOT_ALLOWED or _rate_limited(exc):
-                # The issue may exist: the claim stays, and a person looks.
+            if _may_exist(exc):
+                # The claim stays, and a person looks.
                 raise
-            # Nothing was created: the claim goes, and the report waits for the bot to be let into that repository.
+            # GitHub read the request and refused it, so nothing was created: the claim goes, and the report
+            # waits for the bot to be let into that repository, or for a person to see what GitHub would not take.
             retry_github_call(claim.delete, retries=2, description=f"withdraw the claim on report #{number}")
-            decisions.append(Decision(number, "skipped", f"the bot cannot open issues in {name}"))
+            why = (
+                f"the bot cannot open issues in {name}" if exc.status in _NOT_ALLOWED
+                else f"GitHub answered {exc.status} to the issue in {name}"
+            )
+            logger.warning("Report #%d was not published: %s; the claim was withdrawn", number, why)
+            decisions.append(Decision(number, "skipped", why))
             continue
         retry_github_call(
             lambda: claim.edit(_PUBLISHED.format(target=name, issue=issue.number)), retries=2,
@@ -348,6 +354,16 @@ def promote(
 def _rate_limited(exc: GithubException) -> bool:
     """Whether GitHub turned the request down for its rate, which says nothing about what the bot may do."""
     return isinstance(exc, RateLimitExceededException) or "rate limit" in str(getattr(exc, "data", "") or "").lower()
+
+
+def _may_exist(exc: GithubException) -> bool:
+    """Whether the issue ``exc`` answered for may have been created all the same.
+
+    After a 5xx, an answer with no status, or a rate limit, the request may
+    have been carried out; after any other 4xx, GitHub read it and refused.
+    """
+    status = getattr(exc, "status", None)
+    return not isinstance(status, int) or status >= 500 or _rate_limited(exc)
 
 
 def _target(report: Any, client: Any, owner: str, private: str, targets: dict[str, Any]) -> tuple[Any, str]:
