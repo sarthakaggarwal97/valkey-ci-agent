@@ -11,7 +11,7 @@ on:
         description: "What to do"
         required: true
         type: choice
-        options: [probe, create, add, list, set-status, mark-done]
+        options: [probe, create, add, list, set-status, mark-done, delete]
       project_number:
         description: "User board number (add, list, set-status, mark-done)"
         required: false
@@ -138,8 +138,23 @@ jobs:
             done
           } | tee -a "${GITHUB_STEP_SUMMARY}"
 
+      - name: Delete the board
+        if: inputs.action == 'delete'
+        shell: bash
+        env:
+          NUMBER: ${{ inputs.project_number }}
+        run: |
+          set -euo pipefail
+          gh project delete "${NUMBER}" --owner "${OWNER}"
+          {
+            echo "## deleted board ${NUMBER}"
+            echo '- user boards now:'
+            gh project list --owner "${OWNER}" --limit 50 --format json \
+              | jq -r '.projects[] | "  - \(.number) \(.title) closed=\(.closed)"' || true
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+
       - name: List the board
-        if: inputs.action != 'probe' && inputs.action != 'create' && inputs.action != 'mark-done'
+        if: inputs.action != 'probe' && inputs.action != 'create' && inputs.action != 'mark-done' && inputs.action != 'delete'
         shell: bash
         env:
           NUMBER: ${{ inputs.project_number }}
