@@ -117,15 +117,19 @@ def test_a_pull_requests_runs_are_read_from_the_day_before_its_newest_comment() 
     assert workflow.get_runs.call_args_list[-1].kwargs == {}
 
 
-def test_a_pull_requests_attempts_are_counted_however_many_other_runs_came_after(monkeypatch) -> None:
+def test_a_pull_requests_attempts_are_counted_however_many_other_runs_came_after(monkeypatch, caplog) -> None:
     """Its failed attempts are found behind a hundred newer runs of other pull requests, and when GitHub lists as
-    many runs as it ever does, the poller waits rather than count short and try again."""
+    many runs as it ever does, the poller waits rather than count short and try again, and says so as a warning:
+    nothing answers the comment until a newer one."""
     others = [_run(5437, conclusion="success")] * 101
 
     assert _poll(monkeypatch, listed=others + [_run(5440)] * MAX_FAILED_ATTEMPTS) == []
     one_left = others + [_run(5440)] * (MAX_FAILED_ATTEMPTS - 1)
     assert _poll(monkeypatch, listed=one_left) == [(_REPO, 5440)]
-    assert _poll(monkeypatch, listed=[_run(5437, conclusion="success")] * 1000) == []
+    with caplog.at_level("WARNING", logger="scripts.agent_fix.review_poll"):
+        assert _poll(monkeypatch, listed=[_run(5437, conclusion="success")] * 1000) == []
+    assert f"Not starting a revision of {_REPO}#5440: the review workflow has more than 999 runs" in caplog.text
+    assert f"its newest comment ({_ASKED})" in caplog.text
 
 
 def test_one_pull_request_that_cannot_be_read_does_not_stop_the_others(monkeypatch) -> None:

@@ -81,12 +81,17 @@ def poll_once(
             threads = review.unanswered_threads(gql, target_repo, number, authorized)
             if not threads:
                 continue
-            runs = _recent_runs(agent_gh, agent_repo, since=max(thread.asked_at for thread in threads))
-            waiting = (
-                f"more than {_MAX_RUNS} review runs since its newest comment, too many to find its own"
-                if runs is None
-                else why_not_started(threads, [run for run in runs if _title(run) == run_title(target_repo, number)])
-            )
+            asked = max(thread.asked_at for thread in threads)
+            runs = _recent_runs(agent_gh, agent_repo, since=asked)
+            if runs is None:
+                # Not an info line like the others: nothing answers the comment until a newer one moves the window.
+                logger.warning(
+                    "Not starting a revision of %s#%d: the review workflow has more than %d runs since the day "
+                    "before its newest comment (%s), too many to find its own; it waits for a newer comment",
+                    target_repo, number, _MAX_RUNS, asked,
+                )
+                continue
+            waiting = why_not_started(threads, [run for run in runs if _title(run) == run_title(target_repo, number)])
             if waiting:
                 logger.info("Not starting a revision of %s#%d: %s", target_repo, number, waiting)
                 continue
