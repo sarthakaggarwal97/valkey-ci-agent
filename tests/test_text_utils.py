@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from scripts.common.text_utils import compact_text, defused, strip_ansi
+from scripts.common.text_utils import compact_text, defused, strip_ansi, unlinked
 
 
 def test_strip_ansi_removes_color_codes():
@@ -78,3 +78,13 @@ def test_defusing_leaves_plain_references_addresses_and_comparisons_alone():
     text = "#44 is only a reference, a@b.com an address, prefixes #5 no keyword, a < b no tag, and a & b no entity."
 
     assert defused(text) == text
+
+
+def test_an_unlinked_reference_reads_the_same_and_links_nothing():
+    """A private report's number repeated in public: it would link an unrelated issue of the same number."""
+    text = "Same as #12, see step #3 and array[#3]; color #ff0000, o/r#5 and &#64;x stay; Fixes #7."
+
+    assert unlinked(text) == (
+        "Same as #\u200b12, see step #\u200b3 and array[#\u200b3]; color #ff0000, o/r#5 and &#64;x stay; Fixes #\u200b7."
+    )
+    assert unlinked("#\u200b12 twice") == "#\u200b12 twice"
