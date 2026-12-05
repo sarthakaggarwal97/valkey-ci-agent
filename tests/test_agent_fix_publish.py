@@ -15,7 +15,6 @@ from scripts.agent_fix.models import (
     FixPolicy,
     FixTarget,
     FixTask,
-    IssuePublication,
     IssueRequest,
     ResultKind,
     TargetKind,
@@ -325,18 +324,6 @@ def test_bot_named_branch_in_a_fork_is_never_updated(
     assert "not owned by the CI agent" in result.summary
 
 
-def test_an_issue_fix_published_as_a_comment_pushes_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
-    task = _task(TargetKind.DRAFT_PR, issue=9)
-    gh, _repo = _gh()
-    monkeypatch.setattr(publish_mod, "push_candidate", lambda *_a, **_k: pytest.fail("nothing is pushed"))
-    monkeypatch.setattr(publish_mod, "find_existing_pr", lambda *_a, **_k: pytest.fail("no PR is looked for"))
-
-    result = publish_candidate(gh, task, _candidate(), git_env={}, issue_publication=IssuePublication.COMMENT)
-
-    assert (result.kind, result.commit_sha, result.pr_number) == (ResultKind.SUGGESTED, "", 0)
-    assert result.candidate == _candidate()
-
-
 @pytest.mark.parametrize(("issue", "why"), [
     (_issue(state="closed"), "no longer open"),
     (_issue(assignees=[SimpleNamespace(login="alice")]), "now assigned"),
@@ -345,7 +332,7 @@ def test_a_comment_is_not_posted_on_an_issue_that_changed_during_the_fix(issue, 
     task = _task(TargetKind.DRAFT_PR, issue=9)
     gh, _repo = _gh(issue=issue)
 
-    result = publish_candidate(gh, task, _candidate(), git_env={}, issue_publication=IssuePublication.COMMENT)
+    result = publish_candidate(gh, task, replace(_candidate(), not_run=True), git_env={})
 
     assert result.kind is ResultKind.REFUSED and why in result.summary
 
@@ -353,12 +340,12 @@ def test_a_comment_is_not_posted_on_an_issue_that_changed_during_the_fix(issue, 
 def test_a_patch_too_large_for_a_comment_is_refused_and_says_so() -> None:
     task = _task(TargetKind.DRAFT_PR, issue=9)
     gh, _repo = _gh()
-    big = replace(_candidate(), patch="+" * 50_000)
+    big = replace(_candidate(), patch="+" * 50_000, not_run=True)
 
-    result = publish_candidate(gh, task, big, git_env={}, issue_publication=IssuePublication.COMMENT)
+    result = publish_candidate(gh, task, big, git_env={})
 
     assert result.kind is ResultKind.REFUSED
-    assert "50,000-character patch" in result.summary and "AGENT_FIX_CI_ISSUES_PUBLISH=draft-pr" in result.summary
+    assert "50,000-character patch" in result.summary and "not posted" in result.summary
 
 
 def test_ready_issue_fix_opens_a_draft_pr(
@@ -689,7 +676,7 @@ def test_a_fix_is_still_published_when_its_test_failed_again_while_it_was_prepar
     task = _task(TargetKind.DRAFT_PR, issue=9)
     gh, _repo = _gh(issue=_issue(body="<!-- valkey-ci-agent:test-failure:last-key:101 -->"))
 
-    result = publish_candidate(gh, task, _candidate(), git_env={}, issue_publication=IssuePublication.COMMENT)
+    result = publish_candidate(gh, task, replace(_candidate(), not_run=True), git_env={})
 
     assert result.kind is ResultKind.SUGGESTED
 
@@ -993,11 +980,11 @@ def test_a_credential_already_in_the_repository_is_not_the_changes() -> None:
     assert publish_mod.leaked_secret(candidate) == ""
 
 
-def test_a_labelled_issues_change_is_posted_once_the_issue_is_rechecked(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_labelled_issues_unrun_change_is_posted_once_the_issue_is_rechecked(monkeypatch: pytest.MonkeyPatch) -> None:
     gh, _repo = _gh(issue=_labelled_issue())
     monkeypatch.setattr(publish_mod, "push_candidate", lambda *_a, **_k: pytest.fail("nothing is pushed"))
 
-    result = publish_candidate(gh, _request_task(), _candidate(), git_env={}, issue_publication=IssuePublication.COMMENT)
+    result = publish_candidate(gh, _request_task(), replace(_candidate(), not_run=True), git_env={})
 
     assert result.kind is ResultKind.SUGGESTED
 
@@ -1012,11 +999,10 @@ def test_a_pull_request_linked_to_the_issue_during_the_run_is_left_to_its_author
     monkeypatch.setattr(publish_mod, "push_candidate", lambda *_a, **_k: pytest.fail("nothing is pushed"))
     monkeypatch.setattr(publish_mod, "find_existing_pr", lambda *_a, **_k: None)
 
-    for mode in IssuePublication:
-        result = publish_candidate(gh, _request_task(), _candidate(), git_env={}, issue_publication=mode)
+    result = publish_candidate(gh, _request_task(), _candidate(), git_env={})
 
-        assert result.kind is ResultKind.REFUSED
-        assert "Issue #9 already has an open linked pull request (#31)." in result.summary
+    assert result.kind is ResultKind.REFUSED
+    assert "Issue #9 already has an open linked pull request (#31)." in result.summary
 
 
 @pytest.mark.parametrize(("issue", "why"), [
@@ -1030,12 +1016,11 @@ def test_a_labelled_issue_that_changed_during_the_run_gets_nothing(monkeypatch: 
     monkeypatch.setattr(publish_mod, "push_candidate", lambda *_a, **_k: pytest.fail("nothing is pushed"))
     monkeypatch.setattr(publish_mod, "find_existing_pr", lambda *_a, **_k: None)
 
-    for mode in IssuePublication:
-        result = publish_candidate(gh, _request_task(), _candidate(), git_env={}, issue_publication=mode)
+    result = publish_candidate(gh, _request_task(), _candidate(), git_env={})
 
-        assert result.kind is ResultKind.REFUSED and why in result.summary
-        # The request is no longer being made: what the run found is not posted with the reason.
-        assert result.candidate is None
+    assert result.kind is ResultKind.REFUSED and why in result.summary
+    # The request is no longer being made: what the run found is not posted with the reason.
+    assert result.candidate is None
 
 
 def test_a_replay_publishes_nothing(monkeypatch: pytest.MonkeyPatch) -> None:

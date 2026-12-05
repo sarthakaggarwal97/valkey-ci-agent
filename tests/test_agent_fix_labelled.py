@@ -17,7 +17,6 @@ from scripts.agent_fix.models import (
     FixPlan,
     FixResult,
     FrontDoor,
-    IssuePublication,
     ResultKind,
     TargetKind,
 )
@@ -70,47 +69,34 @@ def _issue(
     return issue
 
 
-_SEARCH_PAGE = 100
-
-
-def _repo(*issues, last_edited=None, pulls=(), compared=None, closing=(), searches=None):
+def _repo(*issues, last_edited=None, compared=None, closing=()):
     def permission(login):
         if login not in _PERMISSIONS:
             raise GithubException(404, {"message": "Not Found"}, None)
         return _PERMISSIONS[login]
 
-    def search(variables):
-        """GitHub's search for the bot's own pull requests, open or closed, a page at a time: nobody else's are in it."""
-        if searches is not None:
-            searches.append(variables)
-        found = [
-            {"number": pull.number, "headRefName": pull.head.ref, "closedAt": pull.closed_at.isoformat(),
-             "merged": pull.merged_at is not None}
-            for pull in pulls if f"is:{pull.state} " in variables.get("search", "")
-            and "author:app/valkeyrie-ops" in variables.get("search", "") and pull.user.login == _BOT
-        ]
-        start = int(variables.get("after") or 0)
-        page = found[start:start + _SEARCH_PAGE]
-        return {"nodes": page, "pageInfo": {"hasNextPage": start + _SEARCH_PAGE < len(found), "endCursor": str(start + _SEARCH_PAGE)}}
+    def branch(name):
+        """The default branch's tip; no change branch exists, so no earlier attempt is recovered."""
+        if name == "unstable":
+            return SimpleNamespace(commit=SimpleNamespace(sha=_TIP))
+        raise GithubException(404, {"message": "Not Found"}, None)
 
     by_number = {issue.number: issue for issue in issues}
     return SimpleNamespace(
         full_name=_REPO, default_branch="unstable",
         get_issue=by_number.__getitem__, get_issues=lambda **_kwargs: list(issues),
-        get_branch=lambda _branch: SimpleNamespace(commit=SimpleNamespace(sha=_TIP)),
+        get_branch=branch, get_pulls=lambda **_kwargs: [],
         get_collaborator_permission=permission,
         compare=lambda base, _head: SimpleNamespace(status=(compared or {}).get(base, "ahead")),
         requester=SimpleNamespace(graphql_query=lambda _query, variables: ({}, {"data": {
             "repository": {"issue": {
                 "lastEditedAt": last_edited, "closedByPullRequestsReferences": {"nodes": list(closing)},
             }},
-            "search": search(variables),
         }})),
     )
 
 
 def _plan(issue, monkeypatch, *, request=None, **repo):
-    monkeypatch.delenv(labelled.PUBLICATION_ENV, raising=False)
     monkeypatch.delenv("AGENT_FIX_PUSH_REPO", raising=False)
     gh = SimpleNamespace(get_repo=lambda _name: _repo(issue, **repo))
     return labelled.plan_request(gh, None, {"repo": _REPO, "issue": issue.number, **(request or {})}, bot_login=_BOT)
@@ -121,11 +107,8 @@ def _linked_pr(number=7):
     return SimpleNamespace(event="cross-referenced", source=SimpleNamespace(issue=source))
 
 
-def _pull(number, *, state="open", merged=False, closed_at=_AT, ref=None, author=_BOT):
-    return SimpleNamespace(
-        number=number, state=state, user=SimpleNamespace(login=author), closed_at=closed_at,
-        merged_at=closed_at if merged else None, head=SimpleNamespace(ref=ref or f"agent/fix/issue-{number}-500"),
-    )
+def _pull(number, *, ref=None):
+    return SimpleNamespace(number=number, head=SimpleNamespace(ref=ref or f"agent/fix/issue-{number}-500"))
 
 
 # --- the labelling ---------------------------------------------------------------------
@@ -230,16 +213,6 @@ def test_the_requests_that_wait_are_listed_bugs_first():
     assert {applied.event for _issue_, applied in waiting} == {500}
 
 
-def test_a_change_is_a_comment_unless_the_variable_asks_for_a_draft_pr(monkeypatch):
-    monkeypatch.delenv(labelled.PUBLICATION_ENV, raising=False)
-    assert labelled.publication() is IssuePublication.COMMENT
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, " Draft-PR ")
-    assert labelled.publication() is IssuePublication.DRAFT_PR
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, "merge")
-    with pytest.raises(ValueError, match="AGENT_FIX_PUBLISH must be one of comment, draft-pr"):
-        labelled.publication()
-
-
 def test_a_labelled_issues_change_is_known_by_its_branch():
     assert labelled.is_change_branch("agent/fix/issue-7-501")
     assert labelled.issue_of(_pull(7, ref="agent/fix/issue-7-501")) == (7, 501)
@@ -247,99 +220,6 @@ def test_a_labelled_issues_change_is_known_by_its_branch():
     assert not labelled.is_change_branch("agent/fix/ci-issue-7-501")
     assert not labelled.is_change_branch("agent/fix/upstream/0123456789abcdef")
     assert labelled.issue_of(_pull(7, ref="agent/fix/issue-7-501-x")) == (0, 0)
-
-
-def test_no_more_pull_requests_are_opened_once_as_many_are_open_as_may_be():
-    open_ = [_pull(number) for number in range(1, labelled.MAX_OPEN_PRS + 1)]
-
-    assert labelled.hold_reason(_repo(pulls=open_[1:]), _BOT) == ""
-    assert "5 of the bot's pull requests for labelled issues are open" in labelled.hold_reason(_repo(pulls=open_), _BOT)
-    # Somebody else's pull requests, and the bot's other ones, do not count.
-    others = [_pull(20, author="mallory"), _pull(21, ref="agent/backport/sweep/9.0")]
-    assert labelled.hold_reason(_repo(pulls=open_[1:] + others), _BOT) == ""
-
-
-def test_how_many_may_be_open_is_a_repository_variable(monkeypatch):
-    open_ = [_pull(number) for number in range(1, labelled.MAX_OPEN_PRS + 1)]
-    monkeypatch.setenv(labelled.MAX_OPEN_PRS_ENV, "6")
-
-    assert labelled.hold_reason(_repo(pulls=open_), _BOT) == ""
-    assert "(the most is 6)" in labelled.hold_reason(_repo(pulls=[*open_, _pull(6)]), _BOT)
-
-
-def test_three_closed_without_merging_in_a_row_pause_the_pull_requests():
-    def closed(number, hours, merged=False):
-        return _pull(number, state="closed", merged=merged, closed_at=_AT + timedelta(hours=hours))
-
-    unwanted = [closed(1, 1), closed(2, 2), closed(3, 3)]
-
-    assert "closed without merging (#3, #2, #1)" in labelled.hold_reason(_repo(pulls=unwanted), _BOT)
-    assert labelled.hold_reason(_repo(pulls=unwanted[:2]), _BOT) == ""
-    # One of the last three merged: the bot's changes are wanted.
-    assert labelled.hold_reason(_repo(pulls=[*unwanted[:2], closed(4, 4, merged=True)]), _BOT) == ""
-    assert labelled.hold_reason(_repo(pulls=[closed(0, 0, merged=True), *unwanted]), _BOT) != ""
-
-
-def test_the_pause_holds_however_many_pull_requests_others_closed_since():
-    unwanted = [_pull(number, state="closed", closed_at=_AT + timedelta(hours=number)) for number in (1, 2, 3)]
-    others = [_pull(number, state="closed", author="mallory") for number in range(10, 400)]
-
-    assert "(#3, #2, #1)" in labelled.hold_reason(_repo(pulls=others + unwanted), _BOT)
-    # The bot's other closed pull requests are not a labelled issue's change.
-    upstream_fix = _pull(9, state="closed", ref="agent/fix/upstream/0123456789abcdef", closed_at=_AT + timedelta(hours=9))
-    assert "(#3, #2, #1)" in labelled.hold_reason(_repo(pulls=[upstream_fix, *unwanted]), _BOT)
-
-
-def test_the_pause_holds_however_many_of_the_bots_own_fixes_share_the_search():
-    """The search is paged until three of a labelled issue's changes are found: CI fixes and backports fill its first page."""
-    unwanted = [_pull(number, state="closed", closed_at=_AT + timedelta(hours=number)) for number in (1, 2, 3)]
-    fixes = [
-        _pull(number, state="closed", ref=f"agent/fix/ci-issue-{number}-1", closed_at=_AT + timedelta(hours=number))
-        for number in range(10, 260)
-    ]
-    searches = []
-
-    assert "(#3, #2, #1)" in labelled.hold_reason(_repo(pulls=fixes + unwanted, searches=searches), _BOT)
-    # One page for the open ones, three for the closed: the third holds the changes.
-    assert [variables.get("after") for variables in searches] == [None, None, "100", "200"]
-    # And no further than needed: the next closed change is on a page that is never read.
-    searches.clear()
-    labelled.hold_reason(_repo(pulls=fixes[:50] + unwanted + fixes[50:] + [_pull(4, state="closed")], searches=searches), _BOT)
-    assert [variables.get("after") for variables in searches] == [None, None]
-
-
-def test_the_pause_ends_once_someone_has_looked_into_why(monkeypatch):
-    unwanted = [_pull(number, state="closed", closed_at=_AT + timedelta(hours=number)) for number in (1, 2, 3)]
-    monkeypatch.setenv(labelled.REVIEWED_THROUGH_ENV, "3")
-
-    assert labelled.hold_reason(_repo(pulls=unwanted), _BOT) == ""
-    # Up to that number and no further: the newest of the three still counts below it.
-    monkeypatch.setenv(labelled.REVIEWED_THROUGH_ENV, "2")
-    assert labelled.hold_reason(_repo(pulls=[_pull(0, state="closed"), *unwanted]), _BOT) == ""
-    assert labelled.hold_reason(_repo(pulls=[*unwanted, *(_pull(n, state="closed") for n in (4, 5))]), _BOT) != ""
-    monkeypatch.setenv(labelled.REVIEWED_THROUGH_ENV, "3")
-    # Three more after that pause it again.
-    later = [_pull(number, state="closed", closed_at=_AT + timedelta(hours=number)) for number in (4, 5, 6)]
-    assert "(#6, #5, #4)" in labelled.hold_reason(_repo(pulls=unwanted + later), _BOT)
-
-
-def test_the_pause_holds_when_a_reviewed_pull_request_was_touched_since(monkeypatch):
-    """The search is in updated order: a reviewed one commented on yesterday must not take a place from the newest three."""
-    monkeypatch.setenv(labelled.REVIEWED_THROUGH_ENV, "2")
-    touched = _pull(2, state="closed", closed_at=_AT)
-    unwanted = [_pull(number, state="closed", closed_at=_AT + timedelta(hours=number)) for number in (40, 39, 38)]
-    # The first page ends with the reviewed one and two of the three: counted before the filter, that is enough.
-    fixes = [_pull(number, state="closed", ref=f"agent/fix/ci-issue-{number}-1") for number in range(100, 100 + _SEARCH_PAGE - 3)]
-
-    assert "(#40, #39, #38)" in labelled.hold_reason(_repo(pulls=[touched, *fixes, *unwanted]), _BOT)
-
-
-def test_a_pause_setting_that_is_not_a_pull_request_number_is_an_error(monkeypatch):
-    """Read as 0 it would keep the pause on without saying why."""
-    monkeypatch.setenv(labelled.REVIEWED_THROUGH_ENV, "#3")
-
-    with pytest.raises(ValueError, match="AGENT_FIX_REVIEWED_THROUGH must be a pull request number, not '#3'"):
-        labelled.hold_reason(_repo(), _BOT)
 
 
 # --- the plan --------------------------------------------------------------------------
@@ -390,7 +270,6 @@ def test_a_decision_the_project_approved_is_a_committers_label(monkeypatch, acto
 
 def test_the_branch_goes_to_the_bots_fork_when_it_has_one(monkeypatch):
     issue = _issue()
-    monkeypatch.delenv(labelled.PUBLICATION_ENV, raising=False)
     monkeypatch.setenv("AGENT_FIX_PUSH_REPO", "valkeyrie-bot/valkey")
     gh = SimpleNamespace(get_repo=lambda _name: _repo(issue))
 
@@ -515,7 +394,6 @@ def test_an_edit_made_before_the_labelling_is_the_text_that_was_labelled(monkeyp
 
 def test_an_earlier_attempts_draft_pr_is_recovered_before_anything_runs(monkeypatch):
     issue = _issue()
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, "draft-pr")
     monkeypatch.delenv("AGENT_FIX_PUSH_REPO", raising=False)
     repo = _repo(issue)
     gh = SimpleNamespace(get_repo=lambda _name: repo)
@@ -598,7 +476,6 @@ def test_an_earlier_attempts_own_pull_request_is_recovered_not_taken_for_somebod
         return FixResult(kind=ResultKind.OPENED, summary="s", task=task, pr_number=31, pr_url="https://x/31")
 
     monkeypatch.setattr(labelled, "reconcile_draft_pr", reconcile)
-    monkeypatch.setenv(labelled.PUBLICATION_ENV, "draft-pr")
     gh = SimpleNamespace(get_repo=lambda _name: _repo(issue))
 
     result = labelled.plan_request(gh, None, {"repo": _REPO, "issue": issue.number}, bot_login=_BOT)

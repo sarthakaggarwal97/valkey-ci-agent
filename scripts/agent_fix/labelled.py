@@ -14,10 +14,11 @@ fixes, is somebody's already. And the text has to be the one the committer
 labelled: an issue edited since is labelled again. A request that fails one
 of these loses its label, with a comment that says why.
 
-The result is one comment on the issue: the change as a patch, or the draft
-pull request that carries it when ``AGENT_FIX_PUBLISH`` is ``draft-pr``, or
-why there is none, with the questions that are open and the failing test when
-there is one. The label then comes off, so applying it again asks again.
+The result is one comment on the issue: the draft pull request that carries
+the change (or the change as a patch, when it could not be run here and so is
+not pushed), or why there is none, with the questions that are open and the
+failing test when there is one. The label then comes off, so applying it
+again asks again.
 Nothing else is kept: what was asked and what was answered are the label
 events and the bot's comments on the issue.
 """
@@ -25,7 +26,6 @@ events and the bot's comments on the issue.
 from __future__ import annotations
 
 import logging
-import os
 import re
 from datetime import datetime
 from itertools import islice
@@ -53,14 +53,12 @@ from scripts.agent_fix.models import (
     FixTarget,
     FixTask,
     FrontDoor,
-    IssuePublication,
     IssueRequest,
     ResultKind,
     TargetKind,
 )
-from scripts.agent_fix.policy import CHANGE_BRANCH_PREFIX, ORG, number_from_env, push_repo
+from scripts.agent_fix.policy import CHANGE_BRANCH_PREFIX, ORG, push_repo
 from scripts.agent_fix.publish import reconcile_draft_pr
-from scripts.agent_fix.upstream import bot_pulls
 from scripts.agent_fix.verification import shows_crash
 from scripts.common.git_clone import is_full_sha
 from scripts.common.github_client import retry_github_call
@@ -68,17 +66,6 @@ from scripts.common.text_utils import compact_text
 
 logger = logging.getLogger(__name__)
 
-# How a labelled issue's change is published (models.IssuePublication): a
-# repository variable, so that draft PRs are turned on without a change here.
-PUBLICATION_ENV = "AGENT_FIX_PUBLISH"
-# The most of the bot's pull requests for labelled issues that are open at once.
-MAX_OPEN_PRS = 5
-MAX_OPEN_PRS_ENV = "AGENT_FIX_MAX_OPEN_PRS"
-# This many of them closed without merging, in a row, and no more are opened
-# until someone has looked into why and said so: the variable below, set to
-# the number of the newest pull request that was looked at.
-PAUSE_AFTER_CLOSED = 3
-REVIEWED_THROUGH_ENV = "AGENT_FIX_REVIEWED_THROUGH"
 # The CI job of the target repository a change is made in: Valkey's pull
 # request job that builds with -Werror and runs the main test suite. Its
 # setup and build are replayed, so the change is built the way CI builds it.
@@ -212,65 +199,6 @@ def open_requests(repo: Any, bot_login: str, *, limit: int) -> list[tuple[Any, L
     return sorted(waiting, key=lambda item: not is_bug(item[0]))
 
 
-def publication() -> IssuePublication:
-    """How a labelled issue's change is published, from the environment; a comment unless told otherwise."""
-    return IssuePublication.from_env(PUBLICATION_ENV)
-
-
-def hold_reason(repo: Any, bot_login: str) -> str:
-    """Why no more pull requests are opened for labelled issues now, or "".
-
-    At most ``MAX_OPEN_PRS`` are open at once, or the number in
-    ``MAX_OPEN_PRS_ENV``: review time is what the project is short of. And
-    when the last ``PAUSE_AFTER_CLOSED`` were closed without merging, the bot
-    is producing changes nobody wants, and stops until one merges, or
-    someone has looked into why and sets ``REVIEWED_THROUGH_ENV`` to the
-    newest of them: the pull requests up to that number no longer count.
-    Both are counted from GitHub's search, which can lag a pull request
-    opened moments ago by a minute: the cap is a soft one, and runs that
-    publish together can overshoot it by their number.
-    """
-    most = number_from_env(MAX_OPEN_PRS_ENV, MAX_OPEN_PRS)
-    pulls = change_pulls(repo, bot_login, need=most)
-    if len(pulls) >= most:
-        return f"{len(pulls)} of the bot's pull requests for labelled issues are open (the most is {most})"
-    reviewed = os.environ.get(REVIEWED_THROUGH_ENV, "").strip()
-    if reviewed and not reviewed.isdigit():
-        raise ValueError(f"{REVIEWED_THROUGH_ENV} must be a pull request number, not {reviewed!r}")
-    closed = sorted(
-        change_pulls(repo, bot_login, "closed", need=PAUSE_AFTER_CLOSED, after=int(reviewed or 0)),
-        key=lambda pull: str(pull["closedAt"]), reverse=True,
-    )
-    last = closed[:PAUSE_AFTER_CLOSED]
-    if len(last) == PAUSE_AFTER_CLOSED and not any(pull["merged"] for pull in last):
-        numbers = ", ".join(f"#{pull['number']}" for pull in last)
-        return (
-            f"the last {PAUSE_AFTER_CLOSED} pull requests for labelled issues were closed without merging "
-            f"({numbers}); set {REVIEWED_THROUGH_ENV} to the newest once someone has looked into why"
-        )
-    return ""
-
-
-def change_pulls(
-    repo: Any, bot_login: str, state: str = "open", *, need: int | None = None, after: int = 0,
-) -> list[dict[str, Any]]:
-    """The bot's ``state`` pull requests for labelled issues into the default branch (:func:`upstream.bot_pulls`).
-
-    Those numbered above ``after`` only: the ones up to ``REVIEWED_THROUGH``
-    are counted out before anything else is, or one of them touched since
-    would take a place from the newest. The bot's CI fixes and backports
-    come from the same search, a page at a time: with ``need``, pages are
-    read until that many of these are found, or the search runs out.
-    """
-    def these(pulls: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return [
-            pull for pull in pulls if is_change_branch(str(pull["headRefName"])) and int(pull["number"]) > after
-        ]
-
-    enough = None if need is None else (lambda pulls: len(these(pulls)) >= need)
-    return these(bot_pulls(repo, bot_login, repo.default_branch, state, enough=enough))
-
-
 def is_change_branch(branch: str) -> bool:
     """Whether ``branch`` is one a labelled issue's change is pushed to, by its name."""
     return _BRANCH_RE.match(branch) is not None
@@ -329,13 +257,12 @@ def plan_request(
     if answered(issue, applied.event, bot_login):
         return {**skipped, "reason": "the bot already answered this labelling"}
     plan = FixPlan(front_door=FrontDoor.LABEL, task=_task(repo, issue, applied, bot_login=bot_login), attempt=attempt)
-    if publication() is IssuePublication.DRAFT_PR:
-        # What an earlier attempt at this labelling got as far as: its pull request, whose answer on the
-        # issue was lost, or its branch, pushed before the pull request could be opened. Before the checks
-        # below, which would take the bot's own pull request for somebody else's.
-        recovered = reconcile_draft_pr(gh, plan.task)
-        if recovered is not None:
-            return report_result(gh, plan, recovered)
+    # What an earlier attempt at this labelling got as far as: its pull request, whose answer on the
+    # issue was lost, or its branch, pushed before the pull request could be opened. Before the checks
+    # below, which would take the bot's own pull request for somebody else's.
+    recovered = reconcile_draft_pr(gh, plan.task)
+    if recovered is not None:
+        return report_result(gh, plan, recovered)
     rejection = _intake_rejection(repo, issue, applied, bot_login)
     if rejection:
         _answer(issue, applied.event, ResultKind.REFUSED, f"No change was prepared. {rejection}")
