@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-05T19:37+00:00.
+Updated 2026-12-05T19:38+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2643 | 1 | #12477 (2023-08-14) | 64 | 17.3 |
+| valkey-io/valkey | 2643 | 1 | #12477 (2023-08-14) | 64 | 17.1 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 7 | 1.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 0.1 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 32 | 6.7 |
@@ -13,11 +13,8 @@ Updated 2026-12-05T19:37+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-05T19:37:08+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47558516639): 3 merge(s) tested, 0 without a code change.
+[2026-12-05T19:38:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47560645885): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#3848](https://github.com/valkey-io/valkey/pull/3848) ([tests](tests/valkey/3848-d7384b919/)): Fix cluster AUX-field control-character and delimiter injection (#3848): 2 of 2 test(s) reached the change, coverage 80%
-- [valkey-io/valkey#1265](https://github.com/valkey-io/valkey/pull/1265) ([tests](tests/valkey/1265-3672f9b2c/)): Revert "Decline unsubscribe related command in non-subscribed mode" (#1265): 3 of 3 test(s) reached the change
-- [valkey-io/valkey#759](https://github.com/valkey-io/valkey/pull/759) ([tests](tests/valkey/759-959dd3485/)): Decline unsubscribe related command in non-subscribed mode (#759): 1 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -59,7 +56,7 @@ Updated 2026-12-05T19:37+00:00.
 - Merges whose tests reached the change: 1075 of 1720 tested (62%)
 - Changed-line coverage: median 100% of 1156 merge(s) measured, 75 under 50%
 - Recall: 291 parents flagged of 450 fix merges
-- Claude: $697.52 in the last 24 hours, $1061.38 in the last 7 days, $12281.04 in all
+- Claude: $697.52 in the last 24 hours, $1060.14 in the last 7 days, $12281.04 in all
 - Issues filed: 87
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
