@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Increase max proctitle length from 255 to 1024 (#3843)",
   "date": "2026-06-24",
-  "unstable": "5b7984e9005b4deea3467b0b5cfe7a4adc2fa7ff",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 3,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 5.9811,
+  "cost_usd": 0.357,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "The change only raises SPT_MAXTITLE, the size of a local stack buffer used to format the process title shown in ps. All writes remain bounded after the change: vsnprintf is capped at sizeof buf and the copy into the argv region is clamped to spt_min(sizeof buf, SPT.end - SPT.base) - 1, so there is no overflow risk and no change to any client-visible behaviour \u2014 no command replies, replication, persistence, or cluster paths are affected. The only effect is a longer (less truncated) process title in ps output, which no fuzzer oracle or compared command sequence can observe, so no scenario is nee"
 }

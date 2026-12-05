@@ -1,0 +1,79 @@
+extends: [valkey.liveness]
+id: proposed.tracking-sweep-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: DEBUG SWEEP-TRACKING-TABLE reclaims dead client IDs and emptied keys,
+    preserves live IDs and invalidation delivery, and survives FLUSHALL table re-creation;
+    the parent build rejects the subcommand and leaks the dead IDs
+inputs:
+  properties:
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: sweep
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {enable-debug-command: "yes"}
+    resp: 3
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 15
+    commands:
+    - {command: [SET, "{t}k1", v], expect: {equals: OK}}
+    - {command: [SET, "{t}k2", v], expect: {equals: OK}}
+    - {command: [SET, "{t}k3", v], expect: {equals: OK}}
+    - {command: [HELLO, 3], connection: live, compare: skip}
+    - {command: [CLIENT, TRACKING, on], connection: live, expect: {equals: OK}}
+    - {command: [GET, "{t}k1"], connection: live, expect: {equals: v}}
+    - {command: [GET, "{t}k2"], connection: live, expect: {equals: v}}
+    - {command: [HELLO, 3], connection: canary, compare: skip}
+    - {command: [CLIENT, TRACKING, on], connection: canary, expect: {equals: OK}}
+    - {command: [GET, "{t}k1"], connection: canary, expect: {equals: v}}
+    - {command: [GET, "{t}k2"], connection: canary, expect: {equals: v}}
+    - {command: [GET, "{t}k3"], connection: canary, expect: {equals: v}}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "tracking_total_items:5\r\
+          \n"}}
+    - {command: [QUIT], connection: canary, expect: {exists: false}}
+    - {command: [INFO, clients], compare: skip, wait_s: 10, expect: {contains: "tracking_clients:1\r\
+          \n"}}
+    - {command: [DEBUG, SWEEP-TRACKING-TABLE], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "tracking_total_items:2\r\
+          \n"}}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "tracking_total_keys:2\r\
+          \n"}}
+    - {command: [SET, "{t}k1", v2], expect: {equals: OK}}
+    - {read: true, connection: live, expect: null}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "tracking_total_items:1\r\
+          \n"}}
+    - {command: [QUIT], connection: live, expect: {exists: false}}
+    - {command: [INFO, clients], compare: skip, wait_s: 10, expect: {contains: "tracking_clients:0\r\
+          \n"}}
+    - {command: [DEBUG, SWEEP-TRACKING-TABLE], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "tracking_total_items:0\r\
+          \n"}}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "tracking_total_keys:0\r\
+          \n"}}
+    - {command: [HELLO, 3], connection: t3, compare: skip}
+    - {command: [CLIENT, TRACKING, on], connection: t3, expect: {equals: OK}}
+    - {command: [GET, "{t}k2"], connection: t3, expect: {equals: v}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {read: true, connection: t3, expect: null}
+    - {command: [QUIT], connection: t3, expect: {exists: false}}
+    - {command: [INFO, clients], compare: skip, wait_s: 10, expect: {contains: "tracking_clients:0\r\
+          \n"}}
+    - {command: [DEBUG, SWEEP-TRACKING-TABLE], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [INFO, stats], compare: skip, expect: {contains: "tracking_total_keys:0\r\
+          \n"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [sweep.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: sweep}

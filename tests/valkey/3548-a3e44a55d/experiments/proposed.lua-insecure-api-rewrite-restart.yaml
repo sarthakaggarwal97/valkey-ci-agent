@@ -1,0 +1,45 @@
+extends: [valkey.liveness]
+id: proposed.lua-insecure-api-rewrite-restart
+deployment:
+  modes: [standalone]
+metadata:
+  description: lua-enable-insecure-api yes written by CONFIG REWRITE must still be
+    in effect in the Lua engine after a restart
+components:
+- use: valkey.action.commands
+  id: luarestart
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      enable-protected-configs: "yes"
+    timeout_s: 60
+    commands:
+    - {command: [EVAL, "return type(getfenv)", 0], expect: {error: "getfenv"}}
+    - {command: [CONFIG, SET, lua-enable-insecure-api, yes], expect: {equals: OK}}
+    - {command: [EVAL, "return type(getfenv)", 0], expect: {equals: function}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [CONFIG, GET, lua-enable-insecure-api], expect: {equals: [lua-enable-insecure-api,
+          "yes"]}}
+    - {command: [EVAL, "return type(getfenv)", 0], expect_difference: true, expect: {
+        equals: function}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nserver.register_function('f', function()\
+          \ return type(getfenv) end)"], expect: {equals: lib}}
+    - {command: [FCALL, f, 0], expect_difference: true, expect: {equals: function}}
+    - {command: [CONFIG, SET, lua-enable-insecure-api, yes], expect: {equals: OK}}
+    - {command: [EVAL, "return type(getfenv)", 0], expect_difference: true, expect: {
+        equals: function}}
+    - {command: [CONFIG, SET, lua-enable-insecure-api, no], expect: {equals: OK}}
+    - {command: [CONFIG, SET, lua-enable-insecure-api, yes], expect: {equals: OK}}
+    - {command: [EVAL, "return type(getfenv)", 0], expect: {equals: function}}
+    - {command: [FCALL, f, 0], expect: {equals: function}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [luarestart.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: luarestart}

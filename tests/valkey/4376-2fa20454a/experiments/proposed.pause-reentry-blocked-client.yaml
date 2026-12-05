@@ -1,0 +1,37 @@
+extends: [valkey.liveness]
+id: proposed.pause-reentry-blocked-client
+deployment:
+  modes: [standalone]
+metadata:
+  description: A write postponed by CLIENT PAUSE must not be re-entered into processCommand
+    on the IO-threads batch path
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    io_threads: {type: integer, default: 2}
+    prefetch: {type: integer, default: 16}
+components:
+- use: valkey.action.commands
+  id: pause_set
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    server_config:
+      io-threads: {$ref: inputs.io_threads}
+      io-threads-always-active: yes
+      prefetch-batch-max-size: {$ref: inputs.prefetch}
+    commands:
+    - {command: [CLIENT, PAUSE, "500", ALL], expect: {equals: OK}}
+    - {command: [SET, k, v], expect_difference: true, expect: {equals: OK}}
+    - {command: [GET, k], expect_difference: true, expect: {equals: v}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [pause_set.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: pause_set}

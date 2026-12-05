@@ -1,0 +1,70 @@
+extends: [valkey.liveness]
+id: proposed.shared-pubsub-pattern
+deployment:
+  modes: [standalone]
+metadata:
+  description: Several clients PSUBSCRIBE to the same pattern, which the change makes
+    them share one robj for; delivery, duplicate subscribe, unsubscribe orderings,
+    RESET, rebuild after full teardown, empty pattern and a channel named like the
+    pattern exercise the shared refcounts
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: pattern
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [PSUBSCRIBE, "news.*"], connection: c1, expect: {contains: psubscribe}}
+    - {command: [PSUBSCRIBE, "news.*"], connection: c2, expect: {contains: psubscribe}}
+    - {command: [PSUBSCRIBE, "news.*"], connection: c3, expect: {contains: psubscribe}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 1}}
+    - {command: [PUBLISH, news.a, hello], expect: {equals: 3}}
+    - {read: true, connection: c1}
+    - {read: true, connection: c2}
+    - {read: true, connection: c3}
+    - {command: [PSUBSCRIBE, "news.*"], connection: c2, expect: {contains: psubscribe}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 1}}
+    - {command: [PUNSUBSCRIBE, "news.*"], connection: c1, expect: {contains: punsubscribe}}
+    - {command: [RESET], connection: c2, expect: {equals: RESET}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 1}}
+    - {command: [PUBLISH, news.b, again], expect: {equals: 1}}
+    - {read: true, connection: c3}
+    - {command: [PUNSUBSCRIBE, "news.*"], connection: c3, expect: {contains: punsubscribe}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 0}}
+    - {command: [PUBLISH, news.c, lost], expect: {equals: 0}}
+    - {command: [PSUBSCRIBE, "news.*"], connection: c1, expect: {contains: psubscribe}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 1}}
+    - {command: [PUBLISH, news.d, back], expect: {equals: 1}}
+    - {read: true, connection: c1}
+    - {command: [PSUBSCRIBE, ""], connection: c2, expect: {contains: psubscribe}}
+    - {command: [PSUBSCRIBE, ""], connection: c3, expect: {contains: psubscribe}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 2}}
+    - {command: [PUBLISH, "", empty], expect: {equals: 2}}
+    - {read: true, connection: c2}
+    - {read: true, connection: c3}
+    - {command: [SUBSCRIBE, "news.*"], connection: c2, expect: {contains: subscribe}}
+    - {command: [PUBLISH, "news.*", mix], expect: {equals: 2}}
+    - {read: true, connection: c1}
+    - {read: true, connection: c2}
+    - {command: [PUNSUBSCRIBE, "nosuch.*"], connection: c3, expect: {contains: punsubscribe}}
+    - {command: [PUNSUBSCRIBE, ""], connection: c2, expect: {contains: punsubscribe}}
+    - {command: [PUNSUBSCRIBE, ""], connection: c3, expect: {contains: punsubscribe}}
+    - {command: [PUNSUBSCRIBE, "news.*"], connection: c1, expect: {contains: punsubscribe}}
+    - {command: [UNSUBSCRIBE, "news.*"], connection: c2, expect: {contains: unsubscribe}}
+    - {command: [PUBSUB, NUMPAT], expect: {equals: 0}}
+    - {command: [PUBLISH, news.e, nobody], expect: {equals: 0}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [pattern.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: pattern}

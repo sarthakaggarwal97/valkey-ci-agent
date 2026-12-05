@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey de7bb614f184..cc465383c419.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a701a6321758
+seed: 1
+experiment:
+  id: proposed.cluster-backup-dir-check
+  inputs: {}
+deployment:
+  mode: cluster
+  primaries: 3
+  replicas_per_primary: 0
+  base_port: 7000

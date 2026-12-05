@@ -6,17 +6,54 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Mark sorted-set increments and weights as doubles (#5210)",
   "date": "2026-10-31",
-  "unstable": "9b4dcf617dfd0dc5f267624973f25877a44c66a6",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
-  "recall": false,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 1.8255,
+  "cost_usd": 0.7015,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "recorded": [
+    {
+      "scenario": "ai-b2bea468b7d2",
+      "build": "unstable",
+      "seed": 52101,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b2bea468b7d2",
+      "build": "unstable",
+      "seed": 52102,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b2bea468b7d2",
+      "build": "unstable",
+      "seed": 52103,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-7af0a138f27d",
+      "build": "unstable",
+      "seed": 52103,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-7af0a138f27d",
+      "build": "unstable",
+      "seed": 52104,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-7af0a138f27d",
+      "build": "unstable",
+      "seed": 52105,
+      "reason": "unexplained-difference"
+    }
+  ],
+  "coverage_reason": "the merge adds no line to a C file under src/"
 }

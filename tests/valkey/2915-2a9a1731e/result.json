@@ -6,17 +6,51 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix CLUSTER SLOTS crash when called from module timer callback (#2915)",
   "date": "2025-12-09",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 4,
   "proven": 0,
   "hunted": 0,
-  "dropped": 3,
+  "dropped": 4,
   "recall": false,
-  "coverage": null,
-  "cost_usd": 9.3219,
+  "coverage": {
+    "lines": 2,
+    "executed": 0,
+    "percent": 0,
+    "uncovered": [
+      "src/networking.c:4201",
+      "src/networking.c:4205"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 4.8084,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "recorded": [
+    {
+      "scenario": "ai-81f53918a5b1",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-1bc114dfe541",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-f4de47b2acaa",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b0399be00519",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "unexplained-difference"
+    }
+  ]
 }

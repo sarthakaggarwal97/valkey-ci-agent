@@ -1,0 +1,67 @@
+extends: [valkey.liveness]
+id: proposed.tracking-sweep-midkey-resume
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Force the scheduled dead-ID sweep to run out of its 100us budget mid-key and resume
+    across many serverCron steps: 6000 dead IDs from one disconnected tracking client,
+    half on keys also tracked by a live client (mid-key ">=" resume) and half on dead-only
+    keys (emptied-key ">" resume). Also covers the no-table DEBUG sweep and cursor
+    reset paths. The parent leaks the dead IDs.
+components:
+- use: valkey.action.commands
+  id: sweep
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {enable-debug-command: "yes"}
+    resp: 3
+    timeout_s: 60
+    commands:
+    - {command: [DEBUG, SWEEP-TRACKING-TABLE], expect_difference: true, expect: {
+        equals: OK}}
+    - command: [EVAL, "for i=0,2999 do redis.call('set','a'..i,'v') redis.call('set','c'..i,'v')\
+          \ end return 1", 0]
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: ld, expect: {equals: OK}}
+    - command: [EVAL, "for i=0,2999 do redis.call('get','a'..i) redis.call('get','c'..i)\
+          \ end return 1", 0]
+      connection: ld
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: lv, expect: {equals: OK}}
+    - command: [EVAL, "for i=0,2999 do redis.call('get','a'..i) end return 1", 0]
+      connection: lv
+      expect: {equals: 1}
+    - command: [EVAL, "return tonumber(string.match(redis.call('info','stats'),'tracking_total_items:(%d+)'))",
+        0]
+      expect: {equals: 9000}
+    - {command: [QUIT], connection: ld, expect: {exists: false}}
+    - command: [EVAL, "return tonumber(string.match(redis.call('info','stats'),'tracking_total_items:(%d+)'))",
+        0]
+      wait_s: 240
+      expect_difference: true
+      expect: {equals: 3000}
+    - {read: true, connection: lv, expect: {equals: []}}
+    - {command: [DEBUG, SWEEP-TRACKING-TABLE], expect_difference: true, expect: {
+        equals: OK}}
+    - command: [EVAL, "return tonumber(string.match(redis.call('info','stats'),'tracking_total_items:(%d+)'))",
+        0]
+      expect_difference: true
+      expect: {equals: 3000}
+    - {command: [FLUSHALL], expect: {equals: OK}}
+    - {read: true, connection: lv}
+    - {command: [SET, a1, v], expect: {equals: OK}}
+    - {command: [GET, a1], connection: lv, expect: {equals: v}}
+    - command: [EVAL, "return tonumber(string.match(redis.call('info','stats'),'tracking_total_items:(%d+)'))",
+        0]
+      expect: {equals: 1}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [sweep.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: sweep}

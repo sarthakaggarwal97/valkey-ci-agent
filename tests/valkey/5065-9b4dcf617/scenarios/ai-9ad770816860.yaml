@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey d2466b90a281..9b4dcf617dfd.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-9ad770816860
+seed: 5165
+experiment:
+  id: proposed.cluster-bus-publish-framing
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  base_port: 7100

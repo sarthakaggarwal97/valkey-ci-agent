@@ -1,0 +1,70 @@
+extends: [valkey.liveness]
+id: proposed.announce-ip-validation
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    CONFIG SET cluster-announce-ip now rejects values that are neither a literal IP
+    nor a hostname; the acceptance and rejection matrix is compared against the parent
+    build with valkey-cli on each side's private server, with cluster-announce-hostname
+    regression runs for the shared isValidHostname refactor.
+components:
+- use: valkey.action.tools
+  id: announce-ip
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    runs:
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "192.168.1.100"]
+      expect: {exit: {equals: 0}, stdout: {contains: "OK"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "::1"]
+      expect: {stdout: {contains: "OK"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "2001:db8::7334"]
+      expect: {stdout: {contains: "OK"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "node-1.internal.example.com"]
+      expect: {stdout: {contains: "OK"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "999.999.999.999"]
+      expect: {stdout: {contains: "OK"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "10.1.131.239:6380"]
+      expect_difference: true
+      expect: {stdout: {contains: "not a valid IP address or hostname"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, GET, cluster-announce-ip]
+      expect_difference: true
+      expect: {stdout: {contains: "999.999.999.999"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "under_score"]
+      expect_difference: true
+      expect: {stdout: {contains: "not a valid IP address or hostname"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "my-host_1.example:8080/path"]
+      expect_difference: true
+      expect: {stdout: {contains: "not a valid IP address or hostname"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "\xE9"]
+      expect_difference: true
+      expect: {stdout: {contains: "not a valid IP address or hostname"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "1.2.3.4 10.0.0.1"]
+      expect_difference: true
+      expect: {stdout: {contains: "not a valid IP address or hostname"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, ""]
+      expect: {stdout: {contains: "OK"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-ip, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+      expect: {stdout: {contains: "too long"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-hostname, "under_score"]
+      expect: {stdout: {contains: "alphanumeric"}}
+    - tool: valkey-cli
+      args: ["-p", "$port", CONFIG, SET, cluster-announce-hostname, "valid-host.example.com"]
+      expect: {stdout: {contains: "OK"}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: announce-ip}

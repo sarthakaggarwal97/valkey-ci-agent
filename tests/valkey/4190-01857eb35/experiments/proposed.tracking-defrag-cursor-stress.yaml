@@ -1,0 +1,102 @@
+extends: [valkey.base]
+id: proposed.tracking-defrag-cursor-stress
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Force the tracking-table defrag stage to stop and resume mid-table: a 24000-item
+    table under a tiny active-defrag-cycle-us budget (set by the scenario) guarantees
+    the stage hits its deadline inside and between inner radix trees on every invocation,
+    while deletions of tracked keys, dead-client sweeping and tracker churn remove
+    keys around both saved cursors. Judged by the liveness, ledger and deployment-state
+    oracles.
+inputs:
+  properties:
+    churn_wait_s: {type: number, default: 40}
+    settle_wait_s: {type: number, default: 40}
+components:
+- use: valkey.action.commands
+  id: setup
+  config:
+    resp: 3
+    timeout_s: 60
+    commands:
+    - command: [EVAL, "for i=0,3999 do redis.call('set','trk:'..i,'v') end return\
+          \ 1", 0]
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: c1, expect: {equals: OK}}
+    - command: [EVAL, "for i=0,3999 do redis.call('get','trk:'..i) end return 1",
+        0]
+      connection: c1
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: c2, expect: {equals: OK}}
+    - command: [EVAL, "for i=0,3999 do redis.call('get','trk:'..i) end return 1",
+        0]
+      connection: c2
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: c3, expect: {equals: OK}}
+    - command: [EVAL, "for i=0,3999 do redis.call('get','trk:'..i) end return 1",
+        0]
+      connection: c3
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: c4, expect: {equals: OK}}
+    - command: [EVAL, "for i=0,3999 do redis.call('get','trk:'..i) end return 1",
+        0]
+      connection: c4
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: c5, expect: {equals: OK}}
+    - command: [EVAL, "for i=0,3999 do redis.call('get','trk:'..i) end return 1",
+        0]
+      connection: c5
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: c6, expect: {equals: OK}}
+    - command: [EVAL, "for i=0,3999 do redis.call('get','trk:'..i) end return 1",
+        0]
+      connection: c6
+      expect: {equals: 1}
+    - {command: [QUIT], connection: c1, expect: {exists: false}}
+    - {command: [QUIT], connection: c2, expect: {exists: false}}
+    - {command: [QUIT], connection: c3, expect: {exists: false}}
+- use: valkey.action.sleep
+  id: pause-churn
+  depends_on: [setup]
+  config: {seconds: {$ref: inputs.churn_wait_s}}
+- use: valkey.action.commands
+  id: churn
+  depends_on: [pause-churn]
+  config:
+    resp: 3
+    timeout_s: 60
+    commands:
+    - command: [EVAL, "for i=0,3999,2 do redis.call('del','trk:'..i) end return 1",
+        0]
+      expect: {equals: 1}
+    - {command: [CLIENT, TRACKING, on], connection: d1, expect: {equals: OK}}
+    - command: [EVAL, "for i=1,3999,2 do redis.call('get','trk:'..i) end return 1",
+        0]
+      connection: d1
+      expect: {equals: 1}
+    - {command: [QUIT], connection: d1, expect: {exists: false}}
+    - {command: [CONFIG, SET, activedefrag, no], expect: {equals: OK}}
+    - {command: [CONFIG, SET, activedefrag, yes], expect: {equals: OK}}
+- use: valkey.action.sleep
+  id: pause-settle
+  depends_on: [churn]
+  config: {seconds: {$ref: inputs.settle_wait_s}}
+- use: valkey.action.commands
+  id: final
+  depends_on: [pause-settle]
+  config:
+    resp: 3
+    timeout_s: 60
+    commands:
+    - command: [DEBUG, SWEEP-TRACKING-TABLE]
+    - command: [EVAL, "return tonumber(string.match(redis.call('info','stats'),'tracking_total_items:(%d+)'))",
+        0]
+      expect: {min: 0}
+    - {command: [SET, "trk:probe", done], expect: {equals: OK}}
+    - {command: [GET, "trk:probe"], expect: {equals: done}}
+required_events: [setup.completed, churn.completed, final.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: setup}
+- {evidence_id: valkey.command.sequence, source: final}

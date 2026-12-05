@@ -6,17 +6,38 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Propagate PFADD elements applied before an INVALIDOBJ error (#5128)",
   "date": "2026-10-31",
-  "unstable": "9b4dcf617dfd0dc5f267624973f25877a44c66a6",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 1,
-  "recall": false,
-  "coverage": null,
-  "cost_usd": 4.1048,
-  "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 12,
+    "executed": 12,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.6098,
+  "findings": [
+    {
+      "rule": "check",
+      "detail": "replica-diverged: the replica did not reach the primary's data within 30s (replica-diverged): primary {\"digest\":{\"reply\":\"3a1541e74801da36b2be919c54eb1db50a240317\"},\"offset\":\"267\"}, replica {\"digest\":{\"reply\":\"3c9751d1d7a44abed02f315586348ffa902370df\"},\"offset\":\"267\"}, link up",
+      "scenario": "ai-04cc3b20a999",
+      "seed": 2,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5128",
+      "fingerprint": "5d3c2818020941f87066",
+      "issue": null
+    }
+  ],
+  "recorded": []
 }

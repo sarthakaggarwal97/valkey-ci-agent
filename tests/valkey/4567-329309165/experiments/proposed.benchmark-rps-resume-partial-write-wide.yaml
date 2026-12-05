@@ -1,0 +1,24 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-rps-resume-partial-write-wide
+deployment:
+  modes: [standalone]
+metadata:
+  description: Same resume/partial-write stall as the narrow case but with more clients
+    and larger values, so many rate-limited clients pause and resume with multi-megabyte
+    obufs that cannot be sent in one syscall. The fixed build finishes; the parent
+    leaves resumed clients' writable events disarmed and hangs.
+components:
+- use: valkey.action.tools
+  id: bench
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 60
+    runs:
+    - tool: valkey-benchmark
+      args: [-h, 127.0.0.1, -p, $port, -c, 20, -n, 20000, -P, 2000, -d, 8000, -r,
+        20000, --rps, 2000, -t, set]
+      expect_difference: true
+      expect: {exit: {equals: 0}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench}

@@ -1,0 +1,50 @@
+extends: [valkey.liveness]
+id: proposed.lua-insecure-api-startup-config
+deployment:
+  modes: [standalone]
+metadata:
+  description: lua-enable-insecure-api yes in the config file must enable the deprecated
+    Lua builtins at startup, and CONFIG SET must toggle them for EVAL and FCALL
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: luacfg
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      lua-enable-insecure-api: "yes"
+      enable-protected-configs: "yes"
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [EVAL, "return type(getfenv)", 0], expect_difference: true, expect: {
+        equals: function}}
+    - {command: [EVAL, "return type(setfenv)", 0], expect_difference: true, expect: {
+        equals: function}}
+    - {command: [EVAL, "return type(newproxy)", 0], expect_difference: true, expect: {
+        equals: function}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nserver.register_function('f', function()\
+          \ return type(getfenv) end)"], expect: {equals: lib}}
+    - {command: [FCALL, f, 0], expect_difference: true, expect: {equals: function}}
+    - {command: [CONFIG, SET, lua-enable-insecure-api, yes], expect: {equals: OK}}
+    - {command: [EVAL, "return type(getfenv)", 0], expect_difference: true, expect: {
+        equals: function}}
+    - {command: [FCALL, f, 0], expect_difference: true, expect: {equals: function}}
+    - {command: [CONFIG, SET, lua-enable-insecure-api, no], expect: {equals: OK}}
+    - {command: [EVAL, "return type(getfenv)", 0], expect: {error: "getfenv"}}
+    - {command: [FCALL, f, 0], expect: {error: "getfenv"}}
+    - {command: [CONFIG, SET, lua-enable-insecure-api, yes], expect: {equals: OK}}
+    - {command: [EVAL, "return type(getfenv)", 0], expect: {equals: function}}
+    - {command: [FCALL, f, 0], expect: {equals: function}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [luacfg.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: luacfg}

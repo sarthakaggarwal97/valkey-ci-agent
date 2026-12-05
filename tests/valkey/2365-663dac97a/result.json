@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Prevent calling `lookupkey` twice in some module functions that use `setkey` (#2365)",
   "date": "2025-07-17",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 3,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 3.2438,
+  "cost_usd": 1.9801,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "This is a performance-only refactor with no observable behaviour change. The change adds SETKEY_DOESNT_EXIST to the setKey calls in VM_StringSet, VM_StringTruncate and VM_ModuleTypeSetValue so setKey skips a redundant lookupKeyWrite (db.c:418-419) and goes straight to dbAdd. In all three functions setKey is preceded by VM_DeleteKey, which guarantees the key is absent (on a primary, VM_OpenKey force-deletes any expired key at lookup, and VM_DeleteKey physically removes any existing value), so dbAdd was already the exact path the old lookupKeyWrite+setKey took. The skipped lookupKey carries LOOK"
 }

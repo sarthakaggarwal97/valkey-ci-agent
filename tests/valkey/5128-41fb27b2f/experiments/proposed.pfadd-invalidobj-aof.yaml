@@ -1,0 +1,33 @@
+extends: [valkey.liveness]
+id: proposed.pfadd-invalidobj-aof
+deployment:
+  modes: [standalone]
+metadata:
+  description: PFADD applied-then-INVALIDOBJ must append the applied elements to the
+    AOF so a reload matches the live dataset
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: pfadd_aof
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    server_config: {appendonly: "yes", appendfsync: always, auto-aof-rewrite-percentage: 0}
+    timeout_s: 30
+    commands:
+    - {command: [SET, hll, !!binary "SFlMTAEAAAAAAAAAAAAAAF//"], expect: {equals: OK}}
+    - {command: [PFADD, hll, d, a], expect: {error: "INVALIDOBJ"}}
+    - {restart: true}
+    - {command: [GET, hll], expect_difference: true, expect: {exists: true}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [pfadd_aof.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: pfadd_aof}

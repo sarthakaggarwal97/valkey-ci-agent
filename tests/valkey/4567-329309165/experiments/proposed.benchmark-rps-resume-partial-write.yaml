@@ -1,0 +1,25 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-rps-resume-partial-write
+deployment:
+  modes: [standalone]
+metadata:
+  description: Rate-limited valkey-benchmark with large pipelined requests. The fixed
+    build re-arms the writable event when a resumed client only partially writes and
+    completes; the parent calls writeHandler directly from the pause timer, leaves
+    AE_WRITABLE disarmed after a partial write, and stalls that client so the run
+    never finishes.
+components:
+- use: valkey.action.tools
+  id: bench
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 60
+    runs:
+    - tool: valkey-benchmark
+      args: [-h, 127.0.0.1, -p, $port, -c, 10, -n, 10000, -P, 1000, -d, 10000, -r,
+        10000, --rps, 1000, -t, set]
+      expect_difference: true
+      expect: {exit: {equals: 0}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench}

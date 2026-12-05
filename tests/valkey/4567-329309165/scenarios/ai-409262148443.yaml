@@ -1,0 +1,18 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 51b3f0c87942..3293091659be.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-409262148443
+seed: 51036
+experiment:
+  id: proposed.benchmark-would-block-saturation
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    clients: 100
+    pipeline: 64
+    datasize: 65536
+    requests: 20000
+    rps: 2000
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

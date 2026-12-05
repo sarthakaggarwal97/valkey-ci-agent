@@ -1,0 +1,26 @@
+extends: [valkey.liveness]
+id: proposed.cluster-backup-dir-check
+deployment:
+  modes: [standalone, cluster]
+metadata:
+  description: valkey-cli --cluster backup rejects a target that is missing or is
+    not a directory
+components:
+- use: valkey.action.tools
+  id: cli
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    cluster: true
+    timeout_s: 60
+    files:
+      notadir: "x"
+    runs:
+    - {tool: valkey-cli, args: [--cluster, backup, "127.0.0.1:$port", missing-backup-dir],
+      expect_difference: true, expect: {stdout: {contains: "is not a valid directory"}}}
+    - {tool: valkey-cli, args: [--cluster, backup, "127.0.0.1:$port", notadir], expect_difference: true,
+      expect: {stdout: {contains: "is not a valid directory"}}}
+    - {tool: valkey-cli, args: [--cluster, backup, "127.0.0.1:$port", "."], compare: skip,
+      expect: {exit: {equals: 0}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli}

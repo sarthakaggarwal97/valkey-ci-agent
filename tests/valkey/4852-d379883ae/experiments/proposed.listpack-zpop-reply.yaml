@@ -1,0 +1,66 @@
+extends: [valkey.liveness]
+id: proposed.listpack-zpop-reply
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    ZPOPMIN/ZPOPMAX/ZMPOP/BZPOPMAX on listpack-encoded sorted sets compared against
+    the parent build. The ZPOP refactor moved zsetDel and the reply element pointer
+    into the listpack branch of genericZpopCommand and frees the popped sds on a new
+    path; this drives string, integer-encoded, empty and binary members, +/-inf scores,
+    both ends, count pops that drain the key, and a listpack-to-btree conversion mid-sequence.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: zpop
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {zset-max-listpack-entries: 128, zset-max-listpack-value: 64}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [ZADD, z, 1, ""], expect: {equals: 1}}
+    - {command: [ZADD, z, 2, a, 3, "12345", 5, b], expect: {equals: 3}}
+    - {command: [ZADD, z, 4, !!binary "YmluAG0="], expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, z], compare: skip, expect: {equals: listpack}}
+    - {command: [ZPOPMIN, z]}
+    - {command: [ZPOPMAX, z]}
+    - {command: [ZPOPMIN, z, 2]}
+    - {command: [ZSCORE, z, !!binary "YmluAG0="]}
+    - {command: [ZRANGE, z, 0, -1, WITHSCORES]}
+    - {command: [ZPOPMAX, z, 10]}
+    - {command: [EXISTS, z], expect: {equals: 0}}
+    - {command: [ZPOPMIN, z]}
+    - {command: [ZADD, z2, "-inf", low, "+inf", high, 0, mid], expect: {equals: 3}}
+    - {command: [ZPOPMIN, z2]}
+    - {command: [ZPOPMAX, z2]}
+    - {command: [ZMPOP, 2, nosuch, z2, MIN, COUNT, 5]}
+    - {command: [EXISTS, z2], expect: {equals: 0}}
+    - {command: [ZADD, z3, 7, x], expect: {equals: 1}}
+    - {command: [BZPOPMAX, z3, 0]}
+    - {command: [ZADD, z4, 1, a], expect: {equals: 1}}
+    - {command: [ZPOPMIN, z4, 0]}
+    - {command: [ZADD, z5, 1, solo], expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, z5], compare: skip, expect: {equals: listpack}}
+    - {command: [ZPOPMAX, z5]}
+    - {command: [EXISTS, z5], expect: {equals: 0}}
+    - {command: [ZADD, z6, 1, m1, 2, m2, 3, m3, 4, m4], expect: {equals: 4}}
+    - {command: [ZPOPMIN, z6]}
+    - {command: [ZADD, z6, 9, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+      expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, z6], compare: skip, expect: {equals: btree}}
+    - {command: [ZPOPMAX, z6]}
+    - {command: [ZPOPMIN, z6, 100]}
+    - {command: [EXISTS, z6], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [zpop.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: zpop}

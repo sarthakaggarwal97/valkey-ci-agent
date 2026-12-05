@@ -1,0 +1,102 @@
+extends: [valkey.liveness]
+id: proposed.shared-watched-key
+deployment:
+  modes: [standalone]
+metadata:
+  description: Several clients WATCH the same key, which the change makes them share
+    one robj for; unwatch orderings, aborted and clean EXEC, RESET, cross-db names,
+    SWAPDB, FLUSHALL and an already-expired key exercise the shared refcounts
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: watch
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [SET, k1, v0], expect: {equals: OK}}
+    - {command: [WATCH, k1], connection: c1, expect: {equals: OK}}
+    - {command: [WATCH, k1], connection: c2, expect: {equals: OK}}
+    - {command: [WATCH, k1], connection: c3, expect: {equals: OK}}
+    - {command: [WATCH, k1], connection: c1, expect: {equals: OK}}
+    - {command: [WATCH, dup, dup], connection: c1, expect: {equals: OK}}
+    - {command: [UNWATCH], connection: c3, expect: {equals: OK}}
+    - {command: [SET, k1, v1], expect: {equals: OK}}
+    - {command: [MULTI], connection: c1, expect: {equals: OK}}
+    - {command: [SET, k1, c1wins], connection: c1, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c1, expect: {exists: false}}
+    - {command: [MULTI], connection: c2, expect: {equals: OK}}
+    - {command: [SET, k1, c2wins], connection: c2, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c2, expect: {exists: false}}
+    - {command: [GET, k1], expect: {equals: v1}}
+    - {command: [WATCH, k1], connection: c3, expect: {equals: OK}}
+    - {command: [UNWATCH], connection: c3, expect: {equals: OK}}
+    - {command: [WATCH, k1], connection: c1, expect: {equals: OK}}
+    - {command: [MULTI], connection: c1, expect: {equals: OK}}
+    - {command: [GET, k1], connection: c1, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c1, expect: {equals: [v1]}}
+    - {command: [WATCH, "123", ""], connection: c1, expect: {equals: OK}}
+    - {command: [WATCH, "123", ""], connection: c2, expect: {equals: OK}}
+    - {command: [SET, "123", x], expect: {equals: OK}}
+    - {command: [MULTI], connection: c2, expect: {equals: OK}}
+    - {command: [PING], connection: c2, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c2, expect: {exists: false}}
+    - {command: [RESET], connection: c1, expect: {equals: RESET}}
+    - {command: [SET, dk, v0], expect: {equals: OK}}
+    - {command: [WATCH, dk], connection: c1, expect: {equals: OK}}
+    - {command: [SELECT, 9], connection: c2, expect: {equals: OK}}
+    - {command: [WATCH, dk], connection: c2, expect: {equals: OK}}
+    - {command: [SET, dk, v1], expect: {equals: OK}}
+    - {command: [MULTI], connection: c2, expect: {equals: OK}}
+    - {command: [PING], connection: c2, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c2, expect: {equals: [PONG]}}
+    - {command: [MULTI], connection: c1, expect: {equals: OK}}
+    - {command: [PING], connection: c1, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c1, expect: {exists: false}}
+    - {command: [SET, sk, v0], expect: {equals: OK}}
+    - {command: [WATCH, sk], connection: c1, expect: {equals: OK}}
+    - {command: [SELECT, 0], connection: c2, expect: {equals: OK}}
+    - {command: [WATCH, sk], connection: c2, expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 9], expect: {equals: OK}}
+    - {command: [MULTI], connection: c1, expect: {equals: OK}}
+    - {command: [PING], connection: c1, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c1, expect: {exists: false}}
+    - {command: [MULTI], connection: c2, expect: {equals: OK}}
+    - {command: [PING], connection: c2, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c2, expect: {exists: false}}
+    - {command: [SET, fk, v0], expect: {equals: OK}}
+    - {command: [WATCH, fk], connection: c1, expect: {equals: OK}}
+    - {command: [WATCH, fk], connection: c2, expect: {equals: OK}}
+    - {command: [FLUSHALL], expect: {equals: OK}}
+    - {command: [MULTI], connection: c1, expect: {equals: OK}}
+    - {command: [PING], connection: c1, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c1, expect: {exists: false}}
+    - {command: [UNWATCH], connection: c2, expect: {equals: OK}}
+    - {command: [MULTI], connection: c2, expect: {equals: OK}}
+    - {command: [PING], connection: c2, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c2, expect: {equals: [PONG]}}
+    - {command: [DEBUG, SET-ACTIVE-EXPIRE, 0], expect: {equals: OK}}
+    - {command: [SET, e1, v, PX, 100], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, 0.3], expect: {equals: OK}}
+    - {command: [WATCH, e1], connection: c1, expect: {equals: OK}}
+    - {command: [WATCH, e1], connection: c2, expect: {equals: OK}}
+    - {command: [SET, e1, v2], expect: {equals: OK}}
+    - {command: [MULTI], connection: c1, expect: {equals: OK}}
+    - {command: [PING], connection: c1, expect: {equals: QUEUED}}
+    - {command: [EXEC], connection: c1}
+    - {command: [UNWATCH], connection: c2, expect: {equals: OK}}
+    - {command: [DEBUG, SET-ACTIVE-EXPIRE, 1], expect: {equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [watch.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: watch}

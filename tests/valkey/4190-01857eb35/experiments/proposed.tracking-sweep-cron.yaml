@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.tracking-sweep-cron
+deployment:
+  modes: [standalone]
+metadata:
+  description: The serverCron adaptive sweeper alone (no DEBUG assist) reclaims every
+    dead tracking ID and emptied key within its 60s maximum period after all tracking
+    clients disconnect
+components:
+- use: valkey.action.commands
+  id: cron
+  config:
+    resp: 3
+    timeout_s: 20
+    commands:
+    - {command: [MSET, s0, v, s1, v, s2, v, s3, v, s4, v, s5, v, s6, v, s7, v], expect: {
+        equals: OK}}
+    - {command: [HELLO, 3], connection: c1, expect: null}
+    - {command: [CLIENT, TRACKING, on], connection: c1, expect: {equals: OK}}
+    - {command: [MGET, s0, s1, s2, s3, s4, s5, s6, s7], connection: c1, expect: {
+        equals: [v, v, v, v, v, v, v, v]}}
+    - {command: [HELLO, 3], connection: c2, expect: null}
+    - {command: [CLIENT, TRACKING, on], connection: c2, expect: {equals: OK}}
+    - {command: [MGET, s0, s1, s2, s3, s4, s5, s6, s7], connection: c2, expect: {
+        equals: [v, v, v, v, v, v, v, v]}}
+    - {command: [HELLO, 3], connection: c3, expect: null}
+    - {command: [CLIENT, TRACKING, on], connection: c3, expect: {equals: OK}}
+    - {command: [MGET, s0, s1, s2, s3, s4, s5, s6, s7], connection: c3, expect: {
+        equals: [v, v, v, v, v, v, v, v]}}
+    - {command: [INFO, stats], expect: {contains: "tracking_total_items:24\r\n"}}
+    - {command: [QUIT], connection: c1, expect: {exists: false}}
+    - {command: [QUIT], connection: c2, expect: {exists: false}}
+    - {command: [QUIT], connection: c3, expect: {exists: false}}
+    - {command: [INFO, clients], wait_s: 10, expect: {contains: "tracking_clients:0\r\
+          \n"}}
+    - {command: [INFO, stats], wait_s: 150, expect: {contains: "tracking_total_items:0\r\
+          \n"}}
+    - {command: [INFO, stats], expect: {contains: "tracking_total_keys:0\r\n"}}
+required_events: [cron.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: cron}

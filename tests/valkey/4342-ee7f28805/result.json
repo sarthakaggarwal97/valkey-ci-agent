@@ -6,17 +6,38 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix malformed AOF after a short read in MULTI (#4342)",
   "date": "2026-08-11",
-  "unstable": "c77a4e8da1d0c311d8c0c4b4295fcc7021f108ed",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
-  "recall": false,
-  "coverage": null,
-  "cost_usd": 8.8856,
-  "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated"
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 7,
+    "executed": 7,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 2.8289,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: 16396:M 05 Dec 2026 13:44:29.035 # Fatal error: the truncated file is not the last file",
+      "scenario": "ai-58a105be0832",
+      "seed": 2,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #4342",
+      "fingerprint": "c955831b514cae3274b4",
+      "issue": null
+    }
+  ],
+  "recorded": []
 }

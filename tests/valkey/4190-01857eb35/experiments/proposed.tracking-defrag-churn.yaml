@@ -1,0 +1,64 @@
+extends: [valkey.base]
+id: proposed.tracking-defrag-churn
+deployment:
+  modes: [standalone]
+metadata:
+  description: The tracking-table defrag stage and the cron dead-ID sweeper run together
+    under invalidation churn, dead tracking clients and the key/value workload; the
+    server must stay healthy and the sweeper must still empty the table
+components:
+- use: valkey.action.commands
+  id: build-table
+  config:
+    resp: 3
+    timeout_s: 30
+    commands:
+    - {command: [DEBUG, POPULATE, 10000, "trk:"], expect: {equals: OK}}
+    - {command: [HELLO, 3], connection: t1, expect: null}
+    - {command: [CLIENT, TRACKING, on], connection: t1, expect: {equals: OK}}
+    - {command: [MGET, "trk:0", "trk:1", "trk:2", "trk:3", "trk:4", "trk:5", "trk:6",
+        "trk:7", "trk:8", "trk:9", "trk:10", "trk:11", "trk:12", "trk:13", "trk:14",
+        "trk:15", "trk:16", "trk:17", "trk:18", "trk:19", "trk:20", "trk:21", "trk:22",
+        "trk:23", "trk:24", "trk:25", "trk:26", "trk:27", "trk:28", "trk:29", "trk:30",
+        "trk:31"], connection: t1, expect: null}
+    - {command: [HELLO, 3], connection: t2, expect: null}
+    - {command: [CLIENT, TRACKING, on], connection: t2, expect: {equals: OK}}
+    - {command: [MGET, "trk:0", "trk:1", "trk:2", "trk:3", "trk:4", "trk:5", "trk:6",
+        "trk:7", "trk:8", "trk:9", "trk:10", "trk:11", "trk:12", "trk:13", "trk:14",
+        "trk:15", "trk:16", "trk:17", "trk:18", "trk:19", "trk:20", "trk:21", "trk:22",
+        "trk:23", "trk:24", "trk:25", "trk:26", "trk:27", "trk:28", "trk:29", "trk:30",
+        "trk:31"], connection: t2, expect: null}
+    - {command: [HELLO, 3], connection: t3, expect: null}
+    - {command: [CLIENT, TRACKING, on], connection: t3, expect: {equals: OK}}
+    - {command: [MGET, "trk:0", "trk:1", "trk:2", "trk:3", "trk:4", "trk:5", "trk:6",
+        "trk:7", "trk:8", "trk:9", "trk:10", "trk:11", "trk:12", "trk:13", "trk:14",
+        "trk:15", "trk:16", "trk:17", "trk:18", "trk:19", "trk:20", "trk:21", "trk:22",
+        "trk:23", "trk:24", "trk:25", "trk:26", "trk:27", "trk:28", "trk:29", "trk:30",
+        "trk:31"], connection: t3, expect: null}
+    - {command: [INFO, stats], expect: {contains: "tracking_total_items:"}}
+    - {command: [DEL, "trk:0", "trk:2", "trk:4", "trk:6", "trk:8", "trk:10", "trk:12",
+        "trk:14", "trk:16", "trk:18", "trk:20", "trk:22", "trk:24", "trk:26", "trk:28",
+        "trk:30"], expect: {equals: 16}}
+    - {read: true, connection: t1, expect: null}
+    - {command: [QUIT], connection: t1, expect: {exists: false}}
+    - {command: [QUIT], connection: t2, expect: {exists: false}}
+    - {command: [QUIT], connection: t3, expect: {exists: false}}
+    - {command: [INFO, clients], wait_s: 10, expect: {contains: "tracking_clients:0\r\
+          \n"}}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [build-table]
+  config: {seconds: 75}
+- use: valkey.action.commands
+  id: verify
+  depends_on: [settle]
+  config:
+    timeout_s: 20
+    commands:
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [INFO, stats], wait_s: 90, expect: {contains: "tracking_total_items:0\r\
+          \n"}}
+    - {command: [INFO, stats], expect: {contains: "tracking_total_keys:0\r\n"}}
+required_events: [build-table.completed, settle.completed, verify.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: build-table}

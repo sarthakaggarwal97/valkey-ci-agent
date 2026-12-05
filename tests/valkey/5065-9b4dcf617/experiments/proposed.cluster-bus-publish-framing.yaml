@@ -1,0 +1,37 @@
+extends: [valkey.liveness]
+id: proposed.cluster-bus-publish-framing
+deployment:
+  modes: [standalone, cluster]
+metadata:
+  description: A PUBLISH propagated over the cluster bus is framed and accepted on
+    the receiving node (publish length-cap exemption)
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.commands
+  id: publish
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 2
+    server_config: {io-threads: 2, io-threads-always-active: "yes"}
+    timeout_s: 30
+    commands:
+    - {command: [SUBSCRIBE, bigchannel], node: 1, connection: sub, expect: {contains: subscribe}}
+    - {command: [PUBLISH, bigchannel, hello], node: 0, expect: {equals: 0}}
+    - {command: [CLUSTER, INFO], node: 1, wait_s: 30, compare: skip, expect: {contains: "cluster_stats_messages_publish_received:1"}}
+    - {read: true, node: 1, connection: sub, expect: {contains: hello}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: publish}

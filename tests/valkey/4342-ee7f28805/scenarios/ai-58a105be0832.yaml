@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 00e90787870a..ee7f288057e5.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-58a105be0832
+seed: 2
+experiment:
+  id: proposed.aof-torn-multi-rdb-preamble
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

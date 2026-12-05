@@ -1,0 +1,51 @@
+extends: [valkey.liveness]
+id: proposed.aof-torn-multi-incr
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    A multi-part incr AOF torn mid-EXEC must truncate back to before the MULTI; on
+    the parent the dangling MULTI stays in the file, so a write acknowledged after
+    recovery is silently discarded on the next reload.
+inputs:
+  properties:
+    timestamps: {type: string, enum: ["yes", "no"], default: "no"}
+components:
+- use: valkey.action.commands
+  id: torn-incr
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      appendonly: "yes"
+      aof-load-truncated: "yes"
+      auto-aof-rewrite-percentage: 0
+      aof-timestamp-enabled: {$ref: inputs.timestamps}
+    timeout_s: 30
+    files:
+      appendonlydir/appendonly.aof.manifest: "file appendonly.aof.1.incr.aof seq 1\
+        \ type i\n"
+      appendonlydir/appendonly.aof.1.incr.aof: "*3\r\n$3\r\nSET\r\n$3\r\nfoo\r\n$5\r\
+        \nhello\r\n*1\r\n$5\r\nMULTI\r\n*3\r\n$3\r\nSET\r\n$3\r\nbar\r\n$5\r\nworld\r\
+        \n*1\r\n$4\r\nEXEC\r"
+    commands:
+    - {command: [GET, foo], expect: {equals: hello}}
+    - {command: [GET, bar], expect: {equals: null}}
+    - {command: [SET, baz, survived], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, baz], expect_difference: true, expect: {equals: survived}}
+    - {command: [GET, foo], expect: {equals: hello}}
+    - {command: [SET, baz2, second-generation], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, baz], expect_difference: true, expect: {equals: survived}}
+    - {command: [GET, baz2], expect: {equals: second-generation}}
+    - {command: [GET, foo], expect: {equals: hello}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [torn-incr.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: torn-incr}

@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 0eb4ba3236bc..01857eb359ab.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a111b9c8867d
+seed: 4103
+experiment:
+  id: proposed.tracking-sweep-cron
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

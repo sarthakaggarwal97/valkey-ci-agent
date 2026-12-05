@@ -1,0 +1,52 @@
+extends: [valkey.liveness]
+id: proposed.zset-double-arg-docs
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    COMMAND DOCS reports ZINCRBY increment and the WEIGHTS argument of ZINTER/ZINTERSTORE/ZUNION/ZUNIONSTORE
+    as double instead of integer, while the runtime double parsing and aggregation
+    of those arguments is unchanged.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: docs
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [COMMAND, DOCS, zincrby], expect_difference: true, expect: {exists: true}}
+    - {command: [COMMAND, DOCS, zinter], expect_difference: true, expect: {exists: true}}
+    - {command: [COMMAND, DOCS, zinterstore], expect_difference: true, expect: {exists: true}}
+    - {command: [COMMAND, DOCS, zunion], expect_difference: true, expect: {exists: true}}
+    - {command: [COMMAND, DOCS, zunionstore], expect_difference: true, expect: {exists: true}}
+    - {command: [COMMAND, DOCS, zadd], expect: {exists: true}}
+    - {command: [ZADD, z1, 1, a, 2, b], expect: {equals: 2}}
+    - {command: [ZADD, z2, 10, b, 20, c], expect: {equals: 2}}
+    - {command: [ZINCRBY, z1, '1.5', a], expect: {exists: true}}
+    - {command: [ZSCORE, z1, a], expect: {exists: true}}
+    - {command: [ZINCRBY, z1, nan, a], expect: {error: true}}
+    - {command: [ZINCRBY, z1, '1e308', a], expect: {exists: true}}
+    - {command: [ZINCRBY, z1, inf, a], expect: {exists: true}}
+    - {command: [ZINCRBY, z1, -inf, a], expect: {error: 'NaN'}}
+    - {command: [ZINTERSTORE, dest, 2, z1, z2, WEIGHTS, '0.5', '2.5'], expect: {equals: 1}}
+    - {command: [ZSCORE, dest, b], expect: {exists: true}}
+    - {command: [ZUNIONSTORE, dest2, 2, z1, z2, WEIGHTS, nan, 1], expect: {error: true}}
+    - {command: [ZUNIONSTORE, dest3, 2, z1, z2, WEIGHTS, '-0.25', '1e308'], expect: {
+        equals: 3}}
+    - {command: [ZRANGE, dest3, 0, -1, WITHSCORES], expect: {exists: true}}
+    - {command: [ZUNIONSTORE, dest4, 2, z1, z2, WEIGHTS, 0, 1], expect: {equals: 3}}
+    - {command: [ZSCORE, dest4, a], expect: {exists: true}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [docs.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: docs}

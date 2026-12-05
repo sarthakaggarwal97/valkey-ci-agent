@@ -6,17 +6,27 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Change the same shard failover assert to if condition to avoid crash (#2431)",
   "date": "2025-08-12",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 5,
   "proven": 0,
-  "hunted": 0,
+  "hunted": 5,
   "dropped": 0,
   "recall": false,
-  "coverage": null,
-  "cost_usd": 1.5488,
+  "coverage": {
+    "lines": 2,
+    "executed": 2,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 2.9223,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "recall_round": {
+    "tests": 2,
+    "recall": false
+  }
 }

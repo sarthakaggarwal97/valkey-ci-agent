@@ -1,0 +1,22 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 0eb4ba3236bc..01857eb359ab.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-007c70e3f4b5
+seed: 940033
+experiment:
+  id: proposed.tracking-defrag-cursor-stress
+  inputs:
+    churn_wait_s: 70
+    settle_wait_s: 40
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    enable-debug-command: 'yes'
+    activedefrag: 'yes'
+    active-defrag-ignore-bytes: 1
+    active-defrag-threshold-lower: 0
+    active-defrag-cycle-us: 60
+    active-defrag-cycle-min: 50
+    active-defrag-cycle-max: 95
+    hz: 100

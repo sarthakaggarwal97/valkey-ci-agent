@@ -1,0 +1,116 @@
+extends: [valkey.liveness]
+id: proposed.btree-zpop-detach
+deployment:
+  modes: [standalone]
+metadata:
+  description: ZPOPMIN/ZPOPMAX/ZMPOP/BZPOPMIN on btree-encoded zsets, compared against
+    the parent build; drives the detach-edge-item path across leaf boundaries, root
+    collapse, ties, binary and edge members, and drain-to-empty
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: zpop
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {zset-max-listpack-entries: 0}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - command: [EVAL, "for i=0,4095 do redis.call('zadd',KEYS[1],i,string.format('m%04d',i))\
+          \ end return redis.call('zcard',KEYS[1])", 1, z]
+      expect: {equals: 4096}
+    - command: [OBJECT, ENCODING, z]
+      compare: skip
+      expect: {equals: btree}
+    - command: [ZPOPMIN, z]
+      expect: {contains: m0000}
+    - command: [ZSCORE, z, m0000]
+      expect: {exists: false}
+    - command: [ZADD, z, 0, m0000]
+      expect: {equals: 1}
+    - command: [ZRANK, z, m0000]
+      expect: {equals: 0}
+    - command: [ZPOPMIN, z, 512]
+      expect: {error: false}
+    - command: [ZSCORE, z, m0511]
+      expect: {exists: false}
+    - command: [ZRANK, z, m0512]
+      expect: {equals: 0}
+    - command: [ZPOPMAX, z, 512]
+      expect: {error: false}
+    - command: [ZSCORE, z, m3584]
+      expect: {exists: false}
+    - command: [ZRANK, z, m3583]
+      expect: {equals: 3071}
+    - command: [ZCARD, z]
+      expect: {equals: 3072}
+    - command: [ZPOPMIN, z, 1024]
+      expect: {error: false}
+    - command: [ZPOPMAX, z, 1024]
+      expect: {error: false}
+    - command: [ZCARD, z]
+      expect: {equals: 1024}
+    - command: [ZPOPMIN, z, 5000]
+      expect: {error: false}
+    - command: [EXISTS, z]
+      expect: {equals: 0}
+    - command: [EVAL, "for i=0,199 do redis.call('zadd',KEYS[1],math.floor(i/4),string.format('m%03d',i))\
+          \ end return redis.call('zcard',KEYS[1])", 1, z2]
+      expect: {equals: 200}
+    - command: [EVAL, "local t={} for i=1,70 do local a=redis.call('zpopmin',KEYS[1])\
+          \ t[#t+1]=a[1] local b=redis.call('zpopmax',KEYS[1]) t[#t+1]=b[1] end return\
+          \ t", 1, z2]
+      expect: {contains: m000}
+    - command: [ZCARD, z2]
+      expect: {equals: 60}
+    - command: [EVAL, "redis.call('zadd',KEYS[1],-5,'early') redis.call('zadd',KEYS[1],99,'late')\
+          \ local a=redis.call('zpopmin',KEYS[1]) local b=redis.call('zpopmax',KEYS[1])\
+          \ return {a[1],b[1]}", 1, z2]
+      expect: {equals: [early, late]}
+    - command: [EVAL, "local n=0 while redis.call('zcard',KEYS[1])>0 do redis.call('zpopmin',KEYS[1])\
+          \ n=n+1 end return n", 1, z2]
+      expect: {equals: 60}
+    - command: [EXISTS, z2]
+      expect: {equals: 0}
+    - command: [ZADD, zb, -1, !!binary "YmluAG1lbWJlcg=="]
+      expect: {equals: 1}
+    - command: [ZADD, zb, "-inf", a, "+inf", b, 0, "", 0, fields, 0, count]
+      expect: {equals: 5}
+    - command: [ZPOPMIN, zb]
+      expect: {contains: a}
+    - command: [ZPOPMAX, zb]
+      expect: {contains: b}
+    - command: [ZPOPMIN, zb]
+      expect: {error: false}
+    - command: [ZSCORE, zb, !!binary "YmluAG1lbWJlcg=="]
+      expect: {exists: false}
+    - command: [ZPOPMIN, zb, 10]
+      expect: {error: false}
+    - command: [EXISTS, zb]
+      expect: {equals: 0}
+    - command: [ZPOPMIN, zb]
+      expect: {error: false}
+    - command: [ZADD, zm, 1, a, 2, b, 3, c]
+      expect: {equals: 3}
+    - command: [ZPOPMIN, zm, 0]
+      expect: {error: false}
+    - command: [ZPOPMIN, zm, -1]
+      expect: {error: true}
+    - command: [ZMPOP, 2, nosuchkey, zm, MIN, COUNT, 2]
+      expect: {contains: zm}
+    - command: [BZPOPMIN, zm, 0]
+      expect: {contains: zm}
+    - command: [EXISTS, zm]
+      expect: {equals: 0}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [zpop.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: zpop}

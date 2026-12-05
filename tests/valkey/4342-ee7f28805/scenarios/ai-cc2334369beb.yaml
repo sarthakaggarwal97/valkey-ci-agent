@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 00e90787870a..ee7f288057e5.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-cc2334369beb
+seed: 3
+experiment:
+  id: proposed.aof-torn-multi-incr
+  inputs:
+    timestamps: 'yes'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

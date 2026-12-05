@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ac9ca9de3d1f..a3e44a55d3da.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-4de10e9ed5bd
+seed: 3550
+experiment:
+  id: proposed.lua-insecure-api-rewrite-restart
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

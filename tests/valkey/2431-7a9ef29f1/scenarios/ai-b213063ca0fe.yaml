@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8131c2b07bcf..7a9ef29f1ae6.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b213063ca0fe
+seed: 20431
+experiment:
+  id: proposed.same-shard-failover-stale-view
+  inputs:
+    pause_s: 15
+deployment:
+  mode: cluster
+  primaries: 3
+  replicas_per_primary: 2
+  base_port: 7000
+  server_config:
+    cluster-node-timeout: 2000

@@ -1,0 +1,38 @@
+extends: [valkey.liveness]
+id: proposed.aof-torn-multi-rdb-preamble
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    An old-style RDB-preamble AOF torn mid-EXEC must revert to the end of the preamble,
+    not offset 0; on the parent the next reload truncates the file to zero bytes,
+    destroying the preamble's keys and failing startup.
+components:
+- use: valkey.action.commands
+  id: torn-preamble
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      appendonly: "yes"
+      aof-load-truncated: "yes"
+      auto-aof-rewrite-percentage: 0
+    timeout_s: 30
+    files:
+      appendonly.aof: !!binary 'UkVESVMwMDEx/gAAB3JkYi1rZXkJcmRiLXZhbHVl/wAAAAAAAAAAKjENCiQ1DQpNVUxUSQ0KKjMNCiQzDQpTRVQNCiQxNQ0KdHJhbnNhY3Rpb24ta2V5DQokMTcNCnRyYW5zYWN0aW9uLXZhbHVlDQoqMQ0KJDQNCkVYRUMN'
+    commands:
+    - {command: [GET, rdb-key], expect: {equals: rdb-value}}
+    - {command: [GET, transaction-key], expect: {equals: null}}
+    - {command: [SET, post-key, post-value], expect: {equals: OK}}
+    - {restart: true, expect_difference: true, expect: {equals: OK}}
+    - {command: [GET, rdb-key], expect_difference: true, expect: {equals: rdb-value}}
+    - {command: [GET, post-key], expect_difference: true, expect: {equals: post-value}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [torn-preamble.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: torn-preamble}

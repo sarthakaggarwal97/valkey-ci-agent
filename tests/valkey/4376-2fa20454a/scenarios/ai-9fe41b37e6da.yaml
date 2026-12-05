@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey fd3d2f929664..2fa20454ab71.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-9fe41b37e6da
+seed: 1002
+experiment:
+  id: proposed.pause-reentry-blocked-client
+  inputs:
+    resp: 3
+    io_threads: 3
+    prefetch: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

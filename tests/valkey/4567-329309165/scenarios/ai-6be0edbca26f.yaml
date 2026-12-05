@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 51b3f0c87942..3293091659be.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-6be0edbca26f
+seed: 2931
+experiment:
+  id: proposed.benchmark-rps-resume-partial-write-wide
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

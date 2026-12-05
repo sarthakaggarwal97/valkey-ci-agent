@@ -1,0 +1,57 @@
+extends: [valkey.base]
+id: proposed.same-shard-failover-stale-view
+deployment:
+  modes: [cluster]
+  replicas_per_primary: {minimum: 2}
+metadata:
+  description: Pause a shard's primary, force two failovers in that shard while it
+    is paused, then resume it stale so the cluster reconciles out-of-order same-shard
+    failover gossip
+inputs:
+  properties:
+    pause_s: {type: number, default: 15}
+components:
+- use: valkey.fault.process-signal
+  id: pause
+  config:
+    when_event: warm-up.completed
+    instance: valkey-0
+    signal: SIGSTOP
+    pause_s: {$ref: inputs.pause_s}
+- use: valkey.action.sleep
+  id: warm-up
+  depends_on: [writes, pause]
+  config: {seconds: 2}
+- use: valkey.action.failover
+  id: failover1
+  depends_on: [pause]
+  config: {shard: 0, force: true, timeout_s: 15}
+- use: valkey.action.failover
+  id: failover2
+  depends_on: [failover1]
+  config: {shard: 0, force: true, timeout_s: 15}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [failover2]
+  config: {seconds: 20}
+- use: valkey.action.poll
+  id: cluster-ok
+  depends_on: [settle]
+  config:
+    instances: all
+    command: [CLUSTER, INFO]
+    predicate: {contains: "cluster_state:ok"}
+    timeout_s: 60
+- id: data
+  config:
+    loss_window_faults: [failover1, failover2]
+    converge_timeout_s: 60
+- id: deployment-state
+  config: {validation: {stabilization_wait: 3, validation_timeout: 120}}
+required_events: [warm-up.completed, pause.injected]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: pause}
+- {evidence_id: valkey.failover.result, source: failover1}
+- {evidence_id: valkey.failover.result, source: failover2}
+- {evidence_id: valkey.poll.satisfied, source: cluster-ok}
+- {evidence_id: valkey.deployment.validated, source: deployment-state}

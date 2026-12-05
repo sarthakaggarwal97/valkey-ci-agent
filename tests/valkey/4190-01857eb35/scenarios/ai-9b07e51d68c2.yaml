@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 0eb4ba3236bc..01857eb359ab.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-9b07e51d68c2
+seed: 940031
+experiment:
+  id: proposed.tracking-sweep-midkey-resume
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
+  server_config:
+    enable-debug-command: 'yes'

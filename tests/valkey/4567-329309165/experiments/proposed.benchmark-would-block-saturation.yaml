@@ -1,0 +1,42 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-would-block-saturation
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    valkey-benchmark under socket send-buffer saturation: a write that makes zero
+    progress (cliWriteConn reports a nonblocking would-block as zero) must return
+    to the event loop with the writable event still armed, not spin the worker or
+    strand the client. Compared with the parent build, whose rate-limit resume path
+    invoked writeHandler directly and left a partially-written or would-blocked client
+    with no writable event, so the benchmark never finishes.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    clients: {type: integer, default: 20}
+    pipeline: {type: integer, default: 16}
+    datasize: {type: integer, default: 1048576}
+    requests: {type: integer, default: 1000}
+    rps: {type: integer, default: 500}
+components:
+- use: valkey.action.tools
+  id: bench
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 90
+    ignore: ['^.*\n', '^.*$']
+    runs:
+    - {tool: valkey-benchmark, args: [-p, $port, -c, {$ref: inputs.clients}, -P, {
+          $ref: inputs.pipeline}, -d, {$ref: inputs.datasize}, -n, {$ref: inputs.requests},
+        -r, 1000, -t, set], compare: skip, expect: {exit: {equals: 0}}}
+    - {tool: valkey-benchmark, args: [-p, $port, -c, {$ref: inputs.clients}, -P, {
+          $ref: inputs.pipeline}, -d, {$ref: inputs.datasize}, -n, {$ref: inputs.requests},
+        -r, 1000, --rps, {$ref: inputs.rps}, -t, set], expect_difference: true, expect: {
+        exit: {equals: 0}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench}

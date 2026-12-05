@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix module key memory usage accounting (#2661)",
   "date": "2025-09-29",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
   "outcome": "declined",
   "proposed": 0,
@@ -15,8 +15,8 @@
   "dropped": 2,
   "recall": false,
   "coverage": null,
-  "cost_usd": 10.4225,
+  "cost_usd": 11.964,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "no proposed test validated: Error: scenario validation failed: experiment.inputs is missing required field 'module'"
 }

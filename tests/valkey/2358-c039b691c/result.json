@@ -6,17 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix module context object re-usage in scripting engines (#2358)",
   "date": "2025-09-01",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 3,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 7.7353,
+  "cost_usd": 2.2834,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "The fix only changes behaviour for scripting engines registered by a module: engineSetupModuleCtx/engineTeardownModuleCtx are no-ops when e->module is NULL, and the only engine present without a module is the built-in Lua engine, registered with module=NULL (src/lua/engine_lua.c:388), which passes a NULL module context to every callback identically on the parent and the fixed build. Reaching the changed code requires loading a module that calls VM_RegisterScriptingEngine (in-tree only tests/modules/helloscripting.so), but the fuzzer cannot supply one for this core change: scenarios may not dec"
 }
