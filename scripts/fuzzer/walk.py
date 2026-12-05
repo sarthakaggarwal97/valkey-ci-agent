@@ -156,9 +156,11 @@ API_5XX_IS_A_MISS_SINCE = "2026-12-03"
 COVERAGE_MEASURES_SINCE = "2026-11-12"
 # When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
 # deployment on an experiment without the mode; #5690: a sleep step; #2846: CONFIG SET of a harness-managed
-# option, of which the prompt named only a few): a merge declined on one before it gets one more walk. A
-# timestamp, not a date: #2846 was declined earlier the same day the prompt learnt the managed-option rule.
-PROMPT_RULES_SINCE = "2026-12-05T06:00:00+00:00"
+# option, of which the prompt named only a few; #1265 and #759: a bare or multi-channel UNSUBSCRIBE; #3848:
+# cluster-announce-human-nodename, which "an announce ip, port or hostname" did not name): a merge declined
+# on one before it gets one more walk. A timestamp, not a date: each was declined the day the prompt learnt
+# its rule.
+PROMPT_RULES_SINCE = "2026-12-05T18:00:00+00:00"
 # When a decline without Claude's reason learnt to name the first validation error (76 merges declined as
 # "no proposed test validated" alone, their errors only in proposals.json, among them the validator bugs the
 # rules above re-walk by their reasons): a merge declined bare before it gets one more walk.
@@ -174,7 +176,7 @@ CONFIG_GATE_SINCE = "2026-11-14"
 # walk.
 TOOLS_PREFIX_SINCE = "2026-11-15"
 PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart",
-                      "is an option the harness manages")
+                      "is an option the harness manages", "takes one channel")
 # What a model job's error says when preflight rejected the fuzzer's own register bundle: a harness fault
 # (the skip-gate bug, since fixed), not a verdict on the change, so the bundle missed its update.
 PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"

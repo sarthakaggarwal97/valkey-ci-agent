@@ -909,11 +909,13 @@ For a compared sequence:
 - Refused: SHUTDOWN (a `restart: true` step restarts a node instead); DEBUG
   RESTART, CRASH-AND-RECOVER and RELOAD; DEBUG SLEEP above timeout_s; MODULE
   LOAD, LOADEX and UNLOAD; CONFIG SET of an option the harness manages (dir,
-  logfile, unixsocket, replicaof, a port, a bind, or an announce ip, port or
-  hostname); MONITOR; SUBSCRIBE, PSUBSCRIBE and SSUBSCRIBE on the main
-  connection (send them on a named `connection`, one channel each).
-  REPLICAOF, CLUSTER, SYNC, PSYNC and REPLCONF are allowed on the private
-  servers.
+  logfile, unixsocket, replicaof, a port, a bind, or any announce option,
+  cluster-announce-human-nodename included); MONITOR; SUBSCRIBE, PSUBSCRIBE
+  and SSUBSCRIBE on the main connection (send them on a named `connection`).
+  Every (UN)SUBSCRIBE takes exactly one channel, UNSUBSCRIBE, PUNSUBSCRIBE
+  and SUNSUBSCRIBE too (never bare): each channel is confirmed by a reply of
+  its own. REPLICAOF, CLUSTER, SYNC, PSYNC and REPLCONF are allowed on the
+  private servers.
 - Arguments and replies are raw bytes; a binary argument is YAML !!binary.
   RESP 2 and 3 both deserve a scenario when the change touches replies: make
   resp an input, as above, and write one scenario per version.

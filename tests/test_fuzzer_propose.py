@@ -1389,8 +1389,13 @@ def test_the_prompts_render():
     assert "The mode must be\n  one the experiment's deployment.modes lists" in prompt
     assert "there is no sleep or pause step" in prompt
     # CONFIG SET of any harness-managed option is refused, not only the few the prompt once named (valkey
-    # #2846: every proposal set replica-announce-ip, and the merge was declined untested).
+    # #2846: every proposal set replica-announce-ip, and the merge was declined untested; #3848:
+    # cluster-announce-human-nodename, which "an announce ip, port or hostname" did not name).
     assert "CONFIG SET of an option the harness manages" in prompt
+    assert "cluster-announce-human-nodename included" in prompt
+    # UNSUBSCRIBE takes exactly one channel, never bare (valkey #1265 and #759: every proposal sent a bare
+    # UNSUBSCRIBE, and the merge was declined untested).
+    assert "Every (UN)SUBSCRIBE takes exactly one channel" in prompt.replace("\n  ", " ")
     repair = propose_mod._REPAIR_PROMPT.format(change_line="c", source_note="s", failures="f",
                                                references="{$ref: artifacts.parent.binary}", module_note="")
     assert '"experiments": [{"index": <its number>' in repair
