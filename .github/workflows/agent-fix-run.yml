@@ -81,6 +81,13 @@ jobs:
       upstream: ${{ steps.plan.outputs.upstream }}
       push_repo: ${{ steps.plan.outputs.push_repo }}
     steps:
+      - name: Fork rehearsal fail-fast (throwaway branch, never merge)
+        # The review poller E2E needs runs of agent-fix-review.yml that fail before any
+        # token, model or GitHub write: this step is the whole run.
+        run: |
+          echo "::error::fail-fast rehearsal run: PR 184 E2E, nothing was attempted"
+          exit 1
+
       - name: Check out agent repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
