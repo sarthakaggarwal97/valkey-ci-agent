@@ -65,7 +65,7 @@ from scripts.common.text_utils import defused
 
 logger = logging.getLogger(__name__)
 
-ORG = "valkey-io"
+ORG = os.environ.get("E2E_BOT_LOGIN") or "valkey-io"  # Fork rehearsal only, do not merge: the fork owner
 BUG_LABEL = "impact:bug"
 SECURITY_LABEL = "impact:security"
 _REPO_LABEL = "repo:"
@@ -108,7 +108,7 @@ _REMOVED = "(line removed)"
 # yesterday's reports must not count against a run that started a little earlier than yesterday's.
 _DAY = timedelta(hours=20)
 # How long a report waits after it was labelled a bug, so that a label put on by mistake can be taken off first.
-_WAIT = timedelta(days=7)
+_WAIT = timedelta(minutes=30) if os.environ.get("E2E_BOT_LOGIN") else timedelta(days=7)  # Fork rehearsal only, do not merge
 _MAIL_RE = re.compile(r"<?\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b>?")
 # ``#12`` in the private repository is another report there; in public it would link issue 12. Whether
 # ``#12`` is a report or the twelfth step cannot be told, so it is left to read as it does and kept
@@ -416,7 +416,7 @@ def main(argv: list[str] | None = None) -> int:
         auth=Auth.Token(os.environ["PROMOTE_TOKEN"]), retry=GithubRetry(allowed_methods=Retry.DEFAULT_ALLOWED_METHODS),
     )
     decisions = promote(
-        client.get_repo(args.source), client, labelled=args.labelled, bot_login=f"{APP_LOGIN}[bot]",
+        client.get_repo(args.source), client, labelled=args.labelled, bot_login=os.environ.get("E2E_BOT_LOGIN") or f"{APP_LOGIN}[bot]",  # Fork rehearsal only
         max_per_day=args.max_per_day, dry_run=args.dry_run,
     )
     print(json.dumps([public_decision(decision) for decision in decisions], indent=2))

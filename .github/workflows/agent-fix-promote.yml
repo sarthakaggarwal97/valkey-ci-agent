@@ -33,7 +33,7 @@ jobs:
   promote:
     name: "Publish bug-class reports"
     if: >-
-      github.repository == 'valkey-io/valkey-ci-agent'
+      github.repository == 'sarthakaggarwal97/valkey-ci-agent'
       && (github.event_name == 'workflow_dispatch' || vars.AGENT_FIX_DISPATCH == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -54,17 +54,15 @@ jobs:
 
       - name: Generate organisation token
         id: token
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          # Every valkey-io repository the App is installed on, and issues
-          # alone: a report's label says which repository it goes to. Read
-          # the reports and their comments, open the public issue with its
-          # label, and comment on the report with where it went.
-          owner: valkey-io
-          permission-issues: write
-          permission-metadata: read
+        # REHEARSAL: the PAT stands in for the App token. Production requests:
+        #   owner: valkey-io; permission-issues: write; permission-metadata: read
+        shell: bash
+        env:
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
+        run: |
+          echo '::notice title=App token scope (production)::owner: valkey-io; permission-issues: write; permission-metadata: read'
+          echo "token=${PAT}" >> "$GITHUB_OUTPUT"
+          echo "app-slug=sarthakaggarwal97" >> "$GITHUB_OUTPUT"
 
       - name: Publish
         shell: bash
@@ -74,10 +72,12 @@ jobs:
           MAX_PER_DAY: ${{ vars.AGENT_FIX_PROMOTE_MAX_PER_DAY || '5' }}
           # A scheduled run has no inputs and publishes for real. One started
           # by hand publishes only with the switch on and dry_run off.
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && (inputs.dry_run || vars.AGENT_FIX_DISPATCH != 'true') }}
+          # Fork rehearsal only, do not merge: a hand-started run publishes with dry_run off, without the switch.
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
         run: |
           set -euo pipefail
-          args=(--source valkey-io/valkey-security --labelled valkey-io/valkey --max-per-day "${MAX_PER_DAY}")
+          args=(--source sarthakaggarwal97/valkey-security-rehearsal --labelled sarthakaggarwal97/valkey --max-per-day "${MAX_PER_DAY}")
           if [[ "${DRY_RUN}" == "true" ]]; then
             args+=(--dry-run)
           fi
