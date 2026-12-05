@@ -229,3 +229,5 @@ summary.
 The reflection's answer is the run's `learning-reflection` artifact, and the
 sessions' records are its `learning-agent-evidence` and
 `learning-fix-evidence`, all kept 90 days.
+
+<!-- E2E 2026-12-05: a person pushed this line to the review branch while its pull request was open. -->
