@@ -36,6 +36,7 @@ from scripts.backport.sweep_git import (
     has_unsigned_commits,
     list_already_applied,
     list_applied_prs_on_branch,
+    list_reverted_on_branch,
     push_backport_branch,
     safe_tmp_component,
 )
@@ -45,6 +46,7 @@ from scripts.backport.sweep_models import (
     DETAIL_ALREADY_ON_TARGET,
     DETAIL_EMPTY_ON_TARGET,
     DETAIL_RESOLVED_BY_AI,
+    DETAIL_REVERTED_ON_SWEEP_BRANCH,
     BranchSweepResult,
     CandidateResult,
     PreparedBranchSweep,
@@ -83,6 +85,23 @@ _DEFAULT_BRANCH_FIELDS = (
 _DEFAULT_STATUS_FIELD = "Status"
 _DEFAULT_STATUS_VALUE = "To be backported"
 _BRANCH_PREFIX = "agent/backport/sweep"
+
+
+def _reverted_on_branch(item: CandidateResult, backport_branch: str) -> CandidateResult:
+    """``item`` recorded, and logged, as a change reverted on the sweep branch."""
+    logger.info(
+        "BACKPORT SKIPPED: PR #%d | %s | reverted on %s",
+        item.source_pr_number,
+        compact_log_value(item.source_pr_title),
+        backport_branch,
+    )
+    item.outcome = "skipped-existing"
+    item.detail = DETAIL_REVERTED_ON_SWEEP_BRANCH
+    item.skip_reason = (
+        "Reverted on this branch, so it was not picked again. The board still lists it: take it off, or "
+        "the next sweep after a squash merge of this one picks it again; a merge commit marks it done instead."
+    )
+    return item
 
 
 def _log_existing_sweep_pr(
@@ -499,6 +518,11 @@ def _prepare_branch(
                 target_branch,
                 backport_branch,
             )
+            reverted = list_reverted_on_branch(
+                tmpdir,
+                target_branch,
+                backport_branch,
+            )
             # The board lags a merged sweep until the next reconcile, so the
             # release branch history, not the board, decides what is missing.
             on_target = prs_present_in_history(
@@ -514,7 +538,7 @@ def _prepare_branch(
             source_plans, plan_errors = _prepare_source_plans(
                 tmpdir,
                 candidates,
-                already_applied | {str(number) for number in on_target},
+                already_applied | reverted | {str(number) for number in on_target},
                 git_env,
             )
 
@@ -545,6 +569,19 @@ def _prepare_branch(
                     len(candidates) - index,
                 )
                 break
+
+            if str(candidate.source_pr_number) in reverted:
+                result.results.append(
+                    _reverted_on_branch(
+                        CandidateResult(
+                            source_pr_number=candidate.source_pr_number,
+                            source_pr_title=candidate.source_pr_title,
+                            outcome="skipped-existing",
+                        ),
+                        backport_branch,
+                    )
+                )
+                continue
 
             if str(candidate.source_pr_number) in already_applied:
                 logger.info(
@@ -704,6 +741,15 @@ def _prepare_branch(
                 target_branch,
             )
             applied_count += 1
+
+        if applied_count:
+            # A candidate applied in this run may itself be a revert of a change
+            # on the branch: that change is reported reverted now, not one sweep
+            # later when the branch history is read again.
+            reverted_now = list_reverted_on_branch(tmpdir, target_branch, backport_branch) - reverted
+            for item in result.results:
+                if str(item.source_pr_number) in reverted_now and result_is_on_backport_branch(item):
+                    _reverted_on_branch(item, backport_branch)
 
         committed = [
             item for item in result.results
