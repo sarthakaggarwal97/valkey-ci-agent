@@ -1,0 +1,46 @@
+name: Rehearsal security stand-in labels
+# Fork rehearsal only, do not merge. The labels scripts/agent_fix/promote.py
+# reads, on the private stand-in repository, with REHEARSAL_PAT (the local
+# token of the harness worker sees public repositories only). Idempotent.
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "The private stand-in repository"
+        required: false
+        type: string
+        default: sarthakaggarwal97/valkey-security-rehearsal
+
+permissions: {}
+
+jobs:
+  labels:
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create the labels
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.REHEARSAL_PAT }}
+          REPO: ${{ inputs.repo }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## ${REPO}"
+            gh repo view "${REPO}" --json nameWithOwner,isPrivate,hasIssuesEnabled -q '"- \(.nameWithOwner) private=\(.isPrivate) issues=\(.hasIssuesEnabled)"'
+            while IFS='|' read -r name color desc; do
+              gh label create "${name}" -R "${REPO}" --color "${color}" --description "${desc}" --force >/dev/null
+              echo "- label ${name}"
+            done <<'LABELS'
+          impact:bug|d73a4a|A defect, not a vulnerability (promote publishes it)
+          impact:security|b60205|A vulnerability: never published
+          repo:valkey|0e8a16|Belongs to valkey
+          repo:valkey-glide|0e8a16|Belongs to valkey-glide
+          duplicate|cfd3d7|Held: a duplicate
+          status:pr-open|fbca04|Held: a fix is open
+          status:needs-release|fbca04|Held: a fix is merged
+          email|c5def5|Held: came in by mail
+          LABELS
+            echo "- labels now: $(gh label list -R "${REPO}" --json name -q '[.[].name] | sort | join(", ")')"
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
