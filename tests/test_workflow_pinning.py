@@ -477,13 +477,9 @@ def test_only_the_plan_and_publish_jobs_hold_a_github_token():
             assert publish_step["env"]["TARGET_TOKEN"] == (
                 "${{ steps.ci-token.outputs.token || steps.target-token.outputs.token }}"
             )
-            # Publishing checks the pause again, so it reads what lifts it as the dispatcher does.
-            assert publish_step["env"]["AGENT_FIX_REVIEWED_THROUGH"] == "${{ vars.AGENT_FIX_REVIEWED_THROUGH }}"
-            # And the caps on open pull requests, which a variable changes without a change to the code.
-            assert publish_step["env"]["AGENT_FIX_MAX_OPEN_PRS"] == "${{ vars.AGENT_FIX_MAX_OPEN_PRS }}"
-            assert publish_step["env"]["AGENT_FIX_UPSTREAM_MAX_OPEN_PRS"] == (
-                "${{ vars.AGENT_FIX_UPSTREAM_MAX_OPEN_PRS }}"
-            )
+            # No cap on open pull requests and no pause: a labelled issue's change and a failing test's fix are
+            # each published once, so nothing turns a pull request into a comment.
+            assert not {k for k in publish_step["env"] if "MAX_OPEN" in k or "REVIEWED_THROUGH" in k}
             assert publish_step["env"]["PUSH_TOKEN"] == "${{ steps.push-token.outputs.token }}"
         assert jobs[job_id]["permissions"] == {
             **({"actions": "read"} if job_id == "plan" else {}), "contents": "read",

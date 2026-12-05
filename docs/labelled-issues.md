@@ -193,18 +193,11 @@ Claude's own notes follow under "AI generated details". The commit carries
 the bot's DCO sign-off, as every commit the bot makes does, and a committer
 adds their own before it merges.
 
-At most five of these pull requests are open at once, or the number in
-`AGENT_FIX_MAX_OPEN_PRS`. While that many are open, labelled issues wait, and
-a change that finishes meanwhile is posted on its issue as a patch. The count
-comes from GitHub's search, which can lag a pull request opened moments ago
-by a minute, so runs that publish together can open a few more. The bot's
-fixes into `unstable` for a sweep's CI failures have a limit of their own and
-are not counted here, nor these there. And when the last three were closed without merging,
-the bot stops opening more until someone has looked into why. It starts again
-when one of its pull requests merges, or when `AGENT_FIX_REVIEWED_THROUGH` is
-set to the number of the newest of those three. A pull request that was
-merged and later reverted is not noticed: turn the label off with
-`AGENT_FIX_DISPATCH` while that is looked into.
+Every labelled issue gets its pull request: a committer's label is what asks
+for one, and one labelling is answered once, with at most
+`MAX_FAILED_ATTEMPTS` runs. There is no cap on how many are open at once and
+no pause after closed ones. If the bot's changes are not wanted, turn the
+label off with `AGENT_FIX_DISPATCH` while that is looked into.
 
 If `AGENT_FIX_PUSH_REPO` names a fork, the branch is pushed there and the
 pull request comes from the fork. Its CI then runs with an outside
@@ -381,10 +374,8 @@ gh workflow run agent-fix-labelled-dispatch.yml --repo valkey-io/valkey-ci-agent
 | Variable | Default | What it does |
 |---|---|---|
 | `AGENT_FIX_DISPATCH` | unset | Set to `true` to pick up labelled issues every five minutes and look after the bot's pull requests. |
-| `AGENT_FIX_MAX_OPEN_PRS` | `5` | How many of the bot's pull requests for labelled issues can be open at once. |
 | `AGENT_FIX_PUBLISH` | `comment` | `comment` posts the change on the issue; `draft-pr` opens a draft PR. |
 | `AGENT_FIX_PUSH_REPO` | unset | The bot's own fork, `owner/name`, to push branches to. Unset, they are pushed to `valkey-io/valkey`. |
-| `AGENT_FIX_REVIEWED_THROUGH` | unset | A pull request number. The bot's pull requests up to it no longer count towards the pause after three closed unmerged. |
 
 The label is currently read on `valkey-io/valkey` only. The engine's checks
 follow Valkey's `make`, `runtest`, `clang-format` and `commands.def`

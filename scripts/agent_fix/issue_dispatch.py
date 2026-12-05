@@ -46,7 +46,7 @@ from github import Auth, Github
 
 from scripts.agent_fix import labelled
 from scripts.agent_fix.issues import IssueFailure, fix_reported, open_detector_issues, validate_issue
-from scripts.agent_fix.models import MAX_FAILED_ATTEMPTS, IssuePublication
+from scripts.agent_fix.models import MAX_FAILED_ATTEMPTS
 from scripts.agent_fix.policy import ORG
 from scripts.common.github_client import retry_github_call
 from scripts.common.identity import APP_LOGIN
@@ -211,9 +211,7 @@ def dispatch_labelled(
     active, and is given up after ``MAX_FAILED_ATTEMPTS`` failed runs: the
     issue is answered here, and loses its label, when the last run did not
     answer it (``labelled.give_up``), as one that died before reaching the
-    issue cannot. Not in a dry run, which writes nothing. While changes are
-    published as pull requests, nothing is dispatched once as many are open
-    as may be, or after the last few were closed unmerged (``labelled.hold_reason``).
+    issue cannot. Not in a dry run, which writes nothing.
     """
     running = active_runs(workflow, LABELLED_RUN_NAME)
     slots = max_runs - len(running)
@@ -223,7 +221,6 @@ def dispatch_labelled(
     waiting = labelled.open_requests(target, bot_login, limit=_MAX_ISSUES)
     if not waiting:
         return []
-    held = labelled.hold_reason(target, bot_login) if labelled.publication() is IssuePublication.DRAFT_PR else ""
     failed = failed_attempts(workflow, LABELLED_RUN_NAME)
     decisions = []
     for issue, applied in waiting:
@@ -231,8 +228,7 @@ def dispatch_labelled(
         if issue.number in running:
             decisions.append(Decision(issue.number, "skipped", f"an {LABELLED_WORKFLOW} run for it is in progress"))
         elif attempts >= MAX_FAILED_ATTEMPTS:
-            # Waiting means unanswered (``labelled.open_requests``): the last run died without saying so. Told
-            # while publication is held too, which may last days: it starts no run.
+            # Waiting means unanswered (``labelled.open_requests``): the last run died without saying so.
             if not dry_run:
                 labelled.give_up(issue, applied, attempts)
             told = "would be told" if dry_run else "is told"
@@ -240,8 +236,6 @@ def dispatch_labelled(
                 issue.number, "skipped" if dry_run else "gave up",
                 f"{MAX_FAILED_ATTEMPTS} attempts at this labelling failed; the issue {told}",
             ))
-        elif held:
-            decisions.append(Decision(issue.number, "skipped", held))
         elif slots <= 0:
             continue
         else:
