@@ -701,10 +701,10 @@ def test_the_cli_fails_only_for_failed_publication(monkeypatch, action, exit_cod
 
 @pytest.mark.parametrize(("dispatched", "active", "planned"), [
     # Started by hand while as many labelled runs as may be are active: left to the dispatcher.
-    (False, 2, False),
-    (False, 1, True),
+    (False, run.issue_dispatch.MAX_RUNS, False),
+    (False, run.issue_dispatch.MAX_RUNS - 1, True),
     # The dispatcher kept to the cap when it started this run.
-    (True, 5, True),
+    (True, run.issue_dispatch.MAX_RUNS + 3, True),
 ])
 def test_a_labelled_run_started_by_hand_keeps_to_the_cap_on_runs(monkeypatch, tmp_path, dispatched, active, planned):
     runs = [SimpleNamespace(id=run_id, status="in_progress", display_title=f"Agent fix issue #{run_id}")
@@ -716,7 +716,6 @@ def test_a_labelled_run_started_by_hand_keeps_to_the_cap_on_runs(monkeypatch, tm
     monkeypatch.setenv("AGENT_TOKEN", "agent-token")
     monkeypatch.setenv("GITHUB_REPOSITORY", "valkey-io/valkey-ci-agent")
     monkeypatch.setenv("GITHUB_RUN_ID", "100")
-    monkeypatch.delenv("AGENT_FIX_MAX_RUNS", raising=False)
     monkeypatch.setattr(run, "Github", lambda **_kwargs: SimpleNamespace(get_repo=lambda _name: agent_repo))
     monkeypatch.setattr(run, "ArtifactClient", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run, "plan", lambda *_args, **_kwargs: plans.append(_args) or {"mode": "local"})

@@ -40,7 +40,7 @@ on:
         type: string
         default: ""
       dispatched:
-        description: "Set by the dispatcher, which kept to AGENT_FIX_MAX_RUNS; a run started by hand waits while that many run"
+        description: "Set by the dispatcher, which kept to the bound on runs at once; a run started by hand waits while that many run"
         required: false
         type: boolean
         default: false

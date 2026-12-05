@@ -414,6 +414,20 @@ def test_a_run_started_by_hand_reads_the_labelled_issues_once(monkeypatch, capsy
     assert queued == []
 
 
+def test_a_run_not_told_a_bound_keeps_to_the_constant(monkeypatch, capsys):
+    """The scheduled dispatchers pass ``--max-runs`` only when the ``max_runs`` input is set: without it, ``MAX_RUNS``."""
+    _main_env(monkeypatch, [[]])
+    monkeypatch.delenv(issue_dispatch.POLL_INTERVAL_ENV, raising=False)
+    monkeypatch.delenv(issue_dispatch.POLL_DURATION_ENV, raising=False)
+    asked = {}
+    monkeypatch.setattr(issue_dispatch, "dispatch_labelled", lambda *_args, **kwargs: asked.update(kwargs) or [])
+
+    issue_dispatch.main(["--repo", "valkey-io/valkey", "--queue", "labelled"])
+
+    assert asked["max_runs"] == issue_dispatch.MAX_RUNS == 10
+    assert json.loads(capsys.readouterr().out) == []
+
+
 @pytest.mark.parametrize(("runs", "queues"), [
     # Only this run, and older ones that finished.
     ([SimpleNamespace(id=2, status="in_progress"), SimpleNamespace(id=1, status="completed")], True),

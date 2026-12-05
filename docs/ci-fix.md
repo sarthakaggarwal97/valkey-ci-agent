@@ -239,8 +239,9 @@ closes or addresses it (`Fixes #1234`, also as one of a list; a PR that only
 mentions the issue doesn't count),
 and when the bot hasn't already posted a fix, declined, or failed twice for
 the failure it currently records. A newer failure makes the issue
-eligible again. At most two of these fixes run at once, which
-`AGENT_FIX_CI_ISSUES_MAX_RUNS` can change. Right before starting, the bot checks
+eligible again. At most ten of these fixes run at once (`MAX_RUNS` in
+`scripts/agent_fix/issue_dispatch.py`; the workflow's `max_runs` input
+sets another number for one run). Right before starting, the bot checks
 again that it hasn't already reported on that failure, so a dispatch that is
 retried can never post a second patch.
 
@@ -422,7 +423,6 @@ behaviour can be adjusted with these repository variables:
 | Variable | Default | What it does |
 |---|---|---|
 | `AGENT_FIX_CI_ISSUES_AUTO_DISPATCH` | unset | Set to `false` to stop the hourly dispatcher from starting fixes for detector issues. |
-| `AGENT_FIX_CI_ISSUES_MAX_RUNS` | `2` | How many detector issue fixes can run at once. |
 | `AGENT_FIX_PUBLISH` | `comment` | `comment` posts the patch on the issue; `draft-pr` opens a draft PR. The same variable chooses for [labelled issues](labelled-issues.md#configuration). |
 | `AGENT_FIX_UPSTREAM_MAX_OPEN_PRS` | `3` | How many of the bot's fixes into `unstable` can be open at once. While that many are open, a sweep's CI failures wait. |
 | `CI_AGENT_CLAUDE_MODEL` | unset | Use a different model, for example `opus`. |

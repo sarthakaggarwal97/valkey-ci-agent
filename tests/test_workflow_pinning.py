@@ -323,7 +323,8 @@ def test_labelled_issues_are_picked_up_only_while_the_switch_is_on():
     }
     # The pull requests are looked after once an hour, not once a run.
     assert "github.event_name == 'schedule'" in workflow["jobs"]["upkeep"]["if"]
-    assert steps["Dispatch"]["env"]["MAX_RUNS"] == "${{ inputs.max_runs || vars.AGENT_FIX_MAX_RUNS || '2' }}"
+    # The bound on runs at once is the code's (issue_dispatch.MAX_RUNS); the input is a hand run's own number.
+    assert steps["Dispatch"]["env"]["MAX_RUNS"] == "${{ inputs.max_runs }}"
     assert steps["Dispatch"]["env"]["DRY_RUN"] == "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}"
     token = steps["Generate target repository token"]["with"]
     # Issues are written once: a labelling whose attempts are used up is answered, and loses its label.
