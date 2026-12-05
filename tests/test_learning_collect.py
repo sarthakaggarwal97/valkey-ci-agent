@@ -424,3 +424,32 @@ def test_the_points_earlier_weeks_filed_are_read_back_with_the_feedback_they_cit
     ]
     # The review's pull request is the last one the bot opened, open and on its branch here.
     assert pull == LearningPull(number=12, url=f"{agent}/12", open=True, head="a" * 40)
+
+
+def test_the_rehearsal_tells_the_bots_words_from_the_committers_by_the_marker(monkeypatch) -> None:
+    # Fork rehearsal only, do not merge: one account is the bot and the committer on the fork.
+    monkeypatch.setattr(collect, "_E2E_LOGIN", "sarthakaggarwal97")
+    me = _person("sarthakaggarwal97")
+    node = _pull(
+        5437, "agent/fix/upstream/a6c85b8c", author=me,
+        comments={"pageInfo": {"hasPreviousPage": False}, "nodes": [
+            _comment(me, "2026-11-20T01:00:01Z", "Could we drop the comment?"),
+            _comment(me, "2026-11-20T01:00:02Z", "Pushed a revision.\n<!-- valkey-ci-agent:agent-fix-rebase head=abc -->"),
+            _comment(me, "2026-11-20T01:00:03Z", "<!-- fork rehearsal: the bot's own reply -->\nDone."),
+        ]},
+        commits={"pageInfo": {"hasPreviousPage": False}, "nodes": [
+            _commit("Wait for the server", committer=None, email="284117741+valkeyrie-ops[bot]@users.noreply.github.com"),
+            _commit("Tighten the wait", committer="sarthakaggarwal97"),
+        ]},
+    )
+
+    monkeypatch.setattr(collect, "list_review_threads", lambda _gql, _repo, _number: ())
+    item, = collect.read_items(
+        _GraphQL({5437: node}), _REPO, 5437, since="2026-11-01", is_committer={"sarthakaggarwal97"}.__contains__,
+    )
+
+    assert item.workflow == CI_FIXES and item.opened_by_bot
+    assert [(f.kind, f.text) for f in item.feedback] == [
+        ("comment", "Could we drop the comment?"), ("commit", "Tighten the wait"),
+    ]
+    assert collect.bot_logins() == frozenset({"sarthakaggarwal97"})
