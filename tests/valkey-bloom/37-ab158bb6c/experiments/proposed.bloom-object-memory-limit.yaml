@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.bloom-object-memory-limit
+deployment:
+  modes: [standalone]
+metadata:
+  description: Object-level bloom memory limit semantics, the renamed bf.bloom-memory-usage-limit
+    config, and the renamed error messages, compared across the two module builds
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: bloom
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, bf.bloom-use-random-seed, no], expect: {equals: OK}}
+    - {command: [CONFIG, SET, bf.bloom-memory-usage-limit, "5000"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, bf.bloom-memory-limit-per-filter, "5000"], expect_difference: true,
+      expect: {error: true}}
+    - {command: [CONFIG, SET, bf.bloom-tightening-ratio, "1.75"], expect_difference: true,
+      expect: {error: "tightening ratio range"}}
+    - {command: [CONFIG, SET, bf.bloom-fp-rate, "1.5"], expect: {error: "error rate\
+          \ range"}}
+    - {command: [BF.RESERVE, s, "0.01", "1", EXPANSION, "1"], expect: {equals: OK}}
+    - {command: [BF.MADD, s, i01, i02, i03, i04, i05, i06, i07, i08, i09, i10, i11,
+        i12, i13, i14, i15, i16, i17, i18, i19, i20, i21, i22, i23, i24, i25, i26,
+        i27, i28, i29, i30, i31, i32, i33, i34, i35, i36, i37, i38, i39, i40, i41,
+        i42, i43, i44, i45, i46, i47, i48, i49, i50, i51, i52, i53, i54, i55, i56,
+        i57, i58, i59, i60], expect_difference: true, expect: {exists: true}}
+    - {command: [BF.INFO, s, FILTERS], expect_difference: true, expect: {max: 59}}
+    - {command: [BF.CARD, s], expect_difference: true, expect: {max: 59}}
+    - {command: [BF.RESERVE, big, "0.001", "500000000"], expect_difference: true,
+      expect: {error: "exceeds bloom object memory limit"}}
+    - {command: [BF.LOAD, d1, ""], expect_difference: true, expect: {error: "bloom\
+          \ object decoding failed"}}
+    - {command: [BF.LOAD, d2, !!binary "AgECAwQ="], expect_difference: true, expect: {
+        error: "Unsupported version"}}
+    - {command: [BF.LOAD, d3, !!binary "AQIDBAU="], expect_difference: true, expect: {
+        error: "bloom object decoding failed"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [bloom.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: bloom}

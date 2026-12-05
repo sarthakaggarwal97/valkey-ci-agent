@@ -1,0 +1,60 @@
+extends: [valkey.liveness]
+id: proposed.bloom-config-rename-rdb-reload
+deployment:
+  modes: [standalone]
+metadata:
+  description: bf module configs renamed from underscores to hyphens (CONFIG SET/GET
+    and the defaults BF.ADD picks up), and a scaled bloom filter saved to RDB and
+    reloaded through the new trait keeps its filters, cardinality and capacity
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: bloom
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [BF.RESERVE, 'bf:scale', "0.001", "10", EXPANSION, "2"], expect: {
+        equals: OK}}
+    - {command: [BF.MADD, 'bf:scale', b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11,
+        b12, b13, b14, b15]}
+    - {command: [BF.INFO, 'bf:scale', FILTERS], expect: {min: 2}}
+    - {command: [BF.INFO, 'bf:scale', CAPACITY], expect: {equals: 30}}
+    - {command: [BF.CARD, 'bf:scale'], expect: {min: 13, max: 15}}
+    - {command: [BF.ADD, 'bf:default', hello], expect: {equals: 1}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [BF.INFO, 'bf:scale', FILTERS], expect: {min: 2}}
+    - {command: [BF.INFO, 'bf:scale', CAPACITY], expect: {equals: 30}}
+    - {command: [BF.CARD, 'bf:scale'], expect: {min: 13, max: 15}}
+    - {command: [BF.EXISTS, 'bf:scale', b1], expect: {equals: 1}}
+    - {command: [BF.EXISTS, 'bf:scale', b15], expect: {equals: 1}}
+    - {command: [BF.EXISTS, 'bf:default', hello], expect: {equals: 1}}
+    - {command: [BF.INFO, 'bf:default', EXPANSION], expect: {equals: 2}}
+    - {command: [CONFIG, SET, bf.bloom-expansion-rate, "3"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, bf.bloom-max-item-size, "50"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [BF.ADD, 'bf:post', x], expect: {equals: 1}}
+    - {command: [BF.INFO, 'bf:post', CAPACITY], expect_difference: true, expect: {
+        equals: 50}}
+    - {command: [BF.INFO, 'bf:post', EXPANSION], expect_difference: true, expect: {
+        equals: 3}}
+    - {command: [CONFIG, SET, bf.bloom_expansion_rate, "5"], expect_difference: true,
+      expect: {error: "Unknown option"}}
+    - {command: [BF.RESERVE, 'bf:old', "0.01", "100"], expect: {equals: OK}}
+    - {command: [BF.INFO, 'bf:old', EXPANSION], expect_difference: true, expect: {
+        equals: 3}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [bloom.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: bloom}

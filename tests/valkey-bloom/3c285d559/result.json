@@ -6,8 +6,8 @@
   "pr_repo": "valkey-io/valkey-bloom",
   "subject": "Defrag Bloom Object callback",
   "date": "2024-09-10",
-  "unstable": "686abfe751a7cb0fb21e29d6999119ec80e2bb8f",
-  "module_head": "74d7eb17c9ef25d36223120f46fd406ec5d52862",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "4d34db27991f5b53b3e63b70a414001647040601",
   "outcome": "declined",
   "proposed": 0,
   "proven": 0,
@@ -15,8 +15,8 @@
   "dropped": 4,
   "recall": false,
   "coverage": null,
-  "cost_usd": 8.8309,
+  "cost_usd": 20.1782,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "reason": "no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker"
 }

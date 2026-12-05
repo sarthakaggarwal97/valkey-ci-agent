@@ -6,17 +6,74 @@
   "pr_repo": "valkey-io/valkey-bloom",
   "subject": "Large bloom object handling + Rename to BloomFilterType to BloomObject (#37)",
   "date": "2025-01-10",
-  "unstable": "686abfe751a7cb0fb21e29d6999119ec80e2bb8f",
-  "module_head": "74d7eb17c9ef25d36223120f46fd406ec5d52862",
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 6,
-  "recall": false,
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": "4d34db27991f5b53b3e63b70a414001647040601",
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
+  "dropped": 2,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 9.5706,
-  "findings": [],
+  "cost_usd": 7.6767,
+  "findings": [
+    {
+      "rule": "check",
+      "detail": "replica-diverged: the replica did not reach the primary's data within 30s (replica-diverged): primary {\"digest\":{\"reply\":\"89cd9b8a6896865c4b6087ac83d1e7e5ba52e827\"},\"offset\":\"810\"}, replica {\"digest\":{\"reply\":\"343ea48f14ebd30c94ba6a4a56c52342d2533b49\"},\"offset\":\"810\"}, link up",
+      "scenario": "ai-e4b2866d627f",
+      "seed": 11,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "5d3c2818020941f87066",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from createEmbeddedStringObjectWithKeyAndExpire",
+      "scenario": "ai-e4b2866d627f",
+      "seed": 11,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #37, since fixed",
+      "fingerprint": "758a1cd151da266baab6",
+      "issue": null
+    },
+    {
+      "rule": "check",
+      "detail": "replica-diverged: the replica did not reach the primary's data within 30s (replica-diverged): primary {\"digest\":{\"reply\":\"89cd9b8a6896865c4b6087ac83d1e7e5ba52e827\"},\"offset\":\"810\"}, replica {\"digest\":{\"reply\":\"343ea48f14ebd30c94ba6a4a56c52342d2533b49\"},\"offset\":\"810\"}, link up",
+      "scenario": "ai-8456c62f0807",
+      "seed": 22,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "5d3c2818020941f87066",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from createEmbeddedStringObjectWithKeyAndExpire",
+      "scenario": "ai-8456c62f0807",
+      "seed": 22,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #37",
+      "fingerprint": "758a1cd151da266baab6",
+      "issue": null
+    }
+  ],
   "recorded": [],
-  "reason": "no proposed test validated"
+  "coverage_reason": "not measured for modules yet"
 }

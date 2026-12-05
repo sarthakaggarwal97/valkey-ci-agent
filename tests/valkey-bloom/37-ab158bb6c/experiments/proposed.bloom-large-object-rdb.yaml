@@ -1,0 +1,50 @@
+extends: [valkey.liveness]
+id: proposed.bloom-large-object-rdb
+deployment:
+  modes: [standalone]
+metadata:
+  description: A single-filter bloom object between 64MB and 128MB is created on the
+    change (the parent rejects it), saved to RDB, and reloaded across a restart through
+    the new cumulative object-level load validation
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: large
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    server_config: {appendonly: "no"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [CONFIG, SET, bf.bloom-use-random-seed, no], expect: {equals: OK}}
+    - {command: [BF.RESERVE, big, "0.001", "50000000"], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [BF.INFO, big, SIZE], expect_difference: true, expect: {min: 67108865}}
+    - {command: [BF.ADD, big, item1], expect: {equals: 1}}
+    - {command: [BF.INFO, big, CAPACITY], expect_difference: true, expect: {equals: 50000000}}
+    - {command: [BF.RESERVE, sc, "0.01", "20", EXPANSION, "2"], expect: {equals: OK}}
+    - {command: [BF.MADD, sc, b01, b02, b03, b04, b05, b06, b07, b08, b09, b10, b11,
+        b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26,
+        b27, b28, b29, b30, b31, b32, b33, b34, b35, b36, b37, b38, b39, b40, b41,
+        b42, b43, b44, b45, b46, b47, b48, b49, b50], expect: {exists: true}}
+    - {command: [BF.INFO, sc, FILTERS], expect: {equals: 2}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [BF.INFO, big, CAPACITY], expect_difference: true, expect: {equals: 50000000}}
+    - {command: [BF.INFO, big, SIZE], expect_difference: true, expect: {min: 67108865}}
+    - {command: [BF.EXISTS, big, item1], expect: {equals: 1}}
+    - {command: [BF.CARD, big], expect: {equals: 1}}
+    - {command: [BF.INFO, sc, FILTERS], expect: {equals: 2}}
+    - {command: [BF.CARD, sc], expect: {min: 45}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [large.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: large}
