@@ -7,9 +7,7 @@ name: Agent Fix CI Issue Dispatch
 #
 # The schedule runs only while the AGENT_FIX_DISPATCH repository variable is
 # "true", the one switch for everything the bot does on its own schedule; to
-# stop this queue alone, disable the workflow in the Actions tab. An issue's
-# fix is posted on the issue unless AGENT_FIX_PUBLISH asks for a draft PR, so
-# nothing is pushed by default.
+# stop this queue alone, disable the workflow in the Actions tab.
 on:
   schedule:
     - cron: "23 * * * *"

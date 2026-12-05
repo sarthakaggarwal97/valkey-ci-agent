@@ -14,10 +14,11 @@ fixes, is somebody's already. And the text has to be the one the committer
 labelled: an issue edited since is labelled again. A request that fails one
 of these loses its label, with a comment that says why.
 
-The result is one comment on the issue: the change as a patch, or the draft
-pull request that carries it when ``AGENT_FIX_PUBLISH`` is ``draft-pr``, or
-why there is none, with the questions that are open and the failing test when
-there is one. The label then comes off, so applying it again asks again.
+The result is one comment on the issue: the draft pull request that carries
+the change (or the change as a patch, when it could not be run here and so is
+not pushed), or why there is none, with the questions that are open and the
+failing test when there is one. The label then comes off, so applying it
+again asks again.
 Nothing else is kept: what was asked and what was answered are the label
 events and the bot's comments on the issue.
 """
@@ -52,7 +53,6 @@ from scripts.agent_fix.models import (
     FixTarget,
     FixTask,
     FrontDoor,
-    IssuePublication,
     IssueRequest,
     ResultKind,
     TargetKind,
@@ -66,10 +66,6 @@ from scripts.common.text_utils import compact_text
 
 logger = logging.getLogger(__name__)
 
-# How an issue's fix is published (models.IssuePublication), a labelled
-# issue's change and a detector issue's fix alike: a repository variable, so
-# that draft PRs are turned on without a change here.
-PUBLICATION_ENV = "AGENT_FIX_PUBLISH"
 # The CI job of the target repository a change is made in: Valkey's pull
 # request job that builds with -Werror and runs the main test suite. Its
 # setup and build are replayed, so the change is built the way CI builds it.
@@ -203,11 +199,6 @@ def open_requests(repo: Any, bot_login: str, *, limit: int) -> list[tuple[Any, L
     return sorted(waiting, key=lambda item: not is_bug(item[0]))
 
 
-def publication() -> IssuePublication:
-    """How an issue's fix is published, from the environment; a comment unless told otherwise."""
-    return IssuePublication.from_env(PUBLICATION_ENV)
-
-
 def is_change_branch(branch: str) -> bool:
     """Whether ``branch`` is one a labelled issue's change is pushed to, by its name."""
     return _BRANCH_RE.match(branch) is not None
@@ -266,13 +257,12 @@ def plan_request(
     if answered(issue, applied.event, bot_login):
         return {**skipped, "reason": "the bot already answered this labelling"}
     plan = FixPlan(front_door=FrontDoor.LABEL, task=_task(repo, issue, applied, bot_login=bot_login), attempt=attempt)
-    if publication() is IssuePublication.DRAFT_PR:
-        # What an earlier attempt at this labelling got as far as: its pull request, whose answer on the
-        # issue was lost, or its branch, pushed before the pull request could be opened. Before the checks
-        # below, which would take the bot's own pull request for somebody else's.
-        recovered = reconcile_draft_pr(gh, plan.task)
-        if recovered is not None:
-            return report_result(gh, plan, recovered)
+    # What an earlier attempt at this labelling got as far as: its pull request, whose answer on the
+    # issue was lost, or its branch, pushed before the pull request could be opened. Before the checks
+    # below, which would take the bot's own pull request for somebody else's.
+    recovered = reconcile_draft_pr(gh, plan.task)
+    if recovered is not None:
+        return report_result(gh, plan, recovered)
     rejection = _intake_rejection(repo, issue, applied, bot_login)
     if rejection:
         _answer(issue, applied.event, ResultKind.REFUSED, f"No change was prepared. {rejection}")

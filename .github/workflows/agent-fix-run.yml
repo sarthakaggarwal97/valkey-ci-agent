@@ -124,10 +124,8 @@ jobs:
           FRONT_DOOR: ${{ inputs.front_door }}
           REQUEST: ${{ inputs.request }}
           KEY: ${{ inputs.key }}
-          # An issue's fix: a patch commented on the issue (the default) or
-          # 'draft-pr', and the bot's own fork a labelled issue's branch is
-          # pushed to, if it has one (scripts/agent_fix/labelled.py).
-          AGENT_FIX_PUBLISH: ${{ vars.AGENT_FIX_PUBLISH }}
+          # The bot's own fork a labelled issue's branch is pushed to, if it
+          # has one (scripts/agent_fix/labelled.py).
           AGENT_FIX_PUSH_REPO: ${{ vars.AGENT_FIX_PUSH_REPO }}
         run: |
           python -m scripts.agent_fix.run plan --front-door "${FRONT_DOOR}" \
@@ -385,10 +383,7 @@ jobs:
         shell: bash
         env:
           TARGET_TOKEN: ${{ steps.ci-token.outputs.token || steps.target-token.outputs.token }}
-          # An issue's fix, a detector's or a labelled one: a patch commented
-          # on the issue (the default), or 'draft-pr' (scripts/agent_fix/models.py
-          # IssuePublication), and where a labelled issue's branch goes.
-          AGENT_FIX_PUBLISH: ${{ vars.AGENT_FIX_PUBLISH }}
+          # Where a labelled issue's branch goes.
           AGENT_FIX_PUSH_REPO: ${{ vars.AGENT_FIX_PUSH_REPO }}
           PUSH_TOKEN: ${{ steps.push-token.outputs.token }}
         run: |
