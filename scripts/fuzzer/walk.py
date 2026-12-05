@@ -397,10 +397,14 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
 
     def declined_on_the_validator_bug(entry: dict[str, Any]) -> bool:
         # Declined because the validator refused every proposal on a bug since fixed (valkey-search #1766:
-        # expect.not_equals takes a list now): nothing of the merge was tested. One more walk each: a fixed
-        # validator leaves the reason out of any later decline, so none is re-queued twice.
+        # expect.not_equals takes a list now; #1062 and #941: a loadmodule reference in the deployment
+        # serialized into the planned instances as its reserved marker): nothing of the merge was tested.
+        # One more walk each: a fixed validator leaves the reason out of any later decline, so none is
+        # re-queued twice.
+        reason = str(entry.get("reason") or "")
         return (entry.get("outcome") == "declined"
-                and "expect.not_equals must be a string" in str(entry.get("reason") or ""))
+                and ("expect.not_equals must be a string" in reason
+                     or "reserved '$valkey_fuzzer_ref' serialization marker" in reason))
 
     def declined_before_the_prompt_rule(entry: dict[str, Any]) -> bool:
         # Declined because every proposal broke a rule the prompt has since learnt to state (valkey #5360: a
