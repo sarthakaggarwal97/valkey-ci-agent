@@ -230,9 +230,11 @@ Patches suggested on contributor PRs are reviewed but not run.
 
 When the Test Failure Detector files an issue, the bot can attempt a fix. You
 can start it for one issue with the **Agent Fix CI Issues** workflow. An hourly
-dispatcher also starts it for every open detector issue that is eligible.
-Setting the repository variable `AGENT_FIX_CI_ISSUES_AUTO_DISPATCH` to `false`
-turns the dispatcher off.
+dispatcher also starts it for every open detector issue that is eligible,
+while the repository variable `AGENT_FIX_DISPATCH` is `true`: the one switch
+for everything the bot does on its own schedule, labelled issues and detector
+issues alike. To stop this queue alone, disable the **Agent Fix CI Issue
+Dispatch** workflow in the Actions tab.
 
 An issue is eligible when it is open, unassigned and no open PR says it
 closes or addresses it (`Fixes #1234`, also as one of a list; a PR that only
@@ -422,7 +424,7 @@ behaviour can be adjusted with these repository variables:
 
 | Variable | Default | What it does |
 |---|---|---|
-| `AGENT_FIX_CI_ISSUES_AUTO_DISPATCH` | unset | Set to `false` to stop the hourly dispatcher from starting fixes for detector issues. |
+| `AGENT_FIX_DISPATCH` | unset | Set to `true` for the hourly dispatcher to start fixes for detector issues: the same switch as for [labelled issues](labelled-issues.md#configuration). |
 | `AGENT_FIX_PUBLISH` | `comment` | `comment` posts the patch on the issue; `draft-pr` opens a draft PR. The same variable chooses for [labelled issues](labelled-issues.md#configuration). |
 | `AGENT_FIX_UPSTREAM_MAX_OPEN_PRS` | `3` | How many of the bot's fixes into `unstable` can be open at once. While that many are open, a sweep's CI failures wait. |
 | `CI_AGENT_CLAUDE_MODEL` | unset | Use a different model, for example `opus`. |

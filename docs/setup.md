@@ -28,6 +28,13 @@ These repository variables adjust its behaviour:
 | `AGENT_FIX_PUBLISH` | How the bot's fix for a labelled or a detector issue is shared: `comment` (the default) or `draft-pr`. |
 | `AGENT_FIX_PUSH_REPO` | The bot's own fork of Valkey, `owner/name`, to push a labelled issue's branch to. Unset, it is pushed to `valkey-io/valkey`. |
 
+`AGENT_FIX_DISPATCH` is the one switch for everything the bot does on its own
+schedule: picking up labelled issues, starting fixes for detector issues, and
+looking after the pull requests it opened. Unset, none of that runs, and a
+repository that had the detector fixes running on their own sets it to `true`
+to keep them. To stop one of these alone, disable its workflow in the Actions
+tab.
+
 ### The model
 
 By default the agent uses Claude Fable 5.2 through the

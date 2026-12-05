@@ -305,7 +305,7 @@ def test_labelled_issues_are_picked_up_only_while_the_switch_is_on():
     workflow = yaml.load(Path(".github/workflows/agent-fix-labelled-dispatch.yml").read_text(encoding="utf-8"),
                          Loader=yaml.BaseLoader)
     job = workflow["jobs"]["dispatch"]
-    # Off unless the variable says true, unlike the detector's queue, which is on unless it says false.
+    # Off unless the variable says true, as the detector's queue is: one switch, one polarity.
     # A run that another run queued is under the switch like a scheduled one: off, the chain of runs ends.
     assert (
         "((github.event_name == 'workflow_dispatch' && !inputs.sustained) || vars.AGENT_FIX_DISPATCH == 'true')"
@@ -344,11 +344,13 @@ def test_a_labelled_run_answers_a_label_only_while_the_switch_is_on_and_takes_th
     assert '"replay":"{2}"' not in job["with"]["request"]
 
 
-def test_the_issue_dispatcher_schedule_runs_until_switched_off_and_never_writes_valkey():
+def test_the_issue_dispatcher_schedule_runs_only_while_the_switch_is_on_and_never_writes_valkey():
     workflow = yaml.load(Path(".github/workflows/agent-fix-ci-issue-dispatch.yml").read_text(encoding="utf-8"),
                          Loader=yaml.BaseLoader)
     job = workflow["jobs"]["dispatch"]
-    assert "vars.AGENT_FIX_CI_ISSUES_AUTO_DISPATCH != 'false'" in job["if"]
+    # The same switch as the labelled queue's, with the same polarity: off unless it says true.
+    assert "vars.AGENT_FIX_DISPATCH == 'true'" in job["if"]
+    assert "AGENT_FIX_CI_ISSUES_AUTO_DISPATCH" not in job["if"]
     assert "github.event_name == 'workflow_dispatch'" in job["if"]
     steps = {step.get("name"): step for step in job["steps"]}
     token = steps["Generate target repository token"]["with"]

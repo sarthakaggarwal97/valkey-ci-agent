@@ -5,9 +5,11 @@ name: Agent Fix CI Issue Dispatch
 # (scripts/agent_fix/issue_dispatch.py). It only reads valkey-io/valkey; each
 # dispatched run handles one issue.
 #
-# The schedule runs unless the AGENT_FIX_CI_ISSUES_AUTO_DISPATCH repository variable
-# is "false". An issue's fix is posted on the issue unless AGENT_FIX_PUBLISH
-# asks for a draft PR, so nothing is pushed by default.
+# The schedule runs only while the AGENT_FIX_DISPATCH repository variable is
+# "true", the one switch for everything the bot does on its own schedule; to
+# stop this queue alone, disable the workflow in the Actions tab. An issue's
+# fix is posted on the issue unless AGENT_FIX_PUBLISH asks for a draft PR, so
+# nothing is pushed by default.
 on:
   schedule:
     - cron: "23 * * * *"
@@ -34,7 +36,7 @@ jobs:
     name: "Dispatch detector issue fixes"
     if: >-
       github.repository == 'valkey-io/valkey-ci-agent'
-      && (github.event_name == 'workflow_dispatch' || vars.AGENT_FIX_CI_ISSUES_AUTO_DISPATCH != 'false')
+      && (github.event_name == 'workflow_dispatch' || vars.AGENT_FIX_DISPATCH == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:

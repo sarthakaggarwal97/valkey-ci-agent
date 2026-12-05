@@ -331,17 +331,20 @@ next is turned on.
    the issue's text and none of its comments, which would say how it was
    fixed. The commit has to be one of `unstable`'s own.
 2. **Comments.** Create the `needs-agent-fix` label in `valkey-io/valkey` and
-   set `AGENT_FIX_DISPATCH` to `true`.
+   set `AGENT_FIX_DISPATCH` to `true`. That is the one switch for everything
+   the bot does on its own schedule, the fixes for detector issues included
+   ([Fixing detector issues](ci-fix.md#fixing-detector-issues)).
 3. **Pull requests.** Set `AGENT_FIX_PUBLISH` to `draft-pr`, and
    `AGENT_FIX_PUSH_REPO` if the pull requests should come from a fork.
 4. **Review loop.** `@valkeyrie-ops address` works on the bot's pull requests
    as soon as they exist.
 
 Setting `AGENT_FIX_DISPATCH` to anything else stops the bot from picking up
-labels and from looking after its pull requests, and a labelled run started
-by hand then stops at once too: only a replay, which writes nothing, runs with
-the switch off. Runs that have started still finish and publish: cancel them
-in the Actions tab to stop them.
+labels, from starting fixes for detector issues and from looking after its
+pull requests, and a labelled run started by hand then stops at once too: only
+a replay, which writes nothing, runs with the switch off. Runs that have
+started still finish and publish: cancel them in the Actions tab to stop them.
+To stop one queue and keep the others, disable its workflow in the Actions tab.
 
 ## Running it by hand
 
