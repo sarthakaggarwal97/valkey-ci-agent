@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-05T22:28+00:00.
+Updated 2026-12-05T22:54+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,8 +13,10 @@ Updated 2026-12-05T22:28+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-05T21:41:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47572517486): 0 merge(s) tested, 0 without a code change.
+[2026-12-05T22:54:33+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47575441612): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2661](https://github.com/valkey-io/valkey/pull/2661) ([tests](tests/valkey/2661-f39a80971/)): Fix module key memory usage accounting (#2661): declined: no proposed test validated: Error: scenario validation failed: experiment.inputs contains unknown fields: ['parent']; valid fields: ['module', 'resp']
+- [valkey-io/valkey#1140](https://github.com/valkey-io/valkey/pull/1140) ([tests](tests/valkey/1140-9b8a06137/)): Fix empty response for ACL CAT category subcommand for module defined categories (#1140): declined: no proposed test validated: Error: scenario validation failed: experiment.inputs.module must be an environment reference, got str
 
 ### valkey-io/valkey-bloom
 
@@ -53,7 +55,7 @@ Updated 2026-12-05T22:28+00:00.
 - Merges whose tests reached the change: 1077 of 1733 tested (62%)
 - Changed-line coverage: median 100% of 1156 merge(s) measured, 75 under 50%
 - Recall: 291 parents flagged of 450 fix merges
-- Claude: $761.95 in the last 24 hours, $1138.36 in the last 7 days, $12228.83 in all
+- Claude: $758.05 in the last 24 hours, $1134.45 in the last 7 days, $12224.92 in all
 - Issues filed: 87
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

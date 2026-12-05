@@ -15,7 +15,7 @@
   "dropped": 2,
   "recall": false,
   "coverage": null,
-  "cost_usd": 13.3331,
+  "cost_usd": 8.872,
   "findings": [],
   "recorded": [],
   "reason": "no proposed test validated: Error: scenario validation failed: experiment.inputs.module must be an environment reference, got str"

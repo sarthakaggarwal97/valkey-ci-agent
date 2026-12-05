@@ -15,8 +15,8 @@
   "dropped": 2,
   "recall": false,
   "coverage": null,
-  "cost_usd": 11.964,
+  "cost_usd": 12.519,
   "findings": [],
   "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: experiment.inputs is missing required field 'module'"
+  "reason": "no proposed test validated: Error: scenario validation failed: experiment.inputs contains unknown fields: ['parent']; valid fields: ['module', 'resp']"
 }
