@@ -3484,6 +3484,90 @@ def test_a_change_reverted_on_the_sweep_branch_is_not_listed_as_applied(tmp_path
     assert reverted() == {"1087", "1110", "1120"}
 
 
+def test_a_revert_takes_out_one_commit_and_what_it_carried(tmp_path, caplog):
+    """A revert names a commit, not every commit with that title; what it takes out is all that commit carried;
+    a change picked again by hand after its revert is on the branch; a revert that names nothing is said."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "1.2")
+    _git(repo, "config", "user.name", "Test User")
+    _git(repo, "config", "user.email", "test@example.com")
+    (repo / "file.txt").write_text("base\n", encoding="utf-8")
+    _git(repo, "add", "file.txt")
+    _git(repo, "commit", "-q", "-m", "base")
+    _git(repo, "update-ref", "refs/remotes/origin/1.2", "HEAD")
+    _git(repo, "checkout", "-q", "-b", "agent/backport/sweep/1.2")
+
+    def commit(subject: str, *body: str) -> None:
+        with (repo / "file.txt").open("a", encoding="utf-8") as handle:
+            handle.write(subject + "\n")
+        _git(repo, "commit", "-q", "-a", "-m", subject, *(arg for line in body for arg in ("-m", line)))
+
+    def state() -> tuple[list[int], set[str]]:
+        return (
+            [r.source_pr_number for r in list_applied_prs_on_branch(str(repo), "1.2", "agent/backport/sweep/1.2")],
+            list_reverted_on_branch(str(repo), "1.2", "agent/backport/sweep/1.2"),
+        )
+
+    # Reverted, then picked again by hand: on the branch, and not reverted.
+    commit("Fix a crash in FT.SEARCH (#10)")
+    commit('Revert "Fix a crash in FT.SEARCH (#10)"')
+    commit("Fix a crash in FT.SEARCH (#10)")
+    assert state() == ([10], set())
+
+    # Two commits with one title: a revert by title (GitHub's button) takes out the newest still on the branch.
+    commit("Fix a typo (#20)")
+    commit("Fix a typo (#21)")
+    commit('Revert "Fix a typo" (#22)')
+    assert state() == ([10, 20, 22], {"21"})
+    # One by number takes out the commit with that number, whichever is newer.
+    commit('Revert "Fix a typo (#20)" (#23)')
+    assert state() == ([10, 22, 23], {"20", "21"})
+    # Reapplied by title: the newest one not on the branch comes back.
+    commit('Reapply "Fix a typo"')
+    assert state() == ([10, 22, 23, 21], {"20"})
+
+    # A commit that carried two pull requests: its revert takes out both.
+    commit("Fix a leak in the index (#30)", "Backport-Source-PR: #31")
+    commit('Revert "Fix a leak in the index (#30)"')
+    assert state() == ([10, 22, 23, 21], {"20", "30", "31"})
+
+    # A revert of a change that was never on the branch, swept in from upstream, is counted by its number.
+    commit('Revert "Add vector quantization (#40)" (#41)')
+    assert state() == ([10, 22, 23, 21, 41], {"20", "30", "31", "40"})
+
+    # A revert written by hand that names nothing on the branch and no number changes nothing, and is said.
+    with caplog.at_level(logging.WARNING, logger="scripts.backport.sweep_git"):
+        commit('Revert "Fix a crash in FT.SEARCH."')
+        assert state() == ([10, 22, 23, 21, 41], {"20", "30", "31", "40"})
+    assert "names no commit on the branch and no pull request" in caplog.text
+    assert 'Revert "Fix a crash in FT.SEARCH."' in caplog.text
+
+
+def test_build_pr_body_lists_a_reverted_change_under_skipped():
+    """A change reverted on the sweep branch is in the body, under Skipped, with what to do about it."""
+    result = BranchSweepResult(
+        target_branch="8.0",
+        candidates_found=1,
+        results=[
+            CandidateResult(
+                source_pr_number=1031,
+                source_pr_title="Reimplement TAG field using RAX tree to save space.",
+                outcome="skipped-existing",
+                detail=DETAIL_REVERTED_ON_SWEEP_BRANCH,
+                skip_reason="Reverted on this branch, so it was not picked again.",
+            ),
+        ],
+    )
+
+    body = build_pr_body(result)
+
+    assert "## Applied" not in body
+    skipped = body.split("## Skipped", 1)[1]
+    assert "| #1031 |" in skipped
+    assert "Reverted on this branch" in skipped
+
+
 def test_build_pr_body_lists_already_on_branch_under_applied():
     """Applied table reflects cumulative state of the backport branch.
 
