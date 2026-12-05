@@ -69,6 +69,8 @@ ORG = "valkey-io"
 BUG_LABEL = "impact:bug"
 SECURITY_LABEL = "impact:security"
 _REPO_LABEL = "repo:"
+# What a repository's name is made of, and not ``.`` or ``..``: a ``repo:`` label that is not one names nothing.
+_REPO_NAME_RE = re.compile(r"(?!\.{1,2}$)[\w.-]+")
 # What GitHub answers when the bot may not open an issue in a repository, or it takes none.
 _NOT_ALLOWED = frozenset({403, 404, 410})
 
@@ -300,9 +302,9 @@ def promote(
             if SECURITY_LABEL in _labels(report):
                 continue
             why = held(report, public, full_name)
-        target = None if why else _target(report, client, owner, private, targets)
+        target, why = (None, why) if why else _target(report, client, owner, private, targets)
         if target is None:
-            decisions.append(Decision(number, "skipped", why or "its label names no repository the bot can open"))
+            decisions.append(Decision(number, "skipped", why))
             continue
         name = str(target.full_name)
         if dry_run:
@@ -348,13 +350,23 @@ def _rate_limited(exc: GithubException) -> bool:
     return isinstance(exc, RateLimitExceededException) or "rate limit" in str(getattr(exc, "data", "") or "").lower()
 
 
-def _target(report: Any, client: Any, owner: str, private: str, targets: dict[str, Any]) -> Any:
-    """The repository of ``owner`` that ``report``'s ``repo:`` label names, or None; each is opened once."""
-    for label in getattr(report, "labels", ()):
-        name = str(getattr(label, "name", "") or "")
-        if not name.startswith(_REPO_LABEL) or name[len(_REPO_LABEL):] == private:
-            continue
-        name = name[len(_REPO_LABEL):]
+def _target(report: Any, client: Any, owner: str, private: str, targets: dict[str, Any]) -> tuple[Any, str]:
+    """The repository of ``owner`` that ``report``'s one ``repo:`` label names, and why there is none.
+
+    Each repository is opened once. A label that names the private
+    repository, or that is not a repository's name (``repo:../x`` would be
+    sent as a path and read elsewhere), names nothing. Two labels that each
+    name a repository name none: an issue opened in the wrong one cannot be
+    taken back.
+    """
+    names = sorted({
+        name[len(_REPO_LABEL):] for name in _labels(report)
+        if name.startswith(_REPO_LABEL) and name[len(_REPO_LABEL):] != private
+        and _REPO_NAME_RE.fullmatch(name[len(_REPO_LABEL):])
+    })
+    if len(names) > 1:
+        return None, "more than one of its labels names a repository"
+    for name in names:
         if name not in targets:
             try:
                 targets[name] = retry_github_call(
@@ -365,8 +377,8 @@ def _target(report: Any, client: Any, owner: str, private: str, targets: dict[st
                     raise
                 targets[name] = None
         if targets[name] is not None:
-            return targets[name]
-    return None
+            return targets[name], ""
+    return None, "its label names no repository the bot can open"
 
 
 def main(argv: list[str] | None = None) -> int:

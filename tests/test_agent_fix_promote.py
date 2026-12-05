@@ -144,6 +144,37 @@ def test_a_report_is_published_in_the_repository_of_the_organisation_its_label_n
     assert reports[1].comments == [] and reports[2].comments == []
 
 
+def test_a_report_whose_labels_name_two_repositories_stays_private():
+    """An issue opened in the wrong one cannot be taken back; a person takes one label off."""
+    both = _report(1, labels=("repo:valkey-json",))
+    # A label that names the private repository, or is not a repository's name, does not make two.
+    one = _report(2, labels=("repo:private-reports", "repo:../x"))
+    source, client, created, _asked = _repos(both, one, _report(3))
+    opened = []
+    client.get_repo = lambda full_name: opened.append(full_name) or client.repos[full_name]
+
+    decisions = _run(source, client, max_per_day=2)
+
+    assert decisions == [
+        promote.Decision(1, "skipped", "more than one of its labels names a repository"),
+        promote.Decision(2, "published", "valkey-io/valkey#5001"),
+        promote.Decision(3, "published", "valkey-io/valkey#5002"),
+    ]
+    assert both.comments == [] and len(created) == 2
+    # Neither of the two is even opened.
+    assert opened == ["valkey-io/valkey"]
+
+
+def test_a_label_that_is_not_a_repositorys_name_names_nothing():
+    """``repo:../x`` would be sent as a path, and read a repository elsewhere."""
+    source, client, created, _asked = _repos(_report(1, repo="../../repos/someone/valkey"))
+    opened = []
+    client.get_repo = lambda full_name: opened.append(full_name) or client.repos[full_name]
+
+    assert _run(source, client) == [promote.Decision(1, "skipped", "its label names no repository the bot can open")]
+    assert opened == [] and created == []
+
+
 def test_a_repository_the_bot_may_not_open_issues_in_is_left_without_a_claim():
     report = _report(1, repo="valkey-json")
     source, client, created, _asked = _repos(report, _report(2))

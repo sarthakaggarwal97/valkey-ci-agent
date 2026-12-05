@@ -65,7 +65,8 @@ belongs in public. Once a day the bot publishes some of them, oldest first,
 each as an issue in the `valkey-io` repository its `repo:` label names
 (`scripts/agent_fix/promote.py`). A label can name no repository outside
 `valkey-io`. A report for a repository the bot's App cannot open issues in
-stays where it is until it can.
+stays where it is until it can, and so does one whose labels name two
+repositories, until a person takes one off.
 
 An issue published in `valkey-io/valkey` has `needs-agent-fix` already on it.
 The label is the bot's own here: the report was classed a bug where it was
