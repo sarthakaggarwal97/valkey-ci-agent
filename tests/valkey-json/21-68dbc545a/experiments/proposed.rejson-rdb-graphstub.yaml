@@ -1,0 +1,31 @@
+extends: [valkey.liveness]
+id: proposed.rejson-rdb-graphstub
+deployment:
+  modes: [standalone]
+metadata:
+  description: A crafted RDB carrying graphdata module aux data loads on the fix and
+    is fatal on the parent
+components:
+- use: valkey.action.commands
+  id: load
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    server_config: {save: ""}
+    timeout_s: 20
+    files:
+      rejson-graphstub.rdb: !!binary 'UkVESVMwMDEx94GCtqmF1q1oCwIBAgAA/wAAAAAAAAAA'
+    commands:
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [CONFIG, SET, dbfilename, rejson-graphstub.rdb], expect: {equals: OK}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [PING], expect_difference: true, expect: {equals: PONG}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: load}

@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-json 08e55ab62cea..68dbc545a6a3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-2c27c2e8dbea
+seed: 1
+experiment:
+  id: proposed.rejson-rdb-ftindex
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+deployment:
+  mode: standalone
+  base_port: 7000
+  replicas_per_primary: 0

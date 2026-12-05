@@ -6,36 +6,46 @@
   "pr_repo": "valkey-io/valkey-json",
   "subject": "Fix #19 - RDB compatibility with ReJSON and add compatibility test (#21)",
   "date": "2024-12-10",
-  "unstable": "686abfe751a7cb0fb21e29d6999119ec80e2bb8f",
-  "module_head": "aeaa68237eb862069061d2797de8c0e790c57c11",
+  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "module_head": "b0b6b63ececb8b8a32726241d0a563382838b435",
   "outcome": "tested",
-  "proposed": 3,
+  "proposed": 4,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
+  "hunted": 4,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 4.8166,
+  "cost_usd": 5.5048,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-68b8c1b2c6aa",
+      "scenario": "ai-2c27c2e8dbea",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'load' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (CONFIG SET dbfilename rejson-ftindex.rdb)"
     },
     {
-      "scenario": "ai-12a9d6bbad37",
+      "scenario": "ai-e03a09481120",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'load' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (CONFIG SET dbfilename rejson-graphdata.rdb)"
     },
     {
-      "scenario": "ai-51209f90abe7",
+      "scenario": "ai-c61a45b4bf93",
       "build": "merge",
-      "status": "ERROR",
-      "reason": "expect-disputed"
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'load' returned ERROR: expectations both builds violate alike, so they are not about the change: 1 (CONFIG SET dbfilename rejson-ftstub.rdb)"
+    },
+    {
+      "scenario": "ai-9b56fe695c8b",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'load' returned ERROR: expectations both builds violate alike, so they are not about the change: 1 (CONFIG SET dbfilename rejson-graphstub.rdb)"
     }
   ],
-  "coverage_reason": "not measured for modules yet"
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 2,
+    "recall": false
+  }
 }

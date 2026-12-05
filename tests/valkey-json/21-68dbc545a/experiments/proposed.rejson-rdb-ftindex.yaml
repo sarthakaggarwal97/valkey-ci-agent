@@ -1,0 +1,39 @@
+extends: [valkey.liveness]
+id: proposed.rejson-rdb-ftindex
+deployment:
+  modes: [standalone]
+metadata:
+  description: An RDB carrying a RediSearch ft_index0 module-aux block loads on the
+    change and fails to load on the parent
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+components:
+- use: valkey.action.commands
+  id: load
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    timeout_s: 30
+    files:
+      rejson-ftindex.rdb: !!binary 'UkVESVMwMDEx94F+3+Kd17HQFAICAgAA/wAAAAAAAAAA'
+    commands:
+    - {command: [CONFIG, SET, dbfilename, rejson-ftindex.rdb], expect: {equals: OK}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true, expect_difference: true, expect: {equals: OK}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: load}
