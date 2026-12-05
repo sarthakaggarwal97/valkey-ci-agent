@@ -249,6 +249,11 @@ class IssueRequest:
     reports_crash: bool = False
     # A replay of a closed issue on the commit before its fix: nothing is published.
     replay: bool = False
+    # The bot published the issue from a report made in private
+    # (``scripts.agent_fix.promote``), by the marker in its text. Its ``#12``
+    # is another private report: what the agent writes about the issue is
+    # kept from linking an issue of that number (``labelled.unlinked_candidate``).
+    promoted: bool = False
     # A committer put ``major-decision-approved`` on the issue: the project
     # decided to do what it asks for, so a new command it asks for may be added.
     decision_approved: bool = False

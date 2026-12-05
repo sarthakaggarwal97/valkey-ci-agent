@@ -1073,6 +1073,14 @@ def test_a_labelled_issues_draft_pr_leads_with_its_summary_and_closes_the_issue(
     assert body.startswith("GET now replies with an error. Fixes #\u200b1.\n\nFixes #9\n\n## AI generated details\n")
     assert "- It replies with an error." in body and "- Before any change, it failed 3 of 3 runs." in body
     assert "Its commit carries the bot's DCO sign-off: a committer adds their own before it merges." in body
+    assert "Written by the CI agent for #9, which a committer labelled for it." in body
+
+
+def test_the_footer_says_the_bot_itself_labelled_an_issue_it_published_from_a_report() -> None:
+    body = publish_mod._draft_body(_request_task(promoted=True), _candidate())
+
+    assert "Written by the CI agent for #9, which it published from a report classed a bug in private." in body
+    assert "committer labelled" not in body
 
 
 def test_a_change_made_again_is_checked_against_the_head_it_replaces(monkeypatch: pytest.MonkeyPatch) -> None:

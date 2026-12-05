@@ -61,6 +61,22 @@ def defused(text: str) -> str:
     return _ACTIVE_RE.sub(lambda match: match[0] + _BREAK, text)
 
 
+# ``#12`` on its own, which GitHub links to issue 12. ``defused`` leaves it: the agent may mean that issue.
+_REFERENCE_RE = re.compile(r"(?<![\w/#&])#(?=\d)")
+
+
+def unlinked(text: str) -> str:
+    """``text`` with no ``#12`` that links issue 12: a zero-width space after the ``#``, as :func:`defused` puts.
+
+    For a report made in private and what is written about it in public.
+    Its ``#12`` is another private report; in public it would link an
+    unrelated issue of the same number, and tell that issue's readers that
+    a private report 12 exists. Whether ``#12`` is a report or the twelfth
+    step cannot be told, so it is left to read as it does.
+    """
+    return _REFERENCE_RE.sub(f"#{_BREAK}", text)
+
+
 def undefused(text: str) -> str:
     """``text`` as it was before :func:`defused`, for where it is shown as code that nothing acts on."""
     return text.replace(_BREAK, "")
