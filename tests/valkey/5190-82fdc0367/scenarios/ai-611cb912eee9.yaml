@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey f6203db3556d..82fdc03670bd.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-611cb912eee9
+seed: 519001
+experiment:
+  id: proposed.slot-migration-index-guards
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

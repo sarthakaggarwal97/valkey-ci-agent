@@ -1,0 +1,37 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "parent": "f6203db3556d06771c53aff61b9d6275d7f71de5",
+  "pr": 5190,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Index live slot migrations to avoid scanning finished history on writes (#5190)",
+  "date": "2026-12-05",
+  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 93,
+    "executed": 85,
+    "percent": 91,
+    "uncovered": [
+      "src/cluster_migrateslots.c:165",
+      "src/cluster_migrateslots.c:239",
+      "src/cluster_migrateslots.c:240",
+      "src/cluster_migrateslots.c:573",
+      "src/cluster_migrateslots.c:2093",
+      "src/cluster_migrateslots.c:2096",
+      "src/cluster_migrateslots.c:2100",
+      "src/cluster_migrateslots.c:2101"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 5.2332,
+  "findings": [],
+  "recorded": []
+}

@@ -1,0 +1,95 @@
+extends: [valkey.liveness]
+id: proposed.slot-migration-index-guards
+deployment:
+  modes: [standalone]
+metadata:
+  description: Slot-migration state guards, write forwarding and history pruning behave
+    identically with the live-migration index and with the parent's full job-list
+    scan
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: guards
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    server_config: {enable-debug-command: yes}
+    timeout_s: 300
+    commands:
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, "1"], expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, "1"], node: 1, expect: {equals: OK}}
+    - {command: [SET, "{06S}:k", before], expect: {equals: OK}}
+    - {command: [SET, "{Qi}:k", before], expect: {equals: OK}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, "0", "0", NODE, "<node.1.id>"],
+      expect: {equals: OK}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], wait_s: 30, compare: skip, expect: {
+        contains: waiting-to-pause}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, "0", "0", NODE, "<node.1.id>"],
+      expect: {error: "already migrating slot 0"}}
+    - {command: [CLUSTER, SETSLOT, "1", STABLE], expect: {error: "Slot export in progress"}}
+    - {command: [CLUSTER, SETSLOT, "1", STABLE], node: 1, expect: {error: "Slot import\
+          \ in progress"}}
+    - {command: [CLUSTER, CANCELSLOTMIGRATIONS], expect: {equals: OK}}
+    - {command: [CLUSTER, CANCELSLOTMIGRATIONS], wait_s: 15, expect: {error: "No migrations\
+          \ ongoing"}}
+    - {command: [CLUSTER, SETSLOT, "1", STABLE], wait_s: 30, expect: {equals: OK}}
+    - {command: [CLUSTER, SETSLOT, "1", STABLE], node: 1, wait_s: 30, expect: {equals: OK}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, "0", "0", NODE, "<node.1.id>"],
+      expect: {equals: OK}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], wait_s: 30, compare: skip, expect: {
+        contains: waiting-to-pause}}
+    - {command: [CLUSTER, CANCELSLOTMIGRATIONS], expect: {equals: OK}}
+    - {command: [CLUSTER, CANCELSLOTMIGRATIONS], wait_s: 15, expect: {error: "No migrations\
+          \ ongoing"}}
+    - {command: [CLUSTER, SETSLOT, "1", STABLE], wait_s: 30, expect: {equals: OK}}
+    - {command: [CLUSTER, SETSLOT, "1", STABLE], node: 1, wait_s: 30, expect: {equals: OK}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, "0", "0", NODE, "<node.1.id>"],
+      expect: {equals: OK}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], wait_s: 30, compare: skip, expect: {
+        contains: waiting-to-pause}}
+    - {command: [SET, "{06S}:k", after], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, "{06S}:tx", txval], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [OK]}}
+    - {command: [SET, "{Qi}:k", untouched], expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, "0"], expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, "0"], node: 1, expect: {equals: OK}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], wait_s: 60, compare: skip, expect: {
+        contains: success}}
+    - {command: [GET, "{06S}:k"], node: 1, wait_s: 30, expect: {equals: after}}
+    - {command: [GET, "{06S}:tx"], node: 1, wait_s: 30, expect: {equals: txval}}
+    - {command: [GET, "{Qi}:k"], expect: {equals: untouched}}
+    - {command: [CONFIG, SET, cluster-slot-migration-log-max-len, "0"], expect: {
+        equals: OK}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], wait_s: 30, expect: {equals: []}}
+    - {command: [CONFIG, SET, cluster-slot-migration-log-max-len, "1000"], expect: {
+        equals: OK}}
+    - {command: [CONFIG, SET, cluster-slot-migration-log-max-len, "0"], node: 1, expect: {
+        equals: OK}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], node: 1, wait_s: 30, expect: {equals: []}}
+    - {command: [CONFIG, SET, cluster-slot-migration-log-max-len, "1000"], node: 1,
+      expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, "1"], expect: {equals: OK}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, "1", "1", NODE, "<node.1.id>"],
+      expect: {equals: OK}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], wait_s: 30, compare: skip, expect: {
+        contains: waiting-to-pause}}
+    - {command: [SET, "{Qi}:k", returned], expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, "0"], expect: {equals: OK}}
+    - {command: [CLUSTER, GETSLOTMIGRATIONS], wait_s: 60, compare: skip, expect: {
+        contains: success}}
+    - {command: [GET, "{Qi}:k"], node: 1, wait_s: 30, expect: {equals: returned}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [guards.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: guards}
