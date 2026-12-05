@@ -36,6 +36,11 @@ What follows first is the bot's own policy, not a summary of those files.
 A comment says what the code does or why, briefly. No narration of the fix,
 no history ("previously", "now"), and no PR or issue numbers.
 
+Where the change rests on something the code does not show (a check that
+looks covered by the one after it, an error path that is a callee's return
+value), say exactly that at the line or above the function: which condition,
+and what goes wrong without it. A general note about the area is not enough.
+
 ## Scope
 
 - Keep the change minimal and easy to backport: release branches take the

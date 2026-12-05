@@ -177,6 +177,12 @@ computes it once, in a local or a small static helper, and the reviewer,
 which reads the same guide, sends back one that repeats it. Committers sent
 three product fixes back for that.
 
+A fix can rest on something the code does not show: a check that looks
+covered by the one after it, or an error path that is a callee's return
+value. The guide has the fix's comment say exactly that, at the line or above
+the function: which condition, and what goes wrong without it. A general note
+about the area is not enough. A committer asked for that on two fixes.
+
 **Code checks what Claude handed back.** The bot rejects anything that doesn't
 add up: a commit Claude made itself, a fix with no root cause or reasoning, a
 port that isn't a real merged

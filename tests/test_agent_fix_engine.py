@@ -2291,6 +2291,17 @@ def test_the_guide_has_a_test_assert_an_error_replys_whole_text():
     assert "Never a prefix pattern such as `{ERR *}`: a wrong message passes a prefix" in writing
 
 
+def test_the_guide_has_a_fixs_comment_state_the_condition_the_fix_rests_on():
+    """On two unrelated fixes a committer asked for the comment to name the specific thing the fix depends on."""
+    guide = engine_mod.guide_for("valkey-io/valkey", failed_job=True)
+    comments = " ".join(guide.split("## Comments\n", 1)[1].split("\n## ", 1)[0].split())
+
+    assert "Where the change rests on something the code does not show" in comments
+    assert "say exactly that at the line or above the function: which condition, and what goes wrong without it" in comments
+    # "briefly" is in the same section, and a general note about the area is the brief one.
+    assert "A general note about the area is not enough" in comments
+
+
 # --- revising the bot's own pull request for its review comments -------------
 
 _REVISED_TEST = "tests/unit/wait.tcl"
