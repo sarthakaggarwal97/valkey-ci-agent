@@ -1,0 +1,33 @@
+extends: [valkey.liveness]
+id: proposed.unsubscribe-in-multi
+deployment:
+  modes: [standalone]
+metadata:
+  description: UNSUBSCRIBE queued in MULTI by a non-subscribed client executes after
+    the revert of
+components:
+- use: valkey.action.commands
+  id: unsubmulti
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: 2
+    timeout_s: 10
+    commands:
+    - {command: [SET, k, v1], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, k, v2], expect: {equals: QUEUED}}
+    - {command: [UNSUBSCRIBE, nochan], expect_difference: true, expect: {equals: QUEUED}}
+    - {command: [PUNSUBSCRIBE, "no.*"], expect_difference: true, expect: {equals: QUEUED}}
+    - {command: [EXEC], expect_difference: true, expect: {error: false}}
+    - {command: [GET, k], expect_difference: true, expect: {equals: v2}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [unsubmulti.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: unsubmulti}

@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8d9b8c9d3d5f..959dd3485bb4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-db84d4fc3088
+seed: 103
+experiment:
+  id: proposed.sunsubscribe-nosub-cluster
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7200

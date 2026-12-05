@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.unsubscribe-non-subscribed
+deployment:
+  modes: [standalone]
+metadata:
+  description: After the revert of
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: unsub
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 10
+    commands:
+    - {command: [UNSUBSCRIBE, ch1], expect_difference: true, expect: {equals: [unsubscribe,
+          ch1, 0]}}
+    - {command: [PUNSUBSCRIBE, "news.*"], expect_difference: true, expect: {equals: [
+          punsubscribe, "news.*", 0]}}
+    - {command: [SUNSUBSCRIBE, sch1], expect_difference: true, expect: {equals: [
+          sunsubscribe, sch1, 0]}}
+    - {command: [UNSUBSCRIBE, ch1], expect_difference: true, expect: {equals: [unsubscribe,
+          ch1, 0]}}
+    - {command: [SUBSCRIBE, ch2], connection: sub, expect: {equals: [subscribe, ch2,
+          1]}}
+    - {command: [UNSUBSCRIBE, ch2], connection: sub, expect: {equals: [unsubscribe,
+          ch2, 0]}}
+    - {command: [UNSUBSCRIBE, ch2], connection: sub, expect_difference: true, expect: {
+        equals: [unsubscribe, ch2, 0]}}
+    - {command: [PUNSUBSCRIBE, "ch*"], connection: sub, expect_difference: true, expect: {
+        equals: [punsubscribe, "ch*", 0]}}
+    - {command: [SSUBSCRIBE, sch2], connection: ssub, expect: {equals: [ssubscribe,
+          sch2, 1]}}
+    - {command: [SUNSUBSCRIBE, sch2], connection: ssub, expect: {equals: [sunsubscribe,
+          sch2, 0]}}
+    - {command: [SUNSUBSCRIBE, sch2], connection: ssub, expect_difference: true, expect: {
+        equals: [sunsubscribe, sch2, 0]}}
+    - {command: [PUBSUB, CHANNELS], compare: unordered, expect: {equals: []}}
+    - {command: [PUBLISH, ch1, hello], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [unsub.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: unsub}

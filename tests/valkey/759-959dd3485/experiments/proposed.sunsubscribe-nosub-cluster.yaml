@@ -1,0 +1,40 @@
+extends: [valkey.liveness]
+id: proposed.sunsubscribe-nosub-cluster
+deployment:
+  modes: [standalone]
+metadata:
+  description: SUNSUBSCRIBE in non-subscribed mode replies -NOSUB on a cluster, and
+    MOVED redirection still runs before the new check
+components:
+- use: valkey.action.commands
+  id: shard
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    timeout_s: 10
+    commands:
+    - {command: [SUNSUBSCRIBE, sc1], node: 0, expect_difference: true, expect: {error: "NOSUB"}}
+    - {command: [UNSUBSCRIBE, foo], node: 0, expect_difference: true, expect: {error: "NOSUB"}}
+    - {command: [PUNSUBSCRIBE, "p.*"], node: 0, expect_difference: true, expect: {
+        error: "NOSUB"}}
+    - {command: [SUNSUBSCRIBE, sc1], node: 1, expect: {error: "MOVED"}}
+    - {command: [SSUBSCRIBE, sc1], node: 0, connection: s, expect: {equals: [ssubscribe,
+          sc1, 1]}}
+    - {command: [SUNSUBSCRIBE, other], node: 0, connection: s, expect: {equals: [
+          sunsubscribe, other, 1]}}
+    - {command: [SUNSUBSCRIBE, sc1], node: 0, connection: s, expect: {equals: [sunsubscribe,
+          sc1, 0]}}
+    - {command: [SUNSUBSCRIBE, sc1], node: 0, connection: s, expect_difference: true,
+      expect: {error: "NOSUB"}}
+    - {command: [PING], node: 0, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [shard.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: shard}

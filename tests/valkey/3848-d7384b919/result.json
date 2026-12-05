@@ -8,15 +8,24 @@
   "date": "2026-06-03",
   "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
-  "recall": false,
-  "coverage": null,
-  "cost_usd": 3.5058,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 10,
+    "executed": 8,
+    "percent": 80,
+    "uncovered": [
+      "src/config.c:2464",
+      "src/config.c:2465"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.1876,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'nodename': commands[0]: CONFIG SET is refused: cluster-announce-human-nodename is an option the harness manages"
+  "recorded": []
 }

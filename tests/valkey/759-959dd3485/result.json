@@ -8,15 +8,34 @@
   "date": "2024-08-22",
   "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
-  "recall": false,
-  "coverage": null,
-  "cost_usd": 4.2081,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 1,
+  "hunted": 1,
+  "dropped": 2,
+  "recall": true,
+  "coverage": {
+    "lines": 4,
+    "executed": 4,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.6339,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'nosub': commands[0]: UNSUBSCRIBE takes one channel: each is confirmed by a reply of its own"
+  "recorded": [
+    {
+      "scenario": "ai-5ff4d5ee71bb",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    },
+    {
+      "scenario": "ai-9f7e2b65f1c4",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: IndexError: list index out of range"
+    }
+  ]
 }

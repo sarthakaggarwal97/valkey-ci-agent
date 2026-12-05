@@ -1,0 +1,39 @@
+extends: [valkey.liveness]
+id: proposed.cluster-announce-aux-validation
+deployment:
+  modes: [standalone]
+metadata:
+  description: CONFIG SET of cluster-announce-ip and cluster-announce-human-nodename
+    rejects control characters, spaces and nodes.conf delimiters while still accepting
+    valid addresses
+inputs:
+  properties:
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.tools
+  id: cli
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 30
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, -e, CONFIG, SET, cluster-announce-ip, "10.0.0.1,evil"],
+      expect_difference: true, expect: {exit: {equals: 1}, stderr: {contains: "invalid\
+            \ character"}}}
+    - {tool: valkey-cli, args: [-p, $port, -e, CONFIG, SET, cluster-announce-ip, "10.0.0.1\
+          \ injected"], expect_difference: true, expect: {exit: {equals: 1}, stderr: {
+          contains: "invalid character"}}}
+    - {tool: valkey-cli, args: [-p, $port, -e, CONFIG, SET, cluster-announce-ip, "10.0.0.1\n\
+          node2 127.0.0.1:0 master"], expect_difference: true, expect: {exit: {equals: 1},
+        stderr: {contains: "invalid character"}}}
+    - {tool: valkey-cli, args: [-p, $port, -e, CONFIG, SET, cluster-announce-human-nodename,
+        "node injected"], expect_difference: true, expect: {exit: {equals: 1}, stderr: {
+          contains: "invalid character"}}}
+    - {tool: valkey-cli, args: [-p, $port, -e, CONFIG, SET, cluster-announce-human-nodename,
+        "node,evil"], expect_difference: true, expect: {exit: {equals: 1}, stderr: {
+          contains: "invalid character"}}}
+    - {tool: valkey-cli, args: [-p, $port, -e, CONFIG, SET, cluster-announce-ip, "192.168.1.100"],
+      expect: {exit: {equals: 0}, stdout: {contains: OK}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli}
