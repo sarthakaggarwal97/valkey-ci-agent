@@ -8,15 +8,34 @@
   "date": "2024-09-10",
   "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": "4d34db27991f5b53b3e63b70a414001647040601",
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 3,
   "proven": 0,
   "hunted": 0,
-  "dropped": 4,
+  "dropped": 3,
   "recall": false,
   "coverage": null,
-  "cost_usd": 20.1782,
+  "cost_usd": 5.1201,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker"
+  "recorded": [
+    {
+      "scenario": "ai-188c8a06e7be",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "required evidence was not observed: valkey.bloom.defrag-scanned from defrag-stats; the run did not reach what it tests, so no trustworthy verdict is possible"
+    },
+    {
+      "scenario": "ai-aabbbc5b414d",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "required evidence was not observed: valkey.bloom.defrag-scanned from defrag-stats; the run did not reach what it tests, so no trustworthy verdict is possible"
+    },
+    {
+      "scenario": "ai-ad1cf4a14c52",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "required evidence was not observed: valkey.bloom.defrag-scanned from defrag-stats; the run did not reach what it tests, so no trustworthy verdict is possible"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
 }
