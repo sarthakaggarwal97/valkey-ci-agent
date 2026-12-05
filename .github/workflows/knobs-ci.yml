@@ -1,0 +1,125 @@
+name: Knobs CI
+
+# Fork only, do not merge. Runs upstream's ci.yml jobs (test, isolation-as-root)
+# and a DCO check on a knobs/* branch, which the fork's ci.yml never sees: its
+# pull_request trigger is filtered to base main, and the knobs stack is based on
+# knobs/base. The check runs land on the branch's head commit, so the fork's
+# draft PR for the branch shows them.
+run-name: "Knobs CI ${{ inputs.ref }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "The knobs/* branch to check"
+        required: true
+        type: string
+      base:
+        description: "Commits after this ref are checked for a DCO sign-off"
+        required: false
+        type: string
+        default: "knobs/base"
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: knobs-ci-${{ inputs.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Every commit carries its author's Signed-off-by
+        env:
+          BASE: ${{ inputs.base }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "refs/heads/${BASE}:refs/remotes/origin/${BASE}"
+          status=0
+          for sha in $(git rev-list "origin/${BASE}..HEAD"); do
+            author=$(git log -1 --format='%an <%ae>' "$sha")
+            count=$(git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha" | grep -c . || true)
+            if git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha" | grep -qxF "$author" && [ "$count" -eq 1 ]; then
+              echo "ok   $sha $author"
+            else
+              echo "FAIL $sha $author: ${count} Signed-off-by trailer(s), none matching the author" >&2
+              status=1
+            fi
+          done
+          exit $status
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up agent dependencies
+        uses: ./.github/actions/setup-agent
+        with:
+          python-version: "3.11"
+          install-mode: dev
+          # The confinement test drives the pinned CLI the agents run.
+          install-claude: "true"
+
+      - name: Run ruff lint
+        run: ruff check scripts/ tests/
+
+      - name: Create an account for the isolation tests
+        run: |
+          sudo useradd --create-home --shell /bin/bash agent-fix
+          echo "AGENT_FIX_TEST_USER=agent-fix" >> "${GITHUB_ENV}"
+
+      - name: Run pytest with coverage
+        env:
+          REQUIRE_CLAUDE_CLI: "1"
+        run: pytest --cov=scripts --cov-report=term-missing --cov-report=xml --cov-fail-under=60 -v
+
+      - name: Run mypy type checking
+        run: mypy scripts/
+
+  isolation-as-root:
+    # The fix agent's account as a copied Valkey container job makes it:
+    # as root, without sudo, with the distribution's tools.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: alpine:3.22
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up agent dependencies
+        uses: ./.github/actions/setup-agent
+        with:
+          install-mode: dev
+          system-packages: "true"
+
+      - name: Create an account for the isolation tests
+        run: |
+          useradd --create-home --shell /bin/bash -K UID_MIN=2000 -K GID_MIN=2000 agent-fix
+          echo "AGENT_FIX_TEST_USER=agent-fix" >> "${GITHUB_ENV}"
+
+      - name: Run the isolation tests
+        run: pytest -v tests/test_isolation.py
