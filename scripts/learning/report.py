@@ -69,6 +69,8 @@ from scripts.learning.models import (
 logger = logging.getLogger(__name__)
 
 _DOC = "https://github.com/valkey-io/valkey-ci-agent/blob/main/docs/learning.md"
+if os.environ.get("E2E_BOT_LOGIN"):  # Fork rehearsal only, do not merge: no upstream URL in what the fork files
+    _DOC = "https://github.com/sarthakaggarwal97/valkey-ci-agent/blob/main/docs/learning.md"
 # The review's pull request: its title, what its body opens with, and the trailer that names a commit's point.
 PULL_TITLE = "Learning from review: the changes committers' feedback asks for"
 POINT_TRAILER = "Learning-Point"
