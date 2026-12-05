@@ -358,7 +358,7 @@ def give_up(issue: Any, applied: Labelling, attempts: int) -> None:
 
 def _intake_rejection(repo: Any, issue: Any, applied: Labelling, bot_login: str) -> str:
     """Why this labelling is not acted on, or ""."""
-    if not (has_write_access(repo, applied.actor) or _published_by_bot(issue, applied, bot_login)):
+    if not (_published_by_bot(issue, applied, bot_login) or has_write_access(repo, applied.actor)):
         return (
             f"The `{AGENT_LABEL}` label was applied by {applied.actor or 'someone'}, who does not have write "
             "access to this repository. A committer applies it."
