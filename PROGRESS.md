@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-05T00:31+00:00.
+Updated 2026-12-05T01:04+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2641 | 0 | #12477 (2023-08-14) | 18 | 9.1 |
+| valkey-io/valkey | 2641 | 1 | #12477 (2023-08-14) | 18 | 9.1 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 1 | 2.1 |
@@ -13,8 +13,9 @@ Updated 2026-12-05T00:31+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-05T00:13:54+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47452766668): 0 merge(s) tested, 0 without a code change.
+[2026-12-05T01:04:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47456497117): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#4962](https://github.com/valkey-io/valkey/pull/4962): to retry, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
 
 ### valkey-io/valkey-bloom
 
@@ -128,7 +129,7 @@ Updated 2026-12-05T00:31+00:00.
 
 ## Retries
 
-None.
+- [valkey-io/valkey#4962](https://github.com/valkey-io/valkey/pull/4962): refusal 1 of 5, next try after 2026-12-06T01:04:13+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
 
 ## Given up
 
