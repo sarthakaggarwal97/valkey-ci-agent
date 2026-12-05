@@ -33,7 +33,7 @@ env:
 jobs:
   collect:
     name: "Collect committers' feedback"
-    if: github.repository == 'valkey-io/valkey-ci-agent'
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency:
@@ -53,24 +53,22 @@ jobs:
 
       - name: Generate organization token
         id: org-token
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: valkey-io
-          # Every repository the App is installed on: search them for the
-          # bot's work, read its comments, reviews and commits and who can
-          # push there, and read the points earlier weeks filed here.
-          permission-contents: read
-          permission-issues: read
-          permission-pull-requests: read
-          permission-metadata: read
+        # REHEARSAL: the PAT stands in for the App token. Production requests:
+        #   owner: valkey-io; permission-contents: read; permission-issues: read; permission-pull-requests: read; permission-metadata: read
+        shell: bash
+        env:
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
+        run: |
+          echo '::notice title=App token scope (production)::owner: valkey-io; permission-contents: read; permission-issues: read; permission-pull-requests: read; permission-metadata: read'
+          echo "token=${PAT}" >> "$GITHUB_OUTPUT"
+          echo "app-slug=sarthakaggarwal97" >> "$GITHUB_OUTPUT"
 
       - name: Collect
         shell: bash
         env:
           TARGET_TOKEN: ${{ steps.org-token.outputs.token }}
           LEARNING_WEEKS: ${{ vars.LEARNING_WEEKS }}
+          E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
         run: python -m scripts.learning.collect --out learning/collection.json
 
       - name: Upload the collection
@@ -286,25 +284,22 @@ jobs:
       - name: Generate this repository's token
         id: agent-token
         if: env.PUBLISH == 'true'
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: valkey-io
-          repositories: valkey-ci-agent
-          # Push each change to its own branch and propose it as a pull
-          # request, file the week's report and its points, and add to points
-          # already filed. Not workflows: a change to .github/ is refused.
-          permission-contents: write
-          permission-pull-requests: write
-          permission-issues: write
-          permission-metadata: read
+        # REHEARSAL: the PAT stands in for the App token. Production requests:
+        #   owner: valkey-io; repositories: valkey-ci-agent; permission-contents: write; permission-pull-requests: write; permission-issues: write; permission-metadata: read
+        shell: bash
+        env:
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
+        run: |
+          echo '::notice title=App token scope (production)::owner: valkey-io; repositories: valkey-ci-agent; permission-contents: write; permission-pull-requests: write; permission-issues: write; permission-metadata: read'
+          echo "token=${PAT}" >> "$GITHUB_OUTPUT"
+          echo "app-slug=sarthakaggarwal97" >> "$GITHUB_OUTPUT"
 
       - name: Report
         shell: bash
         env:
           AGENT_TOKEN: ${{ steps.agent-token.outputs.token }}
           LEARNING_MAX_ISSUES: ${{ vars.LEARNING_MAX_ISSUES }}
+          E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
           # How the fix step ended: a point it never reached is not filed as an issue, it waits for next week.
           FIX_RESULT: ${{ needs.fix.result }}
         run: |

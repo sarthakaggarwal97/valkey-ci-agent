@@ -60,6 +60,10 @@ logger = logging.getLogger(__name__)
 # that keeps coming back takes more than a week to show.
 WEEKS = 12
 WEEKS_ENV = "LEARNING_WEEKS"
+# Fork rehearsal only, do not merge: the PAT's user stands in for the bot, and is also the committer. What
+# the bot wrote carries a marker (every bot comment does; the trial-3 harness marks its review replies).
+_E2E_LOGIN = os.environ.get("E2E_BOT_LOGIN", "")
+_E2E_REPLY_MARKER = "<!-- fork rehearsal: the bot's own reply -->"
 
 # A comment is kept whole up to this, and cut to it beyond.
 _TEXT_CHARS = 4_000
@@ -147,7 +151,14 @@ query($owner: String!, $name: String!, $number: Int!) {
 
 def bot_logins() -> frozenset[str]:
     """The bot's names on GitHub: in GraphQL an App's author is its slug, in REST the slug with ``[bot]``."""
-    return frozenset({APP_LOGIN, f"{APP_LOGIN}[bot]"})
+    return frozenset({_E2E_LOGIN}) if _E2E_LOGIN else frozenset({APP_LOGIN, f"{APP_LOGIN}[bot]"})  # Fork rehearsal only
+
+
+def _by_bot(author: dict[str, Any] | None, text: str, bots: frozenset[str]) -> bool:
+    """Fork rehearsal only, do not merge: whether ``text`` by ``author`` is the bot's, which on the fork its marker says."""
+    return _login(author) in bots and (
+        not _E2E_LOGIN or bool(_MARKER_RE.search(text)) or text.startswith(_E2E_REPLY_MARKER)
+    )
 
 
 def search_items(gh: Any, since: str) -> list[Any]:
@@ -157,10 +168,13 @@ def search_items(gh: Any, since: str) -> list[Any]:
     commented on is found once.
     """
     found: dict[str, Any] = {}
-    for query in (
+    queries = (
         f"org:{ORG} author:app/{APP_LOGIN} updated:>={since}",
         f"org:{ORG} commenter:app/{APP_LOGIN} -author:app/{APP_LOGIN} updated:>={since}",
-    ):
+    )
+    if _E2E_LOGIN:  # Fork rehearsal only, do not merge: a user's repositories, the PAT's user's work
+        queries = (f"user:{ORG} author:{_E2E_LOGIN} updated:>={since}", f"user:{ORG} commenter:{_E2E_LOGIN} updated:>={since}")
+    for query in queries:
         results = retry_github_call(
             lambda: list(gh.search_issues(query, sort="updated", order="desc")),
             retries=3,
@@ -204,7 +218,8 @@ def filed_points(gh: Any, agent_repo: str) -> tuple[FiledPoint, ...]:
     """
     repo = retry_github_call(lambda: gh.get_repo(agent_repo), retries=2, description=f"get {agent_repo}")
     issues = retry_github_call(
-        lambda: list(repo.get_issues(state="all", creator=f"{APP_LOGIN}[bot]")), retries=3, description="list issues",
+        lambda: list(repo.get_issues(state="all", creator=_E2E_LOGIN or f"{APP_LOGIN}[bot]")), retries=3,  # Fork rehearsal only
+        description="list issues",
     )
     workflows = {slug(workflow): workflow for workflow in WORKFLOWS}
     points = []
@@ -313,7 +328,9 @@ def read_items(
     is_pull_request = node["__typename"] == "PullRequest"
     comments = list(node["comments"]["nodes"])
     body = str(node.get("body") or "")
-    ours = _login(node["author"]) in bots
+    ours = _login(node["author"]) in bots and (  # Fork rehearsal only, do not merge: the bot's by branch or marker
+        not _E2E_LOGIN or bool(workflow_of(str(node.get("headRefName") or ""), [body]))
+    )
     # The detector's older issues were opened by GitHub Actions' account; their marker says whose they are.
     opened_by_bot = ours or ((node["author"] or {}).get("__typename") == "Bot" and bool(workflow_of("", [body])))
     branch = workflow_of(str(node.get("headRefName") or ""), ()) if ours and is_pull_request else ""
@@ -321,7 +338,7 @@ def read_items(
         (at, workflow)
         for at, text in ([(str(node["createdAt"]), body)] if opened_by_bot else []) + [
             (str(comment["createdAt"]), str(comment["body"] or ""))
-            for comment in comments if _login(comment["author"]) in bots
+            for comment in comments if _by_bot(comment["author"], str(comment["body"] or ""), bots)  # Fork rehearsal only
         ]
         for workflow in [workflow_of("", [text])] if workflow
     )
@@ -338,7 +355,7 @@ def read_items(
 
     said: list[tuple[str, Feedback]] = []
     said += [(_login(comment["author"]), _feedback("comment", comment, comment["createdAt"])) for comment in comments
-             if _is_person(comment["author"], bots)]
+             if _is_person(comment["author"], bots, str(comment["body"] or ""))]
     # On someone else's pull request, its reviews and commits are about their change, not the bot's.
     if is_pull_request and ours:
         reviews = node["reviews"]
@@ -348,7 +365,7 @@ def read_items(
             (_login(review["author"]), _feedback("review", review, review["submittedAt"], state=str(review["state"])))
             for review in reviews["nodes"]
             # A pending review is a draft only its author sees; a comment-only review with no text says nothing.
-            if _is_person(review["author"], bots) and review["state"] != "PENDING"
+            if _is_person(review["author"], bots, str(review["body"] or "")) and review["state"] != "PENDING"
             and (str(review["body"] or "").strip() or review["state"] != "COMMENTED")
         ]
         said += _review_comments(gql, repo_full_name, number, str(node["url"]), bots, unread)
@@ -362,7 +379,7 @@ def read_items(
             ))
             for commit in commits["nodes"]
             for login in [_committed_by(commit)]
-            if login and login not in bots and not _is_merge(commit)
+            if login and (login not in bots or _E2E_LOGIN) and not _is_merge(commit)  # Fork rehearsal only
         ]
 
     workflows = [branch] if branch else list(dict.fromkeys(workflow for _, workflow in events))
@@ -435,7 +452,7 @@ def _review_comments(
         ))
         for thread in threads
         for comment in thread.comments
-        if comment.is_human and comment.author_login not in bots
+        if comment.is_human and (comment.author_login not in bots or _E2E_LOGIN and not _MARKER_RE.search(comment.body) and not comment.body.startswith(_E2E_REPLY_MARKER))  # Fork rehearsal only
     ]
 
 
@@ -471,10 +488,12 @@ def _login(author: dict[str, Any] | None) -> str:
     return str((author or {}).get("login") or "")
 
 
-def _is_person(author: dict[str, Any] | None, bots: frozenset[str]) -> bool:
-    """Whether ``author`` is a person: not a deleted account, an App, or the bot."""
+def _is_person(author: dict[str, Any] | None, bots: frozenset[str], text: str = "") -> bool:
+    """Whether ``author`` is a person: not a deleted account, an App, or the bot (on the fork, told by ``text``)."""
     login = _login(author)
-    return bool(login) and (author or {}).get("__typename") == "User" and login not in bots
+    return bool(login) and (author or {}).get("__typename") == "User" and (
+        login not in bots or bool(_E2E_LOGIN) and not _by_bot(author, text, bots)  # Fork rehearsal only, do not merge
+    )
 
 
 def _committed_by(commit: dict[str, Any]) -> str:
