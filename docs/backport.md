@@ -285,9 +285,15 @@ gh workflow run manual-revert-commit.yml --repo valkey-io/valkey-ci-agent \
 ```
 
 The sweep's description then leaves the reverted pull request out of its
-Applied list, and later runs do not pick it again while the sweep is open. The
-project board still lists it, so once the sweep merges, the next sweep picks it
-again unless it is taken off the board.
+Applied list, lists it under Skipped as reverted, and later runs do not pick it
+again while the sweep is open. The project board still lists it. When the sweep
+is squash-merged, its commit's Applied table is what the board reconcile and
+the next sweep read, so the reverted pull request stays open on the board and
+the next sweep picks it again unless it is taken off the board. When the sweep
+is merged with a merge commit, the reverted backport commit stays in the
+release branch's history and still names the pull request, so the reconcile
+marks it done and no sweep picks it again, although its change is not on the
+release branch.
 
 To update the project boards now rather than waiting for the hourly run (this
 always changes the live boards):

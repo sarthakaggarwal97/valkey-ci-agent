@@ -574,6 +574,10 @@ def _prepare_branch(
                         source_pr_title=candidate.source_pr_title,
                         outcome="skipped-existing",
                         detail=DETAIL_REVERTED_ON_SWEEP_BRANCH,
+                        skip_reason=(
+                            "Reverted on this branch, so it was not picked again. The board still lists it: "
+                            "take it off, or the next sweep after this one merges picks it again."
+                        ),
                     )
                 )
                 continue
