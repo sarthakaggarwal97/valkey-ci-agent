@@ -348,7 +348,9 @@ def test_the_points_earlier_weeks_filed_are_read_back_with_the_feedback_they_cit
         issue(9, f"Stale\n- [valkey#5437]({_PR_URL}/5437#discussion_r3): review comment\n"
                  "<!-- valkey-ci-agent:learning:ci-fixes:stale-comments -->",
               comments=[f"Came up again:\n- [valkey#5440]({_PR_URL}/5440#discussion_r5): review comment"]),
-        issue(11, "<!-- valkey-ci-agent:learning:release-notes:closed-point -->", state="closed"),
+        # The publisher's own markers may come first once an editor moved the point's.
+        issue(11, "<!-- valkey-ci-agent:learning:occurrences:2 -->\n<!-- valkey-ci-agent:learning:last-key:4 -->\n"
+                  "<!-- valkey-ci-agent:learning:release-notes:closed-point -->", state="closed"),
         issue(10, "The week\n<!-- valkey-ci-agent:learning:report:2026-11-30 -->"),
         issue(12, "<!-- valkey-ci-agent:learning:ci-fixes:a-change -->", raw={"pull_request": {}}),
         issue(14, "<!-- valkey-ci-agent:learning:backports:moved-branch -->", raw={"pull_request": {}}),

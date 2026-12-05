@@ -82,18 +82,18 @@ def test_one_items_feedback_asks_nobody_to_act_unless_a_committer_stated_it_as_a
     shown = _shown(_item(4717, _feedback(comment), Feedback(kind="commit", url=commit, author="madolson",
                                                             created_at="2026-09-16T21:00:00Z", text="Fix the notes")))
 
-    def answer(rule: str) -> str:
+    def answer(rule: str) -> tuple[str, str]:
         points, _, _ = reflect.check({"points": [
             {"key": "a-rule", "title": "A rule", "answer": "needs code", "evidence": [comment, commit], "rule": rule},
         ]}, RELEASE_NOTES, shown)
-        return points[0].answer
+        return points[0].answer, points[0].rule
 
-    assert answer("") == NOT_ENOUGH_EVIDENCE
-    # Stated in words, by a committer: enough on its own.
-    assert answer(comment) == "needs code"
+    assert answer("") == (NOT_ENOUGH_EVIDENCE, "")
+    # Stated in words, by a committer: enough on its own, and the point keeps which comment, for the report.
+    assert answer(comment) == ("needs code", comment)
     # A commit states nothing, and a rule must be among the point's own feedback.
-    assert answer(commit) == NOT_ENOUGH_EVIDENCE
-    assert answer(f"{_PR}/9999#elsewhere") == NOT_ENOUGH_EVIDENCE
+    assert answer(commit) == (NOT_ENOUGH_EVIDENCE, "")
+    assert answer(f"{_PR}/9999#elsewhere") == (NOT_ENOUGH_EVIDENCE, "")
 
 
 def test_two_points_under_one_key_are_one_and_feedback_left_out_is_named() -> None:

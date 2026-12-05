@@ -292,6 +292,8 @@ def _brief(point: Point, collection: Collection) -> str:
         lines += [point.summary, ""]
     if point.change:
         lines += [f"What would avoid it: {point.change}" + (f" ({point.where})" if point.where else ""), ""]
+    if point.rule:
+        lines += [f"A committer stated it as a rule: {point.rule}", ""]
     for heading, urls in (("The feedback behind it", point.evidence), ("What committers said against it", point.against)):
         if not urls:
             continue

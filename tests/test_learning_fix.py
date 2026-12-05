@@ -198,6 +198,9 @@ def test_a_change_is_kept_when_its_test_fails_without_it_the_checks_pass_and_the
     (_, edit_prompt), (review, review_prompt) = sessions.prompts
     brief = Path(edit_prompt.split(" has the point")[0].rsplit(" ", 1)[1])
     assert "Committers want 42." in brief.read_text() and "The answer must be 42 (r1)." in brief.read_text()
+    assert "stated it as a rule" not in brief.read_text()
+    assert f"A committer stated it as a rule: {_A}\n" in fix._brief(
+        Point(**{**_point("answer-42").__dict__, "rule": _A}), _COLLECTION)
     diff = Path(review_prompt.split(" is the change")[0].rsplit(" ", 1)[1])
     assert review == "learning_fix_review" and diff.read_text() == attempt.patch
     assert "tests/test_thing.py fail without the change to scripts/ and pass with it" in review_prompt

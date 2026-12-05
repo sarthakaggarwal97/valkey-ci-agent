@@ -210,8 +210,7 @@ def check(
                 kept.append(url)
         return tuple(kept)
 
-    # Each point as the session gave it, and whether a committer stated it as a rule.
-    points: dict[str, tuple[Point, bool]] = {}
+    points: dict[str, Point] = {}
     given = answer.get("points")
     for raw in given if isinstance(given, list) else []:
         if not isinstance(raw, dict):
@@ -229,23 +228,24 @@ def check(
         if not _KEY_RE.match(key):
             key = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60] or "point"
         if key in points:
-            first, first_stated = points[key]
-            points[key] = (
-                dataclasses.replace(first, evidence=first.evidence + evidence, against=first.against + against),
-                first_stated or stated,
+            first = points[key]
+            points[key] = dataclasses.replace(
+                first, evidence=first.evidence + evidence, against=first.against + against,
+                rule=first.rule or (str(rule) if stated else ""),
             )
             continue
-        points[key] = (Point(
+        points[key] = Point(
             workflow=workflow, key=key, title=title, answer=answer_given,
             summary=str(raw.get("summary") or "").strip(), change=str(raw.get("change") or "").strip(),
             where=str(raw.get("where") or "").strip(), evidence=evidence, against=against,
-        ), stated)
+            rule=str(rule) if stated else "",
+        )
     no_point = list(known(answer.get("no_point")))
     unplaced = [url for url in shown if url not in placed]
-    return [_held(point, stated, shown) for point, stated in points.values()], no_point, unplaced
+    return [_held(point, shown) for point in points.values()], no_point, unplaced
 
 
-def _held(point: Point, stated: bool, shown: dict[str, Item]) -> Point:
+def _held(point: Point, shown: dict[str, Item]) -> Point:
     """``point`` with the answer its feedback allows.
 
     One that asks someone to act, or that committers disagree on, needs
@@ -254,7 +254,7 @@ def _held(point: Point, stated: bool, shown: dict[str, Item]) -> Point:
     for the maintainers to decide.
     """
     items = {shown[url].url for url in point.evidence + point.against}
-    if (point.against or point.answer in _ACTED_ON) and len(items) < 2 and not stated:
+    if (point.against or point.answer in _ACTED_ON) and len(items) < 2 and not point.rule:
         return dataclasses.replace(point, answer=NOT_ENOUGH_EVIDENCE)
     if point.against:
         return dataclasses.replace(point, answer=NEEDS_DECISION)

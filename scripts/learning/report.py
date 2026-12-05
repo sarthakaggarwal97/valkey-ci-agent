@@ -175,6 +175,8 @@ def _standing(point: Point, feedback: _Feedback, filed: tuple[str, str] | None, 
     behind = f"{len(point.evidence)} piece(s) of feedback on {feedback.items(point.evidence)} item(s)"
     if point.against:
         behind += f", {len(point.against)} against"
+    if point.rule:
+        behind += f", stated as a rule in {feedback.link(point.rule)}"
     standing = f"**{point.answer}**, from {behind}"
     if tried is not None and tried.patch:
         standing += "; a change for it passed its checks and review"

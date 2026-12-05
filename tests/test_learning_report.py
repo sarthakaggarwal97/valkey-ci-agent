@@ -72,6 +72,8 @@ def test_the_report_says_what_came_back_what_would_avoid_it_and_what_was_not_rea
             _point("bug-fix-in-any-release", PROPOSE, _A, _B),
             _point("stale-comments", NEEDS_CODE, _C, _E, workflow=CI_FIXES, against=(_D,),
                    summary="@madolson asked for it on #5437, and valkey-io/valkey#5440 too."),
+            Point(workflow=CI_FIXES, key="a-rule", title="A rule", answer=NEEDS_CODE, summary="", change="", where="",
+                  evidence=(_E,), rule=_E),
         ),
         no_point=(), unaccounted=(f"{_PR}/1#x",), failed=("backports: could not be read (exit 1)",),
     )
@@ -79,7 +81,9 @@ def test_the_report_says_what_came_back_what_would_avoid_it_and_what_was_not_rea
     text = report.render_report(_COLLECTION, reflection, week="2026-12-07")
 
     assert "from 2026-09-11 to 2026-12-07: 5 comments, reviews and commits on 5 pull requests and issues" in text
-    assert "| release notes | 2 | 2 | 1 | 0 | 0 | 1 |" in text and "| CI fixes | 3 | 3 | 1 | 1 | 0 | 0 |" in text
+    assert "| release notes | 2 | 2 | 1 | 0 | 0 | 1 |" in text and "| CI fixes | 3 | 3 | 2 | 2 | 0 | 0 |" in text
+    assert (f"**needs code**, from 1 piece(s) of feedback on 1 item(s), stated as a rule in [valkey#5440]({_E}): "
+            "review comment by madolson, 2026-09-16.") in text
     assert "## Release notes\n\n### Bug fix in any release\n\n**propose**, from 2 piece(s) of feedback on 2 item(s)." in text
     assert f"- [valkey#4717]({_A}): review comment by madolson, 2026-09-16" in text
     assert f"- against: [valkey-search#1190]({_D}): review comment by madolson, 2026-09-16" in text

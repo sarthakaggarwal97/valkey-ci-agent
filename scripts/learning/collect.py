@@ -210,8 +210,9 @@ def filed_points(gh: Any, agent_repo: str) -> tuple[FiledPoint, ...]:
     points = []
     for issue in issues:
         body = str(issue.body or "")
-        match = POINT_MARKER_RE.search(body)
-        if not match or match.group("workflow") not in workflows:
+        # The point's marker, not the publisher's own (occurrences, last-key) beside it, wherever each sits.
+        match = next((m for m in POINT_MARKER_RE.finditer(body) if m.group("workflow") in workflows), None)
+        if match is None:
             continue
         workflow, key = workflows[match.group("workflow")], match.group("key")
         comments = retry_github_call(

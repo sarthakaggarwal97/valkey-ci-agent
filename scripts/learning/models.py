@@ -156,7 +156,9 @@ class Point:
     """Something committers keep saying about one workflow, what would have avoided it, and the feedback behind it.
 
     ``evidence`` and ``against`` are the URLs of feedback in the collection:
-    what makes the point, and what a committer said to the contrary.
+    what makes the point, and what a committer said to the contrary. ``rule``
+    is the URL of the comment, among the evidence, in which a committer
+    stated the point as a rule: what lets one item's feedback carry it.
     """
 
     workflow: str
@@ -168,6 +170,7 @@ class Point:
     where: str
     evidence: tuple[str, ...]
     against: tuple[str, ...] = ()
+    rule: str = ""
 
 
 @dataclass(frozen=True)
