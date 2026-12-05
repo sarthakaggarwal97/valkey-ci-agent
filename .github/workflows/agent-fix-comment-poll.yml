@@ -75,6 +75,7 @@ jobs:
           AGENT_FIX_POLL_REF: ${{ github.ref_name }}
           AGENT_FIX_POLL_BOT_LOGIN: sarthakaggarwal97
           E2E_BOT_LOGIN: sarthakaggarwal97  # the review poller lists the bot's pull requests by this login
+          E2E_REVIEW_POLL_MAX_RUNS: ${{ vars.E2E_REVIEW_POLL_MAX_RUNS }}  # Fork rehearsal only: PR 184's run-page limit
           AGENT_FIX_AUTH_ALLOWLIST: sarthakaggarwal97
           AGENT_FIX_POLL_LOOKBACK_MINUTES: ${{ inputs.lookback_minutes || '180' }}
           AGENT_FIX_POLL_INTERVAL_SECONDS: ${{ github.event_name == 'schedule' && '1800' || '0' }}
