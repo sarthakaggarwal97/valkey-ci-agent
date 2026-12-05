@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-05T02:24+00:00.
+Updated 2026-12-05T02:25+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -23,9 +23,8 @@ Updated 2026-12-05T02:24+00:00.
 
 ### valkey-io/valkey-json
 
-[2026-12-05T02:24:42+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47458547206): 1 merge(s) tested, 0 without a code change.
+[2026-12-05T02:25:23+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47467370804): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-json#21](https://github.com/valkey-io/valkey-json/pull/21) ([tests](tests/valkey-json/21-68dbc545a/)): Fix #19 - RDB compatibility with ReJSON and add compatibility test (#21): 0 of 4 test(s) reached the change
 
 ### valkey-io/valkey-search
 
