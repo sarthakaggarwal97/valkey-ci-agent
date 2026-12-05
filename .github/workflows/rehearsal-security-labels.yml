@@ -34,6 +34,8 @@ jobs:
           set -euo pipefail
           {
             echo "## ${REPO}"
+            echo "- token user: $(gh api user -q .login) (${{ inputs.token }})"
+            echo "- user projects the token lists: $(gh project list --owner sarthakaggarwal97 --format json 2>&1 | head -c 400)"
             gh repo view "${REPO}" --json nameWithOwner,isPrivate,hasIssuesEnabled -q '"- \(.nameWithOwner) private=\(.isPrivate) issues=\(.hasIssuesEnabled)"'
             while IFS='|' read -r name color desc; do
               gh label create "${name}" -R "${REPO}" --color "${color}" --description "${desc}" --force >/dev/null
