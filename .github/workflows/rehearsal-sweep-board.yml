@@ -1,0 +1,179 @@
+name: Rehearsal sweep board
+# Fork rehearsal only, do not merge. The user ProjectV2 board the backport
+# sweep E2E reads, made and filled with the classic PAT VALKEY_GITHUB_TOKEN
+# (the harness worker's local token sees no user project). Also runs the
+# board reconcile (scripts.backport.mark_done) from a chosen ref, since
+# backport-mark-done-poll.yml is gated to valkey-io and has no fork token.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        required: true
+        type: choice
+        options: [probe, create, add, list, set-status, mark-done]
+      project_number:
+        description: "User board number (add, list, set-status, mark-done)"
+        required: false
+        type: string
+        default: ""
+      title:
+        description: "Board title (create)"
+        required: false
+        type: string
+        default: "Rehearsal T4 sweep"
+      urls:
+        description: "Pull request URLs, space separated (add) or numbers (set-status)"
+        required: false
+        type: string
+        default: ""
+      branch:
+        description: "Value for the Backport Branch field (add) / target branch (mark-done)"
+        required: false
+        type: string
+        default: "rehearsal-t4-rel"
+      status:
+        description: "Status to set (add, set-status)"
+        required: false
+        type: string
+        default: "To be backported"
+      ref:
+        description: "valkey-ci-agent ref whose mark_done runs (mark-done)"
+        required: false
+        type: string
+        default: "rehearsal/factory-trial-4"
+      dry_run:
+        description: "mark-done: report only"
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+env:
+  OWNER: sarthakaggarwal97
+
+jobs:
+  board:
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ secrets.VALKEY_GITHUB_TOKEN }}
+    steps:
+      - name: Probe the token
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## probe"
+            echo "- token user: $(gh api user -q .login)"
+            echo "- scopes: $(gh api -i user | grep -i '^x-oauth-scopes:' | cut -d: -f2-)"
+            echo '- user boards:'
+            gh project list --owner "${OWNER}" --limit 50 --format json \
+              | jq -r '.projects[] | "  - \(.number) \(.title) closed=\(.closed) items=\(.items.totalCount)"' || true
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Create the board
+        if: inputs.action == 'create'
+        shell: bash
+        env:
+          TITLE: ${{ inputs.title }}
+        run: |
+          set -euo pipefail
+          created=$(gh project create --owner "${OWNER}" --title "${TITLE}" --format json)
+          number=$(jq -r .number <<<"${created}")
+          project_id=$(jq -r .id <<<"${created}")
+          fields=$(gh project field-list "${number}" --owner "${OWNER}" --format json)
+          status_id=$(jq -r '.fields[] | select(.name=="Status") | .id' <<<"${fields}")
+          # The built-in Status field gets the option the sweep reads and the one mark_done writes.
+          gh api graphql -f query='
+            mutation($field: ID!) {
+              updateProjectV2Field(input: {fieldId: $field, singleSelectOptions: [
+                {name: "To be backported", color: BLUE, description: "The sweep picks it"},
+                {name: "Done", color: GREEN, description: "On the release branch"}
+              ]}) { projectV2Field { ... on ProjectV2SingleSelectField { id options { id name } } } }
+            }' -f field="${status_id}" >/dev/null
+          gh project field-create "${number}" --owner "${OWNER}" --name "Backport Branch" --data-type TEXT >/dev/null
+          {
+            echo "## created"
+            echo "- number: ${number}"
+            echo "- id: ${project_id}"
+            echo "- url: https://github.com/users/${OWNER}/projects/${number}"
+            echo '- fields:'
+            gh project field-list "${number}" --owner "${OWNER}" --format json \
+              | jq -r '.fields[] | "  - \(.name) \(.type) \(.id) \((.options // []) | map(.name) | join("/"))"'
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Add pull requests to the board
+        if: inputs.action == 'add' || inputs.action == 'set-status'
+        shell: bash
+        env:
+          NUMBER: ${{ inputs.project_number }}
+          URLS: ${{ inputs.urls }}
+          BRANCH: ${{ inputs.branch }}
+          STATUS: ${{ inputs.status }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          set -euo pipefail
+          project_id=$(gh project view "${NUMBER}" --owner "${OWNER}" --format json | jq -r .id)
+          fields=$(gh project field-list "${NUMBER}" --owner "${OWNER}" --format json)
+          status_id=$(jq -r '.fields[] | select(.name=="Status") | .id' <<<"${fields}")
+          option_id=$(jq -r --arg s "${STATUS}" '.fields[] | select(.name=="Status") | .options[] | select(.name==$s) | .id' <<<"${fields}")
+          branch_id=$(jq -r '.fields[] | select(.name=="Backport Branch") | .id' <<<"${fields}")
+          [[ -n "${option_id}" ]] || { echo "no Status option ${STATUS}"; exit 1; }
+          {
+            echo "## ${ACTION} on board ${NUMBER}"
+            for ref in ${URLS}; do
+              if [[ "${ACTION}" == "add" ]]; then
+                item_id=$(gh project item-add "${NUMBER}" --owner "${OWNER}" --url "${ref}" --format json | jq -r .id)
+                gh project item-edit --project-id "${project_id}" --id "${item_id}" --field-id "${branch_id}" --text "${BRANCH}" >/dev/null
+              else
+                item_id=$(gh project item-list "${NUMBER}" --owner "${OWNER}" --limit 200 --format json \
+                  | jq -r --argjson n "${ref}" '.items[] | select(.content.number==$n) | .id')
+                [[ -n "${item_id}" ]] || { echo "no item for ${ref}"; exit 1; }
+              fi
+              gh project item-edit --project-id "${project_id}" --id "${item_id}" --field-id "${status_id}" --single-select-option-id "${option_id}" >/dev/null
+              echo "- ${ref} -> item ${item_id}, Status=${STATUS}"
+            done
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: List the board
+        if: inputs.action != 'probe' && inputs.action != 'create' && inputs.action != 'mark-done'
+        shell: bash
+        env:
+          NUMBER: ${{ inputs.project_number }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## board ${NUMBER} items"
+            gh project item-list "${NUMBER}" --owner "${OWNER}" --limit 200 --format json \
+              | jq -r '.items[] | "- #\(.content.number) \(.content.repository // "") \(.title) | Status=\(.status // "-") | Backport Branch=\(.["backport Branch"] // "-")"'
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
+
+      - name: Check out the agent at the chosen ref
+        if: inputs.action == 'mark-done'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up agent dependencies
+        if: inputs.action == 'mark-done'
+        uses: ./.github/actions/setup-agent
+
+      - name: Reconcile the board against the release branch
+        if: inputs.action == 'mark-done'
+        shell: bash
+        env:
+          TARGET_TOKEN: ${{ secrets.VALKEY_GITHUB_TOKEN }}
+          REHEARSAL_SWEEP_BRANCHES: ${{ vars.REHEARSAL_SWEEP_BRANCHES }}
+          BRANCH: ${{ inputs.branch }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          args=(--registry repos.yml --repo "${OWNER}/valkey" --target-branch "${BRANCH}" --target-token "${TARGET_TOKEN}" --verbose)
+          [[ "${DRY_RUN}" == "true" ]] && args+=(--dry-run)
+          python -m scripts.backport.mark_done "${args[@]}" | tee mark-done-result.json
+          { echo "## mark-done (ref ${{ inputs.ref }}, dry_run=${DRY_RUN})"; echo '```'; cat mark-done-result.json; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
