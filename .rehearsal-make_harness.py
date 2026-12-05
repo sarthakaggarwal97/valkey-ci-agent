@@ -275,6 +275,12 @@ def trial4() -> None:
          "        login not in bots or bool(_E2E_LOGIN) and not _by_bot(author, text, bots)  # Fork rehearsal only, do not merge\n"
          "    )\n", count=1)
 
+    # The report's "how" link names the fork's copy of the doc: nothing the fork files carries an upstream URL.
+    edit("scripts/learning/report.py", '_DOC = "https://github.com/valkey-io/valkey-ci-agent/blob/main/docs/learning.md"\n',
+         '_DOC = "https://github.com/valkey-io/valkey-ci-agent/blob/main/docs/learning.md"\n'
+         'if os.environ.get("E2E_BOT_LOGIN"):  # Fork rehearsal only, do not merge: no upstream URL in what the fork files\n'
+         f'    _DOC = "https://github.com/{OWNER}/valkey-ci-agent/blob/main/docs/learning.md"\n', count=1)
+
     # (c) PR 184, review poll: the run-page limit is overridable, so an E2E can make "too many runs" happen with ~5.
     edit("scripts/agent_fix/review_poll.py", "_MAX_RUNS = 999\n",
          '_MAX_RUNS = int(os.environ.get("E2E_REVIEW_POLL_MAX_RUNS") or 999)  # Fork rehearsal only, do not merge: an E2E sets it low\n',

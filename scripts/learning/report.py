@@ -70,6 +70,8 @@ logger = logging.getLogger(__name__)
 MAX_NEW_ISSUES = 3
 MAX_NEW_ISSUES_ENV = "LEARNING_MAX_ISSUES"
 _DOC = "https://github.com/valkey-io/valkey-ci-agent/blob/main/docs/learning.md"
+if os.environ.get("E2E_BOT_LOGIN"):  # Fork rehearsal only, do not merge: no upstream URL in what the fork files
+    _DOC = "https://github.com/sarthakaggarwal97/valkey-ci-agent/blob/main/docs/learning.md"
 _WHAT_IT_NEEDS = {
     NEEDS_CODE: "This needs a change to the bot's code: no line in its instructions would make it hold every time.",
     NEEDS_DECISION: "This needs a decision from the maintainers: it is a matter of project policy, or committers "
