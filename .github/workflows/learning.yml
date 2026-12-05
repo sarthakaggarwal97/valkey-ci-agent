@@ -56,7 +56,7 @@ jobs:
         #   owner: valkey-io; permission-contents: read; permission-issues: read; permission-pull-requests: read; permission-metadata: read
         shell: bash
         env:
-          PAT: ${{ secrets.REHEARSAL_PAT }}
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
         run: |
           echo '::notice title=App token scope (production)::owner: valkey-io; permission-contents: read; permission-issues: read; permission-pull-requests: read; permission-metadata: read'
           echo "token=${PAT}" >> "$GITHUB_OUTPUT"
@@ -279,7 +279,7 @@ jobs:
         #   owner: valkey-io; repositories: valkey-ci-agent; permission-contents: write; permission-pull-requests: write; permission-issues: write; permission-metadata: read
         shell: bash
         env:
-          PAT: ${{ secrets.REHEARSAL_PAT }}
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
         run: |
           echo '::notice title=App token scope (production)::owner: valkey-io; repositories: valkey-ci-agent; permission-contents: write; permission-pull-requests: write; permission-issues: write; permission-metadata: read'
           echo "token=${PAT}" >> "$GITHUB_OUTPUT"

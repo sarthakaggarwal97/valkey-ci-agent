@@ -57,7 +57,7 @@ jobs:
         #   owner: valkey-io; permission-issues: write; permission-metadata: read
         shell: bash
         env:
-          PAT: ${{ secrets.REHEARSAL_PAT }}
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
         run: |
           echo '::notice title=App token scope (production)::owner: valkey-io; permission-issues: write; permission-metadata: read'
           echo "token=${PAT}" >> "$GITHUB_OUTPUT"

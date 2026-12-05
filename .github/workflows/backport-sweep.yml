@@ -119,7 +119,7 @@ jobs:
         #   owner: ${{ matrix.repo_owner }}; repositories: ${{ matrix.repo_name }}; permission-contents: read; permission-pull-requests: read; permission-organization-projects: read; permission-metadata: read
         shell: bash
         env:
-          PAT: ${{ secrets.REHEARSAL_PAT }}
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
         run: |
           echo '::notice title=App token scope (production)::owner: ${{ matrix.repo_owner }}; repositories: ${{ matrix.repo_name }}; permission-contents: read; permission-pull-requests: read; permission-organization-projects: read; permission-metadata: read'
           echo "token=${PAT}" >> "$GITHUB_OUTPUT"
@@ -164,7 +164,7 @@ jobs:
         #   owner: ${{ matrix.repo_owner }}; repositories: ${{ matrix.repo_name }}; permission-contents: write; permission-workflows: write; permission-pull-requests: write; permission-issues: write; permission-metadata: read
         shell: bash
         env:
-          PAT: ${{ secrets.REHEARSAL_PAT }}
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
         run: |
           echo '::notice title=App token scope (production)::owner: ${{ matrix.repo_owner }}; repositories: ${{ matrix.repo_name }}; permission-contents: write; permission-workflows: write; permission-pull-requests: write; permission-issues: write; permission-metadata: read'
           echo "token=${PAT}" >> "$GITHUB_OUTPUT"
