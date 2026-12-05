@@ -117,6 +117,13 @@ writes down acceptance criteria, from the issue and the committers' comments
 alone. If it would have to guess a reply, an error, a default or a limit, it
 stops there, and the bot posts the questions a committer has to answer.
 
+The test follows the bot's guide for a change, which the sessions that make
+the change and revise it for a review read too. A test of an error reply
+asserts the reply's whole text with `assert_error`, as the server sends it,
+never a prefix pattern such as `{ERR *}`: a wrong message passes a prefix.
+The test is frozen once code has seen it fail, so the change cannot tighten a
+prefix written here. A committer asked for this on two pull requests.
+
 **Code checks that the test is evidence.** Only test files may have changed.
 The bot builds `unstable` and runs the test three times. It has to fail every
 time, on its own assertion: a build that breaks, a missing command or a server

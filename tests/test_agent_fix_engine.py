@@ -2281,6 +2281,16 @@ def test_the_guide_has_a_fix_compute_a_repeated_expression_once():
     assert "Do not repeat the line to keep the diff small" in scope
 
 
+def test_the_guide_has_a_test_assert_an_error_replys_whole_text():
+    """On two unrelated pull requests a committer asked for the whole text of an error reply, not a prefix of it."""
+    # The guide of a change, which the session that writes the test first reads: that test is then frozen.
+    guide = engine_mod.guide_for("valkey-io/valkey")
+    writing = " ".join(guide.split("## Writing the test\n", 1)[1].split("\n## ", 1)[0].split())
+
+    assert "Assert an error reply's whole text with `assert_error`, as the server sends it" in writing
+    assert "Never a prefix pattern such as `{ERR *}`: a wrong message passes a prefix" in writing
+
+
 # --- revising the bot's own pull request for its review comments -------------
 
 _REVISED_TEST = "tests/unit/wait.tcl"
