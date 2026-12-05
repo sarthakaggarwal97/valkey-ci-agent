@@ -1396,6 +1396,11 @@ def test_the_prompts_render():
     # UNSUBSCRIBE takes exactly one channel, never bare (valkey #1265 and #759: every proposal sent a bare
     # UNSUBSCRIBE, and the merge was declined untested).
     assert "Every (UN)SUBSCRIBE takes exactly one channel" in prompt.replace("\n  ", " ")
+    # A required experiment input must be set, and a typed environment_reference input gets the reference,
+    # not a path string (valkey #2661: inputs left 'module' unset; #1140: 'module' given a str path; both
+    # merges were declined untested).
+    assert "give every input the schema requires" in prompt.replace("\n  ", " ")
+    assert "{$ref: artifacts.module.path}`, never a path string" in prompt
     repair = propose_mod._REPAIR_PROMPT.format(change_line="c", source_note="s", failures="f",
                                                references="{$ref: artifacts.parent.binary}", module_note="")
     assert '"experiments": [{"index": <its number>' in repair

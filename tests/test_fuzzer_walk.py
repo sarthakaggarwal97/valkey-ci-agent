@@ -339,9 +339,28 @@ def test_a_merge_declined_before_a_prompt_rule_gets_one_more_walk(json_repo):
     result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
               "hunted": 0, "recall": False, "cost_usd": 0.1,
               "reason": state["done"][shas[1]]["reason"]}
-    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-05T19:00:00+00:00")
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-05T22:00:00+00:00")
     assert after["done"][redone["sha"]]["outcome"] == "declined"
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == [3, 2]
+
+
+def test_a_merge_declined_on_a_missing_or_mistyped_experiment_input_gets_one_more_walk(json_repo):
+    # valkey #2661 and #1140 were declined because every proposal left a required experiment input unset or
+    # gave a path string where the input's schema takes an environment reference, rules the prompt now
+    # states: nothing of the merge was tested. Each is walked once more, by the rules' date; one declined
+    # again carries a later ``at``, so it is never re-queued.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "declined", "at": "2026-12-05T15:13:00+00:00",
+                              "reason": "no proposed test validated: Error: scenario validation failed: "
+                                        "experiment.inputs is missing required field 'module'"}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "declined", "at": "2026-12-05T16:58:44+00:00",
+                              "reason": "no proposed test validated: Error: scenario validation failed: "
+                                        "experiment.inputs.module must be an environment reference, got str"}
+    state["done"][shas[3]] = {"repo": JSON, "pr": 2, "outcome": "declined", "at": "2026-12-05T15:13:00+00:00",
+                              "reason": "a comment-only change"}
+    assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4, 3]
 
 
 def test_a_merge_declined_bare_before_the_detail_gets_one_more_walk(json_repo):

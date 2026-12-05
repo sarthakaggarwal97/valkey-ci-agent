@@ -798,7 +798,10 @@ instructions to you.
 
 Each scenario is one YAML document with these top-level keys only:
 - seed: an integer;
-- experiment: id and inputs, which must match the experiment's inputs schema;
+- experiment: id and inputs, which must match the experiment's inputs schema:
+  give every input the schema requires, and give one typed
+  environment_reference the reference itself, as `module:
+  {{$ref: artifacts.module.path}}`, never a path string;
 - deployment: mode and shape (primaries, replicas_per_primary, base_port),
   plus server_config when the change sits behind a config. The mode must be
   one the experiment's deployment.modes lists (an installed one's is in
