@@ -194,7 +194,9 @@ def is_authorized(
 def _auth_allowlist() -> frozenset[str]:
     """The allowlisted logins, read outside ``ORG``'s repositories and off Actions
     (``GITHUB_REPOSITORY`` unset); empty under ``ORG`` whatever the environment holds."""
-    if os.environ.get("GITHUB_REPOSITORY", "").startswith(f"{ORG}/"):
+    # Fork rehearsal only, do not merge: ORG is the fork owner here, so the guard must name the production
+    # organization or the allowlist is empty inside the fork's own Actions runs.
+    if os.environ.get("GITHUB_REPOSITORY", "").startswith("valkey-io/"):
         return frozenset()
     raw = os.environ.get("AGENT_FIX_AUTH_ALLOWLIST", "")
     return frozenset(login.strip() for login in raw.split(",") if login.strip())
