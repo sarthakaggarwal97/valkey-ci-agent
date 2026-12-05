@@ -24,16 +24,9 @@ These repository variables adjust its behaviour:
 |---|---|
 | `AWS_REGION` | The AWS region to use, for example `us-east-1`. |
 | `CI_AGENT_CLAUDE_MODEL` | Use a different model, for example `opus`. Unset means the default. |
-| `AGENT_FIX_CI_ISSUES_AUTO_DISPATCH` | Set to `false` to stop the CI fix bot from starting on detector issues by itself. |
-| `AGENT_FIX_CI_ISSUES_MAX_RUNS` | How many detector issue fixes can run at once. Defaults to 2. |
-| `AGENT_FIX_CI_ISSUES_PUBLISH` | How a detector issue's fix is shared: `comment` (the default) or `draft-pr`. |
 | `AGENT_FIX_DISPATCH` | Set to `true` to have the bot pick up issues labelled `needs-agent-fix`. |
-| `AGENT_FIX_MAX_OPEN_PRS` | How many of the bot's pull requests for labelled issues can be open at once. Defaults to 5. |
-| `AGENT_FIX_MAX_RUNS` | How many labelled issues are worked on at once. Defaults to 2. |
-| `AGENT_FIX_PUBLISH` | How a labelled issue's change is shared: `comment` (the default) or `draft-pr`. |
+| `AGENT_FIX_PUBLISH` | How the bot's fix for a labelled or a detector issue is shared: `comment` (the default) or `draft-pr`. |
 | `AGENT_FIX_PUSH_REPO` | The bot's own fork of Valkey, `owner/name`, to push a labelled issue's branch to. Unset, it is pushed to `valkey-io/valkey`. |
-| `AGENT_FIX_UPSTREAM_MAX_OPEN_PRS` | How many of the bot's fixes into `unstable` can be open at once. Defaults to 3. While that many are open, a sweep's CI failures wait. |
-| `AGENT_FIX_REVIEWED_THROUGH` | A pull request number: the bot's pull requests for labelled issues up to it no longer count towards its pause. |
 
 ### The model
 

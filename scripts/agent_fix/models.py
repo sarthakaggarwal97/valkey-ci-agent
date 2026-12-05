@@ -26,11 +26,11 @@ class TargetKind(str, Enum):
 
 
 class IssuePublication(str, Enum):
-    """How a fix for a detector issue is published.
+    """How a fix for an issue is published, a detector's or a labelled one.
 
     ``comment`` posts the patch on the issue for a maintainer to apply;
     ``draft-pr`` pushes a branch and opens a draft PR. The
-    ``AGENT_FIX_CI_ISSUES_PUBLISH`` repository variable chooses; comment is the
+    ``AGENT_FIX_PUBLISH`` repository variable chooses; comment is the
     default while the bot earns its PRs.
     """
 

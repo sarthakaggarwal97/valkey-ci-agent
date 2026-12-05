@@ -358,7 +358,7 @@ def test_a_patch_too_large_for_a_comment_is_refused_and_says_so() -> None:
     result = publish_candidate(gh, task, big, git_env={}, issue_publication=IssuePublication.COMMENT)
 
     assert result.kind is ResultKind.REFUSED
-    assert "50,000-character patch" in result.summary and "AGENT_FIX_CI_ISSUES_PUBLISH=draft-pr" in result.summary
+    assert "50,000-character patch" in result.summary and "AGENT_FIX_PUBLISH=draft-pr" in result.summary
 
 
 def test_ready_issue_fix_opens_a_draft_pr(
