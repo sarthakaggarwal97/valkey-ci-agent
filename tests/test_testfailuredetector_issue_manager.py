@@ -442,6 +442,43 @@ class TestRecurrenceCommentNewError:
         comment = renderer.render("<!-- m -->", 2).comment
         assert "New error stack trace" not in comment
 
+    @pytest.mark.parametrize(("old", "new"), [
+        # A cluster node ID, and the server log lines the test searched.
+        (
+            "log message of '{*Failover auth NACK * from 2ce1fc451278d1999a20325dd5e03e8a1e990f4a * for epoch 7*}'"
+            " not found in ./tests/tmp/server.11199.41/stdout after line: 79 till line: 126",
+            "log message of '{*Failover auth NACK * from 7d04b9a653c2e81f0a94d7b26e5f1c38b0a72d49 * for epoch 7*}'"
+            " not found in ./tests/tmp/server.20311.41/stdout after line: 81 till line: 131",
+        ),
+        # The server log lines searched, alone.
+        (
+            "log message of '{*Failover election for epoch 7 cannot reach quorum 3 (ACKs 0, NACKs 2, dead voters 1)*}'"
+            " not found in ./tests/tmp/server.11199.53/stdout after line: 84 till line: 118",
+            "log message of '{*Failover election for epoch 7 cannot reach quorum 3 (ACKs 0, NACKs 2, dead voters 1)*}'"
+            " not found in ./tests/tmp/server.20311.53/stdout after line: 86 till line: 121",
+        ),
+        # A server log line, with its pid, role and date, inside the output a test compared.
+        (
+            "Expected '[offset 0] Checking RDB file ./tests/tmp/huge-selectdb.rdb.11199.6\n"
+            "11250:M 02 Dec 2026 00:54:54.124 * Cleaning slot migration log in anticipation of a load operation.\n"
+            "[offset 15] Selecting DB ID 4294967295\n"
+            "--- RDB ERROR DETECTED ---\n"
+            "[offset 20] Server crash checking the specified RDB file!",
+            "Expected '[offset 0] Checking RDB file ./tests/tmp/huge-selectdb.rdb.20311.6\n"
+            "20390:M 03 Dec 2026 00:51:07.981 * Cleaning slot migration log in anticipation of a load operation.\n"
+            "[offset 15] Selecting DB ID 4294967295\n"
+            "--- RDB ERROR DETECTED ---\n"
+            "[offset 20] Server crash checking the specified RDB file!",
+        ),
+    ])
+    def test_trace_repeated_with_other_run_values_stays_quiet(self, old: str, new: str) -> None:
+        # The same failure on another night: only the node ID, the server log
+        # prefix and the searched log lines differ (and the temp path).
+        renderer = renderer_for(_make_failure(error=new))
+        renderer.merge_environments(self._body_with_error(old))
+        comment = renderer.render("<!-- m -->", 2).comment
+        assert "New error stack trace" not in comment
+
     def test_empty_new_error_stays_quiet(self) -> None:
         renderer = renderer_for(_make_failure(error=""))
         renderer.merge_environments(self._body_with_error("OLD: some trace"))

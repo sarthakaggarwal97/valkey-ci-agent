@@ -129,9 +129,10 @@ class _FailureRenderer:
         on the issue, else ``None``.
 
         The comparison is normalized (see :func:`_normalize_trace`) so that
-        run-specific noise — timestamps, ports/PIDs, hex addresses, temp paths —
-        does not flag an unchanged failure as new on every recurrence. An empty
-        new error is never called out.
+        run-specific noise — timestamps, ports/PIDs, hex addresses, temp paths,
+        node IDs, server log prefixes, searched log lines — does not flag an
+        unchanged failure as new on every recurrence. An empty new error is
+        never called out.
 
         Legacy issues predating the Error stack trace section have no stored
         trace (``_extract_error_from_body`` returns ``""``); with no baseline to
@@ -263,15 +264,23 @@ _TRACE_NOISE_RES = (
     re.compile(r"/tmp/[^\s:]+"),
     # PID/port-style annotations: pid 12345, port=6379, port 6379
     re.compile(r"\b(pid|port)[=\s]+\d+", re.IGNORECASE),
+    # Cluster node IDs: 2ce1fc451278d1999a20325dd5e03e8a1e990f4a
+    re.compile(r"\b[0-9a-f]{40}\b"),
+    # Server log prefixes, the pid, role and date (the clock time after them
+    # is scrubbed above): 11250:M 02 Dec 2026
+    re.compile(r"\b\d+:[XCSM] \d{2} [A-Z][a-z]{2} \d{4}\b"),
+    # The server log lines a test searched for a message: after line: 84 till line: 118
+    re.compile(r"\bafter line: \d+ till line: \d+"),
 )
 
 
 def _normalize_trace(text: str) -> str:
     """Normalize a trace for comparison by scrubbing run-specific noise.
 
-    Two traces that differ only in timestamps, ports/PIDs, hex addresses, or
-    temp paths normalize to the same string, so a genuinely unchanged failure
-    is not flagged as a new error trace on every run.
+    Two traces that differ only in timestamps, ports/PIDs, hex addresses, temp
+    paths, node IDs, server log prefixes, or the log lines searched normalize
+    to the same string, so a genuinely unchanged failure is not flagged as a
+    new error trace on every run.
     """
     for noise in _TRACE_NOISE_RES:
         text = noise.sub("", text)
