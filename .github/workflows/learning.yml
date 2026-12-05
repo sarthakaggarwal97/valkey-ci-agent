@@ -207,7 +207,6 @@ jobs:
         shell: bash
         # Short of the job's own limit, so that what was made is uploaded before the job is cancelled.
         timeout-minutes: 280
-        env:
         run: python -m scripts.learning.fix --collection learning/collection.json --reflection learning/reflection.json --out learning/fixes.json
 
       - name: Upload the changes
