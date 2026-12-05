@@ -2258,6 +2258,18 @@ def test_the_guide_asks_a_comment_to_name_the_case_a_check_that_looks_redundant_
     assert "No narration of the fix" in rule
 
 
+def test_the_guide_asks_a_test_of_an_error_reply_to_assert_the_whole_message():
+    """A wrong message passes a prefix pattern such as ``{ERR *}``, so a test that asserts one shows only that there was an error."""
+    writing = engine_mod.guide_for("valkey-io/valkey").split("\n## Writing the test\n", 1)[1].split("\n## ", 1)[0]
+    rule = " ".join(writing.split())
+
+    assert "Assert an error reply's whole text with `assert_error`" in rule
+    assert "`assert_error {ERR value is not an integer or out of range} {r incr mykey}`" in rule
+    assert "never a prefix pattern such as `{ERR *}`: a wrong message passes a prefix" in rule
+    # The rule that was there stays: the data is still read back.
+    assert "Check a result by reading the data back" in rule
+
+
 # --- revising the bot's own pull request for its review comments -------------
 
 _REVISED_TEST = "tests/unit/wait.tcl"

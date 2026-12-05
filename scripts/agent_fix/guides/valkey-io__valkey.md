@@ -26,6 +26,9 @@ What follows first is the bot's own policy, not a summary of those files.
   itself.
 - Check a result by reading the data back. That the server did not crash is
   not a check.
+- Assert an error reply's whole text with `assert_error`, as in
+  `assert_error {ERR value is not an integer or out of range} {r incr mykey}`,
+  never a prefix pattern such as `{ERR *}`: a wrong message passes a prefix.
 - Use an existing helper before writing a new one.
 
 ## Comments
