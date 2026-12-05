@@ -29,6 +29,13 @@ What follows first is the bot's own policy, not a summary of those files.
 - Assert an error reply's whole text with `assert_error`, as the server
   sends it. Never a prefix pattern such as `{ERR *}`: a wrong message passes
   a prefix.
+- A new test that starts another server, a replica or a cluster, or that
+  calls `DEBUG`, has `external:skip` among the tags of the `start_server`
+  it runs in. The suite is also run against an external server, where a
+  test cannot do those: the tag makes that run skip the test instead of
+  failing on it. That is a test that cannot apply there, not a skip that
+  hides a race. Where other tests run in that `start_server`, give the new
+  test one of its own: the tag skips every test inside.
 - Use an existing helper before writing a new one.
 
 ## Comments

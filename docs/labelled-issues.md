@@ -124,6 +124,15 @@ never a prefix pattern such as `{ERR *}`: a wrong message passes a prefix.
 The test is frozen once code has seen it fail, so the change cannot tighten a
 prefix written here. A committer asked for this on two pull requests.
 
+A new test that starts another server, a replica or a cluster, or that calls
+`DEBUG`, runs in a `start_server` with `external:skip` among its tags: one of
+its own, where other tests run in the block the test would go in, because the
+tag skips every test inside. Valkey's suite is also run against an external
+server, and the tag makes that run skip the test instead of failing on it. A
+committer asked for this on two pull requests, whose new tests started a
+replica without the tag. The guide is what says so: no code reads a test's
+tags.
+
 **Code checks that the test is evidence.** Only test files may have changed.
 The bot builds `unstable` and runs the test three times. It has to fail every
 time, on its own assertion: a build that breaks, a missing command or a server

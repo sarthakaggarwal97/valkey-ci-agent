@@ -2291,6 +2291,20 @@ def test_the_guide_has_a_test_assert_an_error_replys_whole_text():
     assert "Never a prefix pattern such as `{ERR *}`: a wrong message passes a prefix" in writing
 
 
+def test_the_guide_has_a_test_that_starts_a_server_or_calls_debug_carry_external_skip():
+    """On two unrelated pull requests a committer asked for `external:skip` on a new test that started a replica."""
+    # The guide of a change, which the session that writes the test first reads: that test is then frozen.
+    guide = engine_mod.guide_for("valkey-io/valkey")
+    writing = " ".join(guide.split("## Writing the test\n", 1)[1].split("\n## ", 1)[0].split())
+
+    assert "A new test that starts another server, a replica or a cluster, or that calls `DEBUG`" in writing
+    assert "has `external:skip` among the tags of the `start_server` it runs in" in writing
+    # "A tag that skips a test is not a fix for a race" is in the guide's scope, and pulls the other way.
+    assert "That is a test that cannot apply there, not a skip that hides a race" in writing
+    # The tag skips a whole block, and the tests already in one still apply to an external server.
+    assert "Where other tests run in that `start_server`, give the new test one of its own" in writing
+
+
 def test_the_guide_has_a_fixs_comment_state_the_condition_the_fix_rests_on():
     """On two unrelated fixes a committer asked for the comment to name the specific thing the fix depends on."""
     guide = engine_mod.guide_for("valkey-io/valkey", failed_job=True)
