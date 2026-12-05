@@ -37,6 +37,10 @@ no history ("previously", "now"), and no PR or issue numbers.
 
 - Keep the change minimal and easy to backport: release branches take the
   same change.
+- When the change needs the same expression or check at more than one
+  place in a function, compute it once, in a local or a small static
+  helper where no existing one does it, and use that at each place. Do not
+  repeat the line to keep the diff small: copies drift apart.
 - Do not reorder or rename tests; other tests in a file may depend on state
   that earlier ones leave behind.
 - A tag that skips a test is not a fix for a race. Skipping is right only

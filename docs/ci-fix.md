@@ -131,7 +131,10 @@ branch, so an older release branch gets the current ones and a pull request
 cannot change the rules its fix is judged by. The reviewer reads the same
 file. Claude then does one of three things: ports an existing fix (preferred
 when one fits), writes a small patch, or declines. It is told to aim for the
-fix a maintainer would write. Where the evidence leaves a few possible causes
+fix a maintainer would write. The guide has it compute an expression or check
+that a function needs at several places once, in a local or a small helper,
+and not copy the line to keep the patch small.
+Where the evidence leaves a few possible causes
 and one change is right under each of them, it makes that change and says what
 is not established. It declines only when it can justify no change. Claude
 works in a scratch copy of the code. It can edit files there but cannot commit

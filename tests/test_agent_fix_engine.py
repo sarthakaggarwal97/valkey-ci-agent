@@ -2130,6 +2130,16 @@ def test_only_a_failed_jobs_guide_says_to_look_for_the_fix_in_the_test_first():
     assert engine_mod.guide_for("nobody/nothing", failed_job=True) == ""
 
 
+def test_the_guide_has_a_repeated_expression_computed_once():
+    """Two fixes to product source were sent back for a line copied within a function, which "minimal" pulls towards."""
+    # A failed job's fix and a labelled issue's change, and the reviewer of each, read it.
+    for guide in (engine_mod.guide_for("valkey-io/valkey"), engine_mod.guide_for("valkey-io/valkey", failed_job=True)):
+        scope = " ".join(guide.split("## Scope\n", 1)[1].split("\n## ", 1)[0].split())
+        assert "at more than one place in a function, compute it once, in a local or a small static helper" in scope
+        assert "where no existing one does it" in scope
+        assert "Do not repeat the line to keep the diff small" in scope
+
+
 # --- revising the bot's own pull request for its review comments -------------
 
 _REVISED_TEST = "tests/unit/wait.tcl"
