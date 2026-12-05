@@ -439,3 +439,16 @@ class TestValidation:
         path = _write_registry(tmp_path, data)
         with pytest.raises(ValueError, match="non-empty list"):
             load_registry(path)
+
+
+def test_the_rehearsal_sweeps_the_fork_from_the_fork_owners_own_boards(monkeypatch):
+    # Fork rehearsal only, do not merge: REHEARSAL_SWEEP_BRANCHES names the user board of each branch.
+    project_root = Path(__file__).resolve().parents[1]
+    registry = load_registry(str(project_root / "repos.yml"))
+    monkeypatch.setenv("REHEARSAL_SWEEP_BRANCHES", "9.2=7,8.0=8")
+
+    fork = registry.get_repo("sarthakaggarwal97/valkey")
+
+    assert (fork.project_owner, fork.project_owner_type) == ("sarthakaggarwal97", "user")
+    assert [(b.branch, b.project_number) for b in fork.branches] == [("9.2", 7), ("8.0", 8)]
+    assert fork.build_commands == registry.get_repo("valkey-io/valkey").build_commands

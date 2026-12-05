@@ -39,7 +39,7 @@ permissions: {}
 jobs:
   preflight:
     name: "Generate matrix"
-    if: github.repository == 'valkey-io/valkey-ci-agent'
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -62,6 +62,7 @@ jobs:
         shell: bash
         env:
           REPO_FILTER: ${{ inputs.repo || '' }}
+          REHEARSAL_SWEEP_BRANCHES: ${{ vars.REHEARSAL_SWEEP_BRANCHES }}  # Fork rehearsal only, do not merge
           PROJECT_FILTER: ${{ inputs.project_number || '' }}
         run: |
           set -euo pipefail
@@ -115,16 +116,15 @@ jobs:
 
       - name: Generate preparation token
         id: prepare-token
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: ${{ matrix.repo_owner }}
-          repositories: ${{ matrix.repo_name }}
-          permission-contents: read
-          permission-pull-requests: read
-          permission-organization-projects: read
-          permission-metadata: read
+        # REHEARSAL: the PAT stands in for the App token. Production requests:
+        #   owner: ${{ matrix.repo_owner }}; repositories: ${{ matrix.repo_name }}; permission-contents: read; permission-pull-requests: read; permission-organization-projects: read; permission-metadata: read
+        shell: bash
+        env:
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
+        run: |
+          echo '::notice title=App token scope (production)::owner: ${{ matrix.repo_owner }}; repositories: ${{ matrix.repo_name }}; permission-contents: read; permission-pull-requests: read; permission-organization-projects: read; permission-metadata: read'
+          echo "token=${PAT}" >> "$GITHUB_OUTPUT"
+          echo "app-slug=sarthakaggarwal97" >> "$GITHUB_OUTPUT"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
@@ -139,6 +139,7 @@ jobs:
         shell: bash
         env:
           TARGET_TOKEN: ${{ steps.prepare-token.outputs.token }}
+          REHEARSAL_SWEEP_BRANCHES: ${{ vars.REHEARSAL_SWEEP_BRANCHES }}  # Fork rehearsal only, do not merge
         run: |
           set -euo pipefail
           args=(
@@ -160,23 +161,22 @@ jobs:
       - name: Generate publication token
         if: steps.prepare.outputs.needs_publish == 'true'
         id: publish-token
-        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
-        with:
-          app-id: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-          private-key: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-          owner: ${{ matrix.repo_owner }}
-          repositories: ${{ matrix.repo_name }}
-          permission-contents: write
-          permission-workflows: write
-          permission-pull-requests: write
-          permission-issues: write
-          permission-metadata: read
+        # REHEARSAL: the PAT stands in for the App token. Production requests:
+        #   owner: ${{ matrix.repo_owner }}; repositories: ${{ matrix.repo_name }}; permission-contents: write; permission-workflows: write; permission-pull-requests: write; permission-issues: write; permission-metadata: read
+        shell: bash
+        env:
+          PAT: ${{ secrets.VALKEY_GITHUB_TOKEN }}  # Fork rehearsal only: the classic PAT reads private repos and boards
+        run: |
+          echo '::notice title=App token scope (production)::owner: ${{ matrix.repo_owner }}; repositories: ${{ matrix.repo_name }}; permission-contents: write; permission-workflows: write; permission-pull-requests: write; permission-issues: write; permission-metadata: read'
+          echo "token=${PAT}" >> "$GITHUB_OUTPUT"
+          echo "app-slug=sarthakaggarwal97" >> "$GITHUB_OUTPUT"
 
       - name: Publish backport sweep
         if: steps.prepare.outputs.needs_publish == 'true'
         shell: bash
         env:
           TARGET_TOKEN: ${{ steps.publish-token.outputs.token }}
+          REHEARSAL_SWEEP_BRANCHES: ${{ vars.REHEARSAL_SWEEP_BRANCHES }}  # Fork rehearsal only, do not merge
         run: |
           set -euo pipefail
           python -m scripts.backport.sweep \
