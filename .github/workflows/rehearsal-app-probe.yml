@@ -1,0 +1,47 @@
+name: Rehearsal App probe
+# Fork rehearsal only, do not merge: read-only. Says which GitHub App the fork's
+# VALKEY_GITHUB_APP_* credentials are, and which of the owner's repositories it
+# is installed on. Writes nothing.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mint an installation token for the owner
+        id: token
+        continue-on-error: true
+        uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0
+        with:
+          app-id: ${{ vars.VALKEY_GITHUB_APP_ID }}
+          private-key: ${{ secrets.VALKEY_GITHUB_APP_PRIVATE_KEY }}
+          owner: sarthakaggarwal97
+          permission-metadata: read
+      - name: Report
+        shell: bash
+        env:
+          TOKEN: ${{ steps.token.outputs.token }}
+          SLUG: ${{ steps.token.outputs.app-slug }}
+          OUTCOME: ${{ steps.token.outcome }}
+        run: |
+          set -u
+          {
+            echo "## App probe"
+            echo "- token step: ${OUTCOME}"
+            echo "- app-slug: ${SLUG:-<none>}"
+            if [[ -n "${TOKEN}" ]]; then
+              echo "- installation repositories:"
+              curl -sS -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/installation/repositories?per_page=100" \
+                | python3 -c 'import json,sys; d=json.load(sys.stdin); rs=d.get("repositories", []); [print("  -", r["full_name"], "private" if r["private"] else "public") for r in rs]; rs or print("  - (none)", d.get("message",""))'
+              echo "- the App's user record:"
+              curl -sS -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/users/${SLUG}%5Bbot%5D" \
+                | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  -", d.get("message") or (d.get("login"), d.get("type"), d.get("id")))'
+            fi
+          } | tee -a "${GITHUB_STEP_SUMMARY}"
