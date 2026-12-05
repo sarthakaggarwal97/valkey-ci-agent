@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -74,7 +75,16 @@ class Registry:
             if entry.repo == repo_full_name:
                 return entry
         if repo_full_name == "sarthakaggarwal97/valkey":  # Fork rehearsal only, do not merge: the fork as Valkey
-            return replace(self.get_repo("valkey-io/valkey"), repo=repo_full_name)
+            entry = replace(self.get_repo("valkey-io/valkey"), repo=repo_full_name)
+            # Fork rehearsal only, do not merge: a sweep on the fork reads the fork owner's own project
+            # board(s), REHEARSAL_SWEEP_BRANCHES="9.2=7,8.0=8" (branch=project number), when set.
+            boards = os.environ.get("REHEARSAL_SWEEP_BRANCHES", "")
+            if boards:
+                entry = replace(entry, project_owner="sarthakaggarwal97", project_owner_type="user", branches=tuple(
+                    BranchEntry(branch=branch, project_number=int(number))
+                    for branch, number in (pair.split("=", 1) for pair in boards.split(","))
+                ))
+            return entry
         raise KeyError(f"Repository '{repo_full_name}' not found in registry")
 
     def get_branch(self, repo_full_name: str, branch: str) -> tuple[RepoEntry, BranchEntry]:
