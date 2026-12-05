@@ -14,7 +14,8 @@ that job's own setup and build (``scripts/agent_fix/job.sh``):
    checkout first) must build and pass the failing test, once and then
    looped, the way its CI job runs it (:mod:`scripts.agent_fix.verification`
    plans the command; when the test cannot run alone, its own block, then
-   its whole file), and a separate read-only review must approve it.
+   its whole file), and a separate read-only review must approve it. A
+   candidate that changes cluster source must pass both cluster suites too.
    Otherwise the result goes back to the agent, up to ``MAX_ROUNDS`` times.
 
 On a backport branch, and for a failure no command here can run, a change
@@ -132,6 +133,17 @@ _MAX_AGENT_ROUND_S = 2 * 60 * 60
 # What the looped run of a verification may take. A slow test gets as many
 # loops as fit (a 79s test cannot loop 40 times in the time kept back).
 _LOOP_BUDGET_S = 45 * 60
+# Source whose fix one test does not verify: a committer sends back a fix to
+# it that did not run both cluster suites, the legacy one and every file
+# under tests/unit/cluster, with the two results in the description (fork
+# PRs 836, 837 and 846).
+_CLUSTER_SOURCES = frozenset({"src/cluster_legacy.c", "src/cluster.c", "src/cluster_migrateslots.c"})
+_CLUSTER_SUITE = "./runtest-cluster"
+_CLUSTER_TESTS = "tests/unit/cluster"
+# What the two suites may take together, once each. The round after a
+# candidate that changes that source keeps it back too; a first round's
+# session ends (_MAX_AGENT_ROUND_S) with the reserve and this still left.
+_CLUSTER_SUITES_S = 45 * 60
 _TEST_OUTPUT_CHARS = 40_000
 # At most this many of a job's failing tests are searched for and verified.
 _MAX_TESTS = 3
@@ -883,6 +895,8 @@ def _fix_loop(
     established = _established_checks(context)
     feedback = ""
     last = "no attempt was made"
+    # The cluster suites' time, once a candidate has changed cluster source: its next round keeps that back too.
+    suites_s = 0
     for attempt in range(1, MAX_ROUNDS + 1):
         remaining = int(deadline - time.monotonic())
         # Running out of time, or an agent crash, says nothing about the
@@ -891,7 +905,7 @@ def _fix_loop(
             raise RuntimeError(f"Ran out of time after {attempt - 1} round(s). Last: {last}")
         # What comes after the agent: verification and review, or review
         # alone. In a short budget, at most half of what is left.
-        reserve = min(_VERIFY_RESERVE_S if run_test is not None else _REVIEW_RESERVE_S, remaining // 2)
+        reserve = min(_VERIFY_RESERVE_S + suites_s if run_test is not None else _REVIEW_RESERVE_S, remaining // 2)
         try:
             outcome = _retried(
                 lambda feedback, timeout: agent_round(
@@ -946,6 +960,7 @@ def _fix_loop(
                 + ", which its author did not list: check that it belongs to the fix."
             )
         reviewed = replace(candidate, patch=outcome.applied)
+        suites_s = _CLUSTER_SUITES_S if cluster_sources(reviewed.patch) else 0
         # What the tree holds now is what the candidate is: the build and the
         # test commands run as the account that owns the tree, and could
         # rewrite the tracked files they run on. Only this exact change is
@@ -958,6 +973,10 @@ def _fix_loop(
                 failed = _verify(reviewed, repo_dir, round_plan, run_test, deadline, checks, min_loops=min_loops)
                 if not failed:
                     failed = _verify_added_tests(task, reviewed, repo_dir, run_test, deadline, checks, job)
+                if not failed:
+                    failed = _verify_cluster_suites(
+                        task, reviewed, repo_dir, round_plan, run_test, deadline, checks, job,
+                    )
                 if not failed and also is not None:
                     failed = also(reviewed, checks)
             if not failed:
@@ -1261,6 +1280,65 @@ def _verify_added_tests(
         failed = _verify_with_plan(replace(plan, single_run=True), repo_dir, run_test, deadline, checks)
         if failed:
             return f"Your patch adds {named}, which does not pass. {failed}"
+    return ""
+
+
+def cluster_sources(patch: str) -> tuple[str, ...]:
+    """The cluster source files ``patch`` changes: a fix to one has both cluster suites to pass."""
+    return tuple(sorted(_CLUSTER_SOURCES.intersection(changed_lines(patch))))
+
+
+def _verify_cluster_suites(
+    task: FixTask,
+    candidate: FixCandidate,
+    repo_dir: str,
+    plan: VerifyPlan,
+    run_test: TestFunc,
+    deadline: float,
+    checks: list[str],
+    job: JobCommands | None,
+) -> str:
+    """Run both cluster suites once for a patch to cluster source; "" when they pass, else feedback for the agent.
+
+    The failing test passing does not show that the rest of the cluster
+    still works. The legacy suite runs on ``plan``'s build, where the branch
+    still has it, and every file under ``tests/unit/cluster`` the way the
+    job runs its tests. Each result goes to ``checks`` with its command, for
+    the report. So does a suite that no command here can run, or that did
+    not end in the time kept for the two: that says nothing about the fix,
+    so it is reported and not held against it.
+    """
+    sources = cluster_sources(candidate.patch)
+    if not sources:
+        return ""
+    changes = f"{_noun(candidate)} changes " + ", ".join(f"`{path}`" for path in sources)
+    files = sorted(f"{_CLUSTER_TESTS}/{path.name}" for path in Path(repo_dir, _CLUSTER_TESTS).glob("*.tcl"))
+    # Each file whole and by name, as the files a labelled issue's change touches are run (scripts/agent_fix/change.py).
+    whole = plan_for(
+        repo_dir, tuple(FailedTest("", file) for file in files), scheduled=task.failure.scheduled, job=job,
+    )
+    suites = (
+        ("the legacy cluster suite",
+         f"{plan.build} && {_CLUSTER_SUITE}" if Path(repo_dir, _CLUSTER_SUITE).is_file() else ""),
+        (f"the tests under `{_CLUSTER_TESTS}`", whole.command(1) if whole is not None else ""),
+    )
+    # The review comes after the suites, and its time is not theirs.
+    until = min(deadline - _REVIEW_RESERVE_S, time.monotonic() + _CLUSTER_SUITES_S)
+    for suite, command in suites:
+        if not command:
+            checks.append(f"The {changes}, but no command here can run {suite}.")
+            continue
+        result = run_test(repo_dir, command, _timeout(until)) if time.monotonic() < until else None
+        if result is None or result.timed_out:
+            checks.append(f"The {changes}, but there was no time to run {suite} to the end: `{command}`.")
+            continue
+        if not result.passed:
+            return (
+                f"Your {changes}, and a fix to cluster source has to pass both cluster suites. With it, {suite} "
+                f"did not pass: `{command}`.\n\nIts output:\n{result.output}"
+            )
+        # The result first: a command that names every file is long, and a report cuts a long line at its end.
+        checks.append(f"With the fix, {suite} passed: `{command}`.")
     return ""
 
 

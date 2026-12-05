@@ -201,6 +201,17 @@ The bot does not first reproduce the failure: the failed job is the evidence
 that it fails, and a flaky test rarely fails on demand. A passing loop shows
 that the test passes with the fix, not that it failed without it.
 
+A fix that changes `src/cluster_legacy.c`, `src/cluster.c` or
+`src/cluster_migrateslots.c` has more to pass, because one test says little
+about the rest of the cluster. On the same build the bot runs
+`./runtest-cluster`, where the branch still has it, and every file under
+`tests/unit/cluster`, each once. A suite that fails goes back to Claude like
+a failing test. Both results are in the report with their commands. The two
+suites get 45 minutes together, and the round after such a fix keeps that
+back as well as the hour. A suite that no command here can run, or that does
+not finish in its time, is not held against the fix: the report says it was
+not run.
+
 Finally a second Claude session, which can read the code but not change it,
 reviews the fix with the same conventions and the test results in front of
 it, and has to approve. It is told to check Claude's diagnosis against the

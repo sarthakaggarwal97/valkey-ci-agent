@@ -143,6 +143,8 @@ change touches has to pass in full, and the test has to pass once more in a
 build with AddressSanitizer. When the change edits test files that were there
 before it, the test also has to pass with those files put back: the change to
 the product has to be what makes it pass, not a helper the change loosened.
+A change to cluster source also has both cluster suites to pass, as a CI fix
+does ([How the fix is tested](ci-fix.md#how-the-fix-is-tested)).
 
 Code, not Claude, formats the lines the change touches in C files, with the
 `clang-format` release Valkey's CI pins, and regenerates `commands.def` when a

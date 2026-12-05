@@ -2076,6 +2076,147 @@ def test_a_patchs_c_unit_tests_are_found_like_its_tcl_tests():
     )
 
 
+# --- a fix to cluster source: both cluster suites ---------------------------------
+
+_MAKE = 'make -j"$(getconf _NPROCESSORS_ONLN)"'
+_CLUSTER_PATCH = "--- a/src/cluster.c\n+++ b/src/cluster.c\n@@ -1 +1 @@\n-a\n+b\n"
+
+
+def _cluster_agent(*values):
+    """An agent writing each of ``values`` in turn to cluster source, recording the feedback and the time it got."""
+    rounds = iter(values)
+
+    def agent(task, repo_dir, job_log, *, feedback="", timeout=0, **_kwargs):  # noqa: ARG001
+        agent.feedback.append(feedback)
+        agent.timeouts.append(timeout)
+        (Path(repo_dir) / "src" / "cluster_legacy.c").write_text(f"{next(rounds)}\n", encoding="utf-8")
+        return FixCandidate(
+            action=CandidateAction.PATCH, failing_check="failover", root_cause="a stale epoch",
+            reasoning="bump the epoch", changed_paths=("src/cluster_legacy.c",),
+        )
+
+    agent.feedback, agent.timeouts = [], []
+    return agent
+
+
+def _prepare_cluster_fix(tmp_path, monkeypatch, agent, run):
+    """A fix for a cluster test, in a checkout that has both cluster suites, planned by the real planner."""
+    source, _ = _source_repo(tmp_path)
+    for path in ("runtest", "runtest-cluster", "src/cluster_legacy.c",
+                 "tests/unit/cluster/base.tcl", "tests/unit/cluster/links.tcl"):
+        (source / path).parent.mkdir(parents=True, exist_ok=True)
+        (source / path).write_text("before\n", encoding="utf-8")
+    git(source, "add", "-A")
+    git(source, "commit", "-m", "cluster")
+    _install_clone(monkeypatch, source)
+    monkeypatch.setattr(engine_mod, "plan_for", _REAL_PLAN_FOR)
+    task = _task(git(source, "rev-parse", "HEAD"))
+    task = replace(task, failure=replace(
+        task.failure, failed_tests=(FailedTest("failover", "tests/unit/cluster/base.tcl"),),
+    ))
+    return engine_mod.prepare_fix(task, _LOG, agent_func=agent, test_func=run)
+
+
+def test_a_fix_to_cluster_source_runs_both_cluster_suites_and_reports_them(tmp_path, monkeypatch):
+    """Fork PRs 836, 837 and 846: a committer sends back a fix to cluster source that one test alone verified."""
+    seen = []
+
+    def run(_repo, command, _timeout):
+        seen.append(command)
+        return TestRun(True, "", "[ok]: failover (1 ms)")
+
+    candidate = _prepare_cluster_fix(tmp_path, monkeypatch, _cluster_agent("right"), run)
+
+    legacy = f"{_MAKE} && ./runtest-cluster"
+    files = (
+        f"{_MAKE} && ./runtest --dump-logs --single unit/cluster/base --single unit/cluster/links "
+        "--loops 1 --timeout 600"
+    )
+    assert candidate.action is CandidateAction.PATCH
+    # After the failing test's own runs, each suite once, on the same build.
+    assert seen[-2:] == [legacy, files]
+    assert f"With the fix, the legacy cluster suite passed: `{legacy}`." in candidate.verification
+    assert f"With the fix, the tests under `tests/unit/cluster` passed: `{files}`." in candidate.verification
+
+
+def test_a_cluster_suite_that_fails_goes_back_to_the_agent_and_the_next_round_keeps_time_for_both(
+    tmp_path, monkeypatch,
+):
+    seen = []
+
+    def run(_repo, command, _timeout):
+        seen.append(command)
+        if command.endswith("./runtest-cluster") and seen.count(command) == 1:
+            return TestRun(False, "07:12:44> Cluster is writable: FAILED: caught an error in the test")
+        return TestRun(True, "", "[ok]: failover (1 ms)")
+
+    # A first round cannot know what its candidate will change: its session's own limit leaves the suites' time.
+    assert engine_mod.PREPARE_BUDGET_S - engine_mod._MAX_AGENT_ROUND_S \
+        >= engine_mod._VERIFY_RESERVE_S + engine_mod._CLUSTER_SUITES_S
+    # A budget in which the reserve, not a session's own limit, is what bounds the second round.
+    budget = engine_mod._MAX_AGENT_ROUND_S + engine_mod._VERIFY_RESERVE_S + engine_mod._CLUSTER_SUITES_S - 10 * 60
+    monkeypatch.setattr(engine_mod, "PREPARE_BUDGET_S", budget)
+    agent = _cluster_agent("almost", "right")
+
+    candidate = _prepare_cluster_fix(tmp_path, monkeypatch, agent, run)
+
+    assert candidate.action is CandidateAction.PATCH and "Accepted on round 2 of 3." in candidate.verification
+    assert agent.feedback[1].startswith(
+        "Your patch changes `src/cluster_legacy.c`, and a fix to cluster source has to pass both cluster suites. "
+        f"With it, the legacy cluster suite did not pass: `{_MAKE} && ./runtest-cluster`."
+    )
+    assert "Cluster is writable: FAILED" in agent.feedback[1]
+    # The suite that failed ended its round: the files ran once, with the candidate that passed it.
+    assert sum("--single unit/cluster/links" in command for command in seen) == 1
+    # The round after a candidate that changed cluster source keeps the suites' time back with the rest.
+    assert agent.timeouts[0] == engine_mod._MAX_AGENT_ROUND_S
+    assert agent.timeouts[1] <= budget - engine_mod._VERIFY_RESERVE_S - engine_mod._CLUSTER_SUITES_S
+
+
+def test_a_cluster_suite_that_could_not_be_run_is_reported_and_not_held_against_the_fix(tmp_path, monkeypatch):
+    """A branch without the legacy suite, a job with no runtest line, a run that does not end: the report says so."""
+    monkeypatch.setattr(engine_mod, "plan_for", lambda *_args, **_kwargs: None)
+    candidate = FixCandidate(action=CandidateAction.PATCH, patch=_CLUSTER_PATCH)
+    plan = VerifyPlan(build="make", test="true")
+    checks: list[str] = []
+
+    def suites(patched, run, seconds=2 * 60 * 60):
+        return engine_mod._verify_cluster_suites(
+            _task("a" * 40), patched, str(tmp_path), plan, run, time.monotonic() + seconds, checks, None,
+        )
+
+    def nothing_runs(*_args):
+        pytest.fail("nothing runs")
+
+    assert suites(candidate, nothing_runs) == ""
+    assert checks == [
+        "The patch changes `src/cluster.c`, but no command here can run the legacy cluster suite.",
+        "The patch changes `src/cluster.c`, but no command here can run the tests under `tests/unit/cluster`.",
+    ]
+
+    (tmp_path / "runtest-cluster").write_text("#!/bin/sh\n", encoding="utf-8")
+    not_ended = (
+        "The patch changes `src/cluster.c`, but there was no time to run the legacy cluster suite to the end: "
+        "`make && ./runtest-cluster`."
+    )
+    timeouts = []
+
+    def killed(_repo, _command, timeout):
+        timeouts.append(timeout)
+        return TestRun(False, "timed out after 2700s", timed_out=True)
+
+    checks.clear()
+    assert suites(candidate, killed) == "" and checks[0] == not_ended
+    assert 0 < timeouts[0] <= engine_mod._CLUSTER_SUITES_S
+    # The review comes after the suites: with no more than its time left, they are not started.
+    checks.clear()
+    assert suites(candidate, nothing_runs, engine_mod._REVIEW_RESERVE_S - 1) == "" and checks[0] == not_ended
+    # Only the source the committer named has the suites to pass.
+    checks.clear()
+    elsewhere = replace(candidate, patch=_CLUSTER_PATCH.replace("src/cluster.c", "src/cluster_slot_stats.c"))
+    assert suites(elsewhere, nothing_runs) == "" and checks == []
+
+
 def test_a_command_can_be_kept_off_the_network_and_out_of_the_log(tmp_path, monkeypatch, caplog):
     seen = {}
 
