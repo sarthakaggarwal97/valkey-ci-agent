@@ -1,0 +1,89 @@
+extends: [valkey.liveness]
+id: proposed.memory-usage-all-encodings
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    After the objectComputeSize refactor (asize starts at zmalloc_size(o) and every
+    branch adds to it), MEMORY USAGE must still return a sane size for every type/encoding
+    branch (raw string, quicklist, intset, listpack and hashtable sets, listpack and
+    skiplist zsets, listpack and hashtable hashes, stream), and a module-type key
+    whose type has no mem_usage callback must now report the robj allocation (embedded
+    key included) instead of 0 as on the parent.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: memusage
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    server_config:
+      list-max-listpack-size: 4
+      set-max-listpack-entries: 4
+      zset-max-listpack-entries: 4
+      hash-max-listpack-entries: 4
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [datatype.set, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+        111, bar], expect: {equals: OK}}
+    - {command: [MEMORY, USAGE, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa],
+      expect_difference: true, expect: {min: 64}}
+    - {command: [SET, strint, 1234567890123], expect: {equals: OK}}
+    - {command: [MEMORY, USAGE, strint], compare: skip, expect: {min: 1}}
+    - {command: [SET, stremb, hello], expect: {equals: OK}}
+    - {command: [MEMORY, USAGE, stremb], compare: skip, expect: {min: 16}}
+    - {command: [SET, strraw, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx],
+      expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, strraw], compare: skip, expect: {equals: raw}}
+    - {command: [MEMORY, USAGE, strraw], compare: skip, expect: {min: 100}}
+    - {command: [RPUSH, biglist, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12],
+      expect: {equals: 12}}
+    - {command: [OBJECT, ENCODING, biglist], compare: skip, expect: {equals: quicklist}}
+    - {command: [MEMORY, USAGE, biglist], compare: skip, expect: {min: 64}}
+    - {command: [MEMORY, USAGE, biglist, SAMPLES, 0], compare: skip, expect: {min: 64}}
+    - {command: [MEMORY, USAGE, biglist, SAMPLES, 2], compare: skip, expect: {min: 64}}
+    - {command: [RPUSH, smalllist, a, b], expect: {equals: 2}}
+    - {command: [MEMORY, USAGE, smalllist], compare: skip, expect: {min: 16}}
+    - {command: [SADD, iset, 1, 2, 3, 4, 5, 6], expect: {equals: 6}}
+    - {command: [OBJECT, ENCODING, iset], compare: skip, expect: {equals: intset}}
+    - {command: [MEMORY, USAGE, iset], compare: skip, expect: {min: 16}}
+    - {command: [SADD, slp, a, b, c], expect: {equals: 3}}
+    - {command: [MEMORY, USAGE, slp], compare: skip, expect: {min: 16}}
+    - {command: [SADD, sht, m1, m2, m3, m4, m5, m6], expect: {equals: 6}}
+    - {command: [OBJECT, ENCODING, sht], compare: skip, expect: {equals: hashtable}}
+    - {command: [MEMORY, USAGE, sht], compare: skip, expect: {min: 64}}
+    - {command: [MEMORY, USAGE, sht, SAMPLES, 0], compare: skip, expect: {min: 64}}
+    - {command: [MEMORY, USAGE, sht, SAMPLES, 2], compare: skip, expect: {min: 64}}
+    - {command: [ZADD, zlp, 1, a, 2, b], expect: {equals: 2}}
+    - {command: [MEMORY, USAGE, zlp], compare: skip, expect: {min: 16}}
+    - {command: [ZADD, zsl, 1, a, 2, b, 3, c, 4, d, 5, e, 6, f, 7, g], expect: {equals: 7}}
+    - {command: [OBJECT, ENCODING, zsl], compare: skip, expect: {equals: skiplist}}
+    - {command: [MEMORY, USAGE, zsl], compare: skip, expect: {min: 128}}
+    - {command: [MEMORY, USAGE, zsl, SAMPLES, 0], compare: skip, expect: {min: 128}}
+    - {command: [MEMORY, USAGE, zsl, SAMPLES, 2], compare: skip, expect: {min: 128}}
+    - {command: [HSET, hlp, f1, v1, f2, v2], expect: {equals: 2}}
+    - {command: [MEMORY, USAGE, hlp], compare: skip, expect: {min: 16}}
+    - {command: [HSET, hht, f1, v1, f2, v2, f3, v3, f4, v4, f5, v5, f6, v6], expect: {
+        equals: 6}}
+    - {command: [OBJECT, ENCODING, hht], compare: skip, expect: {equals: hashtable}}
+    - {command: [MEMORY, USAGE, hht], compare: skip, expect: {min: 64}}
+    - {command: [MEMORY, USAGE, hht, SAMPLES, 0], compare: skip, expect: {min: 64}}
+    - {command: [XADD, st, 1-1, f, v], expect: {equals: 1-1}}
+    - {command: [XADD, st, 2-1, f, v], expect: {equals: 2-1}}
+    - {command: [XADD, st, 3-1, f, v], expect: {equals: 3-1}}
+    - {command: [XGROUP, CREATE, st, grp, 0], expect: {equals: OK}}
+    - {command: [MEMORY, USAGE, st], compare: skip, expect: {min: 128}}
+    - {command: [MEMORY, USAGE, st, SAMPLES, 0], compare: skip, expect: {min: 128}}
+    - {command: [MEMORY, USAGE, nosuchkey], expect: {exists: false}}
+    - {command: [MEMORY, USAGE, strraw, SAMPLES, -1], expect: {error: true}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [memusage.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: memusage}

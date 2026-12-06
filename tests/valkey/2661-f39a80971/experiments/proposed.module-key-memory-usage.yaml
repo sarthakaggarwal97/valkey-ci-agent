@@ -1,0 +1,55 @@
+extends: [valkey.liveness]
+id: proposed.module-key-memory-usage
+deployment:
+  modes: [standalone]
+metadata:
+  description: MEMORY USAGE on a module-type key now includes the robj allocation
+    (embedded key name), not only the module's mem_usage callback result; datatype.so
+    has no mem_usage callback, so the parent replies 0 for every module key
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "datatype.so built at the change, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "datatype.so built at the parent, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: memusage
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [datatype.set, AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,
+        111, bar], expect: {equals: OK}}
+    - {command: [MEMORY, USAGE, AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA],
+      expect_difference: true, expect: {min: 150}}
+    - {command: [MEMORY, USAGE, AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,
+        SAMPLES, 0], expect_difference: true, expect: {min: 150}}
+    - {command: [datatype.set, s, 7, x], expect: {equals: OK}}
+    - {command: [MEMORY, USAGE, s], expect_difference: true, expect: {min: 16}}
+    - {command: [datatype.set, "", 0, ""], expect: {equals: OK}}
+    - {command: [MEMORY, USAGE, ""], expect_difference: true, expect: {min: 1}}
+    - {command: [SET, str, hello], expect: {equals: OK}}
+    - {command: [MEMORY, USAGE, str], compare: skip, expect: {min: 1}}
+    - {command: [RPUSH, l, a, b, c], expect: {equals: 3}}
+    - {command: [MEMORY, USAGE, l], compare: skip, expect: {min: 1}}
+    - {command: [HSET, h, f, v], expect: {equals: 1}}
+    - {command: [MEMORY, USAGE, h], compare: skip, expect: {min: 1}}
+    - {command: [MEMORY, USAGE, missing]}
+    - {command: [MEMORY, USAGE, s, SAMPLES, -1], expect: {error: true}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [memusage.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: memusage}

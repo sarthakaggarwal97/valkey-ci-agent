@@ -8,15 +8,21 @@
   "date": "2025-09-29",
   "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": null,
-  "outcome": "declined",
-  "proposed": 0,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
-  "recall": false,
-  "coverage": null,
-  "cost_usd": 12.519,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 4,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 17,
+    "executed": 17,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 4.1269,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: experiment.inputs contains unknown fields: ['parent']; valid fields: ['module', 'resp']"
+  "recorded": []
 }

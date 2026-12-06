@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.acl-cat-module-categories
+deployment:
+  modes: [standalone]
+metadata:
+  description: ACL CAT for a module-defined category and for built-in categories lists
+    module commands after the fix, empty or missing on the parent
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: aclcat
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [ACL, CAT, foocategory], expect_difference: true, compare: unordered,
+      expect: {equals: [aclcheck.module.command.test.add.new.aclcategories]}}
+    - {command: [ACL, CAT, FOOCATEGORY], expect_difference: true, compare: unordered,
+      expect: {equals: [aclcheck.module.command.test.add.new.aclcategories]}}
+    - {command: [ACL, CAT, read], expect_difference: true, compare: unordered, expect: {
+        contains: aclcheck.module.command.aclcategories.read.only.category}}
+    - {command: [ACL, CAT, write], expect_difference: true, compare: unordered, expect: {
+        contains: aclcheck.set.check.key}}
+    - {command: [ACL, CAT], compare: unordered, expect: {contains: foocategory}}
+    - {command: [ACL, CAT, nosuchcategory], expect: {error: "Unknown category"}}
+    - {command: [ACL, SETUSER, u1, on, '>pw', -@all, +@foocategory], expect: {equals: OK}}
+    - {command: [ACL, DRYRUN, u1, aclcheck.module.command.test.add.new.aclcategories],
+      expect: {equals: OK}}
+    - {command: [ACL, DRYRUN, u1, GET, k], expect: {error: "no permissions"}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [aclcat.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: aclcat}

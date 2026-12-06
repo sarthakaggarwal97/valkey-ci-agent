@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-06T01:02+00:00.
+Updated 2026-12-06T01:16+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,8 +13,10 @@ Updated 2026-12-06T01:02+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-06T00:27:45+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47587806820): 0 merge(s) tested, 0 without a code change.
+[2026-12-06T01:16:00+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47590564986): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2661](https://github.com/valkey-io/valkey/pull/2661) ([tests](tests/valkey/2661-f39a80971/)): Fix module key memory usage accounting (#2661): 4 of 4 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#1140](https://github.com/valkey-io/valkey/pull/1140) ([tests](tests/valkey/1140-9b8a06137/)): Fix empty response for ACL CAT category subcommand for module defined categories (#1140): 2 of 2 test(s) reached the change
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +35,10 @@ Updated 2026-12-06T01:02+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1077 of 1736 tested (62%)
-- Changed-line coverage: median 100% of 1156 merge(s) measured, 75 under 50%
-- Recall: 293 parents flagged of 453 fix merges
-- Claude: $748.26 in the last 24 hours, $1141.60 in the last 7 days, $12232.07 in all
+- Merges whose tests reached the change: 1079 of 1738 tested (62%)
+- Changed-line coverage: median 100% of 1157 merge(s) measured, 75 under 50%
+- Recall: 295 parents flagged of 455 fix merges
+- Claude: $733.09 in the last 24 hours, $1126.43 in the last 7 days, $12216.90 in all
 - Issues filed: 87
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

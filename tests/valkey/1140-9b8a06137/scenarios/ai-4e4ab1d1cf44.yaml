@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey cd8de095c4dc..9b8a06137c20.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-4e4ab1d1cf44
+seed: 11401
+experiment:
+  id: proposed.acl-cat-module-categories
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
