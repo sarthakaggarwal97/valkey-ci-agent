@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-06T00:14+00:00.
+Updated 2026-12-06T00:15+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,11 +28,8 @@ Updated 2026-12-06T00:14+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-06T00:14:34+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47571865474): 3 merge(s) tested, 0 without a code change.
+[2026-12-06T00:15:21+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47586705129): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1062](https://github.com/valkey-io/valkey-search/pull/1062) ([tests](tests/valkey-search/1062-fe65a492f/)): Fix ThreadPool Shutdown timing holes (#1062): 0 of 4 test(s) reached the change
-- [valkey-io/valkey-search#941](https://github.com/valkey-io/valkey-search/pull/941) ([tests](tests/valkey-search/941-6362bc1b0/)): Fix RDB load memory leak (#941): 0 of 3 test(s) reached the change; crash, fixed by #941 (recorded)
-- [valkey-io/valkey-search#77](https://github.com/valkey-io/valkey-search/pull/77) ([tests](tests/valkey-search/77-902b8fa19/)): fixing rdb load to use a detached context (#77): 0 of 5 test(s) reached the change; crash, predates #77, since fixed (recorded)
 
 ## Totals
 
