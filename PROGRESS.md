@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-06T21:14+00:00.
+Updated 2026-12-06T21:20+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Updated 2026-12-06T21:14+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-06T20:49:26+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47699917632): 0 merge(s) tested, 0 without a code change.
+[2026-12-06T21:20:29+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47703169613): 0 merge(s) tested, 0 without a code change.
 
 
 ## Totals
@@ -130,7 +130,7 @@ Updated 2026-12-06T21:14+00:00.
 ## Retries
 
 - [valkey-io/valkey#4962](https://github.com/valkey-io/valkey/pull/4962): refusal 2 of 5, next try after 2026-12-07T01:27:32+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
-- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): attempt 0 of 3, the job left no result
+- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): miss 4 of 10, the job left no result
 
 ## Given up
 
