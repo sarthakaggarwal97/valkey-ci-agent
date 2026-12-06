@@ -425,6 +425,38 @@ def test_a_merge_whose_coverage_failed_on_a_bug_since_fixed_gets_one_more_walk(j
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
 
+def test_a_valkey_merge_tested_before_coverage_was_recorded_gets_one_more_walk(tmp_path, json_repo):
+    # valkey #5122 and #5170 were tested on the first day, before the walk recorded coverage: they carry no
+    # ``coverage`` key at all, so the reason rule cannot see them and their changed lines sit unmeasured in
+    # the state forever. Each is walked once more, by the recording's date; a later walk always writes the
+    # key, so none is re-queued. A module's entry without the key is left alone: its coverage is not measured.
+    repo = _repo(tmp_path, "valkey", [("Base", "src/a.c"), ("Fix one (#1)", "src/b.c"), ("Fix two (#2)", "src/c.c"),
+                                      ("Fix three (#3)", "src/d.c")])
+    shas = _shas(repo)
+    state = initial_state(walk.VALKEY_REPO)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[0]] = {"repo": walk.VALKEY_REPO, "pr": 3, "outcome": "tested",
+                              "at": "2026-11-04T23:33:34+00:00"}
+    state["done"][shas[1]] = {"repo": walk.VALKEY_REPO, "pr": 2, "outcome": "tested", "coverage": None,
+                              "at": "2026-11-04T23:33:34+00:00"}
+    planned = _with_base(shas[-1], lambda: plan(repo, walk.VALKEY_REPO, state, 5, "", now=NOW))
+    assert _jobs(planned) == [3]
+
+    # Measured this time, the merge is done and the next plan leaves it alone.
+    redone = planned["merges"][0]
+    result = {**_result(redone), "coverage": {"percent": 75}}
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-11-20T12:00:00+00:00")
+    assert after["done"][redone["sha"]]["coverage"] == 75
+    assert _with_base(shas[-1], lambda: _jobs(plan(repo, walk.VALKEY_REPO, after, 5, "", now=NOW))) == []
+
+    # A module merge without the key is not re-walked: its coverage is not measured yet.
+    jshas = _shas(json_repo)
+    jstate = initial_state(JSON)
+    jstate["pointer"] = {"head": jshas[0], "cursor": jshas[-1], "end": jshas[-1]}
+    jstate["done"][jshas[1]] = {"repo": JSON, "pr": 4, "outcome": "tested", "at": "2026-11-04T23:15:05+00:00"}
+    assert _jobs(plan(json_repo, JSON, jstate, 5, UNSTABLE, now=NOW)) == []
+
+
 def test_a_merge_skipped_whole_before_the_config_gate_gets_one_more_walk(json_repo):
     # valkey #2852 and #2753 were recorded "tested" with hunted 0: every test died at startup on a config the
     # builds predate (SKIP_UNSUPPORTED), so nothing of the merge ran. Proposals set only configs the checkout's

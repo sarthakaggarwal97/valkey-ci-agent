@@ -154,6 +154,9 @@ API_5XX_IS_A_MISS_SINCE = "2026-12-03"
 # When the last known coverage-measurement bug was fixed (deps/lua's uninstrumented link, a file without
 # functions, a file another compiles): a merge tested before it whose coverage failed gets one more walk.
 COVERAGE_MEASURES_SINCE = "2026-11-12"
+# When the walk began recording each merge's changed-line coverage: a Valkey merge tested before it carries
+# no ``coverage`` at all (valkey #5122 and #5170, the first day's), so it gets one more walk.
+COVERAGE_RECORDED_SINCE = "2026-11-05"
 # When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
 # deployment on an experiment without the mode; #5690: a sleep step; #2846: CONFIG SET of a harness-managed
 # option, of which the prompt named only a few; #1265 and #759: a bare or multi-channel UNSUBSCRIBE; #3848:
@@ -437,6 +440,14 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         return (entry.get("outcome") == "tested" and entry.get("coverage") is None
                 and bool(entry.get("coverage_reason")) and str(entry.get("at") or "") < COVERAGE_MEASURES_SINCE)
 
+    def tested_before_coverage_was_recorded(entry: dict[str, Any]) -> bool:
+        # Tested before the walk recorded coverage at all (no ``coverage`` key, valkey #5122 and #5170, the
+        # first day's): their changed lines sit unmeasured in the state forever, and the reason rule above
+        # cannot see them. One more walk each, Valkey's only (a module's coverage is not measured yet), by
+        # the recording's date: a later walk always writes the key, so none is re-queued twice.
+        return (repo == VALKEY_REPO and entry.get("outcome") == "tested" and "coverage" not in entry
+                and str(entry.get("at") or "") < COVERAGE_RECORDED_SINCE)
+
     def skipped_whole_before_the_config_gate(entry: dict[str, Any]) -> bool:
         # "Tested", but every test died at startup on a config the builds predate (valkey #2852, #2753: each
         # recorded hunted 0 with only SKIP_UNSUPPORTED runs), so nothing of the merge ran. Proposals set only
@@ -465,7 +476,8 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         if entry.get("outcome") != "error":
             if ((declined_on_the_validator_bug(entry) or declined_before_the_prompt_rule(entry)
                     or declined_bare_before_the_detail(entry)
-                    or unmeasured_before_coverage_was_fixed(entry) or skipped_whole_before_the_config_gate(entry)
+                    or unmeasured_before_coverage_was_fixed(entry) or tested_before_coverage_was_recorded(entry)
+                    or skipped_whole_before_the_config_gate(entry)
                     or dropped_whole_before_the_tools_fix(entry))
                     and sha not in state["failed"]):
                 redo.append(history[index[sha]])
