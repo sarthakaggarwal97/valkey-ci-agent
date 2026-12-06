@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 4fd545d954d5..902b8fa199d0.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b779ac516aaf
+seed: 101
+experiment:
+  id: proposed.search-rdb-load-detached-ctx
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

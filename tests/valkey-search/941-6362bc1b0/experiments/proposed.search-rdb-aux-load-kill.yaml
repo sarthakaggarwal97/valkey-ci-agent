@@ -1,0 +1,106 @@
+extends: [valkey.base]
+id: proposed.search-rdb-aux-load-kill
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Load valkey-search (change build), create a tag+numeric+vector index
+    over hash docs, BGREWRITEAOF everywhere so each AOF base RDB holds the module
+    aux section, then SIGKILL one instance and restart it under writes. Every reload
+    (own base RDB, or a full resync from the primary) runs the RDB aux-load path the
+    leak fix changed; the restarted node must bring the index back through that path
+    (FT.INFO ready, FT.SEARCH answers), with no crash, sanitizer report, or acknowledged
+    write lost.
+inputs:
+  properties:
+    target: {type: string, enum: [primary, replica], default: replica}
+    restart_delay_s: {type: number, minimum: 0, maximum: 30, default: 2}
+startup_overlays:
+- overlay_id: load-search
+  server_config:
+    loadmodule: {$ref: artifacts.module.path}
+    appendonly: "yes"
+components:
+- use: valkey.action.commands
+  id: setup
+  config:
+    instances: primary
+    timeout_s: 30
+    commands:
+    - {command: [HSET, "doc:1", category, alpha, price, 10, vec, !!binary 'AACAPwAAAAA='],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:2", category, beta, price, 20, vec, !!binary 'AAAAAAAAgD8='],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:3", category, alpha, price, 30, vec, !!binary 'AAAAPwAAAD8='],
+      expect: {equals: 3}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, category, TAG,
+        price, NUMERIC, vec, VECTOR, FLAT, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC,
+        L2], expect: {equals: OK}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: ready}}
+- use: valkey.action.commands
+  id: rewrite
+  depends_on: [setup]
+  config:
+    instances: all
+    timeout_s: 30
+    commands:
+    - {command: [BGREWRITEAOF]}
+- use: valkey.action.poll
+  id: rewrite-unscheduled
+  depends_on: [rewrite]
+  config:
+    instances: all
+    section: persistence
+    field: aof_rewrite_scheduled
+    predicate: {equals: 0}
+    timeout_s: 60
+- use: valkey.action.poll
+  id: rewrite-done
+  depends_on: [rewrite-unscheduled]
+  config:
+    instances: all
+    section: persistence
+    field: aof_rewrite_in_progress
+    predicate: {equals: 0}
+    timeout_s: 120
+- use: valkey.fault.process-signal
+  id: kill
+  config:
+    when_event: arm.completed
+    instance: {$ref: inputs.target}
+    signal: SIGKILL
+    restart_mode: immediate
+    restart_delay_s: {$ref: inputs.restart_delay_s}
+- use: valkey.action.sleep
+  id: arm
+  depends_on: [rewrite-done, kill]
+  config: {seconds: 1}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [arm]
+  config: {seconds: 3}
+- use: valkey.action.poll
+  id: relink
+  depends_on: [settle]
+  config:
+    instances: replicas
+    section: replication
+    field: master_link_status
+    predicate: {equals: up}
+    timeout_s: 90
+- use: valkey.action.commands
+  id: verify
+  depends_on: [relink]
+  config:
+    instances: {$ref: inputs.target}
+    timeout_s: 30
+    commands:
+    - {command: [FT.INFO, idx], wait_s: 60, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx, "@category:{alpha}"]}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [arm.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill}
+- {evidence_id: valkey.command.sequence, source: verify}

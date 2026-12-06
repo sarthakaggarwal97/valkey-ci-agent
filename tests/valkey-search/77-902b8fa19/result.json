@@ -8,15 +8,99 @@
   "date": "2025-03-26",
   "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 5,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 4,
-  "recall": false,
+  "hunted": 2,
+  "dropped": 3,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 3.5101,
-  "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker"
+  "cost_usd": 2.6976,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: AddressSanitizer: heap-use-after-free in objectGetType",
+      "scenario": "ai-b779ac516aaf",
+      "seed": 101,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #77, since fixed",
+      "fingerprint": "0d3cfc681c6c0a1474ff",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: AddressSanitizer: heap-use-after-free in objectGetType",
+      "scenario": "ai-b46ae9d7bd45",
+      "seed": 202,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #77, since fixed",
+      "fingerprint": "0d3cfc681c6c0a1474ff",
+      "issue": null
+    }
+  ],
+  "recorded": [
+    {
+      "scenario": "ai-b779ac516aaf",
+      "build": "unstable",
+      "seed": 101,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b779ac516aaf",
+      "build": "unstable",
+      "seed": 102,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b779ac516aaf",
+      "build": "unstable",
+      "seed": 103,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b46ae9d7bd45",
+      "build": "unstable",
+      "seed": 202,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b46ae9d7bd45",
+      "build": "unstable",
+      "seed": 203,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-b46ae9d7bd45",
+      "build": "unstable",
+      "seed": 204,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-5cd187c0c5d4",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "no trustworthy verdict is possible; required components did not do their part outside an oracle or action, depend on one that did not, judged a deployment whose teardown failed, or were skipped: kill-replica, setup"
+    },
+    {
+      "scenario": "ai-692f94b0efc8",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "no trustworthy verdict is possible; required components did not do their part outside an oracle or action, depend on one that did not, judged a deployment whose teardown failed, or were skipped: kill-replica, setup"
+    },
+    {
+      "scenario": "ai-2ab2eb509380",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "no trustworthy verdict is possible; required components did not do their part outside an oracle or action, depend on one that did not, judged a deployment whose teardown failed, or were skipped: kill-replica, setup"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
 }

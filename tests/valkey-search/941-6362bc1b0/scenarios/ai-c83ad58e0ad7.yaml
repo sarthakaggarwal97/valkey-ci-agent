@@ -1,0 +1,17 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 7f15015b72a0..6362bc1b08c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-c83ad58e0ad7
+seed: 101
+experiment:
+  id: proposed.search-rdb-aux-load-kill
+  inputs:
+    target: replica
+    restart_delay_s: 3
+    mutation_rate: 500
+    value_size: 1024
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7000
+  server_config:
+    repl-backlog-size: 16384

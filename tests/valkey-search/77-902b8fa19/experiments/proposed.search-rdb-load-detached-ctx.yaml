@@ -1,0 +1,68 @@
+extends: [valkey.liveness]
+id: proposed.search-rdb-load-detached-ctx
+deployment:
+  modes: [standalone]
+metadata:
+  description: Index schemas in two DBs are SAVEd and reloaded at restart through
+    the RDB-load path the change moved onto a fresh detached context selected to the
+    key's DB; names, docs, vector contents and post-restart indexing must survive,
+    compared against the parent module
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: rdb
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    server_config: {appendonly: "no"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx1, ON, HASH, PREFIX, 1, "doc:", SCHEMA, v, VECTOR,
+        HNSW, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", v, !!binary "AACAPwAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "doc:2", v, !!binary "AAAAQAAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "doc:3", v, !!binary "AABAQAAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "doc:4", v, !!binary "AACgQAAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "doc:5", v, !!binary "AAAQQQAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "doc:6", v, !!binary "AAAAAAAA4EA="], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 3 @v $BLOB]", NOCONTENT, PARAMS, 2, BLOB,
+        !!binary "AACAPwAAAAA=", DIALECT, 2], wait_s: 30, expect: {equals: [3, "doc:1",
+          "doc:2", "doc:3"]}}
+    - {command: [FT.INFO, idx1], compare: skip}
+    - {command: [SELECT, 1], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "p:", SCHEMA, v, VECTOR, FLAT,
+        6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [HSET, "p:1", v, !!binary "AACAPwAAAAA="], expect: {equals: 1}}
+    - {command: [HSET, "p:2", v, !!binary "AAAAQAAAAAA="], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx2, "*=>[KNN 2 @v $BLOB]", NOCONTENT, PARAMS, 2, BLOB,
+        !!binary "AACAPwAAAAA=", DIALECT, 2], wait_s: 30, expect: {equals: [2, "p:1",
+          "p:2"]}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [FT._LIST], compare: unordered, expect: {equals: [idx1]}}
+    - {command: [FT.INFO, idx1], compare: skip}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 3 @v $BLOB]", NOCONTENT, PARAMS, 2, BLOB,
+        !!binary "AACAPwAAAAA=", DIALECT, 2], wait_s: 30, expect: {equals: [3, "doc:1",
+          "doc:2", "doc:3"]}}
+    - {command: [HSET, "doc:7", v, !!binary "AAAgQQAAAAA="], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 3 @v $BLOB]", NOCONTENT, PARAMS, 2, BLOB,
+        !!binary "AAAQQQAAAAA=", DIALECT, 2], wait_s: 30, expect: {equals: [3, "doc:5",
+          "doc:7", "doc:4"]}}
+    - {command: [SELECT, 1], expect: {equals: OK}}
+    - {command: [FT._LIST], compare: unordered, expect: {equals: [idx2]}}
+    - {command: [FT.SEARCH, idx2, "*=>[KNN 2 @v $BLOB]", NOCONTENT, PARAMS, 2, BLOB,
+        !!binary "AACAPwAAAAA=", DIALECT, 2], wait_s: 30, expect: {equals: [2, "p:1",
+          "p:2"]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [rdb.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: rdb}

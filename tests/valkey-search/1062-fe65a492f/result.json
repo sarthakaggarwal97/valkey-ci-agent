@@ -8,15 +8,40 @@
   "date": "2026-05-31",
   "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 4,
   "proven": 0,
   "hunted": 0,
   "dropped": 4,
   "recall": false,
   "coverage": null,
-  "cost_usd": 2.103,
+  "cost_usd": 5.5171,
   "findings": [],
-  "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker"
+  "recorded": [
+    {
+      "scenario": "ai-cf030867fa40",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'churn' returned ERROR: valkey-0: command 1 (BGSAVE) got no reply: TimeoutError: Timeout reading from 127.0.0.1:7000"
+    },
+    {
+      "scenario": "ai-f34406deec24",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'churn' returned ERROR: valkey-0: command 1 (BGSAVE) got no reply: TimeoutError: Timeout reading from 127.0.0.1:7100"
+    },
+    {
+      "scenario": "ai-d1ed785f9299",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'churn' returned ERROR: valkey-0: command 1 (BGSAVE) got no reply: TimeoutError: Timeout reading from 127.0.0.1:7200"
+    },
+    {
+      "scenario": "ai-81009d3ea6d6",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'churn' returned ERROR: valkey-0: command 1 (BGSAVE) got no reply: TimeoutError: Timeout reading from 127.0.0.1:7300"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
 }

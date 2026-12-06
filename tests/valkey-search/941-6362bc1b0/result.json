@@ -8,15 +8,58 @@
   "date": "2026-03-31",
   "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 3,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 3,
-  "recall": false,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 8.7031,
-  "findings": [],
+  "cost_usd": 13.252,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from VM_GetDetachedThreadSafeContext",
+      "scenario": "ai-c83ad58e0ad7",
+      "seed": 101,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #941",
+      "fingerprint": "8e34ec2f6e4b8cd2856a",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from VM_GetDetachedThreadSafeContext",
+      "scenario": "ai-21d4a12672db",
+      "seed": 202,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #941",
+      "fingerprint": "8e34ec2f6e4b8cd2856a",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "Sanitizer failure: SUMMARY: AddressSanitizer: leak from VM_GetDetachedThreadSafeContext",
+      "scenario": "ai-719b6f8cc3c0",
+      "seed": 303,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #941",
+      "fingerprint": "8e34ec2f6e4b8cd2856a",
+      "issue": null
+    }
+  ],
   "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: instances.valkey-0.server_config.loadmodule contains the reserved '$valkey_fuzzer_ref' serialization marker"
+  "coverage_reason": "not measured for modules yet"
 }
