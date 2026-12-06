@@ -725,8 +725,23 @@ def test_progress_shows_each_repository_the_last_runs_totals_and_retries():
     assert "- [valkey-io/valkey#6](https://github.com/valkey-io/valkey/pull/6): to retry, the job left no result" in text
     assert "- Recall: 2 parents flagged of 2 fix merges" in text
     assert "- Issues filed: 1\n  - https://x/issues/1" in text
-    assert "attempt 0 of 3, the job left no result" in text
+    assert f"miss 1 of {walk.MAX_MISSES}, the job left no result" in text
     assert "## Given up\n\nNone." in text
+
+
+def test_progress_shows_a_missed_merge_as_counting_misses_not_a_stuck_attempt():
+    # valkey #5122: a merge whose job left no result (three runner shutdowns) counts misses, not attempts, and
+    # is given up after MAX_MISSES; PROGRESS.md said "attempt 0 of 3", which read as a retry stuck at zero when
+    # the walk kept re-queueing it on purpose.
+    missed = _merge(sha="c" * 40, pr=5122)
+    planned = {"repo": walk.VALKEY_REPO, "merges": [missed], "skipped": [], "pointer": {"head": "h"}}
+    state = initial_state(walk.VALKEY_REPO)
+    for _ in range(3):
+        state = update(state, planned, [], now=NOW)
+    assert state["failed"][missed["sha"]]["misses"] == 3
+    text = progress([state], datetime(2026, 11, 4, 18, tzinfo=timezone.utc))
+    assert f"miss 3 of {walk.MAX_MISSES}, the job left no result" in text
+    assert "attempt 0" not in text
 
 
 def test_progress_lists_the_merges_given_up_with_an_error():

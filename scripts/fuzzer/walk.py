@@ -1881,11 +1881,17 @@ def progress(states: list[dict[str, Any]], now: datetime) -> str:
               *(f"  - {url}" for url in pulls)]
     lines += ["", "## Retries", ""]
     # A refused merge counts refusals, not attempts, and waits out retry_after: "attempt 0 of 3" read as a
-    # retry stuck at zero when the walk was waiting on purpose (valkey #3245).
-    lines += [f"- {name(sha, e)}: "
-              + (f"refusal {e.get('refusals', 0)} of {MAX_REFUSALS}, next try after {e['retry_after']}"
-                 if "retry_after" in e else f"attempt {e['attempts']} of {MAX_ATTEMPTS}")
-              + f", {e['error'][:200]}" for sha, e in failed.items()] or ["None."]
+    # retry stuck at zero when the walk was waiting on purpose (valkey #3245). A merge whose job left no result
+    # counts misses, not attempts, and is given up after MAX_MISSES, so it too showed "attempt 0 of 3" (valkey
+    # #5122: three runner shutdowns) and read as a retry that never ran rather than one blocked on infra.
+    def _retry_count(e: dict[str, Any]) -> str:
+        if "retry_after" in e:
+            return f"refusal {e.get('refusals', 0)} of {MAX_REFUSALS}, next try after {e['retry_after']}"
+        if e.get("misses", 0) and not e.get("attempts", 0):
+            return f"miss {e['misses']} of {MAX_MISSES}"
+        return f"attempt {e['attempts']} of {MAX_ATTEMPTS}"
+    lines += [f"- {name(sha, e)}: {_retry_count(e)}, {e['error'][:200]}"
+              for sha, e in failed.items()] or ["None."]
     # The merges given up with an error stay listed: once the backlog reads done and the retries empty, nothing
     # else says they were never tested (36 merges, 26 of them a valkey-search build window whose recipe fix
     # landed after they ran out of attempts), so a walk that silently skipped them would look complete.
