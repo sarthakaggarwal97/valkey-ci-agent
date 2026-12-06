@@ -599,5 +599,10 @@ jobs:
           set -euo pipefail
           [[ "${GITHUB_REPOSITORY}" != valkey-io/* ]] || exit 0
           if [[ "${MERGES}" == "[]" ]]; then sleep 1800; fi
-          gh workflow run fuzzer-walk.yml -R "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF_NAME}" \
-            -f repository="${REPOSITORY}" -f max="${MAX}"
+          # GitHub answers a dispatch with a 5xx now and then; one such answer must not end the chain.
+          for attempt in 1 2 3 4 5; do
+            gh workflow run fuzzer-walk.yml -R "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF_NAME}" \
+              -f repository="${REPOSITORY}" -f max="${MAX}" && exit 0
+            sleep $((attempt * 20))
+          done
+          exit 1

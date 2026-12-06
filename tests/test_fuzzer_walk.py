@@ -1416,6 +1416,9 @@ def test_the_workflow_walks_each_merge_in_its_own_job_and_records_the_run():
     assert "!cancelled()" in following["if"] and "vars.WALK_PAUSED != 'true'" in following["if"]
     assert 'gh workflow run fuzzer-walk.yml -R "${GITHUB_REPOSITORY}"' in following["run"]
     assert '"${GITHUB_REPOSITORY}" != valkey-io/*' in following["run"]
+    # A 5xx from the dispatch is retried, so one bad answer from GitHub does not stall the chain.
+    assert "for attempt in" in following["run"] and "&& exit 0" in following["run"]
+    assert following["run"].rstrip().endswith("exit 1")
     assert all(job["permissions"].get("contents") == "read" for name, job in jobs.items() if name != "record")
     recording = next(s for s in jobs["record"]["steps"] if s.get("name") == "Record the run")["run"]
     assert '"${GITHUB_REPOSITORY}" != valkey-io/*' in recording
