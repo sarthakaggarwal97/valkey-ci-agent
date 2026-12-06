@@ -1061,12 +1061,18 @@ def fuzz(fuzzer_bin: str, doc: dict[str, Any], seed: int, *, candidate: dict[str
         return {"status": None, "error": summary, "found": {}, "unstarted": True}
     outcome = _change_outcome(report)
     sequence = (outcome.sequence if outcome else None) or {}
+    summary = " ".join(str(report["summary"]).split())
+    # The report's error record names where the error was raised; the summary alone does not (19 tests dropped
+    # on one day with a bare "IndexError: list index out of range" and nothing said which index).
+    error = ((report["outcome"].get("diagnostics") or {}).get("error") or {})
+    if error.get("at") and str(error["at"]) not in summary:
+        summary += f" (at {error['at']})"
     return {"status": report["status"], "reason": outcome.reason if outcome else None,
             "reached": bool(outcome and outcome.reached), "reached_commands": reached_commands(report),
             "violating_commands": violating_commands(report),
             "replies": sequence_replies(report),
             "parent_exited": isinstance(sequence.get("parent"), dict) and "exited" in sequence["parent"],
-            "found": findings(report, run_dir / "artifacts"), "summary": " ".join(str(report["summary"]).split())[:300]}
+            "found": findings(report, run_dir / "artifacts"), "summary": summary[:300]}
 
 
 def verdict(builds: dict[str, bool], pr: str, *, sanitizer: bool = False) -> str:

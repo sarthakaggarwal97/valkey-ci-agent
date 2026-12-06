@@ -1477,6 +1477,26 @@ def test_a_build_that_rejects_the_server_config_is_unsupported_not_unstarted(mon
     assert done["found"] == {} and done["reached"] is False
 
 
+def test_a_dropped_tests_summary_names_where_the_runners_error_was_raised(monkeypatch, tmp_path):
+    # 19 tests dropped on one day with "IndexError: list index out of range" and nothing said which index: the
+    # report's error record carries the deepest frame (``at``), so the drop's reason keeps it.
+    summary = "runner execution failed during action.run: IndexError: list index out of range"
+
+    def run(command, **kw):
+        report = {key: None for key in ("generated_at", "scenario", "coverage", "reproducer", "provenance")}
+        report.update(status="ERROR", summary=summary, outcome={
+            "status": "ERROR", "component_results": [{"component_id": "seq", "status": "ERROR"}],
+            "diagnostics": {"error": {"type": "IndexError", "phase": "action.run",
+                                      "at": "components/tools.py:123 in run"}}})
+        Path(command[command.index("--output") + 1]).write_text(json.dumps(report))
+
+    monkeypatch.setattr(walk.subprocess, "run", run)
+    doc = {"scenario_id": "s", "experiment": {"id": "proposed.x"}, "deployment": {"mode": "standalone"}}
+    done = walk.fuzz("valkey-fuzzer", doc, 1, candidate={"server": "/m"}, compare={"server": "/p"}, core=True,
+                     experiment_dir=tmp_path / "e", run_dir=tmp_path / "r")
+    assert done["summary"] == f"{summary} (at components/tools.py:123 in run)"
+
+
 def test_the_walk_builds_porcupine_for_the_history_oracle(monkeypatch, tmp_path):
     # valkey 54980ece3's ai-f1548181d555: the history oracle errored every run with "porcupine is not on PATH".
     (tmp_path / "fuzzer" / "porcupine").mkdir(parents=True)
