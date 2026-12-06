@@ -1,0 +1,94 @@
+extends: [valkey.liveness]
+id: proposed.evict-sample-shrinking-hashtable
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Maxmemory eviction samples keys with hashtableSampleEntries, the sampler whose
+    new scan counting the change adds. On a table shrinking from 4096 buckets to 1,
+    one sampling scan visits the whole old table, so the fixed build rehashes scans
+    * 2^(exp0-exp1) steps and finishes the shrink within one eviction pass, while
+    the parent takes a single step per sample and leaves the table mid-rehash. Observed
+    with DEBUG HTSTATS on the main keys table (allkeys-lru) and on the expires table
+    (volatile-ttl).
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: evict-allkeys
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      enable-debug-command: "yes"
+      activerehashing: "no"
+      appendonly: "no"
+      save: ""
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [DEBUG, POPULATE, 20000], expect: {equals: OK}}
+    - {command: [EVAL, "for i=0,4999 do redis.call('GET','key:'..i) end return 1",
+        0], expect: {equals: 1}}
+    - {command: [DEBUG, HTSTATS, 0], expect: {contains: "rehashing index: -1"}}
+    - {command: [DEBUG, DICT-RESIZING, 0], expect: {equals: OK}}
+    - {command: [EVAL, "for i=7,19999 do redis.call('DEL','key:'..i) end return redis.call('DBSIZE')",
+        0], expect: {equals: 7}}
+    - {command: [DEBUG, DICT-RESIZING, 1], expect: {equals: OK}}
+    - {command: [DEL, "key:0"], expect: {equals: 1}}
+    - {command: [DEBUG, HTSTATS, 0], expect: {contains: "rehashing index: 0"}}
+    - {command: [CONFIG, SET, maxmemory-policy, allkeys-lru], expect: {equals: OK}}
+    - {command: [CONFIG, SET, maxmemory, 102400], expect: {equals: OK}}
+    - {command: [SET, trigger, v], compare: skip}
+    - {command: [DEBUG, HTSTATS, 0], expect_difference: true, expect: {contains: "rehashing\
+          \ index: -1"}}
+    - {command: [CONFIG, SET, maxmemory, 0], expect: {equals: OK}}
+    - {command: [DBSIZE], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: evict-volatile
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      enable-debug-command: "yes"
+      activerehashing: "no"
+      appendonly: "no"
+      save: ""
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [EVAL, "for i=0,19999 do redis.call('SET','k:'..i,'v','EX',100000)\
+          \ end return redis.call('DBSIZE')", 0], expect: {equals: 20000}}
+    - {command: [EVAL, "for i=0,4999 do redis.call('TTL','k:'..i) end return 1", 0],
+      expect: {equals: 1}}
+    - {command: [DEBUG, HTSTATS, 0], expect: {contains: "rehashing index: -1"}}
+    - {command: [DEBUG, DICT-RESIZING, 0], expect: {equals: OK}}
+    - {command: [EVAL, "for i=7,19999 do redis.call('DEL','k:'..i) end return redis.call('DBSIZE')",
+        0], expect: {equals: 7}}
+    - {command: [DEBUG, DICT-RESIZING, 1], expect: {equals: OK}}
+    - {command: [DEL, "k:0"], expect: {equals: 1}}
+    - {command: [DEBUG, HTSTATS, 0], expect: {contains: "rehashing index: 0"}}
+    - {command: [CONFIG, SET, maxmemory-policy, volatile-ttl], expect: {equals: OK}}
+    - {command: [CONFIG, SET, maxmemory, 102400], expect: {equals: OK}}
+    - {command: [SET, trigger, v], compare: skip}
+    - {command: [DEBUG, HTSTATS, 0], expect_difference: true, expect: {contains: "rehashing\
+          \ index: -1"}}
+    - {command: [CONFIG, SET, maxmemory, 0], expect: {equals: OK}}
+    - {command: [DBSIZE], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [evict-allkeys.completed, evict-volatile.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: evict-allkeys}
+- {evidence_id: valkey.command.sequence, source: evict-volatile}

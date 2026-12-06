@@ -1,0 +1,74 @@
+extends: [valkey.liveness]
+id: proposed.sample-shrinking-hashtable
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Random sampling (ZRANDMEMBER) on a zset whose hashtable is mid-shrink must rehash
+    in proportion to the scan work: with the fix one sampling command finishes the
+    pending 4096-to-1 bucket shrink (DEBUG HTSTATS-KEY shows rehashing index -1),
+    while the parent advances at most ~10 buckets per pick and stays mid-rehash. Also
+    re-inserts 20000 members while the shrink is pending to exercise abort-shrink/expand
+    under the new stepping loop.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    zset_max_listpack_entries: {type: integer, default: 128}
+components:
+- use: valkey.action.commands
+  id: sample
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      enable-debug-command: "yes"
+      save: ""
+      zset-max-listpack-entries: {$ref: inputs.zset_max_listpack_entries}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [EVAL, "local n = tonumber(ARGV[1]) for i=0,n-1 do redis.call('ZADD',\
+          \ KEYS[1], i, i) end return redis.call('ZCARD', KEYS[1])", "1", zs1, "20000"],
+      expect: {equals: 20000}}
+    - {command: [ZREMRANGEBYRANK, zs1, "6", "-1"], expect: {equals: 19994}}
+    - {command: [DEBUG, HTSTATS-KEY, zs1, full], compare: skip, expect: {contains: "rehashing\
+          \ index: 0"}}
+    - {command: [ZRANDMEMBER, zs1, "-100"], compare: skip}
+    - {command: [DEBUG, HTSTATS-KEY, zs1, full], expect_difference: true, expect: {
+        contains: "rehashing index: -1"}}
+    - {command: [ZCARD, zs1], expect: {equals: 6}}
+    - {command: [ZRANGE, zs1, "0", "-1"], expect: {equals: ["0", "1", "2", "3", "4",
+          "5"]}}
+    - {command: [EVAL, "local n = tonumber(ARGV[1]) for i=0,n-1 do redis.call('ZADD',\
+          \ KEYS[1], i, i) end return redis.call('ZCARD', KEYS[1])", "1", zs2, "20000"],
+      expect: {equals: 20000}}
+    - {command: [ZREMRANGEBYRANK, zs2, "1", "-1"], expect: {equals: 19999}}
+    - {command: [DEBUG, HTSTATS-KEY, zs2, full], compare: skip, expect: {contains: "rehashing\
+          \ index: 0"}}
+    - {command: [ZRANDMEMBER, zs2], expect: {equals: "0"}}
+    - {command: [DEBUG, HTSTATS-KEY, zs2, full], expect_difference: true, expect: {
+        contains: "rehashing index: -1"}}
+    - {command: [ZRANGE, zs2, "0", "-1"], expect: {equals: ["0"]}}
+    - {command: [EVAL, "local n = tonumber(ARGV[1]) for i=0,n-1 do redis.call('ZADD',\
+          \ KEYS[1], i, i) end return redis.call('ZCARD', KEYS[1])", "1", zs3, "20000"],
+      expect: {equals: 20000}}
+    - {command: [ZREMRANGEBYRANK, zs3, "6", "-1"], expect: {equals: 19994}}
+    - {command: [ZRANDMEMBER, zs3, "-3"], compare: skip}
+    - {command: [EVAL, "local n = tonumber(ARGV[1]) for i=0,n-1 do redis.call('ZADD',\
+          \ KEYS[1], i, i) end return redis.call('ZCARD', KEYS[1])", "1", zs3, "20000"],
+      expect: {equals: 20000}}
+    - {command: [ZRANDMEMBER, zs3, "-100"], compare: skip}
+    - {command: [ZCARD, zs3], expect: {equals: 20000}}
+    - {command: [ZRANGE, zs3, "0", "5"], expect: {equals: ["0", "1", "2", "3", "4",
+          "5"]}}
+    - {command: [ZRANGE, zs3, "19995", "-1"], expect: {equals: ["19995", "19996",
+          "19997", "19998", "19999"]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [sample.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: sample}

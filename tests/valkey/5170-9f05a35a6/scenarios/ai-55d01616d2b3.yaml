@@ -1,11 +1,12 @@
 # Proposed by valkey-ci-agent for valkey-io/valkey 4500d5824f70..9f05a35a6b71.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-5e965af35aff
+scenario_id: ai-55d01616d2b3
 seed: 51701
 experiment:
-  id: proposed.zrandmember-shrink-rehash
+  id: proposed.sample-shrinking-hashtable
   inputs:
     resp: 2
+    zset_max_listpack_entries: 128
 deployment:
   mode: standalone
   replicas_per_primary: 0

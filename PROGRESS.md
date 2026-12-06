@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-06T19:31+00:00.
+Updated 2026-12-06T19:46+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2644 | 1 | #12477 (2023-08-14) | 6 | 16.3 |
+| valkey-io/valkey | 2644 | 2 | #12477 (2023-08-14) | 4 | 16.4 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 19 | 9.1 |
@@ -13,8 +13,10 @@ Updated 2026-12-06T19:31+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-06T14:18:50+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47660025843): 0 merge(s) tested, 0 without a code change.
+[2026-12-06T19:46:42+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47684414767): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): to retry, the job left no result
+- [valkey-io/valkey#5170](https://github.com/valkey-io/valkey/pull/5170) ([tests](tests/valkey/5170-9f05a35a6/)): Rehash in proportion to scan work when sampling a shrinking hashtable (#5170): 5 of 5 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +36,10 @@ Updated 2026-12-06T19:31+00:00.
 ## Totals
 
 - Merges whose tests reached the change: 1079 of 1738 tested (62%)
-- Changed-line coverage: median 100% of 1157 merge(s) measured, 75 under 50%
+- Changed-line coverage: median 100% of 1158 merge(s) measured, 75 under 50%
 - Recall: 295 parents flagged of 455 fix merges
-- Claude: $133.61 in the last 24 hours, $1104.61 in the last 7 days, $12216.90 in all
-- Issues filed: 87
+- Claude: $130.45 in the last 24 hours, $1112.49 in the last 7 days, $12214.37 in all
+- Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/102
@@ -76,7 +78,6 @@ Updated 2026-12-06T19:31+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/259
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/266
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/40
-  - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/41
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/42
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/43
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/44
@@ -130,6 +131,7 @@ Updated 2026-12-06T19:31+00:00.
 ## Retries
 
 - [valkey-io/valkey#4962](https://github.com/valkey-io/valkey/pull/4962): refusal 2 of 5, next try after 2026-12-07T01:27:32+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
+- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): attempt 0 of 3, the job left no result
 
 ## Given up
 
