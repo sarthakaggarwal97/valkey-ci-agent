@@ -1286,7 +1286,11 @@ def test_a_change_off_the_module_api_is_offered_no_module(tmp_path, fuzzer_dir, 
     ("diff --git a/src/valkeymodule.h b/src/valkeymodule.h\n", True),
     ("diff --git a/src/t_list.c b/src/t_list.c\ndiff --git a/tests/modules/list.c b/tests/modules/list.c\n", True),
     ("diff --git a/src/t_list.c b/src/t_list.c\n+ src/module.c\n", False),
-    ("diff --git a/tests/unit/moduleapi/list.tcl b/tests/unit/moduleapi/list.tcl\n", False),
+    # A change whose test is a module API test reaches the module API wherever its code sits (valkey #2661,
+    # #1140: module behaviour in src/object.c and src/acl.c, declined untested with no module to load).
+    ("diff --git a/src/object.c b/src/object.c\n"
+     "diff --git a/tests/unit/moduleapi/datatype.tcl b/tests/unit/moduleapi/datatype.tcl\n", True),
+    ("diff --git a/tests/unit/type/list.tcl b/tests/unit/type/list.tcl\n", False),
 ])
 def test_the_module_api_is_module_c_valkeymodule_h_and_tests_modules(diff, touches):
     assert touches_module_api(diff) is touches

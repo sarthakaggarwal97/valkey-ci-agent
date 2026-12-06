@@ -120,6 +120,9 @@ PARENT_ARTIFACT_BLOCK = artifacts_block(("parent",))
 # build Valkey's own tests/modules at the change and at its parent.
 _MODULE_API_FILES = ("src/module.c", "src/valkeymodule.h")
 _TEST_MODULES_DIR = "tests/modules/"
+# Valkey's module API tests: a change tested there reaches the module API wherever its code sits (valkey
+# #2661 and #1140 changed module behaviour in src/object.c and src/acl.c, which only a loaded module shows).
+_MODULE_API_TESTS_DIR = "tests/unit/moduleapi/"
 _DIFF_PATHS_RE = re.compile(r"^diff --git a/(\S+) b/(\S+)$", re.MULTILINE)
 # A file the diff adds: it does not exist at the change's parent.
 _DIFF_NEW_FILE_RE = re.compile(r"^diff --git a/(\S+) b/\S+\r?\nnew file mode ", re.MULTILINE)
@@ -487,8 +490,9 @@ def _module_file_from_yaml(answer: dict[str, Any]) -> str:
 
 
 def touches_module_api(diff: str) -> bool:
-    """Whether a Valkey diff changes the module API: src/module.c, src/valkeymodule.h or tests/modules/."""
-    return any(path in _MODULE_API_FILES or path.startswith(_TEST_MODULES_DIR)
+    """Whether a Valkey diff changes the module API: src/module.c, src/valkeymodule.h, tests/modules/, or
+    behaviour tested under tests/unit/moduleapi/."""
+    return any(path in _MODULE_API_FILES or path.startswith((_TEST_MODULES_DIR, _MODULE_API_TESTS_DIR))
                for match in _DIFF_PATHS_RE.finditer(diff) for path in match.groups())
 
 

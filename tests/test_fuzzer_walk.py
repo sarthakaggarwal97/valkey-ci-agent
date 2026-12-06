@@ -339,7 +339,7 @@ def test_a_merge_declined_before_a_prompt_rule_gets_one_more_walk(json_repo):
     result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
               "hunted": 0, "recall": False, "cost_usd": 0.1,
               "reason": state["done"][shas[1]]["reason"]}
-    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-05T22:00:00+00:00")
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-06T02:00:00+00:00")
     assert after["done"][redone["sha"]]["outcome"] == "declined"
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == [3, 2]
 
@@ -358,9 +358,16 @@ def test_a_merge_declined_on_a_missing_or_mistyped_experiment_input_gets_one_mor
     state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "declined", "at": "2026-12-05T16:58:44+00:00",
                               "reason": "no proposed test validated: Error: scenario validation failed: "
                                         "experiment.inputs.module must be an environment reference, got str"}
-    state["done"][shas[3]] = {"repo": JSON, "pr": 2, "outcome": "declined", "at": "2026-12-05T15:13:00+00:00",
+    # Declined again after the prompt's rule, on an input the schema lacks: the walk offered no test module
+    # for a change whose tests are tests/unit/moduleapi/, which touches_module_api now counts, so it too gets
+    # one more walk, by the fix's timestamp.
+    state["done"][shas[3]] = {"repo": JSON, "pr": 2, "outcome": "declined", "at": "2026-12-05T22:54:33+00:00",
+                              "reason": "no proposed test validated: Error: scenario validation failed: "
+                                        "experiment.inputs contains unknown fields: ['parent']; valid fields: "
+                                        "['module', 'resp']"}
+    state["done"][shas[4]] = {"repo": JSON, "pr": 1, "outcome": "declined", "at": "2026-12-05T15:13:00+00:00",
                               "reason": "a comment-only change"}
-    assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4, 3]
+    assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4, 3, 2]
 
 
 def test_a_merge_declined_bare_before_the_detail_gets_one_more_walk(json_repo):

@@ -159,9 +159,10 @@ COVERAGE_MEASURES_SINCE = "2026-11-12"
 # option, of which the prompt named only a few; #1265 and #759: a bare or multi-channel UNSUBSCRIBE; #3848:
 # cluster-announce-human-nodename, which "an announce ip, port or hostname" did not name; #2661 and #1140:
 # a required experiment input left unset or given a path string where its schema takes an environment
-# reference): a merge declined on one before it gets one more walk. A timestamp, not a date: each was
-# declined the day the prompt learnt its rule.
-PROMPT_RULES_SINCE = "2026-12-05T21:30:00+00:00"
+# reference, then declined again because the walk offered no test module for a change whose tests are
+# tests/unit/moduleapi/, which touches_module_api now counts): a merge declined on one before it gets one
+# more walk. A timestamp, not a date: each was declined the day the prompt learnt its rule.
+PROMPT_RULES_SINCE = "2026-12-06T01:00:00+00:00"
 # When a decline without Claude's reason learnt to name the first validation error (76 merges declined as
 # "no proposed test validated" alone, their errors only in proposals.json, among them the validator bugs the
 # rules above re-walk by their reasons): a merge declined bare before it gets one more walk.
@@ -178,7 +179,8 @@ CONFIG_GATE_SINCE = "2026-11-14"
 TOOLS_PREFIX_SINCE = "2026-11-15"
 PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart",
                       "is an option the harness manages", "takes one channel",
-                      "experiment.inputs is missing required field", "must be an environment reference, got")
+                      "experiment.inputs is missing required field", "must be an environment reference, got",
+                      "experiment.inputs contains unknown fields")
 # What a model job's error says when preflight rejected the fuzzer's own register bundle: a harness fault
 # (the skip-gate bug, since fixed), not a verdict on the change, so the bundle missed its update.
 PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"
