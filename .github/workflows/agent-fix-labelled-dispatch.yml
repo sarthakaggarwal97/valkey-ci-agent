@@ -2,7 +2,8 @@ name: Agent Fix Labelled Dispatch
 
 # Starts agent-fix-labelled.yml once per Valkey issue that carries
 # `needs-agent-fix` and waits for an answer, bugs first, keeping at most
-# max_runs of those runs active at once (scripts/agent_fix/issue_dispatch.py).
+# max_runs fix runs active at once, these and the detector queue's together,
+# since both hold runners from the one pool (scripts/agent_fix/issue_dispatch.py).
 # A run that is not started by hand reads the labelled issues every five
 # minutes for 55 minutes (the App token's lifetime), so a label is picked up
 # within minutes. As soon as it starts it queues its next run, which waits on
@@ -24,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       max_runs:
-        description: "Most agent-fix-labelled runs active at once (empty = 10, the bound in scripts/agent_fix/issue_dispatch.py)"
+        description: "Most fix runs active at once, both queues together (empty = 10, the bound in scripts/agent_fix/issue_dispatch.py)"
         required: false
         type: string
         default: ""

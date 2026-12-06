@@ -1,7 +1,8 @@
 name: Agent Fix CI Issue Dispatch
 
 # Starts agent-fix-ci-issues.yml once per open Daily Test Failure Detector issue
-# worth an attempt, keeping at most max_runs of those runs active at once
+# worth an attempt, keeping at most max_runs fix runs active at once, these and
+# the labelled queue's together, since both hold runners from the one pool
 # (scripts/agent_fix/issue_dispatch.py). It only reads valkey-io/valkey; each
 # dispatched run handles one issue.
 #
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       max_runs:
-        description: "Most agent-fix-ci-issues runs active at once (empty = 10, the bound in scripts/agent_fix/issue_dispatch.py)"
+        description: "Most fix runs active at once, both queues together (empty = 10, the bound in scripts/agent_fix/issue_dispatch.py)"
         required: false
         type: string
         default: ""
