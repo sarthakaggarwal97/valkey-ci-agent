@@ -37,7 +37,9 @@ def build_matrix(
     registry = load_registry(registry_path)
     entries = []
 
-    for repo_entry in registry.repos:
+    # Fork rehearsal only, do not merge: the fork is not in repos.yml; the registry answers for it.
+    repos = [registry.get_repo(repo_filter)] if repo_filter == "sarthakaggarwal97/valkey" else list(registry.repos)
+    for repo_entry in repos:
         if repo_filter and repo_entry.repo != repo_filter:
             continue
         if automatic_ci_followup_only and not repo_entry.automatic_ci_followup:
