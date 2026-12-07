@@ -1,0 +1,37 @@
+extends: [valkey.liveness]
+id: proposed.inline-embedded-nul
+deployment:
+  modes: [standalone]
+metadata:
+  description: An inline command with a raw embedded NUL byte is rejected with a protocol
+    error instead of stalling the connection
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: nul
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 5
+    commands:
+    - {connection: nul, raw: "set foo bar\0 ex 100\r\n", expect_difference: true,
+      expect: {error: "embedded NUL"}}
+    - {command: [GET, foo], expect: {exists: false}}
+    - {connection: esc, raw: "set foo \"bar\\x00baz\"\r\n", expect: {equals: OK}}
+    - {command: [STRLEN, foo], expect: {equals: 7}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: nul}

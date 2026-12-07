@@ -1,0 +1,32 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 5fdaa53d20c8..3c8d15f8c3e3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-7dfed120f210
+seed: 428
+experiment:
+  id: proposed.benchmark-cluster-slot-spread
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    port0: 7200
+    port1: 7201
+    port2: 7202
+    bench_args:
+    - -p
+    - 7200
+    - --cluster
+    - '-3'
+    - -P
+    - 16
+    - -n
+    - 5000
+    - -c
+    - 30
+    - -q
+    - INCR
+    - ctr:{tag}
+    min_keys: 20
+deployment:
+  mode: cluster
+  primaries: 3
+  replicas_per_primary: 0
+  base_port: 7200

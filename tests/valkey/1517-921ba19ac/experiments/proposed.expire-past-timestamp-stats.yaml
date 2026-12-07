@@ -1,0 +1,59 @@
+extends: [valkey.liveness]
+id: proposed.expire-past-timestamp-stats
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    EXPIRE/PEXPIREAT/EXPIREAT with a past time, EXPIRE LT on a key without a TTL,
+    SET ... EXAT overwriting an existing key, and GETEX EXAT now fire the "expired"
+    keyspace event and increment expired_keys; the parent fired "del" and left the
+    stat at zero.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    lazyfree: {type: string, enum: ["yes", "no"], default: "no"}
+components:
+- use: valkey.action.commands
+  id: expired-stat
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      notify-keyspace-events: "EA"
+      lazyfree-lazy-expire: {$ref: inputs.lazyfree}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [CONFIG, RESETSTAT], expect: {equals: OK}}
+    - {command: [SUBSCRIBE, "__keyevent@0__:expired"], connection: subx}
+    - {command: [SUBSCRIBE, "__keyevent@0__:del"], connection: subd}
+    - {command: [SET, x, v1], expect: {equals: OK}}
+    - {command: [EXPIRE, x, -1], expect: {equals: 1}}
+    - {command: [EXISTS, x], expect: {equals: 0}}
+    - {command: [SET, x, v2], expect: {equals: OK}}
+    - {command: [PEXPIREAT, x, -9223372036854775808], expect: {equals: 1}}
+    - {command: [EXISTS, x], expect: {equals: 0}}
+    - {command: [SET, x, v3], expect: {equals: OK}}
+    - {command: [EXPIREAT, x, 1], expect: {equals: 1}}
+    - {command: [EXISTS, x], expect: {equals: 0}}
+    - {command: [SET, x, v4], expect: {equals: OK}}
+    - {command: [EXPIRE, x, -100, LT], expect: {equals: 1}}
+    - {command: [EXISTS, x], expect: {equals: 0}}
+    - {command: [SET, x, v5], expect: {equals: OK}}
+    - {command: [SET, x, v6, EXAT, 1], expect: {equals: OK}}
+    - {command: [EXISTS, x], expect: {equals: 0}}
+    - {command: [SET, x, v7], expect: {equals: OK}}
+    - {command: [GETEX, x, EXAT, 1], expect: {equals: v7}}
+    - {command: [EXISTS, x], expect: {equals: 0}}
+    - {read: true, connection: subx, expect_difference: true, expect: {contains: expired}}
+    - {read: true, connection: subd, expect_difference: true, expect: {equals: []}}
+    - {command: [INFO, stats], expect_difference: true, expect: {contains: "expired_keys:6"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [expired-stat.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: expired-stat}

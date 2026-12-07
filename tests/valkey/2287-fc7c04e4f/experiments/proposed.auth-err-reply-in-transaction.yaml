@@ -1,0 +1,45 @@
+extends: [valkey.liveness]
+id: proposed.auth-err-reply-in-transaction
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    An AUTH or HELLO ... AUTH that errors while the client already has pending replies
+    (queued in MULTI and run by EXEC, or pipelined behind another command) must still
+    add its error reply. The parent suppressed it (addAuthErrReply returned on clientHasPendingReplies),
+    so EXEC's reply array is one element short and later replies shift into the wrong
+    slots; the fix keys on the per-command buffered_reply flag.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: auth-txn
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [AUTH, no-user, foobar], expect: {equals: QUEUED}}
+    - {command: [SET, k1, v1], expect: {equals: QUEUED}}
+    - {raw: "EXEC\r\nPING\r\n", expect_difference: true, expect: {not_equals: [OK,
+          PONG]}}
+    - {read: true, expect_difference: true, expect: {equals: [PONG]}}
+    - {command: [GET, k1], expect: {equals: v1}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {connection: hp, raw: "PING\r\nHELLO 2 AUTH no-user foobar\r\n", expect: {equals: PONG}}
+    - {connection: hp, read: true, expect_difference: true, expect: {not_equals: []}}
+    - {connection: ap, raw: "PING\r\nAUTH no-user foobar\r\n", expect: {equals: PONG}}
+    - {connection: ap, read: true, expect_difference: true, expect: {not_equals: []}}
+    - {command: [AUTH, no-user, foobar], expect: {error: "WRONGPASS"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [auth-txn.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: auth-txn}

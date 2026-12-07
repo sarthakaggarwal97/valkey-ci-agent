@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.function-kill-error-message
+deployment:
+  modes: [standalone]
+metadata:
+  description: Error returned to the caller of a killed function says FUNCTION KILL,
+    not SCRIPT KILL; killed EVAL message also changed
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: killmsg
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {busy-reply-threshold: 100}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [FUNCTION, LOAD, "#!lua name=mylib\nserver.register_function('loopy',\
+          \ function() while true do end end)"], expect: {equals: mylib}}
+    - {raw: "FCALL loopy 0\r\n", connection: fn}
+    - {command: [FUNCTION, KILL], wait_s: 10, expect: {equals: OK}}
+    - {read: true, connection: fn, expect_difference: true, expect: {error: "FUNCTION\
+          \ KILL"}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {raw: "EVAL \"while true do end\" 0\r\n", connection: ev}
+    - {command: [SCRIPT, KILL], wait_s: 10, expect: {equals: OK}}
+    - {read: true, connection: ev, expect_difference: true, expect: {error: "SCRIPT\
+          \ KILL"}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [killmsg.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: killmsg}

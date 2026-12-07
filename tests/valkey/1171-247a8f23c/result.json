@@ -6,55 +6,23 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix FUNCTION KILL error message being displayed as SCRIPT KILL (#1171)",
   "date": "2024-10-15",
-  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 4,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 4,
-  "recall": false,
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
   "coverage": {
     "lines": 6,
-    "executed": 0,
-    "percent": 0,
-    "uncovered": [
-      "src/script_lua.c:1612",
-      "src/script_lua.c:1613",
-      "src/script_lua.c:1614",
-      "src/script_lua.c:1616",
-      "src/script_lua.c:1618",
-      "src/script_lua.c:1627"
-    ],
+    "executed": 6,
+    "percent": 100,
+    "uncovered": [],
     "unnoted": [],
-    "rounds": 1
+    "rounds": 0
   },
-  "cost_usd": 4.73,
+  "cost_usd": 1.732,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-fa6598f1ec63",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-ff2e3e15e3ee",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-e00a827dca91",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-9c0202f66a3c",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    }
-  ]
+  "recorded": []
 }

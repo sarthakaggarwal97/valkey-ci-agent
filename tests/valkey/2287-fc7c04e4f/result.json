@@ -6,50 +6,23 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix missing response when AUTH is errored inside a transaction (#2287)",
   "date": "2025-07-01",
-  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 4,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 4,
-  "recall": false,
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
   "coverage": {
     "lines": 1,
-    "executed": 0,
-    "percent": 0,
-    "uncovered": [
-      "src/acl.c:1446"
-    ],
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
     "unnoted": [],
-    "rounds": 1
+    "rounds": 0
   },
-  "cost_usd": 4.5762,
+  "cost_usd": 5.234,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-cd30453aca91",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-9589706d57df",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-1109c616f34c",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'authmulti' returned ERROR: the parent did not answer command 2 (EXEC): TimeoutError: Timeout reading from /tmp/vfc-oxnolias/s.sock"
-    },
-    {
-      "scenario": "ai-0e10b0bdabb7",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'authmulti' returned ERROR: the parent did not answer command 2 (EXEC): TimeoutError: Timeout reading from /tmp/vfc-qvgw_s2b/s.sock"
-    }
-  ]
+  "recorded": []
 }

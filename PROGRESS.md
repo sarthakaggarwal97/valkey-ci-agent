@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-07T07:25+00:00.
+Updated 2026-12-07T07:53+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2647 | 0 | #12477 (2023-08-14) | 6 | 16.9 |
+| valkey-io/valkey | 2647 | 0 | #12477 (2023-08-14) | 13 | 16.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 0 | 8.9 |
@@ -13,10 +13,15 @@ Updated 2026-12-07T07:25+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-07T06:58:50+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47762991213): 2 merge(s) tested, 0 without a code change.
+[2026-12-07T07:53:33+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47768112799): 7 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4947](https://github.com/valkey-io/valkey/pull/4947) ([tests](tests/valkey/4947-ce330c3c2/)): Keep HSETEX keys named like validation flags when propagating (#4947): 3 of 3 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#4961](https://github.com/valkey-io/valkey/pull/4961) ([tests](tests/valkey/4961-2b08b6838/)): Propagate consumers created by empty XREADGROUP, XCLAIM and XAUTOCLAIM (#4961): 3 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#4759](https://github.com/valkey-io/valkey/pull/4759) ([tests](tests/valkey/4759-026d29167/)): Fix inline protocol parser stalling on an embedded '\0' (#4759): 2 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#2872](https://github.com/valkey-io/valkey/pull/2872) ([tests](tests/valkey/2872-51f871ae5/)): Strictly check CRLF when parsing querybuf (#2872): declined: no proposed test validated: Error: scenario validation failed: deployment: deployment.primaries is only valid in cluster mode; a standalone deployment has one primary and replicas_per_primary replicas
+- [valkey-io/valkey#2915](https://github.com/valkey-io/valkey/pull/2915) ([tests](tests/valkey/2915-2a9a1731e/)): Fix CLUSTER SLOTS crash when called from module timer callback (#2915): 1 of 1 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#2287](https://github.com/valkey-io/valkey/pull/2287) ([tests](tests/valkey/2287-fc7c04e4f/)): Fix missing response when AUTH is errored inside a transaction (#2287): 2 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#1517](https://github.com/valkey-io/valkey/pull/1517) ([tests](tests/valkey/1517-921ba19ac/)): Incr expired_keys if the unix-time is already expired for EXPIREAT and other commands(#1517): 3 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#1171](https://github.com/valkey-io/valkey/pull/1171) ([tests](tests/valkey/1171-247a8f23c/)): Fix FUNCTION KILL error message being displayed as SCRIPT KILL (#1171): 2 of 2 test(s) reached the change, coverage 100%
+- [redis/redis#12986](https://github.com/redis/redis/pull/12986) ([tests](tests/valkey/12986-3c8d15f8c/)): Pick random slot for a node to distribute operation across slots in redis-benchmark (#12986): 3 of 4 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -35,10 +40,10 @@ Updated 2026-12-07T07:25+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1080 of 1740 tested (62%)
-- Changed-line coverage: median 100% of 1161 merge(s) measured, 75 under 50%
-- Recall: 295 parents flagged of 455 fix merges
-- Claude: $26.89 in the last 24 hours, $1117.04 in the last 7 days, $12231.87 in all
+- Merges whose tests reached the change: 1086 of 1739 tested (62%)
+- Changed-line coverage: median 100% of 1160 merge(s) measured, 68 under 50%
+- Recall: 299 parents flagged of 455 fix merges
+- Claude: $59.25 in the last 24 hours, $1110.44 in the last 7 days, $12225.26 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

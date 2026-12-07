@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dc05a327f962..247a8f23c542.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-fa6598f1ec63
+seed: 1171
+experiment:
+  id: proposed.function-kill-error-message
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey cda9eee8c916..921ba19acbeb.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-d1422415b2d3
+seed: 3
+experiment:
+  id: proposed.expire-past-timestamp-stats
+  inputs:
+    resp: 2
+    lazyfree: 'yes'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

@@ -1,0 +1,56 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-cluster-slot-spread
+deployment:
+  modes: [cluster]
+metadata:
+  description: >
+    valkey-benchmark --cluster of the build under test and of its parent, each run
+    against the deployment's cluster with the same arguments. The parent always picks
+    node->slots[0] in setClusterKeyHashTag, so every key it writes carries one hash
+    tag per node; the change picks a random slot, so after the run each measured primary
+    holds many distinct keys. Each side flushes the measured primaries first, runs
+    the benchmark, then reads DBSIZE on each: the candidate must reach min_keys where
+    the parent leaves 1 or 2 keys.
+inputs:
+  required: [parent, port0, port1, port2, bench_args]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    port0: {type: integer, description: port of a primary to flush and measure}
+    port1: {type: integer, description: port of a second primary}
+    port2: {type: integer, description: port of a third primary}
+    bench_args:
+      type: array
+      description: >
+        The full valkey-benchmark argv. It must include --cluster, a -p naming a node
+        of the deployment, and either an inline command whose key carries {tag} or
+        a -t test list (whose keys carry {tag} themselves).
+    min_keys:
+      type: integer
+      default: 20
+      description: least distinct keys per primary the random-slot build must leave
+components:
+- use: valkey.action.tools
+  id: bench
+  config:
+    compare_with: {$ref: inputs.parent}
+    timeout_s: 120
+    runs:
+    - {tool: valkey-cli, args: ["-p", {$ref: inputs.port0}, FLUSHALL], expect: {exit: {
+          equals: 0}}}
+    - {tool: valkey-cli, args: ["-p", {$ref: inputs.port1}, FLUSHALL], expect: {exit: {
+          equals: 0}}}
+    - {tool: valkey-cli, args: ["-p", {$ref: inputs.port2}, FLUSHALL], expect: {exit: {
+          equals: 0}}}
+    - {tool: valkey-benchmark, args: {$ref: inputs.bench_args}, expect: {exit: {equals: 0}},
+      compare: skip}
+    - {tool: valkey-cli, args: ["-p", {$ref: inputs.port0}, DBSIZE], expect_difference: true,
+      expect: {stdout: {min: {$ref: inputs.min_keys}}}}
+    - {tool: valkey-cli, args: ["-p", {$ref: inputs.port1}, DBSIZE], expect_difference: true,
+      expect: {stdout: {min: {$ref: inputs.min_keys}}}}
+    - {tool: valkey-cli, args: ["-p", {$ref: inputs.port2}, DBSIZE], expect_difference: true,
+      expect: {stdout: {min: {$ref: inputs.min_keys}}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench}

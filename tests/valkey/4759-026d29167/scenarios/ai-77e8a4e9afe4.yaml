@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ae819a9419bb..026d291679e6.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-77e8a4e9afe4
+seed: 1
+experiment:
+  id: proposed.inline-embedded-nul
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

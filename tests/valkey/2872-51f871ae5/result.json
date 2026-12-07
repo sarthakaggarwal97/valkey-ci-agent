@@ -6,58 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Strictly check CRLF when parsing querybuf (#2872)",
   "date": "2025-12-14",
-  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": null,
-  "outcome": "tested",
-  "proposed": 4,
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 4,
+  "dropped": 3,
   "recall": false,
-  "coverage": {
-    "lines": 9,
-    "executed": 0,
-    "percent": 0,
-    "uncovered": [
-      "src/networking.c:3009",
-      "src/networking.c:3010",
-      "src/networking.c:3011",
-      "src/networking.c:3511",
-      "src/networking.c:3512",
-      "src/networking.c:3595",
-      "src/networking.c:3596",
-      "src/networking.c:3655",
-      "src/networking.c:3657"
-    ],
-    "unnoted": [],
-    "rounds": 1
-  },
-  "cost_usd": 2.71,
+  "coverage": null,
+  "cost_usd": 3.3126,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-ed4613a7d52c",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-7ccbbd058aa1",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-df3ef7ea1048",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    },
-    {
-      "scenario": "ai-39b0858953ed",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: IndexError: list index out of range"
-    }
-  ]
+  "recorded": [],
+  "reason": "no proposed test validated: Error: scenario validation failed: deployment: deployment.primaries is only valid in cluster mode; a standalone deployment has one primary and replicas_per_primary replicas"
 }

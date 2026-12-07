@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 74137d33bcc4..fc7c04e4f8ba.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-946b8af35a1a
+seed: 30287
+experiment:
+  id: proposed.auth-err-reply-in-transaction
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100
