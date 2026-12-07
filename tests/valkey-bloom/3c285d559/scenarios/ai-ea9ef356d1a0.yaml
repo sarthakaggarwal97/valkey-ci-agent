@@ -1,0 +1,145 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-bloom 28164741debf..3c285d5595ae.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ea9ef356d1a0
+seed: 101
+experiment:
+  id: proposed.bloom-defrag-under-churn
+  inputs:
+    defrag_timeout_s: 150
+    soak_s: 15
+    load:
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do redis.call('BF.INSERT','bf:'..i,'CAPACITY','100','EXPANSION','2','ITEMS','s'..i)
+        for j=1,120 do redis.call('BF.ADD','bf:'..i,'i'..i..':'..j) end for j=1,16
+        do redis.call('SET','pad:'..i..':'..j,string.rep('p',120)) end end return
+        redis.status_reply('OK')
+      - 0
+      - 1
+      - 250
+      expect:
+        equals: OK
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do redis.call('BF.INSERT','bf:'..i,'CAPACITY','100','EXPANSION','2','ITEMS','s'..i)
+        for j=1,120 do redis.call('BF.ADD','bf:'..i,'i'..i..':'..j) end for j=1,16
+        do redis.call('SET','pad:'..i..':'..j,string.rep('p',120)) end end return
+        redis.status_reply('OK')
+      - 0
+      - 251
+      - 500
+      expect:
+        equals: OK
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do redis.call('BF.INSERT','bf:'..i,'CAPACITY','100','EXPANSION','2','ITEMS','s'..i)
+        for j=1,120 do redis.call('BF.ADD','bf:'..i,'i'..i..':'..j) end for j=1,16
+        do redis.call('SET','pad:'..i..':'..j,string.rep('p',120)) end end return
+        redis.status_reply('OK')
+      - 0
+      - 501
+      - 750
+      expect:
+        equals: OK
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do redis.call('BF.INSERT','bf:'..i,'CAPACITY','100','EXPANSION','2','ITEMS','s'..i)
+        for j=1,120 do redis.call('BF.ADD','bf:'..i,'i'..i..':'..j) end for j=1,16
+        do redis.call('SET','pad:'..i..':'..j,string.rep('p',120)) end end return
+        redis.status_reply('OK')
+      - 0
+      - 751
+      - 1000
+      expect:
+        equals: OK
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do for j=1,16 do redis.call('DEL','pad:'..i..':'..j)
+        end end return redis.status_reply('OK')
+      - 0
+      - 1
+      - 1000
+      expect:
+        equals: OK
+    verify:
+    - command:
+      - BF.EXISTS
+      - bf:1
+      - i1:1
+      expect:
+        equals: 1
+    - command:
+      - BF.EXISTS
+      - bf:500
+      - i500:120
+      expect:
+        equals: 1
+    - command:
+      - BF.MEXISTS
+      - bf:1000
+      - i1000:1
+      - i1000:60
+      - i1000:120
+      expect:
+        equals:
+        - 1
+        - 1
+        - 1
+    - command:
+      - BF.INFO
+      - bf:7
+      - FILTERS
+      expect:
+        equals: 2
+    - command:
+      - BF.INFO
+      - bf:900
+      - CAPACITY
+      expect:
+        equals: 300
+    - command:
+      - BF.CARD
+      - bf:42
+      expect:
+        min: 110
+        max: 121
+    - command:
+      - BF.ADD
+      - bf:3
+      - post-defrag-item
+      expect:
+        in:
+        - 0
+        - 1
+    - command:
+      - BF.EXISTS
+      - bf:3
+      - post-defrag-item
+      expect:
+        equals: 1
+    - command:
+      - DEL
+      - bf:10
+      - bf:11
+      - bf:12
+      expect:
+        equals: 3
+    - command:
+      - CONFIG
+      - SET
+      - activedefrag
+      - 'no'
+      expect:
+        equals: OK
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
+  server_config:
+    loadmodule:
+      $ref: artifacts.module.path
+    activedefrag: true
+    active-defrag-ignore-bytes: 1
+    active-defrag-threshold-lower: 0
+    active-defrag-cycle-min: 25
+    active-defrag-cycle-max: 75

@@ -1,0 +1,56 @@
+extends: [valkey.base]
+id: proposed.bloom-defrag-under-churn
+deployment:
+  modes: [standalone]
+metadata:
+  description: Active defrag over bloom objects while the key-value workload churns;
+    defrag must be observed running, the defragged filters must answer reads unchanged,
+    mutate and free cleanly, and nothing may crash
+inputs:
+  required: [load, verify]
+  properties:
+    load:
+      type: array
+      description: commands that create the bloom objects and heap fragmentation (valkey.action.commands
+        items)
+    verify:
+      type: array
+      description: reads, mutations and deletes of the defragged bloom objects with
+        the replies they expect
+    defrag_timeout_s: {type: number, minimum: 10, maximum: 600, default: 120}
+    soak_s: {type: number, minimum: 0, maximum: 120, default: 10}
+components:
+- use: valkey.capability.build-probe
+  id: build
+  config:
+    commands: [BF.ADD]
+    deployment_config: [loadmodule]
+- use: valkey.action.commands
+  id: seed
+  config:
+    timeout_s: 120
+    commands: {$ref: inputs.load}
+- use: valkey.action.poll
+  id: defrag-ran
+  depends_on: [seed]
+  config:
+    instances: primary
+    section: stats
+    field: active_defrag_hits
+    predicate: {min: 1}
+    timeout_s: {$ref: inputs.defrag_timeout_s}
+    poll_interval_s: 0.5
+- use: valkey.action.sleep
+  id: soak
+  depends_on: [defrag-ran]
+  config: {seconds: {$ref: inputs.soak_s}}
+- use: valkey.action.commands
+  id: verify
+  depends_on: [soak]
+  config:
+    timeout_s: 60
+    commands: {$ref: inputs.verify}
+required_events: [seed.completed, verify.completed]
+required_evidence:
+- {evidence_id: valkey.poll.satisfied, source: defrag-ran}
+- {evidence_id: valkey.command.sequence, source: verify}

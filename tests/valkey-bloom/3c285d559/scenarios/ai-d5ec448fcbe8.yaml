@@ -1,0 +1,133 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-bloom 28164741debf..3c285d5595ae.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-d5ec448fcbe8
+seed: 303
+experiment:
+  id: proposed.bloom-defrag-under-churn
+  inputs:
+    defrag_timeout_s: 180
+    soak_s: 20
+    load:
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do redis.call('BF.RESERVE','big:'..i,'0.0001','50000')
+        for j=1,500 do redis.call('BF.ADD','big:'..i,'b'..i..':'..j) end for j=1,8
+        do redis.call('SET','pad:'..i..':'..j,string.rep('r',4096)) end end return
+        redis.status_reply('OK')
+      - 0
+      - 1
+      - 20
+      expect:
+        equals: OK
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do redis.call('BF.RESERVE','big:'..i,'0.0001','50000')
+        for j=1,500 do redis.call('BF.ADD','big:'..i,'b'..i..':'..j) end for j=1,8
+        do redis.call('SET','pad:'..i..':'..j,string.rep('r',4096)) end end return
+        redis.status_reply('OK')
+      - 0
+      - 21
+      - 40
+      expect:
+        equals: OK
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do redis.call('BF.RESERVE','big:'..i,'0.0001','50000')
+        for j=1,500 do redis.call('BF.ADD','big:'..i,'b'..i..':'..j) end for j=1,8
+        do redis.call('SET','pad:'..i..':'..j,string.rep('r',4096)) end end return
+        redis.status_reply('OK')
+      - 0
+      - 41
+      - 60
+      expect:
+        equals: OK
+    - command:
+      - EVAL
+      - for i=tonumber(ARGV[1]),tonumber(ARGV[2]) do for j=1,8 do redis.call('DEL','pad:'..i..':'..j)
+        end end return redis.status_reply('OK')
+      - 0
+      - 1
+      - 60
+      expect:
+        equals: OK
+    verify:
+    - command:
+      - BF.EXISTS
+      - big:1
+      - b1:1
+      expect:
+        equals: 1
+    - command:
+      - BF.EXISTS
+      - big:60
+      - b60:500
+      expect:
+        equals: 1
+    - command:
+      - BF.MEXISTS
+      - big:30
+      - b30:1
+      - b30:250
+      - b30:500
+      expect:
+        equals:
+        - 1
+        - 1
+        - 1
+    - command:
+      - BF.INFO
+      - big:30
+      - CAPACITY
+      expect:
+        equals: 50000
+    - command:
+      - BF.INFO
+      - big:30
+      - FILTERS
+      expect:
+        equals: 1
+    - command:
+      - BF.CARD
+      - big:2
+      expect:
+        min: 495
+        max: 500
+    - command:
+      - BF.INFO
+      - big:30
+      - SIZE
+      expect:
+        min: 100000
+        max: 200000
+    - command:
+      - BF.ADD
+      - big:4
+      - post-defrag-item
+      expect:
+        in:
+        - 0
+        - 1
+    - command:
+      - DEL
+      - big:5
+      expect:
+        equals: 1
+    - command:
+      - CONFIG
+      - SET
+      - activedefrag
+      - 'no'
+      expect:
+        equals: OK
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200
+  server_config:
+    loadmodule:
+      $ref: artifacts.module.path
+    activedefrag: true
+    active-defrag-ignore-bytes: 1
+    active-defrag-threshold-lower: 0
+    active-defrag-cycle-min: 25
+    active-defrag-cycle-max: 75
