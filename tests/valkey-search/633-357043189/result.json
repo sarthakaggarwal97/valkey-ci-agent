@@ -15,26 +15,26 @@
   "dropped": 3,
   "recall": false,
   "coverage": null,
-  "cost_usd": 1.0537,
+  "cost_usd": 13.5102,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-ef76920e898e",
+      "scenario": "ai-67150bc3b099",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'endpoint' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes"
+      "reason": "runner execution failed during action.run: RunnerError: action 'fanout' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes',"
     },
     {
-      "scenario": "ai-ce94729b7ff4",
+      "scenario": "ai-0bdf5da02ac4",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'endpoint' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes"
+      "reason": "runner execution failed during action.run: RunnerError: action 'fanout' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes',"
     },
     {
-      "scenario": "ai-e8fdbdd05583",
+      "scenario": "ai-fc97b5185804",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'infofanout' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'y"
+      "reason": "runner execution failed during action.run: RunnerError: action 'fanout' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes',"
     }
   ],
   "coverage_reason": "not measured for modules yet"

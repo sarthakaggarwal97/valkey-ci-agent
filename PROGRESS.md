@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-07T14:28+00:00.
+Updated 2026-12-07T14:36+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,10 +28,8 @@ Updated 2026-12-07T14:28+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-07T11:54:41+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47787098139): 8 merge(s) tested, 0 without a code change.
+[2026-12-07T14:36:12+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47814745125): 6 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1046](https://github.com/valkey-io/valkey-search/pull/1046) ([tests](tests/valkey-search/1046-ada7859e8/)): Fix coordinator bytes-in counting before response mutation (#1046): declined: The change only fixes the value of one monitoring counter: the coordinator gRPC client previously computed coordinator_bytes_in from response->ByteSizeLong() after the fanout callback had already stripped the response's neighbors (ReleaseLast in SearchPartitionResultsTracker::HandleRespons
-- [valkey-io/valkey-search#1062](https://github.com/valkey-io/valkey-search/pull/1062) ([tests](tests/valkey-search/1062-fe65a492f/)): Fix ThreadPool Shutdown timing holes (#1062): 0 of 10 test(s) reached the change
 - [valkey-io/valkey-search#633](https://github.com/valkey-io/valkey-search/pull/633) ([tests](tests/valkey-search/633-357043189/)): Allow local node to have no primary endpoint (#633): 0 of 3 test(s) reached the change
 - [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49) ([tests](tests/valkey-search/49-ab244e1e2/)): Add ACL support to Valkey Search. (#49): 0 of 4 test(s) reached the change
 - [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1) ([tests](tests/valkey-search/1d8e30e25/)): fixing json data-type handling: 0 of 2 test(s) reached the change
@@ -44,7 +42,7 @@ Updated 2026-12-07T14:28+00:00.
 - Merges whose tests reached the change: 1089 of 1735 tested (63%)
 - Changed-line coverage: median 100% of 1161 merge(s) measured, 68 under 50%
 - Recall: 300 parents flagged of 451 fix merges
-- Claude: $148.50 in the last 24 hours, $1071.77 in the last 7 days, $12186.60 in all
+- Claude: $158.55 in the last 24 hours, $1081.82 in the last 7 days, $12196.65 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
