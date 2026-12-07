@@ -13,9 +13,8 @@ Updated 2026-12-07T03:15+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-07T03:15:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47740220743): 1 merge(s) tested, 0 without a code change.
+[2026-12-07T03:15:59+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47741102243): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122) ([tests](tests/valkey/5122-71a43e9dd/)): Return an empty string from lm_asprintf() when vsnprintf() fails (#5122): declined: The fix only takes effect when lm_asprintf()'s vsnprintf(NULL,0,...) returns negative, which happens solely when the formatted output would exceed INT_MAX (~2 GB). All call sites use fixed format strings ("ERR %s", "-%s", etc.), so the only way to exceed INT_MAX is to pass a Lua-generated 
 
 ### valkey-io/valkey-bloom
 
