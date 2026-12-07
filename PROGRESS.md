@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-07T00:25+00:00.
+Updated 2026-12-07T00:32+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2644 | 2 | #12477 (2023-08-14) | 4 | 16.3 |
+| valkey-io/valkey | 2644 | 1 | #12477 (2023-08-14) | 5 | 16.4 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 0 | 9.1 |
@@ -13,9 +13,9 @@ Updated 2026-12-07T00:25+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-06T23:38:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47716177652): 1 merge(s) tested, 0 without a code change.
+[2026-12-07T00:32:59+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47717469188): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): to retry, the job left no result
+- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): Return an empty string from lm_asprintf() when vsnprintf() fails (#5122): error: the job left no result
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +34,10 @@ Updated 2026-12-07T00:25+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1079 of 1738 tested (62%)
+- Merges whose tests reached the change: 1078 of 1737 tested (62%)
 - Changed-line coverage: median 100% of 1158 merge(s) measured, 75 under 50%
 - Recall: 295 parents flagged of 455 fix merges
-- Claude: $14.10 in the last 24 hours, $1108.35 in the last 7 days, $12214.37 in all
+- Claude: $14.10 in the last 24 hours, $1108.35 in the last 7 days, $12212.86 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -130,10 +130,10 @@ Updated 2026-12-07T00:25+00:00.
 ## Retries
 
 - [valkey-io/valkey#4962](https://github.com/valkey-io/valkey/pull/4962): refusal 2 of 5, next try after 2026-12-07T01:27:32+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
-- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): miss 9 of 10, the job left no result
 
 ## Given up
 
 - [valkey-io/valkey-search#68](https://github.com/valkey-io/valkey-search/pull/68): Claude Code failed (rc=1): timeout after 600s
+- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): the job left no result
 - [valkey-io/valkey#3362](https://github.com/valkey-io/valkey/pull/3362): Claude Code failed (rc=1): timeout after 600s
 - [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): Claude Code failed (rc=1): API Error: Claude's response exceeded the 64000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
