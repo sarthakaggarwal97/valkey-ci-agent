@@ -1,0 +1,9 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ce330c3c2790..2b08b683860a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-34491f9b81b4
+seed: 4963
+experiment:
+  id: proposed.stream-empty-consumer-replica
+deployment:
+  mode: standalone
+  base_port: 7200

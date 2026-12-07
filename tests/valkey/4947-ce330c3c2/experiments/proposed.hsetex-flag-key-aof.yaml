@@ -1,0 +1,47 @@
+extends: [valkey.liveness]
+id: proposed.hsetex-flag-key-aof
+deployment:
+  modes: [standalone]
+metadata:
+  description: HSETEX with a key named like a validation flag survives an AOF replay
+    across a restart
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.commands
+  id: aofreplay
+  config:
+    compare_with: {$ref: inputs.parent}
+    server_config: {appendonly: "yes", appendfsync: always}
+    timeout_s: 60
+    commands:
+    - {command: [HSETEX, nx, NX, PXAT, 33272581930000, FIELDS, 1, f1, v1], expect: {
+        equals: 1}}
+    - {command: [HSET, xx, f0, v0], expect: {equals: 1}}
+    - {command: [HSETEX, xx, XX, PXAT, 33272581930000, FIELDS, 1, f1, v1], expect: {
+        equals: 1}}
+    - {command: [HSETEX, fnx, FNX, EX, 100000, FIELDS, 1, f1, v1], expect: {equals: 1}}
+    - {command: [HSETEX, ex, NX, EX, 50, EX, 100000, FIELDS, 1, f1, v1], expect: {
+        equals: 1}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [HGET, nx, f1], expect_difference: true, expect: {equals: v1}}
+    - {command: [HGET, xx, f1], expect_difference: true, expect: {equals: v1}}
+    - {command: [HGET, fnx, f1], expect_difference: true, expect: {equals: v1}}
+    - {command: [HGET, ex, f1], expect: {equals: v1}}
+    - {command: [HGET, xx, f0], expect: {equals: v0}}
+    - {command: [DBSIZE], expect_difference: true, expect: {equals: 4}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [aofreplay.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: aofreplay}

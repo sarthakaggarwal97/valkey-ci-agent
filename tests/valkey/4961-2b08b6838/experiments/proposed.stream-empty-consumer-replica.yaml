@@ -1,0 +1,42 @@
+extends: [valkey.liveness]
+id: proposed.stream-empty-consumer-replica
+deployment:
+  modes: [standalone]
+metadata:
+  description: Consumers created by empty XREADGROUP, XCLAIM and XAUTOCLAIM reach
+    a live replica
+components:
+- use: valkey.action.commands
+  id: replica-consumers
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    nodes: 2
+    resp: 2
+    timeout_s: 30
+    commands:
+    - {command: [REPLICAOF, <node.0.host>, <node.0.port>], node: 1, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 1, wait_s: 30, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [XADD, mystream, 1-0, f, v], expect: {equals: "1-0"}}
+    - {command: [XGROUP, CREATE, mystream, grp, "$"], expect: {equals: OK}}
+    - {command: [XREADGROUP, GROUP, grp, empty-reader, COUNT, 10, STREAMS, mystream,
+        ">"], expect: {equals: null}}
+    - {command: [XCLAIM, mystream, grp, claim-none, 0, 1-0], expect: {equals: []}}
+    - {command: [XAUTOCLAIM, mystream, grp, auto-none, 0, 0-0], expect: {equals: [
+          "0-0", [], []]}}
+    - {command: [XINFO, GROUPS, mystream], node: 1, wait_s: 10, expect_difference: true,
+      expect: {equals: [["name", "grp", "consumers", 3, "pending", 0, "last-delivered-id",
+            "1-0", "entries-read", null, "lag", 0]]}}
+    - {command: [XINFO, GROUPS, mystream], node: 0, expect: {equals: [["name", "grp",
+            "consumers", 3, "pending", 0, "last-delivered-id", "1-0", "entries-read",
+            null, "lag", 0]]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [replica-consumers.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: replica-consumers}

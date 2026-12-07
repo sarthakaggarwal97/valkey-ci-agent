@@ -1,0 +1,58 @@
+extends: [valkey.liveness]
+id: proposed.stream-empty-consumer-aof
+deployment:
+  modes: [standalone]
+metadata:
+  description: Consumers created by empty XREADGROUP, XCLAIM and XAUTOCLAIM are propagated
+    to the AOF and survive a restart
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: empty-consumers
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", appendfsync: always}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [XADD, mystream, 1-0, f, v], expect: {equals: "1-0"}}
+    - {command: [XGROUP, CREATE, mystream, grp, "$"], expect: {equals: OK}}
+    - {command: [XREADGROUP, GROUP, grp, empty-reader, COUNT, 10, STREAMS, mystream,
+        ">"], expect: {equals: null}}
+    - {command: [XREADGROUP, GROUP, grp, noack-reader, COUNT, 10, NOACK, STREAMS,
+        mystream, ">"], expect: {equals: null}}
+    - {command: [XCLAIM, mystream, grp, claim-none, 0, 1-0], expect: {equals: []}}
+    - {command: [XAUTOCLAIM, mystream, grp, auto-none, 0, 0-0], expect: {equals: [
+          "0-0", [], []]}}
+    - {command: [XADD, mystream, 2-0, f, v], expect: {equals: "2-0"}}
+    - {command: [XADD, mystream, 3-0, f, v], expect: {equals: "3-0"}}
+    - {command: [XREADGROUP, GROUP, grp, reader, STREAMS, mystream, ">"]}
+    - {command: [XDEL, mystream, 2-0, 3-0], expect: {equals: 2}}
+    - {command: [XCLAIM, mystream, grp, claim-gone, 0, 2-0], expect: {equals: []}}
+    - {command: [XAUTOCLAIM, mystream, grp, auto-gone, 0, 0-0], expect: {equals: [
+          "0-0", [], ["3-0"]]}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [XGROUP, CREATECONSUMER, mystream, grp, empty-reader], expect_difference: true,
+      expect: {equals: 0}}
+    - {command: [XGROUP, CREATECONSUMER, mystream, grp, claim-none], expect_difference: true,
+      expect: {equals: 0}}
+    - {command: [XGROUP, CREATECONSUMER, mystream, grp, auto-none], expect_difference: true,
+      expect: {equals: 0}}
+    - {command: [XGROUP, CREATECONSUMER, mystream, grp, claim-gone], expect_difference: true,
+      expect: {equals: 0}}
+    - {command: [XGROUP, CREATECONSUMER, mystream, grp, auto-gone], expect_difference: true,
+      expect: {equals: 0}}
+    - {command: [XGROUP, CREATECONSUMER, mystream, grp, noack-reader], expect: {equals: 0}}
+    - {command: [XGROUP, CREATECONSUMER, mystream, grp, reader], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [empty-consumers.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: empty-consumers}
