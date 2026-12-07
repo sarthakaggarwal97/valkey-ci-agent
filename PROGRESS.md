@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-07T03:13+00:00.
+Updated 2026-12-07T03:15+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,8 +13,9 @@ Updated 2026-12-07T03:13+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-07T02:37:43+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47736813812): 0 merge(s) tested, 0 without a code change.
+[2026-12-07T03:15:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47740220743): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122) ([tests](tests/valkey/5122-71a43e9dd/)): Return an empty string from lm_asprintf() when vsnprintf() fails (#5122): declined: The fix only takes effect when lm_asprintf()'s vsnprintf(NULL,0,...) returns negative, which happens solely when the formatted output would exceed INT_MAX (~2 GB). All call sites use fixed format strings ("ERR %s", "-%s", etc.), so the only way to exceed INT_MAX is to pass a Lua-generated 
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-07T03:13+00:00.
 - Merges whose tests reached the change: 1078 of 1738 tested (62%)
 - Changed-line coverage: median 100% of 1159 merge(s) measured, 75 under 50%
 - Recall: 295 parents flagged of 455 fix merges
-- Claude: $11.31 in the last 24 hours, $1107.95 in the last 7 days, $12216.29 in all
+- Claude: $11.83 in the last 24 hours, $1108.47 in the last 7 days, $12216.81 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -133,6 +134,5 @@ None.
 ## Given up
 
 - [valkey-io/valkey-search#68](https://github.com/valkey-io/valkey-search/pull/68): Claude Code failed (rc=1): timeout after 600s
-- [valkey-io/valkey#5122](https://github.com/valkey-io/valkey/pull/5122): the job left no result
 - [valkey-io/valkey#3362](https://github.com/valkey-io/valkey/pull/3362): Claude Code failed (rc=1): timeout after 600s
 - [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): Claude Code failed (rc=1): API Error: Claude's response exceeded the 64000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
