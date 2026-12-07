@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 5ee719c5cee6..fe65a492f6d3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ca23749e0362
+seed: 404
+experiment:
+  id: proposed.search-threadpool-shutdown-under-resize
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    resize_changes: 300
+    run_before_term_s: 4
+deployment:
+  mode: standalone
+  base_port: 7300
+  replicas_per_primary: 1

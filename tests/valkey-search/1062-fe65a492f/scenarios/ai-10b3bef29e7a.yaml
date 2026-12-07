@@ -1,0 +1,17 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 5ee719c5cee6..fe65a492f6d3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-10b3bef29e7a
+seed: 101
+experiment:
+  id: proposed.search-threadpool-resize-churn
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    resize_changes: 600
+    churn_interval_s: 0.06
+deployment:
+  mode: standalone
+  base_port: 7000
+  replicas_per_primary: 0
+  server_config:
+    hz: '100'

@@ -9,39 +9,18 @@
   "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
-  "proposed": 4,
+  "proposed": 10,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 4,
+  "hunted": 10,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 2.4439,
+  "cost_usd": 14.1501,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-cbc60ef8a221",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'save' returned ERROR: valkey-0: BGSAVE got no reply (TimeoutError: Timeout reading from 127.0.0.1:7000) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
-    },
-    {
-      "scenario": "ai-54c8f4531e35",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'save' returned ERROR: valkey-0: BGSAVE got no reply (TimeoutError: Timeout reading from 127.0.0.1:7100) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
-    },
-    {
-      "scenario": "ai-de2289c2c577",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'save' returned ERROR: valkey-0: BGSAVE got no reply (TimeoutError: Timeout reading from 127.0.0.1:7200) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
-    },
-    {
-      "scenario": "ai-b5cd1b24016b",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'save' returned ERROR: valkey-0: BGSAVE got no reply (TimeoutError: Timeout reading from 127.0.0.1:7300) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
-    }
-  ],
-  "coverage_reason": "not measured for modules yet"
+  "recorded": [],
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 5,
+    "recall": false
+  }
 }

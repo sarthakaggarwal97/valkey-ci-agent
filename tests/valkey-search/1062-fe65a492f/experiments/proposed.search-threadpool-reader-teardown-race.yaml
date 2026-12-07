@@ -1,0 +1,46 @@
+extends: [valkey.liveness]
+id: proposed.search-threadpool-reader-teardown-race
+deployment:
+  modes: [standalone]
+metadata:
+  description: Grow the reader thread pool, shrink it to 1, then force an immediate
+    graceful teardown so the popped-but-unsignalled workers race JoinWorkers
+inputs:
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "parent commit's module build, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+  required: [module, module_parent]
+components:
+- use: valkey.action.commands
+  id: churn
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 90
+    commands:
+    - {command: [CONFIG, SET, search.reader-threads, "40"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, "1"], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, "40"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, "1"], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, "40"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, "1"], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: churn}

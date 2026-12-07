@@ -1,0 +1,69 @@
+extends: [valkey.base]
+id: proposed.search-threadpool-shutdown-under-resize
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 0}
+metadata:
+  description: SIGTERM the primary while valkey-search thread pools are being resized
+    under writes, forcing the module's JoinWorkers (new 5s wait then CHECK(false),
+    plus CHECK(threads_.IsEmpty())) during graceful module unload; shutdown must complete
+    without aborting or hanging, and the restarted primary lose no acknowledged write
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "{$ref: artifacts.module.path}"
+    resize_changes: {type: integer, minimum: 1, maximum: 2000, default: 300}
+    run_before_term_s: {type: number, minimum: 0.5, maximum: 30, default: 4}
+startup_overlays:
+- overlay_id: load-search
+  server_config:
+    loadmodule: {$ref: inputs.module}
+components:
+- use: valkey.capability.build-probe
+  id: build
+  config:
+    commands: [FT.CREATE]
+    deployment_config: [loadmodule]
+- use: valkey.action.commands
+  id: index
+  config:
+    instances: primaries
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, n, NUMERIC,
+        t, TAG], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", n, "1", t, a], expect: {equals: 2}}
+- use: valkey.workload.config-churn
+  id: resize
+  depends_on: [index]
+  config:
+    changes: {$ref: inputs.resize_changes}
+    interval_s: 0.05
+    op_timeout_s: 5
+    keys:
+      search.reader-threads: ["1", "24", "2", "8"]
+      search.writer-threads: ["1", "24", "2", "8"]
+      search.utility-threads: ["1", "6", "1"]
+- use: valkey.fault.process-signal
+  id: term-primary
+  config:
+    when_event: run-before-term.completed
+    instance: primary
+    signal: SIGTERM
+    restart: true
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: run-before-term
+  depends_on: [index, resize, term-primary]
+  config: {seconds: {$ref: inputs.run_before_term_s}}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [run-before-term]
+  config: {seconds: 5}
+required_events: [run-before-term.completed, term-primary.recovered]
+required_evidence:
+- {evidence_id: valkey.data.ledger-verified, source: data}
+- {evidence_id: valkey.fault.injected, source: term-primary}

@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 5ee719c5cee6..fe65a492f6d3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-1d917eb7cd1d
+seed: 505
+experiment:
+  id: proposed.search-threadpool-resize-under-fork
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    resize_changes: 500
+deployment:
+  mode: standalone
+  base_port: 7400
+  replicas_per_primary: 1

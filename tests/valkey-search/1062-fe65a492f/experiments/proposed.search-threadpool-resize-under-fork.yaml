@@ -1,0 +1,77 @@
+extends: [valkey.base]
+id: proposed.search-threadpool-resize-under-fork
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 0}
+metadata:
+  description: Resize valkey-search thread pools via CONFIG SET while repeated BGSAVE
+    (and, with a replica, replication) forks fire the module's AtForkPrepare SuspendWorkers
+    (a BlockingCounter sized from threads_.Size()); a resize that leaves a reaped-pending
+    worker in the pool must not deadlock the fork's suspend/resume, crash, or lose
+    writes
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "{$ref: artifacts.module.path}"
+    resize_changes: {type: integer, minimum: 1, maximum: 2000, default: 500}
+startup_overlays:
+- overlay_id: load-search
+  server_config:
+    loadmodule: {$ref: inputs.module}
+components:
+- use: valkey.capability.build-probe
+  id: build
+  config:
+    commands: [FT.CREATE]
+    deployment_config: [loadmodule]
+- use: valkey.action.commands
+  id: index
+  config:
+    instances: primaries
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, n, NUMERIC,
+        t, TAG], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", n, "1", t, a], expect: {equals: 2}}
+    - {command: [HSET, "doc:2", n, "2", t, b], expect: {equals: 2}}
+- use: valkey.workload.config-churn
+  id: resize
+  depends_on: [index]
+  config:
+    changes: {$ref: inputs.resize_changes}
+    interval_s: 0.05
+    op_timeout_s: 5
+    keys:
+      search.reader-threads: ["1", "16", "2", "8"]
+      search.writer-threads: ["1", "16", "2", "8"]
+      search.utility-threads: ["1", "6", "1"]
+- use: valkey.action.bgsave
+  id: fork1
+  depends_on: [index]
+  config: {instances: primaries, expect: any, timeout_s: 60}
+- use: valkey.action.sleep
+  id: gap1
+  depends_on: [fork1]
+  config: {seconds: 2}
+- use: valkey.action.bgsave
+  id: fork2
+  depends_on: [gap1]
+  config: {instances: primaries, expect: any, timeout_s: 60}
+- use: valkey.action.sleep
+  id: gap2
+  depends_on: [fork2]
+  config: {seconds: 2}
+- use: valkey.action.bgsave
+  id: fork3
+  depends_on: [gap2]
+  config: {instances: primaries, expect: any, timeout_s: 60}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [fork3, resize]
+  config: {seconds: 10}
+required_evidence:
+- {evidence_id: valkey.data.ledger-verified, source: data}
+- {evidence_id: valkey.bgsave.result, source: fork1}

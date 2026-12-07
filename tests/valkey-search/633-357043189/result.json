@@ -9,26 +9,32 @@
   "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
-  "proposed": 2,
+  "proposed": 3,
   "proven": 0,
   "hunted": 0,
-  "dropped": 2,
+  "dropped": 3,
   "recall": false,
   "coverage": null,
-  "cost_usd": 5.13,
+  "cost_usd": 1.0537,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-cd00253042c2",
+      "scenario": "ai-ef76920e898e",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'search' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes'}"
+      "reason": "runner execution failed during action.run: RunnerError: action 'endpoint' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes"
     },
     {
-      "scenario": "ai-ab0fcf2cec04",
+      "scenario": "ai-ce94729b7ff4",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'search' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes'}"
+      "reason": "runner execution failed during action.run: RunnerError: action 'endpoint' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes"
+    },
+    {
+      "scenario": "ai-e8fdbdd05583",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'infofanout' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'y"
     }
   ],
   "coverage_reason": "not measured for modules yet"

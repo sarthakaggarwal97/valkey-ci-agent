@@ -1,0 +1,59 @@
+extends: [valkey.base]
+id: proposed.search-threadpool-resize-churn
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 0}
+metadata:
+  description: Churn valkey-search reader/writer/utility thread-pool sizes via CONFIG
+    SET under a write workload; the rewritten resize/reap lifecycle (DecrThreadCountBy
+    leaving shut-down workers in threads_, async JoinTerminatedWorkers reaping on
+    cron, Size() excluding shutdown/joinable) must not crash, leak threads, or lose
+    acknowledged writes
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "the valkey-search build under test, {$ref: artifacts.module.path}"
+    resize_changes: {type: integer, minimum: 1, maximum: 2000, default: 400}
+    churn_interval_s: {type: number, minimum: 0.05, maximum: 10, default: 0.08}
+startup_overlays:
+- overlay_id: load-search
+  server_config:
+    loadmodule: {$ref: inputs.module}
+components:
+- use: valkey.capability.build-probe
+  id: build
+  config:
+    commands: [FT.CREATE]
+    deployment_config: [loadmodule]
+- use: valkey.action.commands
+  id: index
+  config:
+    instances: primaries
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, n, NUMERIC,
+        t, TAG], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", n, "1", t, a], expect: {equals: 2}}
+    - {command: [HSET, "doc:2", n, "2", t, b], expect: {equals: 2}}
+    - {command: [HSET, "doc:3", n, "3", t, c], expect: {equals: 2}}
+- use: valkey.workload.config-churn
+  id: resize
+  depends_on: [index]
+  config:
+    changes: {$ref: inputs.resize_changes}
+    interval_s: {$ref: inputs.churn_interval_s}
+    op_timeout_s: 5
+    keys:
+      search.reader-threads: ["1", "32", "2", "16", "1", "8"]
+      search.writer-threads: ["1", "32", "2", "16", "1", "8"]
+      search.utility-threads: ["1", "8", "1", "4"]
+- use: valkey.action.sleep
+  id: churned
+  depends_on: [index, resize]
+  config: {seconds: 45}
+required_evidence:
+- {evidence_id: valkey.data.ledger-verified, source: data}
+- {evidence_id: valkey.workload.config-churn, source: resize}

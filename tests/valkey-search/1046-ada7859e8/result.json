@@ -8,28 +8,15 @@
   "date": "2026-06-23",
   "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
-  "outcome": "tested",
-  "proposed": 2,
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 2.1168,
+  "cost_usd": 4.6253,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-f3c4144b47d6",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'bytesin' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes'"
-    },
-    {
-      "scenario": "ai-6c8dec68c0e8",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'bytesin' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes'"
-    }
-  ],
-  "coverage_reason": "not measured for modules yet"
+  "recorded": [],
+  "reason": "The change only fixes the value of one monitoring counter: the coordinator gRPC client previously computed coordinator_bytes_in from response->ByteSizeLong() after the fanout callback had already stripped the response's neighbors (ReleaseLast in SearchPartitionResultsTracker::HandleResponse), under-counting it; it now snapshots the size before the callback. No command reply, search result, data, replication, or persistence behaviour changes, and there is no memory-safety issue on either build (the response is arena-owned on both sides of the callback). The remaining diff is a test-only refacto"
 }
