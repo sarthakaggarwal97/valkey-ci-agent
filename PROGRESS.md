@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-07T17:24+00:00.
+Updated 2026-12-07T17:25+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,15 +28,8 @@ Updated 2026-12-07T17:24+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-07T17:24:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47843887285): 7 merge(s) tested, 0 without a code change.
+[2026-12-07T17:25:26+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47878416751): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1029](https://github.com/valkey-io/valkey-search/pull/1029) ([tests](tests/valkey-search/1029-1b85d1acc/)): Fix RunByMain shutdown leak by draining pending one-shots (#1029): 0 of 9 test(s) reached the change; [crash, predates #1029](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/267); [crash, predates #1029](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/268); crash, introduced and since fixed (recorded)
-- [valkey-io/valkey-search#633](https://github.com/valkey-io/valkey-search/pull/633) ([tests](tests/valkey-search/633-357043189/)): Allow local node to have no primary endpoint (#633): 0 of 3 test(s) reached the change
-- [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49) ([tests](tests/valkey-search/49-ab244e1e2/)): Add ACL support to Valkey Search. (#49): 0 of 4 test(s) reached the change
-- [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1) ([tests](tests/valkey-search/1d8e30e25/)): fixing json data-type handling: 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64) ([tests](tests/valkey-search/64-9304c8ccf/)): Fix parsing double/float from string (#64): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#63](https://github.com/valkey-io/valkey-search/pull/63) ([tests](tests/valkey-search/63-a332bc008/)): Enforce vector indexed attribute (#63): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#57](https://github.com/valkey-io/valkey-search/pull/57) ([tests](tests/valkey-search/57-964a49832/)): Ensure that Index names and Prefixes do not have a slot tag (#57): 0 of 3 test(s) reached the change
 
 ## Totals
 
