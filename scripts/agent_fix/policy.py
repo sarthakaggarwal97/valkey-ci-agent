@@ -11,7 +11,7 @@ from scripts.common.identity import APP_LOGIN
 
 # The organisation whose issues the bot fixes: a request that names any other
 # repository is refused, whoever started the run.
-ORG = "valkey-io"
+ORG = os.environ.get("E2E_BOT_LOGIN") or "valkey-io"  # Fork rehearsal only, do not merge: the fork owner
 # Where a fix that opens a pull request is pushed: ``issue-<issue>-<labelling>``
 # for a labelled issue's change (labelled.py), ``ci-issue-<issue>-<run>`` for a
 # detector issue's fix (issues.py), and ``upstream/<test>`` for a fix proposed
