@@ -170,9 +170,10 @@ COVERAGE_RECORDED_SINCE = "2026-11-05"
 # cluster-announce-human-nodename, which "an announce ip, port or hostname" did not name; #2661 and #1140:
 # a required experiment input left unset or given a path string where its schema takes an environment
 # reference, then declined again because the walk offered no test module for a change whose tests are
-# tests/unit/moduleapi/, which touches_module_api now counts): a merge declined on one before it gets one
+# tests/unit/moduleapi/, which touches_module_api now counts; #2872: `primaries` on a standalone
+# deployment, which the prompt now says is cluster-only): a merge declined on one before it gets one
 # more walk. A timestamp, not a date: each was declined the day the prompt learnt its rule.
-PROMPT_RULES_SINCE = "2026-12-06T01:00:00+00:00"
+PROMPT_RULES_SINCE = "2026-12-07T09:00:00+00:00"
 # When a decline without Claude's reason learnt to name the first validation error (76 merges declined as
 # "no proposed test validated" alone, their errors only in proposals.json, among them the validator bugs the
 # rules above re-walk by their reasons): a merge declined bare before it gets one more walk.
@@ -192,7 +193,8 @@ DROPPED_WHOLE_SINCE = "2026-12-08"
 PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart",
                       "is an option the harness manages", "takes one channel",
                       "experiment.inputs is missing required field", "must be an environment reference, got",
-                      "experiment.inputs contains unknown fields")
+                      "experiment.inputs contains unknown fields",
+                      "deployment.primaries is only valid in cluster mode")
 # What a model job's error says when preflight rejected the fuzzer's own register bundle: a harness fault
 # (the skip-gate bug, since fixed), not a verdict on the change, so the bundle missed its update.
 PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"

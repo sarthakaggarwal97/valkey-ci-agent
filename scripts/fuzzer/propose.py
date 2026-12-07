@@ -810,7 +810,9 @@ Each scenario is one YAML document with these top-level keys only:
   plus server_config when the change sits behind a config. The mode must be
   one the experiment's deployment.modes lists (an installed one's is in
   catalog/experiments.json): a cluster deployment needs an experiment whose
-  modes include cluster, your own too. A deployment's
+  modes include cluster, your own too. `primaries` is cluster-only: a
+  standalone deployment has one primary and replicas_per_primary replicas,
+  and setting primaries on it fails validation. A deployment's
   server_config takes only settings the checkout's src/config.c has: the
   builds under test may predate one it lacks (dual-channel-replication-enabled
   on a build from before it), and an instance that rejects its config file

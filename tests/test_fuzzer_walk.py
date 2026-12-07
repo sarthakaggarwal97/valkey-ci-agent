@@ -327,9 +327,10 @@ def test_a_merge_declined_on_the_reference_marker_bug_gets_one_more_walk(json_re
 def test_a_merge_declined_before_a_prompt_rule_gets_one_more_walk(json_repo):
     # valkey #5360 and #5690 were declined because every proposal broke a rule the prompt did not state (a
     # cluster deployment on an experiment whose modes lack it, a sleep step in a sequence), #2846 on a
-    # CONFIG SET of a harness-managed option the prompt named only a few of, and #1265 and #759 on a bare
-    # UNSUBSCRIBE: nothing of the merge was tested. Each is walked once more, by the rules' date; one declined
-    # again carries a later ``at``, so it is never re-queued.
+    # CONFIG SET of a harness-managed option the prompt named only a few of, #1265 and #759 on a bare
+    # UNSUBSCRIBE, and #2872 on `primaries` in a standalone deployment: nothing of the merge was tested.
+    # Each is walked once more, by the rules' date; one declined again carries a later ``at``, so it is
+    # never re-queued.
     shas = _shas(json_repo)
     state = initial_state(JSON)
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
@@ -340,10 +341,10 @@ def test_a_merge_declined_before_a_prompt_rule_gets_one_more_walk(json_repo):
                               "reason": "no proposed test validated: Error: scenario validation failed: component "
                                         "'valkey.action.commands' rejected 'announce': commands[4]: CONFIG SET is "
                                         "refused: replica-announce-ip is an option the harness manages"}
-    state["done"][shas[3]] = {"repo": JSON, "pr": 2, "outcome": "declined", "at": "2026-12-05T16:58:44+00:00",
-                              "reason": "no proposed test validated: Error: scenario validation failed: component "
-                                        "'valkey.action.commands' rejected 'unsub': commands[0]: UNSUBSCRIBE takes "
-                                        "one channel: each is confirmed by a reply of its own"}
+    state["done"][shas[3]] = {"repo": JSON, "pr": 2, "outcome": "declined", "at": "2026-12-07T07:53:33+00:00",
+                              "reason": "no proposed test validated: Error: scenario validation failed: deployment: "
+                                        "deployment.primaries is only valid in cluster mode; a standalone deployment "
+                                        "has one primary and replicas_per_primary replicas"}
     state["done"][shas[4]] = {"repo": JSON, "pr": 1, "outcome": "declined", "at": "2026-12-02T01:35:56+00:00",
                               "reason": "a comment-only change"}
     planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
@@ -354,7 +355,7 @@ def test_a_merge_declined_before_a_prompt_rule_gets_one_more_walk(json_repo):
     result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
               "hunted": 0, "recall": False, "cost_usd": 0.1,
               "reason": state["done"][shas[1]]["reason"]}
-    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-06T02:00:00+00:00")
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-07T10:00:00+00:00")
     assert after["done"][redone["sha"]]["outcome"] == "declined"
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == [3, 2]
 
