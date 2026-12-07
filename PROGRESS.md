@@ -18,9 +18,8 @@ Updated 2026-12-07T23:20+00:00.
 
 ### valkey-io/valkey-bloom
 
-[2026-12-07T23:20:08+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47931076335): 1 merge(s) tested, 0 without a code change.
+[2026-12-07T23:20:58+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47943348611): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-bloom#129](https://github.com/valkey-io/valkey-bloom/pull/129) ([tests](tests/valkey-bloom/129-e5358570e/)): Opt in to forkless save on Valkey 9.2 (#129): 1 of 4 test(s) reached the change
 
 ### valkey-io/valkey-json
 
