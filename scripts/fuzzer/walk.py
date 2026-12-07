@@ -187,11 +187,13 @@ CONFIG_GATE_SINCE = "2026-11-14"
 # build's tools by its server's prefix (redis/redis #12958, #12986, #10609, #13092: every tool run errored
 # with "has no valkey-cli beside its valkey-server", fixed 2026-11-15), then the compat check's changed_write
 # raising an IndexError on a marked read, raw, or restart step (70 tests across 24 merges dropped with
-# "action.run: IndexError: list index out of range", 7 merges tested by nothing): a merge whose every test
-# was dropped before it gets one more walk. A timestamp just after the fix, never a day yet to come: a
-# cutoff of "2026-12-08" re-queued six valkey-search merges dropped whole again on an unfixed cause three
-# times in one day, each re-walk's ``at`` still before it.
-DROPPED_WHOLE_SINCE = "2026-12-07T07:00:00+00:00"
+# "action.run: IndexError: list index out of range", 7 merges tested by nothing), then the probe reading
+# an "Unused Module Configuration" exit as an error (six valkey-search merges dropped whole on "does not
+# start with {...}", the probe run with a module config the build or the moduleless probe lacks): a merge
+# whose every test was dropped before it gets one more walk. A timestamp just after the fix, never a day
+# yet to come: a cutoff of "2026-12-08" re-queued six valkey-search merges dropped whole again on an
+# unfixed cause three times in one day, each re-walk's ``at`` still before it.
+DROPPED_WHOLE_SINCE = "2026-12-07T16:30:00+00:00"
 PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart",
                       "is an option the harness manages", "takes one channel",
                       "experiment.inputs is missing required field", "must be an environment reference, got",

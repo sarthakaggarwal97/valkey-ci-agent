@@ -518,19 +518,20 @@ def test_a_merge_skipped_whole_before_the_config_gate_gets_one_more_walk(json_re
 def test_a_merge_dropped_whole_before_the_drop_fixes_gets_one_more_walk(json_repo):
     # redis/redis #12958 and #12986 were recorded "tested" with hunted 0 and no skip: every test was dropped
     # (the redis-era builds ship redis-cli, and every tool run errored with "has no valkey-cli"; later,
-    # changed_write's IndexError on a marked read, raw, or restart step dropped 70 more), so nothing of
-    # the merge ran. Each is walked once more, by the latest fix's timestamp; one dropped whole again carries
-    # a later ``at``, so it is never re-queued (a cutoff of "2026-12-08", a day yet to come, re-queued six
+    # changed_write's IndexError on a marked read, raw, or restart step dropped 70 more, and the probe's
+    # "Unused Module Configuration" exit dropped six valkey-search merges whole), so nothing of the merge
+    # ran. Each is walked once more, by the latest fix's timestamp; one dropped whole again carries a later
+    # ``at``, so it is never re-queued (a cutoff of "2026-12-08", a day yet to come, re-queued six
     # valkey-search merges dropped whole again on an unfixed cause three times in one day).
     shas = _shas(json_repo)
     state = initial_state(JSON)
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
     state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "tested", "hunted": 0,
-                              "at": "2026-11-14T06:53:57+00:00"}
+                              "at": "2026-12-07T14:36:12+00:00"}
     state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "tested", "hunted": 2,
                               "at": "2026-11-14T06:53:57+00:00"}
     state["done"][shas[4]] = {"repo": JSON, "pr": 1, "outcome": "tested", "hunted": 0,
-                              "at": "2026-12-07T14:36:12+00:00"}
+                              "at": "2026-12-07T16:45:00+00:00"}
     # An entry without a hunted count (walked before the count existed) is left alone.
     state["done"][shas[5]] = {"repo": JSON, "outcome": "tested", "at": "2026-11-08T08:08:13+00:00"}
     planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
