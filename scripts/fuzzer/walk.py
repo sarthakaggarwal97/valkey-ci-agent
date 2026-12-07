@@ -192,8 +192,11 @@ CONFIG_GATE_SINCE = "2026-11-14"
 # start with {...}", the probe run with a module config the build or the moduleless probe lacks): a merge
 # whose every test was dropped before it gets one more walk. A timestamp just after the fix, never a day
 # yet to come: a cutoff of "2026-12-08" re-queued six valkey-search merges dropped whole again on an
-# unfixed cause three times in one day, each re-walk's ``at`` still before it.
-DROPPED_WHOLE_SINCE = "2026-12-07T16:30:00+00:00"
+# unfixed cause three times in one day, each re-walk's ``at`` still before it. Just after the fix's own
+# record, too, not the fix: ``at`` is when the run was recorded, and a job checks the fuzzer out when it
+# starts, so the six merges' last re-walk ran the pre-fix fuzzer for hours and was recorded at 17:24:35,
+# past a cutoff of 16:30 — done forever without one walk on the fixed probe.
+DROPPED_WHOLE_SINCE = "2026-12-07T17:25:00+00:00"
 PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart",
                       "is an option the harness manages", "takes one channel",
                       "experiment.inputs is missing required field", "must be an environment reference, got",

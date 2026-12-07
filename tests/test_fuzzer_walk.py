@@ -522,7 +522,10 @@ def test_a_merge_dropped_whole_before_the_drop_fixes_gets_one_more_walk(json_rep
     # "Unused Module Configuration" exit dropped six valkey-search merges whole), so nothing of the merge
     # ran. Each is walked once more, by the latest fix's timestamp; one dropped whole again carries a later
     # ``at``, so it is never re-queued (a cutoff of "2026-12-08", a day yet to come, re-queued six
-    # valkey-search merges dropped whole again on an unfixed cause three times in one day).
+    # valkey-search merges dropped whole again on an unfixed cause three times in one day). The cutoff sits
+    # just after the fix's own record, not the fix: ``at`` is when the run was recorded, and a job checks the
+    # fuzzer out when it starts, so a re-walk that ran the pre-fix fuzzer for hours was recorded at 17:24:35,
+    # past a cutoff of 16:30 — done forever without one walk on the fixed probe.
     shas = _shas(json_repo)
     state = initial_state(JSON)
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
@@ -531,18 +534,18 @@ def test_a_merge_dropped_whole_before_the_drop_fixes_gets_one_more_walk(json_rep
     state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "tested", "hunted": 2,
                               "at": "2026-11-14T06:53:57+00:00"}
     state["done"][shas[4]] = {"repo": JSON, "pr": 1, "outcome": "tested", "hunted": 0,
-                              "at": "2026-12-07T16:45:00+00:00"}
+                              "at": "2026-12-07T17:24:35+00:00"}
     # An entry without a hunted count (walked before the count existed) is left alone.
     state["done"][shas[5]] = {"repo": JSON, "outcome": "tested", "at": "2026-11-08T08:08:13+00:00"}
     planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
-    assert _jobs(planned) == [4]
+    assert _jobs(planned) == [4, 1]
 
-    # Hunted this time, the merge is done and the next plan leaves it alone; one dropped whole again is
+    # Hunted this time, the merges are done and the next plan leaves them alone; one dropped whole again is
     # recorded after the fix's date, so it too stays done.
-    redone = planned["merges"][0]
-    after = update(state, {**planned, "merges": [redone], "skipped": []}, [_result(redone)],
+    redone = planned["merges"]
+    after = update(state, {**planned, "skipped": []}, [_result(merge) for merge in redone],
                    now="2026-12-08T12:00:00+00:00")
-    assert after["done"][redone["sha"]]["outcome"] == "tested"
+    assert all(after["done"][merge["sha"]]["outcome"] == "tested" for merge in redone)
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
 
