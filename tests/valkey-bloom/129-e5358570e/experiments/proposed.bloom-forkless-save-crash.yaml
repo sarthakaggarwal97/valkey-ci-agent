@@ -1,0 +1,73 @@
+extends: [valkey.base]
+id: proposed.bloom-forkless-save-crash
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: SIGKILL the primary in the middle of a forkless save, slowed with rdb-key-save-delay,
+    while bloom objects exist and the workload writes; it restarts from its AOF with
+    no acknowledged write lost outside the window
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+startup_overlays:
+- overlay_id: bloom-forkless-slow-save
+  server_config:
+    loadmodule: {$ref: inputs.module}
+    forkless-infrastructure-enabled: "yes"
+    forkless-policy: prefer-forkless
+    rdb-key-save-delay: 500
+components:
+- use: valkey.action.commands
+  id: bloom-setup
+  depends_on: [writes]
+  config:
+    timeout_s: 60
+    commands:
+    - {command: [BF.RESERVE, crashbf, "0.001", "10000"], expect: {equals: OK}}
+    - {command: [BF.MADD, crashbf, a, b, c, d, e, f, g, h], expect: {exists: true}}
+    - {command: [BF.INSERT, scalebf, CAPACITY, "2", ITEMS, x1, x2, x3, x4, x5, x6],
+      expect: {exists: true}}
+- use: valkey.action.sleep
+  id: flush-wait
+  depends_on: [bloom-setup]
+  config: {seconds: 3}
+- use: valkey.action.bgsave
+  id: bgsave
+  required: false
+  depends_on: [flush-wait]
+  config: {instances: primaries, expect: any, capture_rdb: false, timeout_s: 60}
+- use: valkey.fault.process-signal
+  id: kill-primary
+  config:
+    when_event: bgsave.save-started
+    instance: primary
+    signal: SIGKILL
+    restart_mode: immediate
+- use: valkey.action.wait-event
+  id: recovered
+  depends_on: [flush-wait]
+  config: {event: kill-primary.recovered, timeout_s: 120}
+- use: valkey.action.commands
+  id: read-back
+  depends_on: [recovered]
+  config:
+    timeout_s: 60
+    commands:
+    - {command: [BF.EXISTS, crashbf, a], wait_s: 30, expect: {equals: 1}}
+    - {command: [BF.EXISTS, crashbf, h], expect: {equals: 1}}
+    - {command: [BF.EXISTS, scalebf, x6], expect: {equals: 1}}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [read-back]
+  config: {seconds: 3}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [bgsave.save-started]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-primary}

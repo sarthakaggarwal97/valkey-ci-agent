@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-bloom 4d34db27991f..e5358570e7e8.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-34ca56aa1824
+seed: 13
+experiment:
+  id: proposed.bloom-forkless-save-kill
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    loss_window_s: 0
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    appendfsync: always

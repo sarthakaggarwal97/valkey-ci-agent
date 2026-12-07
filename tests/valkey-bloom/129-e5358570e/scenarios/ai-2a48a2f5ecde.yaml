@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-bloom 4d34db27991f..e5358570e7e8.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-2a48a2f5ecde
+seed: 11
+experiment:
+  id: proposed.bloom-forkless-commands-compare
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

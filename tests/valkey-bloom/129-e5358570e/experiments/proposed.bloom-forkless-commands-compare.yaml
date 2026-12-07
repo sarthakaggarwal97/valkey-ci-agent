@@ -1,0 +1,69 @@
+extends: [valkey.liveness]
+id: proposed.bloom-forkless-commands-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Bloom filters written before and during a forkless save, saved, and
+    reloaded across a restart; replies compared between the module at the change and
+    at its parent under forkless-policy prefer-forkless
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: bloom
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    server_config:
+      appendonly: "no"
+      enable-debug-command: "yes"
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+      rdb-key-save-delay: 500
+      bf.bloom-use-random-seed: "no"
+    commands:
+    - {command: [CONFIG, GET, forkless-policy], expect: {equals: [forkless-policy,
+          prefer-forkless]}}
+    - {command: [BF.RESERVE, bf, "0.01", "1000"], expect: {equals: OK}}
+    - {command: [BF.MADD, bf, i1, i2, i3, i4, i5, i6, i7, i8], expect: {exists: true}}
+    - {command: [BF.INSERT, sbf, CAPACITY, "2", EXPANSION, "2", ITEMS, s1, s2, s3,
+        s4, s5, s6, s7, s8], expect: {exists: true}}
+    - {command: [DEBUG, POPULATE, "2000"], expect: {equals: OK}}
+    - {command: [BGSAVE], compare: skip, expect: {error: false}}
+    - {command: [BF.ADD, bf, during1], expect: {exists: true}}
+    - {command: [BF.MADD, bf, during2, during3], expect: {exists: true}}
+    - {command: [BF.INSERT, sbf, ITEMS, during4], expect: {exists: true}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 30, expect: {contains: "rdb_bgsave_in_progress:0"}}
+    - {command: [INFO, persistence], expect_difference: true, expect: {contains: "rdb_last_bgsave_type:forkless"}}
+    - {command: [INFO, persistence], compare: skip, expect: {contains: "rdb_last_bgsave_status:ok"}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [DBSIZE], expect: {equals: 2002}}
+    - {command: [BF.EXISTS, bf, i1], expect: {equals: 1}}
+    - {command: [BF.EXISTS, bf, during1], expect: {equals: 1}}
+    - {command: [BF.EXISTS, bf, during3], expect: {equals: 1}}
+    - {command: [BF.EXISTS, sbf, s8], expect: {equals: 1}}
+    - {command: [BF.EXISTS, sbf, during4], expect: {equals: 1}}
+    - {command: [BF.CARD, bf], expect: {min: 8, max: 11}}
+    - {command: [BF.INFO, sbf], compare: skip}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [bloom.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: bloom}

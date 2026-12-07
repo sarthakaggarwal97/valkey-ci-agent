@@ -1,0 +1,84 @@
+extends: [valkey.base]
+id: proposed.bloom-forkless-save-kill
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Forkless BGSAVE of bloom objects under writes, verified forkless via
+    INFO, then SIGKILL of the primary; AOF recovery keeps every acknowledged write
+    and the forkless-written RDB reloads with the module
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    loss_window_s: {type: number, minimum: 0, maximum: 10, default: 2.5}
+startup_overlays:
+- overlay_id: bloom-forkless
+  server_config:
+    loadmodule: {$ref: inputs.module}
+    forkless-infrastructure-enabled: "yes"
+    forkless-policy: prefer-forkless
+components:
+- use: valkey.action.commands
+  id: bloom-setup
+  depends_on: [writes]
+  config:
+    timeout_s: 60
+    commands:
+    - {command: [BF.RESERVE, forkbf, "0.001", "10000"], expect: {equals: OK}}
+    - {command: [BF.MADD, forkbf, a, b, c, d, e, f, g, h], expect: {exists: true}}
+    - {command: [BF.INSERT, scalebf, CAPACITY, "2", ITEMS, x1, x2, x3, x4, x5, x6],
+      expect: {exists: true}}
+- use: valkey.action.sleep
+  id: flush-wait
+  depends_on: [bloom-setup]
+  config: {seconds: 3}
+- use: valkey.action.bgsave
+  id: bgsave
+  depends_on: [flush-wait]
+  config: {instances: primaries, expect: ok}
+- use: valkey.action.commands
+  id: verify-forkless
+  depends_on: [bgsave]
+  config:
+    timeout_s: 60
+    commands:
+    - {command: [INFO, persistence], wait_s: 30, expect: {contains: "rdb_last_bgsave_type:forkless"}}
+    - {command: [INFO, persistence], expect: {contains: "rdb_last_bgsave_status:ok"}}
+- use: valkey.fault.process-signal
+  id: kill-primary
+  config:
+    when_event: verify-forkless.completed
+    instance: primary
+    signal: SIGKILL
+    restart_mode: immediate
+- use: valkey.action.wait-event
+  id: recovered
+  depends_on: [verify-forkless]
+  config: {event: kill-primary.recovered, timeout_s: 120}
+- use: valkey.action.commands
+  id: read-back
+  depends_on: [recovered]
+  config:
+    timeout_s: 60
+    commands:
+    - {command: [BF.EXISTS, forkbf, a], wait_s: 30, expect: {equals: 1}}
+    - {command: [BF.EXISTS, forkbf, h], expect: {equals: 1}}
+    - {command: [BF.EXISTS, scalebf, x6], expect: {equals: 1}}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [read-back]
+  config: {seconds: 3}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: {$ref: inputs.loss_window_s}}
+- use: valkey.oracle.rdb-snapshot
+  id: rdb-reload
+  config: {bgsave: bgsave}
+required_events: [bgsave.save-completed, verify-forkless.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-primary}
+- {evidence_id: valkey.rdb.reload-verified, source: rdb-reload}
