@@ -513,6 +513,16 @@ def test_no_repair_round_when_everything_validates(tmp_path, fuzzer_dir, no_clon
     assert str(fuzzer_dir) not in runner.prompts[0]
 
 
+def test_the_prompt_caps_adversarial_payload_size(tmp_path, fuzzer_dir, no_clone):
+    # valkey #5122: a >2 GB string proposed for an INT_MAX boundary exhausted the
+    # runner, so the job died with no result on every retry. The prompt now bounds it.
+    runner = StubRunner(_answer([{"rationale": "a", "scenario": GOOD}]))
+    _propose(runner, tmp_path, fuzzer_dir)
+    prompt = runner.prompts[0]
+    assert "never by building a" in prompt and "value that large" in prompt
+    assert "500 MB of memory" in prompt
+
+
 def test_an_extra_section_goes_before_the_answers_format(tmp_path, fuzzer_dir, no_clone):
     runner = StubRunner(_answer([{"rationale": "a", "scenario": GOOD}]))
     _propose(runner, tmp_path, fuzzer_dir, extra="## Lines the tests did not reach\nsrc/t_list.c:12\n")

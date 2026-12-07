@@ -1010,6 +1010,11 @@ pick valkey.cluster-partition or valkey.bgsave-disk-full, whose host probe
 skips the whole test without it.
 {module_section}
 ### Adversarial inputs
+A size or length boundary is given as the argument that names it (a
+SETRANGE/GETRANGE offset, an EXPIRE time, a count field), never by building a
+value that large: two servers run per compared sequence, each capped at
+500 MB of memory, so a payload over a few hundred MB exhausts the runner and
+the run dies with no result instead of a finding.
 The shapes the maintainers' own audits keep finding bugs with
 (valkey-io/valkey#4604, #4838, #4839, #5151, #5146, #5163): empty strings and
 empty collections; many repeated arguments; arguments at the INT64, 2^31 and
