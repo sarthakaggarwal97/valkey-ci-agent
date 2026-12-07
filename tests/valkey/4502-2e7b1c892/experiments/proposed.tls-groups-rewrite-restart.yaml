@@ -1,0 +1,42 @@
+extends: [valkey.liveness]
+id: proposed.tls-groups-rewrite-restart
+deployment:
+  modes: [standalone]
+metadata:
+  description: tls-groups persisted by CONFIG REWRITE and read back across restarts,
+    including an unvalidated group name and a newline-injection probe of the rewrite
+    quoting
+components:
+- use: valkey.action.commands
+  id: rewrite
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: 2
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, tls-groups, prime256v1], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [CONFIG, GET, tls-groups], expect_difference: true, expect: {exists: true}}
+    - {command: [CONFIG, SET, tls-groups, invalid-group], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [CONFIG, GET, tls-groups], expect_difference: true, expect: {exists: true}}
+    - {command: [CONFIG, SET, tls-groups, "prime256v1\nmaxmemory 1234567\n# x"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [CONFIG, GET, maxmemory], expect: {equals: [maxmemory, "0"]}}
+    - {command: [CONFIG, GET, tls-groups], expect_difference: true, expect: {exists: true}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [rewrite.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: rewrite}

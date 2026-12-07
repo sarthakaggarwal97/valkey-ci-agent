@@ -1,0 +1,9 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 6abc88aad8dd..2e7b1c89266e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-977ee4a00f26
+seed: 3
+experiment:
+  id: proposed.tls-groups-rewrite-restart
+deployment:
+  mode: standalone
+  base_port: 7200

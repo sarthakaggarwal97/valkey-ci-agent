@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-07T21:39+00:00.
+Updated 2026-12-07T22:02+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2648 | 0 | #12477 (2023-08-14) | 12 | 16.9 |
+| valkey-io/valkey | 2649 | 0 | #12477 (2023-08-14) | 13 | 17.0 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 727 | 1 | f8106e72e984 (2024-11-27) | 16 | 8.9 |
@@ -13,8 +13,9 @@ Updated 2026-12-07T21:39+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-07T21:09:01+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47919393745): 0 merge(s) tested, 1 without a code change.
+[2026-12-07T22:02:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47925298604): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#4502](https://github.com/valkey-io/valkey/pull/4502) ([tests](tests/valkey/4502-2e7b1c892/)): Add tls-groups to control TLS named groups (#4502): 1 of 4 test(s) reached the change
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-07T21:39+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1089 of 1736 tested (63%)
+- Merges whose tests reached the change: 1090 of 1737 tested (63%)
 - Changed-line coverage: median 100% of 1161 merge(s) measured, 68 under 50%
 - Recall: 300 parents flagged of 452 fix merges
-- Claude: $158.85 in the last 24 hours, $1081.82 in the last 7 days, $12204.83 in all
+- Claude: $164.34 in the last 24 hours, $1087.31 in the last 7 days, $12210.32 in all
 - Issues filed: 88
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

@@ -1,0 +1,43 @@
+extends: [valkey.liveness]
+id: proposed.tls-groups-config
+deployment:
+  modes: [standalone]
+metadata:
+  description: tls-groups CONFIG SET/GET across builds with valid, colon-list, invalid,
+    repeated and empty values while TLS is inactive
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: groups
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [CONFIG, GET, tls-groups], expect_difference: true, expect: {exists: true}}
+    - {command: [CONFIG, SET, tls-groups, prime256v1], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [CONFIG, GET, tls-groups], expect_difference: true, expect: {exists: true}}
+    - {command: [CONFIG, SET, tls-groups, "X25519:prime256v1:secp384r1"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, tls-groups, invalid-group], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, tls-groups, "prime256v1:prime256v1:prime256v1:prime256v1"],
+      expect_difference: true, expect: {equals: OK}}
+    - {command: [CONFIG, SET, tls-groups, ""], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [CONFIG, GET, tls-groups], expect_difference: true, expect: {exists: true}}
+    - {command: [CONFIG, GET, "tls-*"], expect_difference: true, expect: {exists: true}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [groups.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: groups}
