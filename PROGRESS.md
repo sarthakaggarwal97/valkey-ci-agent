@@ -13,9 +13,8 @@ Updated 2026-12-07T09:13+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-07T09:13:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47784883658): 1 merge(s) tested, 0 without a code change.
+[2026-12-07T09:13:52+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47787729531): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#2872](https://github.com/valkey-io/valkey/pull/2872) ([tests](tests/valkey/2872-51f871ae5/)): Strictly check CRLF when parsing querybuf (#2872): 3 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
