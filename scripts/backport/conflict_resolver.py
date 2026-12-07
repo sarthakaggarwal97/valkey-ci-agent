@@ -91,6 +91,18 @@ def _unexpected_modified_paths(
     return sorted(set(unexpected))
 
 
+def _head(repo_dir: str) -> str:
+    """The commit at HEAD, or "" where there is none."""
+    return subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", "HEAD"], cwd=repo_dir, capture_output=True, text=True,
+    ).stdout.strip()
+
+
+# The session has Bash, and is only told not to commit: a commit of its own would be pushed as it made it,
+# without the trailers code gives the cherry-pick.
+_COMMITTED = "Claude Code committed, which only the backport's own code may do"
+
+
 def _unresolved(files: list[ConflictedFile], summary: str) -> list[ResolutionResult]:
     """Mark every file in *files* as unresolved with the same summary."""
     return [
@@ -219,6 +231,7 @@ def _validate_file(
     pre_contents: dict[str, str],
     *,
     llm_summary: str = "",
+    model: str = "",
 ) -> tuple[ResolutionResult | None, str | None]:
     """Validate a single resolved file.
 
@@ -247,10 +260,12 @@ def _validate_file(
     if _file_hash(file_path) == pre_hashes.get(cf.path):
         # File unchanged — but if it has no conflict markers, git's auto-merge
         # already produced a clean result. Treat it as resolved so it gets staged.
+        # The session wrote none of it: it is not the session's resolution.
         if not has_conflict_markers(content):
             return ResolutionResult(
                 path=cf.path, resolved_content=content,
                 resolution_summary="auto-merged cleanly (no conflict markers, no edits needed)",
+                source="automatic",
                 resolution_diff=_resolution_diff(cf.path, baseline, content),
                 reviewer_diff=_reviewer_diff(cf.path, cf.target_branch_content, content),
                 llm_summary=llm_summary or None,
@@ -269,6 +284,7 @@ def _validate_file(
         resolution_diff=_resolution_diff(cf.path, baseline, content),
         reviewer_diff=_reviewer_diff(cf.path, cf.target_branch_content, content),
         llm_summary=llm_summary or None,
+        model=model,
     ), None
 
 
@@ -280,6 +296,7 @@ def _collect_allowed_path_edits(
     pre_contents: dict[str, str],
     *,
     llm_summary: str = "",
+    model: str = "",
 ) -> list[ResolutionResult]:
     """Return Claude edits to allowed auto-merged files so callers stage them."""
     results: list[ResolutionResult] = []
@@ -314,6 +331,7 @@ def _collect_allowed_path_edits(
                 path, pre_contents.get(path, ""), content,
             ),
             llm_summary=llm_summary or None,
+            model=model,
         ))
     return results
 
@@ -390,6 +408,8 @@ def resolve_conflicts_with_claude(
         if path not in allowed_path_set
     }
 
+    head = _head(repo_dir)
+
     # Step 2: run Claude Code on the conflict set.
     prompt = _build_prompt(
         pr_context,
@@ -415,6 +435,8 @@ def resolve_conflicts_with_claude(
     if agent_result.returncode != 0:
         detail = agent_result.stderr or result_text or "Claude Code returned non-zero"
         return results + _unresolved(llm_files, f"Claude Code failed: {detail[:300]}")
+    if _head(repo_dir) != head:
+        return results + _unresolved(llm_files, _COMMITTED)
 
     unexpected = _unexpected_modified_paths(
         repo_dir,
@@ -433,7 +455,7 @@ def resolve_conflicts_with_claude(
     needs_retry: list[tuple[ConflictedFile, str]] = []
     for cf in llm_files:
         result, retry_error = _validate_file(
-            repo_dir, cf, pre_hashes, pre_contents, llm_summary=result_text,
+            repo_dir, cf, pre_hashes, pre_contents, llm_summary=result_text, model=agent_result.model_id,
         )
         if result is not None:
             results.append(result)
@@ -449,6 +471,7 @@ def resolve_conflicts_with_claude(
             allowed_pre_hashes,
             allowed_pre_contents,
             llm_summary=result_text,
+            model=agent_result.model_id,
         )
 
     # Step 4: retry once. One Claude call covering all retry-eligible files.
@@ -475,6 +498,8 @@ def resolve_conflicts_with_claude(
                 resolution_summary=f"validation failed ({err}); retry failed: {retry_detail}",
             ))
         return results
+    if _head(repo_dir) != head:
+        return results + _unresolved([cf for cf, _err in needs_retry], _COMMITTED)
 
     unexpected_retry = _unexpected_modified_paths(
         repo_dir,
@@ -502,6 +527,7 @@ def resolve_conflicts_with_claude(
             pre_hashes,
             pre_contents,
             llm_summary=retry_summary or result_text,
+            model=retry_result.model_id,
         )
         if result is not None:
             results.append(result)
@@ -520,4 +546,5 @@ def resolve_conflicts_with_claude(
         allowed_pre_hashes,
         allowed_pre_contents,
         llm_summary=retry_summary or result_text,
+        model=retry_result.model_id,
     )

@@ -34,6 +34,7 @@ from scripts.backport.validation import (
     select_validation_commands,
 )
 from scripts.common.build_validator import run_build_commands
+from scripts.common.identity import assisted_by
 from scripts.common.proc import git_output
 
 logger = logging.getLogger(__name__)
@@ -424,9 +425,10 @@ def repair_validation_failure_with_claude(
         run_git(
             repo_dir,
             "commit",
-            "-s",
             "-m",
             "Repair backport validation failure",
+            "--trailer",
+            assisted_by(agent_result.model_id),
         )
 
         validate_kwargs: dict[str, str] = {}
@@ -496,9 +498,10 @@ def repair_validation_failure_with_claude(
                 run_git(
                     repo_dir,
                     "commit",
-                    "-s",
                     "-m",
                     "Repair backport validation failure",
+                    "--trailer",
+                    assisted_by(agent_result.model_id),
                 )
             retained_paths = tuple(
                 path
@@ -679,9 +682,10 @@ def adapt_added_tests_for_target(
         run_git(
             repo_dir,
             "commit",
-            "-s",
             "-m",
             "Adapt tests for target branch",
+            "--trailer",
+            assisted_by(adaptation.resolutions[-1].model),
         )
         ok, output = validate_func(
             repo_dir,
