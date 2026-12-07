@@ -188,8 +188,10 @@ CONFIG_GATE_SINCE = "2026-11-14"
 # with "has no valkey-cli beside its valkey-server", fixed 2026-11-15), then the compat check's changed_write
 # raising an IndexError on a marked read, raw, or restart step (70 tests across 24 merges dropped with
 # "action.run: IndexError: list index out of range", 7 merges tested by nothing): a merge whose every test
-# was dropped before it gets one more walk.
-DROPPED_WHOLE_SINCE = "2026-12-08"
+# was dropped before it gets one more walk. A timestamp just after the fix, never a day yet to come: a
+# cutoff of "2026-12-08" re-queued six valkey-search merges dropped whole again on an unfixed cause three
+# times in one day, each re-walk's ``at`` still before it.
+DROPPED_WHOLE_SINCE = "2026-12-07T07:00:00+00:00"
 PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart",
                       "is an option the harness manages", "takes one channel",
                       "experiment.inputs is missing required field", "must be an environment reference, got",
@@ -1099,12 +1101,17 @@ def fuzz(fuzzer_bin: str, doc: dict[str, Any], seed: int, *, candidate: dict[str
     error = ((report["outcome"].get("diagnostics") or {}).get("error") or {})
     if error.get("at") and str(error["at"]) not in summary:
         summary += f" (at {error['at']})"
+    # The head and the tail: a probe's error says what failed at the start and why at the end (six
+    # valkey-search merges dropped whole on "does not start with {...} and modules ['/home/runner/wor",
+    # which a plain [:300] cut off before the module and the probe's detail).
+    if len(summary) > 300:
+        summary = f"{summary[:150]} […] {summary[-144:]}"
     return {"status": report["status"], "reason": outcome.reason if outcome else None,
             "reached": bool(outcome and outcome.reached), "reached_commands": reached_commands(report),
             "violating_commands": violating_commands(report),
             "replies": sequence_replies(report),
             "parent_exited": isinstance(sequence.get("parent"), dict) and "exited" in sequence["parent"],
-            "found": findings(report, run_dir / "artifacts"), "summary": summary[:300]}
+            "found": findings(report, run_dir / "artifacts"), "summary": summary}
 
 
 def verdict(builds: dict[str, bool], pr: str, *, sanitizer: bool = False) -> str:

@@ -519,8 +519,9 @@ def test_a_merge_dropped_whole_before_the_drop_fixes_gets_one_more_walk(json_rep
     # redis/redis #12958 and #12986 were recorded "tested" with hunted 0 and no skip: every test was dropped
     # (the redis-era builds ship redis-cli, and every tool run errored with "has no valkey-cli"; later,
     # changed_write's IndexError on a marked read, raw, or restart step dropped 70 more), so nothing of
-    # the merge ran. Each is walked once more, by the latest fix's date; one dropped whole again carries a
-    # later ``at``, so it is never re-queued.
+    # the merge ran. Each is walked once more, by the latest fix's timestamp; one dropped whole again carries
+    # a later ``at``, so it is never re-queued (a cutoff of "2026-12-08", a day yet to come, re-queued six
+    # valkey-search merges dropped whole again on an unfixed cause three times in one day).
     shas = _shas(json_repo)
     state = initial_state(JSON)
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
@@ -529,7 +530,7 @@ def test_a_merge_dropped_whole_before_the_drop_fixes_gets_one_more_walk(json_rep
     state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "tested", "hunted": 2,
                               "at": "2026-11-14T06:53:57+00:00"}
     state["done"][shas[4]] = {"repo": JSON, "pr": 1, "outcome": "tested", "hunted": 0,
-                              "at": "2026-12-08T00:00:00+00:00"}
+                              "at": "2026-12-07T14:36:12+00:00"}
     # An entry without a hunted count (walked before the count existed) is left alone.
     state["done"][shas[5]] = {"repo": JSON, "outcome": "tested", "at": "2026-11-08T08:08:13+00:00"}
     planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
@@ -1576,6 +1577,30 @@ def test_a_dropped_tests_summary_names_where_the_runners_error_was_raised(monkey
     done = walk.fuzz("valkey-fuzzer", doc, 1, candidate={"server": "/m"}, compare={"server": "/p"}, core=True,
                      experiment_dir=tmp_path / "e", run_dir=tmp_path / "r")
     assert done["summary"] == f"{summary} (at components/tools.py:123 in run)"
+
+
+def test_a_long_summarys_head_and_tail_both_survive(monkeypatch, tmp_path):
+    # Six valkey-search merges dropped whole on "the parent build (...) does not start with {...} and modules
+    # ['/home/runner/wor": a plain [:300] stopped inside the module's path, losing the probe's detail at the
+    # tail, which says why the server did not start.
+    summary = ("runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: "
+               "the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) "
+               "does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules "
+               "['/home/runner/work/valkey-ci-agent/valkey-ci-agent/parent/libsearch.so']: "
+               "probe server exited: Module /parent/libsearch.so failed to load")
+
+    def run(command, **kw):
+        report = {key: None for key in ("generated_at", "scenario", "coverage", "reproducer", "provenance")}
+        report.update(status="ERROR", summary=summary, outcome={
+            "status": "ERROR", "component_results": [{"component_id": "seq", "status": "ERROR"}]})
+        Path(command[command.index("--output") + 1]).write_text(json.dumps(report))
+
+    monkeypatch.setattr(walk.subprocess, "run", run)
+    doc = {"scenario_id": "s", "experiment": {"id": "proposed.x"}, "deployment": {"mode": "standalone"}}
+    done = walk.fuzz("valkey-fuzzer", doc, 1, candidate={"server": "/m"}, compare={"server": "/p"}, core=True,
+                     experiment_dir=tmp_path / "e", run_dir=tmp_path / "r")
+    assert len(done["summary"]) <= 300 and " […] " in done["summary"]
+    assert done["summary"].endswith("failed to load") and done["summary"].startswith("runner execution failed")
 
 
 def test_the_walk_builds_porcupine_for_the_history_oracle(monkeypatch, tmp_path):
