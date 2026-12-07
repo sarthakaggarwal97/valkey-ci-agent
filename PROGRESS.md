@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-07T08:12+00:00.
+Updated 2026-12-07T08:13+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -18,9 +18,8 @@ Updated 2026-12-07T08:12+00:00.
 
 ### valkey-io/valkey-bloom
 
-[2026-12-07T08:12:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47766740158): 1 merge(s) tested, 0 without a code change.
+[2026-12-07T08:13:30+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47778307687): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-bloom@3c285d5595ae](https://github.com/valkey-io/valkey-bloom/commit/3c285d5595aeaa12ce34e5e89a22c0553f16f30b) ([tests](tests/valkey-bloom/3c285d559/)): Defrag Bloom Object callback: 0 of 4 test(s) reached the change
 
 ### valkey-io/valkey-json
 
