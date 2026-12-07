@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-07T07:53+00:00.
+Updated 2026-12-07T07:54+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,15 +13,8 @@ Updated 2026-12-07T07:53+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-07T07:53:33+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47768112799): 7 merge(s) tested, 0 without a code change.
+[2026-12-07T07:54:36+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47775557946): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4759](https://github.com/valkey-io/valkey/pull/4759) ([tests](tests/valkey/4759-026d29167/)): Fix inline protocol parser stalling on an embedded '\0' (#4759): 2 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#2872](https://github.com/valkey-io/valkey/pull/2872) ([tests](tests/valkey/2872-51f871ae5/)): Strictly check CRLF when parsing querybuf (#2872): declined: no proposed test validated: Error: scenario validation failed: deployment: deployment.primaries is only valid in cluster mode; a standalone deployment has one primary and replicas_per_primary replicas
-- [valkey-io/valkey#2915](https://github.com/valkey-io/valkey/pull/2915) ([tests](tests/valkey/2915-2a9a1731e/)): Fix CLUSTER SLOTS crash when called from module timer callback (#2915): 1 of 1 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#2287](https://github.com/valkey-io/valkey/pull/2287) ([tests](tests/valkey/2287-fc7c04e4f/)): Fix missing response when AUTH is errored inside a transaction (#2287): 2 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#1517](https://github.com/valkey-io/valkey/pull/1517) ([tests](tests/valkey/1517-921ba19ac/)): Incr expired_keys if the unix-time is already expired for EXPIREAT and other commands(#1517): 3 of 3 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#1171](https://github.com/valkey-io/valkey/pull/1171) ([tests](tests/valkey/1171-247a8f23c/)): Fix FUNCTION KILL error message being displayed as SCRIPT KILL (#1171): 2 of 2 test(s) reached the change, coverage 100%
-- [redis/redis#12986](https://github.com/redis/redis/pull/12986) ([tests](tests/valkey/12986-3c8d15f8c/)): Pick random slot for a node to distribute operation across slots in redis-benchmark (#12986): 3 of 4 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
