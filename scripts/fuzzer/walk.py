@@ -151,6 +151,13 @@ UNSTARTED = "could not start"
 # up on one before this rule carries ``gave_up`` already, so its one more walk goes by the give-up's date.
 API_5XX_RE = re.compile(r"API Error: 5\d\d")
 API_5XX_IS_A_MISS_SINCE = "2026-12-03"
+# What the state records when a merge's job vanished (the runner died, or was shut down, before it wrote a
+# result). Every job of valkey #5122 died so — each proposal built a >2 GB payload that exhausted the runner —
+# until the proposal prompt learnt to give a boundary as the argument that names it, never a value that large:
+# a merge given up on it before that cap carries ``gave_up`` already, so its one more walk goes by the
+# give-up's date.
+NO_RESULT = "the job left no result"
+PAYLOAD_CAP_SINCE = "2026-12-07T01:00:00+00:00"
 # When the last known coverage-measurement bug was fixed (deps/lua's uninstrumented link, a file without
 # functions, a file another compiles): a merge tested before it whose coverage failed gets one more walk.
 COVERAGE_MEASURES_SINCE = "2026-11-12"
@@ -401,6 +408,11 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             # A 5xx give-up can carry ``gave_up`` already (#1787 postdates that marking, not this rule): one
             # given up before the rule is still re-queued once, by its date; one after fails again honestly.
             return "gave_up" not in entry or str(entry.get("at") or "") < API_5XX_IS_A_MISS_SINCE
+        if NO_RESULT in reason:
+            # Jobs that vanished ran out of MAX_MISSES before the proposal prompt capped payload sizes
+            # (valkey #5122: every proposal's >2 GB payload killed the runner). One given up before the cap
+            # gets one more walk, by its date; one given up since fails again honestly and stays done.
+            return str(entry.get("at") or "") < PAYLOAD_CAP_SINCE
         explained = UNSTARTED in reason or bool(module_file and f"left no {module_file}" in reason)
         return explained and "gave_up" not in entry
 
@@ -1738,7 +1750,7 @@ def update(state: dict[str, Any], planned: dict[str, Any], results: list[dict[st
             state["failed"].pop(sha, None)
             continue
         entry = state["failed"].get(sha) or {**{key: merge.get(key) for key in MERGE_KEYS}, "attempts": 0}
-        entry["error"] = result["error"] if result is not None else "the job left no result"
+        entry["error"] = result["error"] if result is not None else NO_RESULT
         # A run that could not start tested nothing: like a job that left no result, it is a miss, not an
         # attempt, so a transient infra blip does not give the merge up after MAX_ATTEMPTS. An API that
         # failed server-side (a 5xx) judged nothing either, and is a miss the same way.
@@ -1762,7 +1774,7 @@ def update(state: dict[str, Any], planned: dict[str, Any], results: list[dict[st
     # Each model job's outcome, by merge and bundle; a job is never retried, so one that left no record says so.
     by_model = {(record["sha"], record["protocol"]): record for record in models or []}
     for job in planned.get("models") or []:
-        record = by_model.get((job["sha"], job["protocol"])) or {"verdict": "error", "reason": "the job left no result"}
+        record = by_model.get((job["sha"], job["protocol"])) or {"verdict": "error", "reason": NO_RESULT}
         cost += float(record.get("cost_usd") or 0)
         entry = {**{key: job.get(key) for key in ("repo", "pr", "pr_repo", "subject")}, "at": now,
                  "verdict": record["verdict"], "cost_usd": float(record.get("cost_usd") or 0)}

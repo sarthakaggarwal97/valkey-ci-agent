@@ -269,6 +269,21 @@ def test_a_merge_given_up_on_an_api_5xx_counts_misses_and_gets_one_more_walk(jso
     assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 
+def test_a_merge_whose_jobs_vanished_before_the_payload_cap_gets_one_more_walk(json_repo):
+    # valkey #5122: every proposal built a >2 GB payload that exhausted the runner, so every job died with no
+    # result and the merge was given up after MAX_MISSES. The proposal prompt caps payload sizes since: a merge
+    # given up on vanished jobs before the cap is walked once more, by its date; one given up since fails again
+    # honestly and stays done.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "error", "gave_up": True,
+                              "at": "2026-12-07T00:32:59+00:00", "reason": walk.NO_RESULT}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "error", "gave_up": True,
+                              "at": "2026-12-08T00:00:00+00:00", "reason": walk.NO_RESULT}
+    assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
+
+
 def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
     # valkey-search #1766 was declined because validation refused expect.not_equals with a list, a fuzzer bug
     # since fixed: nothing of the merge was tested. It is walked once more; a fixed validator never says that
