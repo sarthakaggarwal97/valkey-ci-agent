@@ -1,0 +1,86 @@
+extends: [valkey.liveness]
+id: proposed.search-sigterm-inflight-oneshots
+deployment:
+  modes: [standalone]
+metadata:
+  description: SIGTERM a valkey-search node while FT.SEARCH content resolution and
+    indexed HSETs keep RunByMain one-shots queued; the parent leaks the uninvoked
+    callbacks at shutdown (sanitizer report), the fix drains them
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    search_clients: {type: integer, minimum: 1, maximum: 256, default: 64}
+    hset_clients: {type: integer, minimum: 1, maximum: 256, default: 64}
+    pipeline: {type: integer, minimum: 1, maximum: 64, default: 1}
+    target: {type: string, enum: [primary, replica], default: primary}
+    bench_instances: {type: string, enum: [primary, all], default: primary}
+    run_before_kill_s: {type: number, minimum: 0.5, maximum: 30, default: 4}
+    between_kills_s: {type: number, minimum: 0.5, maximum: 30, default: 4}
+startup_overlays:
+- overlay_id: load-search
+  server_config:
+    loadmodule: {$ref: inputs.module}
+components:
+- use: valkey.action.commands
+  id: setup
+  config:
+    instances: primary
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, content, TEXT],
+      expect: {equals: OK}}
+    - {command: [HSET, "doc:1", content, "hello world one"], expect: {equals: 1}}
+    - {command: [HSET, "doc:2", content, "hello world two"], expect: {equals: 1}}
+    - {command: [HSET, "doc:3", content, "hello world three"], expect: {equals: 1}}
+    - {command: [HSET, "doc:4", content, "hello world four"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "@content:hello"], wait_s: 30, expect: {contains: "doc:1"}}
+- use: valkey.workload.benchmark
+  id: searches
+  depends_on: [setup]
+  config:
+    instances: {$ref: inputs.bench_instances}
+    clients: {$ref: inputs.search_clients}
+    pipeline: {$ref: inputs.pipeline}
+    command: [FT.SEARCH, idx, "@content:hello"]
+- use: valkey.workload.benchmark
+  id: mutations
+  depends_on: [setup]
+  config:
+    instances: primary
+    clients: {$ref: inputs.hset_clients}
+    command: [HSET, "doc:1", content, "hello updated world"]
+- use: valkey.action.sleep
+  id: warm-up
+  depends_on: [setup, searches, mutations, sigterm-1]
+  config: {seconds: {$ref: inputs.run_before_kill_s}}
+- use: valkey.fault.process-signal
+  id: sigterm-1
+  config:
+    when_event: warm-up.completed
+    instance: {$ref: inputs.target}
+    signal: SIGTERM
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: reload
+  depends_on: [warm-up, sigterm-2]
+  config: {seconds: {$ref: inputs.between_kills_s}}
+- use: valkey.fault.process-signal
+  id: sigterm-2
+  config:
+    when_event: reload.completed
+    instance: {$ref: inputs.target}
+    signal: SIGTERM
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [reload]
+  config: {seconds: 3}
+required_events: [warm-up.completed, reload.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: sigterm-1}
+- {evidence_id: valkey.fault.injected, source: sigterm-2}
+- {evidence_id: valkey.command.sequence, source: setup}

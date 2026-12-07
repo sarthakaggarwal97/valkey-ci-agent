@@ -1,0 +1,20 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 7cac0c7ca955..1b85d1acce5e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ee3eec58feb4
+seed: 104
+experiment:
+  id: proposed.search-sigterm-inflight-oneshots
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    search_clients: 64
+    hset_clients: 64
+    target: replica
+    bench_instances: all
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7300
+  server_config:
+    search.reader-threads: 2
+    search.writer-threads: 2

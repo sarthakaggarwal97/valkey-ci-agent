@@ -1,0 +1,101 @@
+extends: [valkey.base]
+id: proposed.search-shutdown-under-load
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    SIGTERM the primary while FT.SEARCH one-shots, text queries blocked on in-flight
+    mutations, a MULTI/EXEC mutation batch and a fresh index backfill are all pending,
+    so the shutdown callback's new DrainPendingMainCallbacks runs against a non-empty
+    set; the instance must shut down and restart with no crash, sanitizer report or
+    hang, and the module must work after the restart.
+startup_overlays:
+- overlay_id: load-search
+  server_config:
+    loadmodule: {$ref: artifacts.module.path}
+components:
+- use: valkey.action.commands
+  id: setup
+  config:
+    timeout_s: 90
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, content, TEXT,
+        vec, VECTOR, HNSW, 6, TYPE, FLOAT32, DIM, 4, DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [HSET, "doc:0", content, "hello world zero", vec, !!binary "AAAAAAAAAAAAAAAAAAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:1", content, "hello world one", vec, !!binary "AACAPwAAAAAAAAAAAAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:2", content, "hello world two", vec, !!binary "AAAAAAAAgD8AAAAAAAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:3", content, "hello world three", vec, !!binary "AAAAAAAAAAAAAIA/AAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:4", content, "hello world four", vec, !!binary "AAAAAAAAAAAAAAAAAACAPw=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:5", content, "hello world five", vec, !!binary "AACAPwAAgD8AAAAAAAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:6", content, "hello world six", vec, !!binary "AAAAAAAAgD8AAIA/AAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:7", content, "hello world seven", vec, !!binary "AACAPwAAAAAAAIA/AAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:8", content, "hello world eight", vec, !!binary "AACAPwAAgD8AAIA/AACAPw=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:9", content, "hello world nine", vec, !!binary "AAAAPwAAAD8AAAA/AAAAPw=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:10", content, "hello world ten", vec, !!binary "AACAPgAAgD4AAIA+AACAPg=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:11", content, "hello world eleven", vec, !!binary "AABAPwAAQD8AAEA/AABAPw=="],
+      expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, "@content:hello", LIMIT, 0, 0], wait_s: 30, expect: {
+        equals: [12]}}
+- use: valkey.action.commands
+  id: load
+  depends_on: [setup, kill-primary]
+  config:
+    timeout_s: 90
+    commands:
+    - {command: [FT.SEARCH, idx, "@content:hello"], expect: {exists: true}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "doc:", SCHEMA, content, TEXT],
+      expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [HSET, "doc:0", content, "refresh zero hello"], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:1", content, "refresh one hello"], expect: {equals: QUEUED}}
+    - {command: [HSET, "doc:2", content, "refresh two hello"], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [0, 0, 0]}}
+    - {connection: m, command: [HSET, "doc:3", content, "pipelined three hello again"]}
+    - {connection: m, command: [HSET, "doc:4", content, "pipelined four hello again"]}
+    - {connection: s1, command: [FT.SEARCH, idx, "@content:hello"]}
+    - {connection: s2, command: [FT.SEARCH, idx, "@content:again"]}
+    - {connection: s3, command: [FT.SEARCH, idx, "*=>[KNN 4 @vec $BLOB]", PARAMS,
+        2, BLOB, !!binary "AAAAAAAAAAAAAAAAAAAAAA==", DIALECT, 2]}
+    - {connection: s1, command: [FT.SEARCH, idx2, "@content:refresh"]}
+- use: valkey.fault.process-signal
+  id: kill-primary
+  config:
+    when_event: load.completed
+    instance: primary
+    signal: SIGTERM
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [load]
+  config: {seconds: 4}
+- use: valkey.action.commands
+  id: verify
+  depends_on: [settle]
+  config:
+    timeout_s: 150
+    commands:
+    - {command: [PING], wait_s: 90, expect: {equals: PONG}}
+    - {command: [FT.CREATE, idxpost, ON, HASH, PREFIX, 1, "post:", SCHEMA, t, TAG],
+      expect: {equals: OK}}
+    - {command: [HSET, "post:1", t, alpha], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idxpost, "@t:{alpha}", LIMIT, 0, 0], wait_s: 30, expect: {
+        equals: [1]}}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [load.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: load}
+- {evidence_id: valkey.fault.injected, source: kill-primary}

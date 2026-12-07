@@ -8,15 +8,118 @@
   "date": "2026-05-13",
   "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
-  "outcome": "declined",
-  "proposed": 0,
+  "outcome": "tested",
+  "proposed": 9,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 5,
+  "hunted": 9,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 9.0724,
-  "findings": [],
+  "cost_usd": 9.8735,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: AddressSanitizer: heap-use-after-free in sdsAllocSize",
+      "scenario": "ai-7787837bef21",
+      "seed": 101,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "predates #1029",
+      "fingerprint": "7eae3437684f63ad8493",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/267"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: LeakSanitizer: detected",
+      "scenario": "ai-7158ccabd188",
+      "seed": 102,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "predates #1029",
+      "fingerprint": "407cf7f564b273e3887a",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/268"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: AddressSanitizer: heap-use-after-free in sdsAllocSize",
+      "scenario": "ai-a4362f36971a",
+      "seed": 103,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "predates #1029",
+      "fingerprint": "7eae3437684f63ad8493",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/267"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: AddressSanitizer: heap-use-after-free in sdsAllocSize",
+      "scenario": "ai-ee3eec58feb4",
+      "seed": 104,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "predates #1029",
+      "fingerprint": "7eae3437684f63ad8493",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/267"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: LeakSanitizer: detected",
+      "scenario": "ai-ee3eec58feb4",
+      "seed": 106,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "introduced by #1029",
+      "fingerprint": "407cf7f564b273e3887a",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/268"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: AddressSanitizer: attempting in malloc_usable_size",
+      "scenario": "ai-ee3eec58feb4",
+      "seed": 104,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "47e775a579e54d7b56e0",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: AddressSanitizer: heap-use-after-free in sdsAllocSize",
+      "scenario": "ai-8ecd4256e540",
+      "seed": 105,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "predates #1029",
+      "fingerprint": "7eae3437684f63ad8493",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/267"
+    }
+  ],
   "recorded": [],
-  "reason": "no proposed test validated: Error: scenario validation failed: component 'valkey.workload.benchmark' rejected 'hset-load': components.hset-load.config.command[5] must be a string, got int"
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 5,
+    "recall": false
+  }
 }

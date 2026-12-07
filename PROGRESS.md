@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-07T17:15+00:00.
+Updated 2026-12-07T17:24+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,8 +28,9 @@ Updated 2026-12-07T17:15+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-07T14:36:12+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47814745125): 6 merge(s) tested, 0 without a code change.
+[2026-12-07T17:24:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47843887285): 7 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1029](https://github.com/valkey-io/valkey-search/pull/1029) ([tests](tests/valkey-search/1029-1b85d1acc/)): Fix RunByMain shutdown leak by draining pending one-shots (#1029): 0 of 9 test(s) reached the change; [crash, predates #1029](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/267); [crash, predates #1029](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/268); crash, introduced and since fixed (recorded)
 - [valkey-io/valkey-search#633](https://github.com/valkey-io/valkey-search/pull/633) ([tests](tests/valkey-search/633-357043189/)): Allow local node to have no primary endpoint (#633): 0 of 3 test(s) reached the change
 - [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49) ([tests](tests/valkey-search/49-ab244e1e2/)): Add ACL support to Valkey Search. (#49): 0 of 4 test(s) reached the change
 - [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1) ([tests](tests/valkey-search/1d8e30e25/)): fixing json data-type handling: 0 of 2 test(s) reached the change
@@ -39,11 +40,11 @@ Updated 2026-12-07T17:15+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1089 of 1735 tested (63%)
+- Merges whose tests reached the change: 1089 of 1736 tested (63%)
 - Changed-line coverage: median 100% of 1161 merge(s) measured, 68 under 50%
-- Recall: 300 parents flagged of 451 fix merges
-- Claude: $158.55 in the last 24 hours, $1081.82 in the last 7 days, $12196.65 in all
-- Issues filed: 86
+- Recall: 300 parents flagged of 452 fix merges
+- Claude: $166.73 in the last 24 hours, $1090.00 in the last 7 days, $12204.83 in all
+- Issues filed: 88
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/102
@@ -81,6 +82,8 @@ Updated 2026-12-07T17:15+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/168
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/259
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/266
+  - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/267
+  - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/268
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/40
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/42
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/43

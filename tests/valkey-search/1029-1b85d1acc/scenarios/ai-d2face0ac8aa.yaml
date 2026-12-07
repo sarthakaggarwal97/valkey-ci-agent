@@ -1,0 +1,17 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 7cac0c7ca955..1b85d1acce5e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-d2face0ac8aa
+seed: 202
+experiment:
+  id: proposed.search-shutdown-under-load
+  inputs:
+    mutation_rate: 1000
+    mutable_keys: 500
+    value_size: 1024
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100
+  server_config:
+    search.writer-threads: 8
+    search.reader-threads: 8
