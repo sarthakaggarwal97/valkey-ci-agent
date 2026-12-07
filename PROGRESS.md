@@ -13,9 +13,8 @@ Updated 2026-12-07T02:06+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-07T02:06:03+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47729920455): 1 merge(s) tested, 0 without a code change.
+[2026-12-07T02:06:57+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47733298883): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4962](https://github.com/valkey-io/valkey/pull/4962) ([tests](tests/valkey/4962-15de98769/)): Remove freed rdb-channel client from replicas_waiting_psync (#4962): 0 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
