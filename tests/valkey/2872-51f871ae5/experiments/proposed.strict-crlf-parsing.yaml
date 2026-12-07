@@ -1,0 +1,70 @@
+extends: [valkey.liveness]
+id: proposed.strict-crlf-parsing
+deployment:
+  modes: [standalone]
+metadata:
+  description: Malformed CRLF bytes in RESP multibulk requests are rejected with a
+    protocol error instead of silently executed; well-formed, split, binary and inline
+    requests still work
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    io_threads: {type: integer, enum: [1, 4], default: 1}
+components:
+- use: valkey.action.commands
+  id: crlf
+  config:
+    compare_with: {$ref: inputs.parent}
+    server_config: {io-threads: {$ref: inputs.io_threads}}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [SET, good, v0], expect: {equals: OK}}
+    - {connection: c1, raw: "*3\rx$3\r\nSET\r\n$2\r\nk1\r\n$2\r\nv1\r\n", expect_difference: true,
+      expect: {error: "invalid CRLF"}}
+    - {command: [EXISTS, k1], expect_difference: true, expect: {equals: 0}}
+    - {connection: c2, raw: "*3\r\n$3\rxSET\r\n$2\r\nk2\r\n$2\r\nv2\r\n", expect_difference: true,
+      expect: {error: "invalid CRLF"}}
+    - {command: [EXISTS, k2], expect_difference: true, expect: {equals: 0}}
+    - {connection: c3, raw: "*3\r\n$3\r\nSET\rx$2\r\nk3\r\n$2\r\nv3\r\n", expect_difference: true,
+      expect: {error: "invalid CRLF"}}
+    - {command: [EXISTS, k3], expect_difference: true, expect: {equals: 0}}
+    - {connection: c4, raw: "*3\r\n$3\r\nSET\r\n$2\r\nk4\r\n$2\r\nv4\rx", expect_difference: true,
+      expect: {error: "invalid CRLF"}}
+    - {command: [EXISTS, k4], expect_difference: true, expect: {equals: 0}}
+    - {connection: c5, raw: "*3\r\n$3\r\nSET\r\n$2\r\nk5\r\n$2\r\nv5x\n", expect_difference: true,
+      expect: {error: "invalid CRLF"}}
+    - {command: [EXISTS, k5], expect_difference: true, expect: {equals: 0}}
+    - {connection: c6, raw: "*3x\n$3\r\nSET\r\n$2\r\nk6\r\n$2\r\nv6\r\n", expect: {
+        error: "invalid multibulk length"}}
+    - {command: [SET, bin, "a\r\nb\rc\nd"], expect: {equals: OK}}
+    - {command: [GET, bin], expect: {equals: "a\r\nb\rc\nd"}}
+    - {connection: c7, raw: "*3\r", expect: {exists: false}}
+    - {connection: c7, raw: "\n$3\r\nSET\r\n$2\r\nk7\r\n$2\r\nv7\r\n", expect: {equals: OK}}
+    - {command: [GET, k7], expect: {equals: v7}}
+    - {connection: c8, raw: "*3\r\n$3\r\nSET\r\n$2\r\nk8\r\n$2\r\nv8\r", expect: {
+        exists: false}}
+    - {connection: c8, raw: "\n", expect: {equals: OK}}
+    - {command: [GET, k8], expect: {equals: v8}}
+    - {command: [MULTI], connection: c9, expect: {equals: OK}}
+    - {connection: c9, raw: "*3\r\n$3\r\nSET\r\n$2\r\nk9\r\n$2\r\nv9\rx", expect_difference: true,
+      expect: {error: "invalid CRLF"}}
+    - {command: [EXEC], connection: c9, expect_difference: true, expect: {error: "without\
+          \ MULTI"}}
+    - {command: [EXISTS, k9], expect_difference: true, expect: {equals: 0}}
+    - {connection: c10, raw: "PING\r\n", expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [crlf.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: crlf}

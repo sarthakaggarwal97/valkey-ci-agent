@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey cd6faaa72679..51f871ae52e3.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-bd00421bc0c1
+seed: 1
+experiment:
+  id: proposed.strict-crlf-parsing
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+    io_threads: 1
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
