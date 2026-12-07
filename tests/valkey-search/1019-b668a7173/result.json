@@ -6,23 +6,44 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Fix allow_replace_deleted_ not set before LoadIndex (#1019)",
   "date": "2026-06-04",
-  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
-  "proposed": 1,
+  "proposed": 3,
   "proven": 0,
-  "hunted": 0,
-  "dropped": 1,
-  "recall": false,
+  "hunted": 1,
+  "dropped": 2,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 2.6173,
-  "findings": [],
+  "cost_usd": 2.8505,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: exited with status 1",
+      "scenario": "ai-e8aa1db9cec7",
+      "seed": 101903,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #1019, since fixed",
+      "fingerprint": "0983036c3f568781eccc",
+      "issue": null
+    }
+  ],
   "recorded": [
     {
-      "scenario": "ai-aa6e547f9d48",
+      "scenario": "ai-c3c16ad0073b",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'reload' returned ERROR: the parent died before marked commands ran on it, so they were not compared: 14 (FT.SEARCH idx *=>[KNN 4 @vector $q] PARAMS 2 q <binary> LIMIT 0 0 DIALECT 2)"
+      "reason": "runner execution failed during action.run: RunnerError: action 'reuse' returned ERROR: the parent died before marked commands ran on it, so they were not compared: 13 (FT.SEARCH idx *=>[KNN 4 @vector $q] PARAMS 2 q <binary> NOCONTENT), 16 (FT.SEARCH idx *=>[KNN 4 @vector $q] PARAMS 2 q <binary> NOCO"
+    },
+    {
+      "scenario": "ai-bd94404de208",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'reuse' returned ERROR: the parent died before marked commands ran on it, so they were not compared: 13 (FT.SEARCH idx *=>[KNN 4 @vector $q] PARAMS 2 q <binary> NOCONTENT), 16 (FT.SEARCH idx *=>[KNN 4 @vector $q] PARAMS 2 q <binary> NOCO"
     }
   ],
   "coverage_reason": "not measured for modules yet"

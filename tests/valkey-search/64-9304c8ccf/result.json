@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Fix parsing double/float from string (#64)",
   "date": "2025-03-06",
-  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
   "proposed": 2,
@@ -15,20 +15,20 @@
   "dropped": 2,
   "recall": false,
   "coverage": null,
-  "cost_usd": 7.4527,
+  "cost_usd": 12.5198,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-8b0f3625ac7c",
+      "scenario": "ai-9375b977cbd7",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'nan' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/work/val"
+      "reason": "runner execution failed during action.run: RunnerError: action 'nanparse' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
     },
     {
-      "scenario": "ai-2575a7442f2f",
+      "scenario": "ai-6c440e817e9f",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'nan' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/work/val"
+      "reason": "runner execution failed during action.run: RunnerError: action 'nanparse' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
     }
   ],
   "coverage_reason": "not measured for modules yet"

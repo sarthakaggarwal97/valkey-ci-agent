@@ -6,29 +6,41 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "FT.HYBRID: rescore mutated documents in a match-all SEARCH arm (#1634)",
   "date": "2026-11-03",
-  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
   "proposed": 2,
-  "proven": 0,
-  "hunted": 0,
-  "dropped": 2,
-  "recall": false,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
   "coverage": null,
-  "cost_usd": 1.6417,
+  "cost_usd": 2.3648,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-72526279d1c3",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'hybrid' returned ERROR: command 7 (HSET p:1 title d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 d32 d33 d34 d35 d36 d37 d38 d39) got no reply: TimeoutError: Timeout"
+      "scenario": "ai-b8914c5d7d2b",
+      "build": "unstable",
+      "seed": 1635,
+      "reason": "unexplained-difference"
     },
     {
-      "scenario": "ai-b0a2aa7d2aa8",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'hybrid' returned ERROR: command 7 (HSET p:1 title d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 d32 d33 d34 d35 d36 d37 d38 d39) got no reply: TimeoutError: Timeout"
+      "scenario": "ai-b8914c5d7d2b",
+      "build": "unstable",
+      "seed": 1636,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-76c99c84f09f",
+      "build": "unstable",
+      "seed": 1635,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-76c99c84f09f",
+      "build": "unstable",
+      "seed": 1636,
+      "reason": "unexplained-difference"
     }
   ],
   "coverage_reason": "not measured for modules yet"

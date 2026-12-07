@@ -1,0 +1,65 @@
+extends: [valkey.liveness]
+id: proposed.search-cluster-map-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    valkey-search FT lifecycle and the cluster-map change's new config (search.cluster-map-expiration-ms)
+    compared across the change's and the parent's module builds, standalone or in
+    cluster mode without the coordinator; the fanout gates the change rewired must
+    stay errors on both builds and FT.CREATE/FT.DROPINDEX must keep replying directly.
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: ftmap
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, search.cluster-map-expiration-ms, 100], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.cluster-map-expiration-ms, 0], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.cluster-map-expiration-ms, 3600000], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.cluster-map-expiration-ms, 3600001], expect_difference: true,
+      expect: {error: true}}
+    - {command: [CONFIG, SET, search.cluster-map-expiration-ms, -1], expect_difference: true,
+      expect: {error: true}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'doc:', SCHEMA, tagf, TAG, numf,
+        NUMERIC], expect: {equals: OK}}
+    - {command: [HSET, 'doc:1', tagf, red, numf, 1], expect: {equals: 2}}
+    - {command: [HSET, 'doc:2', tagf, blue, numf, 2], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, '@tagf:{red}', NOCONTENT], wait_s: 30, compare: unordered,
+      expect: {contains: 'doc:1'}}
+    - {command: [FT.SEARCH, idx, '*', NOCONTENT], wait_s: 30, compare: unordered,
+      expect: {contains: 'doc:2'}}
+    - {command: [FT.INFO, idx], compare: skip}
+    - {command: [FT.INFO, idx, CLUSTER], expect: {error: 'not valid in this configuration'}}
+    - {command: [FT.INFO, idx, PRIMARY], expect: {error: 'not valid in this configuration'}}
+    - {command: ['FT.DROPINDEX', idx], expect: {equals: OK}}
+    - {command: [FT.INFO, idx], expect: {error: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [ftmap.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ftmap}

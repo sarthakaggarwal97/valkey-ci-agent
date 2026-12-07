@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.ftsearch-or-dedup
+deployment:
+  modes: [standalone]
+metadata:
+  description: Pure OR FT.SEARCH queries dedup keys matched by multiple branches,
+    same on both builds
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "parent build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: ors
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'doc:', SCHEMA, title, TEXT,
+        NOSTEM, body, TEXT, NOSTEM, color, TAG], expect: {equals: OK}}
+    - {command: [HSET, 'doc:1', title, 'apple banana', body, 'apple pear', color,
+        red]}
+    - {command: [HSET, 'doc:2', title, 'banana cherry', body, 'grape', color, green]}
+    - {command: [HSET, 'doc:3', title, 'cherry date', body, 'apple melon', color,
+        red]}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: 3}, compare: skip}
+    - {command: [FT.SEARCH, idx, 'apple|banana', NOCONTENT, DIALECT, '2'], expect: {
+        contains: 2}, compare: unordered}
+    - {command: [FT.SEARCH, idx, 'apple|cherry|date', NOCONTENT, DIALECT, '2'], expect: {
+        contains: 3}, compare: unordered}
+    - {command: [FT.SEARCH, idx, '@color:{red}|@color:{green}', NOCONTENT, DIALECT,
+        '2'], expect: {contains: 3}, compare: unordered}
+    - {command: [FT.SEARCH, idx, 'nonexistent|missing', DIALECT, '2'], expect: {equals: [
+          0]}, compare: unordered}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [ors.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ors}

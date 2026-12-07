@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-07T08:57+00:00.
+Updated 2026-12-07T09:09+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2647 | 0 | #12477 (2023-08-14) | 13 | 16.9 |
 | valkey-io/valkey-bloom | 112 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.0 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 727 | 0 | f8106e72e984 (2024-11-27) | 0 | 8.9 |
+| valkey-io/valkey-search | 727 | 1 | f8106e72e984 (2024-11-27) | 16 | 8.9 |
 
 ## Last runs
 
@@ -28,15 +28,32 @@ Updated 2026-12-07T08:57+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-07T06:04:59+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47760935616): 0 merge(s) tested, 0 without a code change.
+[2026-12-07T09:09:15+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47764919609): 17 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1634](https://github.com/valkey-io/valkey-search/pull/1634) ([tests](tests/valkey-search/1634-7e7adf25e/)): FT.HYBRID: rescore mutated documents in a match-all SEARCH arm (#1634): 2 of 2 test(s) reached the change
+- [valkey-io/valkey-search#1226](https://github.com/valkey-io/valkey-search/pull/1226): to retry, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
+- [valkey-io/valkey-search#1046](https://github.com/valkey-io/valkey-search/pull/1046) ([tests](tests/valkey-search/1046-ada7859e8/)): Fix coordinator bytes-in counting before response mutation (#1046): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#1117](https://github.com/valkey-io/valkey-search/pull/1117) ([tests](tests/valkey-search/1117-ac4ced138/)): Fix GetTargetsForSlot to resolve slots in the middle/end of a range (#1117): declined: The change only alters ClusterMap::GetTargetsForSlot in valkey-search, whose sole caller is the FT.SEARCH/FT.AGGREGATE coordinator fanout path for hash-tagged (single-slot) indexes (src/commands/commands.cc:114), gated on UsingCoordinator(). The coordinator can only be enabled by the '--us
+- [valkey-io/valkey-search#1019](https://github.com/valkey-io/valkey-search/pull/1019) ([tests](tests/valkey-search/1019-b668a7173/)): Fix allow_replace_deleted_ not set before LoadIndex (#1019): 0 of 3 test(s) reached the change; crash, predates #1019, since fixed (recorded)
+- [valkey-io/valkey-search#1062](https://github.com/valkey-io/valkey-search/pull/1062) ([tests](tests/valkey-search/1062-fe65a492f/)): Fix ThreadPool Shutdown timing holes (#1062): 0 of 4 test(s) reached the change
+- [valkey-io/valkey-search#1040](https://github.com/valkey-io/valkey-search/pull/1040) ([tests](tests/valkey-search/1040-7cb0d02c4/)): Use protobuf Arena for fanout response deserialization (#1040): declined: The change is an allocation refactor with no behavior change: ClientImpl::SearchIndexPartition now allocates the gRPC fanout response on a protobuf Arena owned by the same args struct whose lifetime is unchanged, the callback still receives the response by reference, and the sole consumer 
+- [valkey-io/valkey-search#1029](https://github.com/valkey-io/valkey-search/pull/1029) ([tests](tests/valkey-search/1029-1b85d1acc/)): Fix RunByMain shutdown leak by draining pending one-shots (#1029): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.workload.benchmark' rejected 'hset-load': components.hset-load.config.command[5] must be a string, got int
+- [valkey-io/valkey-search#958](https://github.com/valkey-io/valkey-search/pull/958) ([tests](tests/valkey-search/958-541453bb0/)): Fix heap-use-after-free in PausePoint during server shutdown for mult… (#958): declined: The use-after-free is only reachable when a worker thread is spinning inside PausePoint(), which happens only after a pausepoint is populated in the global pause_point_waiters map. That map is populated solely by FT._DEBUG PAUSEPOINT SET, which is hard-gated behind search.debug-mode (ft_de
+- [valkey-io/valkey-search#633](https://github.com/valkey-io/valkey-search/pull/633) ([tests](tests/valkey-search/633-357043189/)): Allow local node to have no primary endpoint (#633): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#624](https://github.com/valkey-io/valkey-search/pull/624) ([tests](tests/valkey-search/624-5a1f3ab61/)): Optimize all proximity queries and pure OR queries (#624): 0 of 5 test(s) reached the change
+- [valkey-io/valkey-search#435](https://github.com/valkey-io/valkey-search/pull/435) ([tests](tests/valkey-search/435-c71e26a83/)): Cluster Map Implementation (#435): 4 of 4 test(s) reached the change
+- [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49) ([tests](tests/valkey-search/49-ab244e1e2/)): Add ACL support to Valkey Search. (#49): 0 of 3 test(s) reached the change
+- [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1) ([tests](tests/valkey-search/1d8e30e25/)): fixing json data-type handling: 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64) ([tests](tests/valkey-search/64-9304c8ccf/)): Fix parsing double/float from string (#64): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#63](https://github.com/valkey-io/valkey-search/pull/63) ([tests](tests/valkey-search/63-a332bc008/)): Enforce vector indexed attribute (#63): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#57](https://github.com/valkey-io/valkey-search/pull/57) ([tests](tests/valkey-search/57-964a49832/)): Ensure that Index names and Prefixes do not have a slot tag (#57): 0 of 3 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1086 of 1739 tested (62%)
+- Merges whose tests reached the change: 1088 of 1735 tested (63%)
 - Changed-line coverage: median 100% of 1160 merge(s) measured, 68 under 50%
-- Recall: 299 parents flagged of 455 fix merges
-- Claude: $65.49 in the last 24 hours, $1111.55 in the last 7 days, $12226.38 in all
+- Recall: 300 parents flagged of 452 fix merges
+- Claude: $143.38 in the last 24 hours, $1066.65 in the last 7 days, $12181.48 in all
 - Issues filed: 86
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -128,7 +145,7 @@ Updated 2026-12-07T08:57+00:00.
 
 ## Retries
 
-None.
+- [valkey-io/valkey-search#1226](https://github.com/valkey-io/valkey-search/pull/1226): refusal 1 of 5, next try after 2026-12-08T09:09:15+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
 
 ## Given up
 

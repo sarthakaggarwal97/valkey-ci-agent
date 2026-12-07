@@ -1,0 +1,93 @@
+extends: [valkey.liveness]
+id: proposed.ft-hybrid-matchall-rescore
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.HYBRID match-all SEARCH arm rescores a document mutated mid-query;
+    parent keeps the stale score
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: hybrid
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [CONFIG, SET, search.writer-threads, 2], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.reader-threads, 4], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.info-developer-visible, "yes"], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "p:", SCHEMA, title, TEXT, NOSTEM,
+        vec, VECTOR, HNSW, 6, TYPE, FLOAT32, DIM, 4, DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [HSET, "p:1", title, alpha, vec, !!binary "AACAPwAAAAAAAAAAAAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "p:2", title, "w0 w1 w2 w3 w4 w5 w6 w7 w8 w9", vec, !!binary "AAAAQAAAAAAAAAAAAAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "p:3", title, "z0 z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13\
+          \ z14 z15 z16 z17 z18 z19 z20 z21 z22 z23 z24 z25 z26 z27 z28 z29 z30 z31\
+          \ z32 z33 z34 z35 z36 z37 z38 z39", vec, !!binary "AABAQAAAAAAAAAAAAAAAAA=="],
+      expect: {equals: 2}}
+    - {command: [FT.INFO, idx], wait_s: 15, expect: {contains: ready}, compare: skip}
+    - {command: [FT.HYBRID, idx, SEARCH, "*", YIELD_SCORE_AS, s, VSIM, "@vec", "$q",
+        KNN, 2, K, 3, YIELD_SCORE_AS, v, COMBINE, RRF, 2, YIELD_SCORE_AS, h, PARAMS,
+        2, q, !!binary "AAAAAAAAAAAAAAAAAAAAAA=="], expect: {exists: true}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, mutation_processing], expect: {equals: OK}}
+    - {raw: "*4\r\n$4\r\nHSET\r\n$3\r\np:1\r\n$5\r\ntitle\r\n$159\r\nt10 t11 t12 t13\
+        \ t14 t15 t16 t17 t18 t19 t20 t21 t22 t23 t24 t25 t26 t27 t28 t29 t30 t31\
+        \ t32 t33 t34 t35 t36 t37 t38 t39 t40 t41 t42 t43 t44 t45 t46 t47 t48 t49\r\
+        \n", connection: writer}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, mutation_processing], wait_s: 10, expect: {
+        min: 1}}
+    - {raw: "*24\r\n$9\r\nFT.HYBRID\r\n$3\r\nidx\r\n$6\r\nSEARCH\r\n$1\r\n*\r\n$14\r\
+        \nYIELD_SCORE_AS\r\n$1\r\ns\r\n$4\r\nVSIM\r\n$4\r\n@vec\r\n$2\r\n$q\r\n$3\r\
+        \nKNN\r\n$1\r\n2\r\n$1\r\nK\r\n$1\r\n3\r\n$14\r\nYIELD_SCORE_AS\r\n$1\r\n\
+        v\r\n$7\r\nCOMBINE\r\n$3\r\nRRF\r\n$1\r\n2\r\n$14\r\nYIELD_SCORE_AS\r\n$1\r\
+        \nh\r\n$6\r\nPARAMS\r\n$1\r\n2\r\n$1\r\nq\r\n$16\r\n\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\r\n", connection: q}
+    - {command: [INFO, SEARCH], wait_s: 15, expect: {contains: "search_text_query_blocked_count:1"},
+      compare: skip}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, mutation_processing], expect: {equals: OK}}
+    - {read: true, connection: writer, expect: {equals: [0]}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {read: true, connection: q, expect_difference: true, expect: {exists: true}}
+    - {command: [FT._DEBUG, PAUSEPOINT, SET, mutation_processing], expect: {equals: OK}}
+    - {raw: "*3\r\n$4\r\nHDEL\r\n$3\r\np:2\r\n$5\r\ntitle\r\n", connection: writer}
+    - {command: [FT._DEBUG, PAUSEPOINT, TEST, mutation_processing], wait_s: 10, expect: {
+        min: 1}}
+    - {raw: "*24\r\n$9\r\nFT.HYBRID\r\n$3\r\nidx\r\n$6\r\nSEARCH\r\n$1\r\n*\r\n$14\r\
+        \nYIELD_SCORE_AS\r\n$1\r\ns\r\n$4\r\nVSIM\r\n$4\r\n@vec\r\n$2\r\n$q\r\n$3\r\
+        \nKNN\r\n$1\r\n2\r\n$1\r\nK\r\n$1\r\n3\r\n$14\r\nYIELD_SCORE_AS\r\n$1\r\n\
+        v\r\n$7\r\nCOMBINE\r\n$3\r\nRRF\r\n$1\r\n2\r\n$14\r\nYIELD_SCORE_AS\r\n$1\r\
+        \nh\r\n$6\r\nPARAMS\r\n$1\r\n2\r\n$1\r\nq\r\n$16\r\n\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\r\n", connection: q}
+    - {command: [INFO, SEARCH], wait_s: 15, expect: {contains: "search_text_query_blocked_count:2"},
+      compare: skip}
+    - {command: [FT._DEBUG, PAUSEPOINT, RESET, mutation_processing], expect: {equals: OK}}
+    - {read: true, connection: writer, expect: {equals: [1]}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {read: true, connection: q, expect_difference: true, expect: {exists: true}}
+    - {command: [FT.HYBRID, idx, SEARCH, "*", YIELD_SCORE_AS, s, VSIM, "@vec", "$q",
+        KNN, 2, K, 3, YIELD_SCORE_AS, v, COMBINE, RRF, 2, YIELD_SCORE_AS, h, PARAMS,
+        2, q, !!binary "AAAAAAAAAAAAAAAAAAAAAA=="], expect: {exists: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [hybrid.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: hybrid}

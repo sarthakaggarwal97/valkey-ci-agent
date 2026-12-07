@@ -6,30 +6,17 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Fix RunByMain shutdown leak by draining pending one-shots (#1029)",
   "date": "2026-05-13",
-  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
+  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
-  "outcome": "tested",
-  "proposed": 2,
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 4,
+  "dropped": 5,
   "recall": false,
   "coverage": null,
-  "cost_usd": 19.0304,
+  "cost_usd": 9.0724,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-218131156598",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-88d4241ca9ba",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "unexplained-difference"
-    }
-  ],
-  "coverage_reason": "not measured for modules yet"
+  "recorded": [],
+  "reason": "no proposed test validated: Error: scenario validation failed: component 'valkey.workload.benchmark' rejected 'hset-load': components.hset-load.config.command[5] must be a string, got int"
 }

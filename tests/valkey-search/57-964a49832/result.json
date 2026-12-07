@@ -6,38 +6,32 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Ensure that Index names and Prefixes do not have a slot tag (#57)",
   "date": "2025-03-03",
-  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
-  "proposed": 4,
+  "proposed": 3,
   "proven": 0,
   "hunted": 0,
-  "dropped": 4,
+  "dropped": 3,
   "recall": false,
   "coverage": null,
-  "cost_usd": 7.1407,
+  "cost_usd": 4.0248,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-cfd2e0b58590",
+      "scenario": "ai-fbfcdf64e8fc",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
     },
     {
-      "scenario": "ai-4b77bac191e6",
+      "scenario": "ai-26b987b8b11c",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
     },
     {
-      "scenario": "ai-85274c0a0abf",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
-    },
-    {
-      "scenario": "ai-f1e800976ec8",
+      "scenario": "ai-429fe2ea43ee",
       "build": "merge",
       "status": "ERROR",
       "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"

@@ -1,0 +1,71 @@
+extends: [valkey.liveness]
+id: proposed.hnsw-replace-deleted-reload-refill-resize
+deployment:
+  modes: [standalone]
+metadata:
+  description: Delete most vectors, save and reload, then refill past capacity; the
+    fixed build reuses every reloaded deleted slot and then resizes (ResizeIfFull
+    reads allow_replace_deleted_ and the deleted count), while the parent's reloaded
+    index has an empty deleted_elements set and stalls on the first insert
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: refill
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    server_config: {search.hnsw-allow-replace-deleted: "yes"}
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, vector, VECTOR,
+        HNSW, 12, TYPE, FLOAT32, DIM, 4, DISTANCE_METRIC, L2, INITIAL_CAP, 4, M, 16,
+        EF_CONSTRUCTION, 100], expect: {equals: OK}}
+    - {command: [HSET, "doc:0", vector, !!binary "AAAAAAAAAAAAAAAAAAAAAA=="], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:1", vector, !!binary "AACAPwAAgD8AAIA/AACAPw=="], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:2", vector, !!binary "AAAAQAAAAEAAAABAAAAAQA=="], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:3", vector, !!binary "AABAQAAAQEAAAEBAAABAQA=="], expect: {
+        equals: 1}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 4 @vector $q]", PARAMS, 2, q, !!binary "AAAAAAAAAAAAAAAAAAAAAA==",
+        NOCONTENT], wait_s: 30, expect: {equals: [4, "doc:0", "doc:1", "doc:2", "doc:3"]}}
+    - {command: [DEL, "doc:0", "doc:1", "doc:2"], expect: {equals: 3}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 4 @vector $q]", PARAMS, 2, q, !!binary "AAAAAAAAAAAAAAAAAAAAAA==",
+        NOCONTENT], wait_s: 30, expect: {equals: [1, "doc:3"]}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 4 @vector $q]", PARAMS, 2, q, !!binary "AAAAAAAAAAAAAAAAAAAAAA==",
+        NOCONTENT], wait_s: 30, expect: {equals: [1, "doc:3"]}}
+    - {command: [HSET, "doc:new0", vector, !!binary "AABIQwAASEMAAEhDAABIQw=="], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:new1", vector, !!binary "AABJQwAASUMAAElDAABJQw=="], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:new2", vector, !!binary "AABKQwAASkMAAEpDAABKQw=="], expect: {
+        equals: 1}}
+    - {command: [HSET, "doc:new3", vector, !!binary "AABLQwAAS0MAAEtDAABLQw=="], expect: {
+        equals: 1}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 5 @vector $q]", PARAMS, 2, q, !!binary "AAAAAAAAAAAAAAAAAAAAAA==",
+        NOCONTENT], wait_s: 30, expect_difference: true, expect: {equals: [5, "doc:3",
+          "doc:new0", "doc:new1", "doc:new2", "doc:new3"]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [refill.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: refill}
