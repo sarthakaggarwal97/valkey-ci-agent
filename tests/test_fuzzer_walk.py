@@ -310,6 +310,20 @@ def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
 
+def test_a_merge_declined_on_the_benchmark_command_bug_gets_one_more_walk(json_repo):
+    # valkey-search #1029 was declined because the benchmark workload refused a numeric command argument
+    # (command[5] must be a string, got int), a fuzzer bug since fixed: nothing of the merge was tested.
+    # It is walked once more; a fixed validator never says that reason again.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "declined",
+                              "reason": "no proposed test validated: Error: scenario validation failed: component "
+                                        "'valkey.workload.benchmark' rejected 'hset-load': "
+                                        "components.hset-load.config.command[5] must be a string, got int"}
+    assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
+
+
 def test_a_merge_declined_on_the_reference_marker_bug_gets_one_more_walk(json_repo):
     # valkey-search #1062 and #941 were declined because the compiler serialized a deployment's loadmodule
     # reference into the planned instances as its reserved marker, a fuzzer bug since fixed: nothing of the
