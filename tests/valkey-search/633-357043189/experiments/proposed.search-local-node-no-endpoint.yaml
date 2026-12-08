@@ -1,0 +1,59 @@
+extends: [valkey.liveness]
+id: proposed.search-local-node-no-endpoint
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Single-node cluster with the coordinator on: after cluster-preferred-endpoint-type
+    makes CLUSTER SLOTS report "?" or an empty endpoint, the parent drops the local
+    node from the module's cluster map and FT.SEARCH fans out to nothing, returning
+    empty results; the change keeps the local node and returns the indexed documents.
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "the module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "the parent commit's module build, {$ref: artifacts.module_parent.path}"
+    endpoint_type: {type: string, enum: [hostname, unknown-endpoint], default: hostname}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: fanout
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    cluster: true
+    resp: {$ref: inputs.resp}
+    server_config: {search.use-coordinator: "yes"}
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, search.cluster-map-expiration-ms, "0"], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, color, TAG,
+        price, NUMERIC], expect: {equals: OK}}
+    - {command: [HSET, 'doc:1', color, red, price, 5], expect: {equals: 2}}
+    - {command: [HSET, 'doc:2', color, blue, price, 7], expect: {equals: 2}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: ready}, compare: skip}
+    - {command: [FT.SEARCH, idx, "@color:{red}", NOCONTENT], wait_s: 30, expect: {
+        contains: 'doc:1'}, compare: unordered}
+    - {command: [FT.SEARCH, idx, "@price:[0 10]", NOCONTENT], wait_s: 30, expect: {
+        contains: 'doc:2'}, compare: unordered}
+    - {command: [CONFIG, SET, cluster-preferred-endpoint-type, {$ref: inputs.endpoint_type}],
+      expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@color:{red}", NOCONTENT], expect_difference: true,
+      expect: {contains: 'doc:1'}, compare: unordered}
+    - {command: [FT.SEARCH, idx, "@price:[0 10]", NOCONTENT], expect_difference: true,
+      expect: {contains: 'doc:2'}, compare: unordered}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [fanout.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: fanout}

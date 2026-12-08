@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-08T02:36+00:00.
+Updated 2026-12-08T02:44+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,15 +28,21 @@ Updated 2026-12-08T02:36+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-07T18:58:33+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47896767940): 0 merge(s) tested, 0 without a code change.
+[2026-12-08T02:44:23+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47952498673): 6 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#633](https://github.com/valkey-io/valkey-search/pull/633) ([tests](tests/valkey-search/633-357043189/)): Allow local node to have no primary endpoint (#633): 0 of 3 test(s) reached the change; crash, predates #633, since fixed (recorded)
+- [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49) ([tests](tests/valkey-search/49-ab244e1e2/)): Add ACL support to Valkey Search. (#49): 0 of 4 test(s) reached the change
+- [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1) ([tests](tests/valkey-search/1d8e30e25/)): fixing json data-type handling: 0 of 3 test(s) reached the change
+- [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64) ([tests](tests/valkey-search/64-9304c8ccf/)): Fix parsing double/float from string (#64): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#63](https://github.com/valkey-io/valkey-search/pull/63) ([tests](tests/valkey-search/63-a332bc008/)): Enforce vector indexed attribute (#63): 0 of 2 test(s) reached the change
+- [valkey-io/valkey-search#57](https://github.com/valkey-io/valkey-search/pull/57) ([tests](tests/valkey-search/57-964a49832/)): Ensure that Index names and Prefixes do not have a slot tag (#57): 0 of 3 test(s) reached the change
 
 ## Totals
 
 - Merges whose tests reached the change: 1091 of 1738 tested (63%)
 - Changed-line coverage: median 100% of 1161 merge(s) measured, 68 under 50%
 - Recall: 300 parents flagged of 452 fix merges
-- Claude: $163.78 in the last 24 hours, $1051.91 in the last 7 days, $12213.18 in all
+- Claude: $151.17 in the last 24 hours, $1039.30 in the last 7 days, $12200.57 in all
 - Issues filed: 88
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Ensure that Index names and Prefixes do not have a slot tag (#57)",
   "date": "2025-03-03",
-  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
+  "unstable": "2aa2c4a7aa0f6851864efa8ce044d32b9628ad03",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
   "proposed": 3,
@@ -15,26 +15,26 @@
   "dropped": 3,
   "recall": false,
   "coverage": null,
-  "cost_usd": 6.0731,
+  "cost_usd": 2.5517,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-e225e9db8d96",
+      "scenario": "ai-c8dd2c38b18b",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c [\u2026] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
     },
     {
-      "scenario": "ai-a657c93a95c3",
+      "scenario": "ai-52c2fd736fff",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c [\u2026] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
     },
     {
-      "scenario": "ai-b98706909057",
+      "scenario": "ai-d9e22028cd7a",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c [\u2026] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
     }
   ],
   "coverage_reason": "not measured for modules yet"

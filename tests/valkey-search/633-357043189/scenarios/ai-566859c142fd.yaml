@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 97a513224e6a..357043189580.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-566859c142fd
+seed: 2
+experiment:
+  id: proposed.search-local-node-no-endpoint
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    endpoint_type: unknown-endpoint
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

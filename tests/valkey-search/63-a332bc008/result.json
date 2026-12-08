@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Enforce vector indexed attribute (#63)",
   "date": "2025-03-05",
-  "unstable": "2b08b683860aee598eecb814e7d6b10ab44c68c7",
+  "unstable": "2aa2c4a7aa0f6851864efa8ce044d32b9628ad03",
   "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
   "outcome": "tested",
   "proposed": 2,
@@ -15,20 +15,20 @@
   "dropped": 2,
   "recall": false,
   "coverage": null,
-  "cost_usd": 2.3797,
+  "cost_usd": 2.3439,
   "findings": [],
   "recorded": [
     {
       "scenario": "ai-b0b22d905f17",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c [\u2026] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
     },
     {
       "scenario": "ai-afd1c7c758c9",
       "build": "merge",
       "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes'} and modules ['/home/runner/wor"
+      "reason": "runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c [\u2026] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
     }
   ],
   "coverage_reason": "not measured for modules yet"

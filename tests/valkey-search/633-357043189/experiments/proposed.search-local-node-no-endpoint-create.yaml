@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.search-local-node-no-endpoint-create
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    With the local node's CLUSTER SLOTS endpoint invalid, FT.CREATE's consistency-check
+    fanout has zero targets on the parent, so nothing ever unblocks the client and
+    the command gives no reply; the change targets the local node and replies OK.
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "the module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "the parent commit's module build, {$ref: artifacts.module_parent.path}"
+    endpoint_type: {type: string, enum: [hostname, unknown-endpoint], default: hostname}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: create
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    cluster: true
+    resp: {$ref: inputs.resp}
+    server_config: {search.use-coordinator: "yes"}
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, search.cluster-map-expiration-ms, "0"], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, t, TAG], expect: {
+        equals: OK}}
+    - {command: [HSET, 'doc:1', t, red], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "@t:{red}", NOCONTENT], wait_s: 30, expect: {contains: 'doc:1'},
+      compare: unordered}
+    - {command: [CONFIG, SET, cluster-preferred-endpoint-type, {$ref: inputs.endpoint_type}],
+      expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@t:{red}", NOCONTENT], expect_difference: true,
+      expect: {contains: 'doc:1'}, compare: unordered}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "e:", SCHEMA, u, TAG], expect_difference: true,
+      expect: {equals: OK}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: create}
