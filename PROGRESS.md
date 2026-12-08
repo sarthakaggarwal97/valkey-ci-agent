@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-08T05:01+00:00.
+Updated 2026-12-08T05:02+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,10 +28,8 @@ Updated 2026-12-08T05:01+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-08T05:01:18+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47973257858): 2 merge(s) tested, 1 without a code change.
+[2026-12-08T05:02:06+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47990983646): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1778](https://github.com/valkey-io/valkey-search/pull/1778) ([tests](tests/valkey-search/1778-40b1900f5/)): fix(cancel): make cancel::TokenImpl thread-safe and count each cancel once (#1427) (#1778): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'hybrid': components.hybrid.config.commands[4].expect.contains must be a string or an integer or a number or a boolean, got list
-- [valkey-io/valkey-search#1802](https://github.com/valkey-io/valkey-search/pull/1802) ([tests](tests/valkey-search/1802-ed488f17b/)): fix(coordinator): defer metadata reconciliation while writes are paused (#1802): declined: The fix guards MetadataManager::HandleBroadcastedMetadata (src/coordinator/metadata_manager.cc:519) so a node defers metadata reconciliation while writes are paused instead of replicating FT.INTERNAL_UPDATE and crashing on CHECK(false) at metadata_manager.cc:1029. That whole path exists on
 
 ## Totals
 
