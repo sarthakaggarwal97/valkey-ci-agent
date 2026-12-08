@@ -1569,6 +1569,29 @@ def test_a_build_that_rejects_the_server_config_is_unsupported_not_unstarted(mon
     assert done["found"] == {} and done["reached"] is False
 
 
+def test_an_unused_module_config_exit_is_unsupported_not_unstarted(monkeypatch, tmp_path):
+    # valkey-search #1778: the scenario set a search.* config the merge's module does not register, the
+    # instance exited at provision with "Unused Module Configuration", and the merge erred as "could not
+    # start" on every walk instead of skipping the test, as the build probe does on the same exit.
+    summary = ("runner execution failed during deployment.provision: LocalDeploymentError: Instance valkey-0 "
+               "exited with code 1 after 0.1s, before answering a PING (process output: | Module 'search' "
+               "loaded from /w/merge/.build-release/libsearch.so | # Unused Module Configuration: search.use-"
+               "coordinator | # Module Configuration detected without loadmodule directive or no ApplyConfig "
+               "call: aborting)")
+
+    def run(command, **kw):
+        report = {key: None for key in ("generated_at", "scenario", "coverage", "reproducer", "provenance")}
+        report.update(status="ERROR", summary=summary, outcome={"status": "ERROR", "component_results": []})
+        Path(command[command.index("--output") + 1]).write_text(json.dumps(report))
+
+    monkeypatch.setattr(walk.subprocess, "run", run)
+    doc = {"scenario_id": "s", "experiment": {"id": "proposed.x"}, "deployment": {"mode": "standalone"}}
+    done = walk.fuzz("valkey-fuzzer", doc, 1, candidate={"server": "/m"}, compare={"server": "/p"}, core=True,
+                     experiment_dir=tmp_path / "e", run_dir=tmp_path / "r")
+    assert done["status"] == "SKIP_UNSUPPORTED" and "unstarted" not in done and "error" not in done
+    assert done["found"] == {} and done["reached"] is False
+
+
 def test_a_dropped_tests_summary_names_where_the_runners_error_was_raised(monkeypatch, tmp_path):
     # 19 tests dropped on one day with "IndexError: list index out of range" and nothing said which index: the
     # report's error record carries the deepest frame (``at``), so the drop's reason keeps it.
