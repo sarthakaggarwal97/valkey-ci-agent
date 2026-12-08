@@ -13,13 +13,8 @@ Updated 2026-12-08T02:56+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-08T02:56:10+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47960741280): 5 merge(s) tested, 0 without a code change.
+[2026-12-08T02:56:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47974818344): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4636](https://github.com/valkey-io/valkey/pull/4636) ([tests](tests/valkey/4636-74d76a2cb/)): Reject bulk lengths that would overflow the bulk-size arithmetic (#4636): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'seq': commands[1] needs one of command, raw, read, and restart
-- [valkey-io/valkey#4792](https://github.com/valkey-io/valkey/pull/4792) ([tests](tests/valkey/4792-05b1a68e7/)): Fix protocol error log truncating the query buffer at null bytes (#4792): 0 of 4 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#4803](https://github.com/valkey-io/valkey/pull/4803) ([tests](tests/valkey/4803-14cc4fe50/)): Fix crash when disabling prefetching with I/O threads enabled (#4803): 0 of 2 test(s) reached the change, coverage 100%; [check, predates #4803](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/269)
-- [valkey-io/valkey#5342](https://github.com/valkey-io/valkey/pull/5342) ([tests](tests/valkey/5342-b28150832/)): Batch Path Hash fields during AOF rewrite (#5342): 0 of 3 test(s) reached the change, coverage 75%
-- [valkey-io/valkey#5649](https://github.com/valkey-io/valkey/pull/5649) ([tests](tests/valkey/5649-9453530d4/)): Keep a selector's databases when a db= list is rejected (#5649): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
