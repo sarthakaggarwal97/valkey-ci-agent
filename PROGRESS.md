@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-08T05:00+00:00.
+Updated 2026-12-08T05:01+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2657 | 0 | #12477 (2023-08-14) | 19 | 17.9 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 2 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 727 | 1 | f8106e72e984 (2024-11-27) | 16 | 8.4 |
+| valkey-io/valkey-search | 730 | 1 | f8106e72e984 (2024-11-27) | 19 | 8.9 |
 
 ## Last runs
 
@@ -28,21 +28,17 @@ Updated 2026-12-08T05:00+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-08T02:44:23+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47952498673): 6 merge(s) tested, 0 without a code change.
+[2026-12-08T05:01:18+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47973257858): 2 merge(s) tested, 1 without a code change.
 
-- [valkey-io/valkey-search#633](https://github.com/valkey-io/valkey-search/pull/633) ([tests](tests/valkey-search/633-357043189/)): Allow local node to have no primary endpoint (#633): 0 of 3 test(s) reached the change; crash, predates #633, since fixed (recorded)
-- [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49) ([tests](tests/valkey-search/49-ab244e1e2/)): Add ACL support to Valkey Search. (#49): 0 of 4 test(s) reached the change
-- [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1) ([tests](tests/valkey-search/1d8e30e25/)): fixing json data-type handling: 0 of 3 test(s) reached the change
-- [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64) ([tests](tests/valkey-search/64-9304c8ccf/)): Fix parsing double/float from string (#64): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#63](https://github.com/valkey-io/valkey-search/pull/63) ([tests](tests/valkey-search/63-a332bc008/)): Enforce vector indexed attribute (#63): 0 of 2 test(s) reached the change
-- [valkey-io/valkey-search#57](https://github.com/valkey-io/valkey-search/pull/57) ([tests](tests/valkey-search/57-964a49832/)): Ensure that Index names and Prefixes do not have a slot tag (#57): 0 of 3 test(s) reached the change
+- [valkey-io/valkey-search#1778](https://github.com/valkey-io/valkey-search/pull/1778) ([tests](tests/valkey-search/1778-40b1900f5/)): fix(cancel): make cancel::TokenImpl thread-safe and count each cancel once (#1427) (#1778): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'hybrid': components.hybrid.config.commands[4].expect.contains must be a string or an integer or a number or a boolean, got list
+- [valkey-io/valkey-search#1802](https://github.com/valkey-io/valkey-search/pull/1802) ([tests](tests/valkey-search/1802-ed488f17b/)): fix(coordinator): defer metadata reconciliation while writes are paused (#1802): declined: The fix guards MetadataManager::HandleBroadcastedMetadata (src/coordinator/metadata_manager.cc:519) so a node defers metadata reconciliation while writes are paused instead of replicating FT.INTERNAL_UPDATE and crashing on CHECK(false) at metadata_manager.cc:1029. That whole path exists on
 
 ## Totals
 
 - Merges whose tests reached the change: 1092 of 1742 tested (63%)
 - Changed-line coverage: median 100% of 1165 merge(s) measured, 68 under 50%
 - Recall: 300 parents flagged of 454 fix merges
-- Claude: $187.20 in the last 24 hours, $1058.07 in the last 7 days, $12237.13 in all
+- Claude: $194.36 in the last 24 hours, $1065.22 in the last 7 days, $12244.28 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
