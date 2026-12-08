@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 8fe95df384e3..40b1900f5f3b.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-499efa5452d8
+seed: 202
+experiment:
+  id: proposed.agg-midstage-cancel-budget
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    poll_frequency: '200'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

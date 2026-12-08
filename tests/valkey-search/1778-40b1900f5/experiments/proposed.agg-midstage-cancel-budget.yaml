@@ -1,0 +1,171 @@
+extends: [valkey.liveness]
+id: proposed.agg-midstage-cancel-budget
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    FT.AGGREGATE stages poll the cancel token once per record after the fix, once
+    per 1024 records before it. With ForceTimeout=yes and TimeoutPollFrequency set
+    above the search-phase poll count (~105 for 100 docs) but below search + per-record
+    stage polls (500+), the fixed build cancels mid-stage and errors, while the parent
+    never reaches its poll budget and replies with full results.
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's module build"
+    poll_frequency: {type: string, default: "350"}
+components:
+- use: valkey.action.commands
+  id: agg
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: 2
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "d:", SCHEMA, n, NUMERIC],
+      expect: {equals: OK}}
+    - {command: [HSET, "d:0", n, "0"], expect: {equals: 1}}
+    - {command: [HSET, "d:1", n, "1"], expect: {equals: 1}}
+    - {command: [HSET, "d:2", n, "2"], expect: {equals: 1}}
+    - {command: [HSET, "d:3", n, "3"], expect: {equals: 1}}
+    - {command: [HSET, "d:4", n, "4"], expect: {equals: 1}}
+    - {command: [HSET, "d:5", n, "5"], expect: {equals: 1}}
+    - {command: [HSET, "d:6", n, "6"], expect: {equals: 1}}
+    - {command: [HSET, "d:7", n, "7"], expect: {equals: 1}}
+    - {command: [HSET, "d:8", n, "8"], expect: {equals: 1}}
+    - {command: [HSET, "d:9", n, "9"], expect: {equals: 1}}
+    - {command: [HSET, "d:10", n, "10"], expect: {equals: 1}}
+    - {command: [HSET, "d:11", n, "11"], expect: {equals: 1}}
+    - {command: [HSET, "d:12", n, "12"], expect: {equals: 1}}
+    - {command: [HSET, "d:13", n, "13"], expect: {equals: 1}}
+    - {command: [HSET, "d:14", n, "14"], expect: {equals: 1}}
+    - {command: [HSET, "d:15", n, "15"], expect: {equals: 1}}
+    - {command: [HSET, "d:16", n, "16"], expect: {equals: 1}}
+    - {command: [HSET, "d:17", n, "17"], expect: {equals: 1}}
+    - {command: [HSET, "d:18", n, "18"], expect: {equals: 1}}
+    - {command: [HSET, "d:19", n, "19"], expect: {equals: 1}}
+    - {command: [HSET, "d:20", n, "20"], expect: {equals: 1}}
+    - {command: [HSET, "d:21", n, "21"], expect: {equals: 1}}
+    - {command: [HSET, "d:22", n, "22"], expect: {equals: 1}}
+    - {command: [HSET, "d:23", n, "23"], expect: {equals: 1}}
+    - {command: [HSET, "d:24", n, "24"], expect: {equals: 1}}
+    - {command: [HSET, "d:25", n, "25"], expect: {equals: 1}}
+    - {command: [HSET, "d:26", n, "26"], expect: {equals: 1}}
+    - {command: [HSET, "d:27", n, "27"], expect: {equals: 1}}
+    - {command: [HSET, "d:28", n, "28"], expect: {equals: 1}}
+    - {command: [HSET, "d:29", n, "29"], expect: {equals: 1}}
+    - {command: [HSET, "d:30", n, "30"], expect: {equals: 1}}
+    - {command: [HSET, "d:31", n, "31"], expect: {equals: 1}}
+    - {command: [HSET, "d:32", n, "32"], expect: {equals: 1}}
+    - {command: [HSET, "d:33", n, "33"], expect: {equals: 1}}
+    - {command: [HSET, "d:34", n, "34"], expect: {equals: 1}}
+    - {command: [HSET, "d:35", n, "35"], expect: {equals: 1}}
+    - {command: [HSET, "d:36", n, "36"], expect: {equals: 1}}
+    - {command: [HSET, "d:37", n, "37"], expect: {equals: 1}}
+    - {command: [HSET, "d:38", n, "38"], expect: {equals: 1}}
+    - {command: [HSET, "d:39", n, "39"], expect: {equals: 1}}
+    - {command: [HSET, "d:40", n, "40"], expect: {equals: 1}}
+    - {command: [HSET, "d:41", n, "41"], expect: {equals: 1}}
+    - {command: [HSET, "d:42", n, "42"], expect: {equals: 1}}
+    - {command: [HSET, "d:43", n, "43"], expect: {equals: 1}}
+    - {command: [HSET, "d:44", n, "44"], expect: {equals: 1}}
+    - {command: [HSET, "d:45", n, "45"], expect: {equals: 1}}
+    - {command: [HSET, "d:46", n, "46"], expect: {equals: 1}}
+    - {command: [HSET, "d:47", n, "47"], expect: {equals: 1}}
+    - {command: [HSET, "d:48", n, "48"], expect: {equals: 1}}
+    - {command: [HSET, "d:49", n, "49"], expect: {equals: 1}}
+    - {command: [HSET, "d:50", n, "50"], expect: {equals: 1}}
+    - {command: [HSET, "d:51", n, "51"], expect: {equals: 1}}
+    - {command: [HSET, "d:52", n, "52"], expect: {equals: 1}}
+    - {command: [HSET, "d:53", n, "53"], expect: {equals: 1}}
+    - {command: [HSET, "d:54", n, "54"], expect: {equals: 1}}
+    - {command: [HSET, "d:55", n, "55"], expect: {equals: 1}}
+    - {command: [HSET, "d:56", n, "56"], expect: {equals: 1}}
+    - {command: [HSET, "d:57", n, "57"], expect: {equals: 1}}
+    - {command: [HSET, "d:58", n, "58"], expect: {equals: 1}}
+    - {command: [HSET, "d:59", n, "59"], expect: {equals: 1}}
+    - {command: [HSET, "d:60", n, "60"], expect: {equals: 1}}
+    - {command: [HSET, "d:61", n, "61"], expect: {equals: 1}}
+    - {command: [HSET, "d:62", n, "62"], expect: {equals: 1}}
+    - {command: [HSET, "d:63", n, "63"], expect: {equals: 1}}
+    - {command: [HSET, "d:64", n, "64"], expect: {equals: 1}}
+    - {command: [HSET, "d:65", n, "65"], expect: {equals: 1}}
+    - {command: [HSET, "d:66", n, "66"], expect: {equals: 1}}
+    - {command: [HSET, "d:67", n, "67"], expect: {equals: 1}}
+    - {command: [HSET, "d:68", n, "68"], expect: {equals: 1}}
+    - {command: [HSET, "d:69", n, "69"], expect: {equals: 1}}
+    - {command: [HSET, "d:70", n, "70"], expect: {equals: 1}}
+    - {command: [HSET, "d:71", n, "71"], expect: {equals: 1}}
+    - {command: [HSET, "d:72", n, "72"], expect: {equals: 1}}
+    - {command: [HSET, "d:73", n, "73"], expect: {equals: 1}}
+    - {command: [HSET, "d:74", n, "74"], expect: {equals: 1}}
+    - {command: [HSET, "d:75", n, "75"], expect: {equals: 1}}
+    - {command: [HSET, "d:76", n, "76"], expect: {equals: 1}}
+    - {command: [HSET, "d:77", n, "77"], expect: {equals: 1}}
+    - {command: [HSET, "d:78", n, "78"], expect: {equals: 1}}
+    - {command: [HSET, "d:79", n, "79"], expect: {equals: 1}}
+    - {command: [HSET, "d:80", n, "80"], expect: {equals: 1}}
+    - {command: [HSET, "d:81", n, "81"], expect: {equals: 1}}
+    - {command: [HSET, "d:82", n, "82"], expect: {equals: 1}}
+    - {command: [HSET, "d:83", n, "83"], expect: {equals: 1}}
+    - {command: [HSET, "d:84", n, "84"], expect: {equals: 1}}
+    - {command: [HSET, "d:85", n, "85"], expect: {equals: 1}}
+    - {command: [HSET, "d:86", n, "86"], expect: {equals: 1}}
+    - {command: [HSET, "d:87", n, "87"], expect: {equals: 1}}
+    - {command: [HSET, "d:88", n, "88"], expect: {equals: 1}}
+    - {command: [HSET, "d:89", n, "89"], expect: {equals: 1}}
+    - {command: [HSET, "d:90", n, "90"], expect: {equals: 1}}
+    - {command: [HSET, "d:91", n, "91"], expect: {equals: 1}}
+    - {command: [HSET, "d:92", n, "92"], expect: {equals: 1}}
+    - {command: [HSET, "d:93", n, "93"], expect: {equals: 1}}
+    - {command: [HSET, "d:94", n, "94"], expect: {equals: 1}}
+    - {command: [HSET, "d:95", n, "95"], expect: {equals: 1}}
+    - {command: [HSET, "d:96", n, "96"], expect: {equals: 1}}
+    - {command: [HSET, "d:97", n, "97"], expect: {equals: 1}}
+    - {command: [HSET, "d:98", n, "98"], expect: {equals: 1}}
+    - {command: [HSET, "d:99", n, "99"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, "@n:[0 99]", LIMIT, "0", "0"], wait_s: 30, expect: {
+        equals: [100]}}
+    - {command: [FT.AGGREGATE, idx, "@n:[0 99]", TIMEOUT, "30000", LOAD, "1", "@n",
+        APPLY, "@n+1", AS, a1], compare: skip, expect: {error: false}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, TimeoutPollFrequency, {$ref: inputs.poll_frequency}],
+      expect: {equals: OK}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, ForceTimeout, "yes"], expect: {
+        equals: OK}}
+    - {command: [FT.AGGREGATE, idx, "@n:[0 99]", TIMEOUT, "30000", LOAD, "1", "@n",
+        APPLY, "@n+1", AS, a1, APPLY, "@n+1", AS, a2, APPLY, "@n+1", AS, a3, APPLY,
+        "@n+1", AS, a4, APPLY, "@n+1", AS, a5], expect_difference: true, expect: {
+        error: "cancelled due to timeout"}}
+    - {command: [FT.AGGREGATE, idx, "@n:[0 99]", TIMEOUT, "30000", LOAD, "1", "@n",
+        FILTER, "@n >= 0", FILTER, "@n >= 0", FILTER, "@n >= 0", FILTER, "@n >= 0",
+        FILTER, "@n >= 0"], expect_difference: true, expect: {error: "cancelled due\
+          \ to timeout"}}
+    - {command: [FT.AGGREGATE, idx, "@n:[0 99]", TIMEOUT, "30000", LOAD, "1", "@n",
+        GROUPBY, "1", "@n", REDUCE, COUNT, "0", AS, c, GROUPBY, "1", "@n", REDUCE,
+        COUNT, "0", AS, c2], expect_difference: true, expect: {error: "cancelled due\
+          \ to timeout"}}
+    - {command: [FT.AGGREGATE, idx, "@n:[0 99]", TIMEOUT, "30000", LOAD, "1", "@n",
+        SORTBY, "2", "@n", ASC, MAX, "100", SORTBY, "2", "@n", ASC, MAX, "100", SORTBY,
+        "2", "@n", ASC, MAX, "100", SORTBY, "2", "@n", ASC, MAX, "100"], expect_difference: true,
+      expect: {error: "cancelled due to timeout"}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, ForceTimeout, "no"], expect: {
+        equals: OK}}
+    - {command: [FT.AGGREGATE, idx, "@n:[0 99]", TIMEOUT, "30000", LOAD, "1", "@n",
+        APPLY, "@n+1", AS, a1], compare: skip, expect: {error: false}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [agg.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: agg}

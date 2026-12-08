@@ -1,0 +1,87 @@
+extends: [valkey.liveness]
+id: proposed.search-cancel-token
+deployment:
+  modes: [standalone]
+metadata:
+  description: Query cancellation after the cancel::Token rewrite - normal queries,
+    forced timeouts at poll frequencies 0 and 1, and multi-arm FT.HYBRID token copies
+    on reader threads - compared against the parent module build
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "the module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "the parent commit's build of the module"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: cancel
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, v, VECTOR,
+        FLAT, "6", TYPE, FLOAT32, DIM, "2", DISTANCE_METRIC, L2, n, NUMERIC, t, TAG],
+      expect: {equals: OK}}
+    - {command: [HSET, "doc:1", v, !!binary "AACAPwAAAAA=", n, "1", t, a], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:2", v, !!binary "AAAAQAAAAAA=", n, "2", t, a], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:3", v, !!binary "AABAQAAAAAA=", n, "3", t, a], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:4", v, !!binary "AACAQAAAAAA=", n, "4", t, b], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:5", v, !!binary "AAKAQAAAAAA=", n, "5", t, b], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:6", v, !!binary "AAMAQAAAAAA=", n, "6", t, c], expect: {
+        equals: 3}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: ready}, compare: skip}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $q]", PARAMS, "2", q, !!binary "AAAAAAAAAAA=",
+        DIALECT, "2", NOCONTENT], expect: {exists: true}}
+    - {command: [FT.SEARCH, idx, "@v:[VECTOR_RANGE 10 $q]", PARAMS, "2", q, !!binary "AAAAAAAAAAA=",
+        DIALECT, "2", NOCONTENT], compare: unordered, expect: {exists: true}}
+    - {command: [FT.AGGREGATE, idx, "*", LOAD, "1", "@n", APPLY, "@n+1", AS, n1, FILTER,
+        "@n1>1", SORTBY, "2", "@n1", ASC], expect: {exists: true}}
+    - {command: [FT.AGGREGATE, idx, "*", GROUPBY, "1", "@t", REDUCE, COUNT, "0", AS,
+        c, SORTBY, "2", "@c", DESC], expect: {exists: true}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "*", LIMIT, "0", "0"], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {exists: true}}
+    - {command: [FT.HYBRID, idx, SEARCH, "@t:{a}", VSIM, "@v", "$q", PARAMS, "2",
+        q, !!binary "AAAAAAAAAAA="], compare: skip}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, TimeoutPollFrequency, "0"],
+      expect: {equals: OK}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, ForceTimeout, "yes"], expect: {
+        equals: OK}}
+    - {command: [FT.AGGREGATE, idx, "*", LOAD, "1", "@n", APPLY, "@n+1", AS, n1, SORTBY,
+        "2", "@n1", ASC], expect: {error: "cancelled due to timeout"}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $q]", PARAMS, "2", q, !!binary "AAAAAAAAAAA=",
+        DIALECT, "2", NOCONTENT], compare: skip}
+    - {command: [FT.HYBRID, idx, SEARCH, "@t:{a}", VSIM, "@v", "$q", PARAMS, "2",
+        q, !!binary "AAAAAAAAAAA="], compare: skip}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, TimeoutPollFrequency, "1"],
+      expect: {equals: OK}}
+    - {command: [FT.AGGREGATE, idx, "*", GROUPBY, "1", "@t", REDUCE, COUNT, "0", AS,
+        c], expect: {error: "cancelled due to timeout"}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, ForceTimeout, "no"], expect: {
+        equals: OK}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, TimeoutPollFrequency, "100"],
+      expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @v $q]", PARAMS, "2", q, !!binary "AAAAAAAAAAA=",
+        DIALECT, "2", NOCONTENT], expect: {exists: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [cancel.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: cancel}
