@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-08T08:16+00:00.
+Updated 2026-12-08T08:20+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2657 | 0 | #12477 (2023-08-14) | 11 | 17.9 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 730 | 1 | f8106e72e984 (2024-11-27) | 19 | 8.9 |
+| valkey-io/valkey-search | 730 | 2 | f8106e72e984 (2024-11-27) | 19 | 8.9 |
 
 ## Last runs
 
@@ -28,8 +28,9 @@ Updated 2026-12-08T08:16+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-08T05:33:06+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47995022610): 0 merge(s) tested, 0 without a code change.
+[2026-12-08T08:20:03+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47999041263): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1778](https://github.com/valkey-io/valkey-search/pull/1778): to retry, 2 of 12 run(s) could not start: the run could not start: runner execution failed during deployment.provision: LocalDeploymentError: Instance valkey-0 exited with code 1 after 0.1s, before answering a 
 
 ## Totals
 
@@ -132,6 +133,7 @@ Updated 2026-12-08T08:16+00:00.
 ## Retries
 
 - [valkey-io/valkey-search#1226](https://github.com/valkey-io/valkey-search/pull/1226): refusal 1 of 5, next try after 2026-12-08T09:09:15+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
+- [valkey-io/valkey-search#1778](https://github.com/valkey-io/valkey-search/pull/1778): miss 1 of 10, 2 of 12 run(s) could not start: the run could not start: runner execution failed during deployment.provision: LocalDeploymentError: Instance valkey-0 exited with code 1 after 0.1s, before answering a 
 
 ## Given up
 
