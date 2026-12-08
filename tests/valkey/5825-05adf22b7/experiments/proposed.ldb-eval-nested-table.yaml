@@ -1,0 +1,28 @@
+extends: [valkey.liveness]
+id: proposed.ldb-eval-nested-table
+deployment:
+  modes: [standalone]
+metadata:
+  description: Lua debugger eval of a deeply nested table must not overflow the Lua
+    stack
+components:
+- use: valkey.action.commands
+  id: ldb
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: 2
+    timeout_s: 15
+    commands:
+    - {command: [SCRIPT, DEBUG, SYNC], expect: {equals: OK}}
+    - {command: [EVAL, "return 'hello'", "0"], expect: {contains: Stopped}}
+    - {command: [eval, "{{{{{{{{{{1}}}}}}}}}}"], expect_difference: true, expect: {
+        contains: "max recursion level reached"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ldb}

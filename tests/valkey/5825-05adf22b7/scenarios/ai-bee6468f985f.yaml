@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 27667f0cd2dc..05adf22b7f56.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-bee6468f985f
+seed: 7000001
+experiment:
+  id: proposed.ldb-eval-compile-error-leak
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

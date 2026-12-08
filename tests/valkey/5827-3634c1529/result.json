@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "3634c152965d50944075fb9949d7d454d4e2082e",
+  "parent": "e53c261690d7f1c9ef2401ae0f102bdf5691cc7b",
+  "pr": 5827,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Quote Sentinel addresses that would not read back as one config argument (CVE-2026-125945) (#5827)",
+  "date": "2026-12-08",
+  "unstable": "f249154ced8b587bc0d49691d683e5ab0147621f",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 1.1916,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is confined to rewriteConfigSentinelOption()/sentinelCatAnnounceAddr() in src/sentinel.c, which runs only when server.sentinel_mode is set (config.c calls it behind if (server.sentinel_mode), and a 'sentinel' directive in a non-sentinel server's config file is a startup load error). The fuzzer has no way to start a Sentinel: its deployment modes are standalone and cluster only, docs/architecture.md lists a Sentinel mode as not implemented, valkey.action.commands' private compared servers are regular valkey-servers with no sentinel option, and valkey.action.tools runs only valkey-cli"
+}

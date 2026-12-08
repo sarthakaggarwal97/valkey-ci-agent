@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "27667f0cd2dc088a16adc7bba5fd8b5fd5dc14cb",
+  "parent": "3634c152965d50944075fb9949d7d454d4e2082e",
+  "pr": 5826,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Only switch primaries from Pub/Sub hellos to promoted known replicas (CVE-2026-125944) (#5826)",
+  "date": "2026-12-08",
+  "unstable": "f249154ced8b587bc0d49691d683e5ab0147621f",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.8943,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is confined to src/sentinel.c (sentinelProcessHelloMessage and its callers), which only executes in Sentinel mode. The fuzzer has no Sentinel deployment mode or component: catalog experiments/components deploy only standalone/cluster valkey-server instances and none starts or talks to a Sentinel; valkey.action.commands private servers are plain valkey-server and experiments may compose installed components only, so no written experiment can start a sentinel or send it hello/PUBLISH traffic. The changed path is therefore unreachable and cannot be tested here."
+}

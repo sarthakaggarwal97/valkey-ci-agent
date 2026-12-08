@@ -1,0 +1,33 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "05adf22b7f56311e0b93de99f03d5caf1035b4a8",
+  "parent": "27667f0cd2dc088a16adc7bba5fd8b5fd5dc14cb",
+  "pr": 5825,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Pop the compile error in the Lua debugger's eval command (CVE-2026-125943) (#5825)",
+  "date": "2026-12-08",
+  "unstable": "f249154ced8b587bc0d49691d683e5ab0147621f",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 0,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 5,
+    "executed": 1,
+    "percent": 20,
+    "uncovered": [
+      "src/modules/lua/debug_lua.c:250",
+      "src/modules/lua/debug_lua.c:251",
+      "src/modules/lua/debug_lua.c:252",
+      "src/modules/lua/debug_lua.c:478"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 7.3821,
+  "findings": [],
+  "recorded": []
+}

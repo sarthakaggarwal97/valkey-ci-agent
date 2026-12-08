@@ -1,0 +1,31 @@
+extends: [valkey.liveness]
+id: proposed.ldb-eval-compile-error-leak
+deployment:
+  modes: [standalone]
+metadata:
+  description: SCRIPT DEBUG SYNC then EVAL whose eval command code fails to compile
+    both ways; the server must stay live and keep debugging
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: ldb
+  config:
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    server_config: {enable-debug-command: yes}
+    commands:
+    - {command: [SCRIPT, DEBUG, SYNC], expect: {equals: OK}}
+    - {raw: "*2\r\n$4\r\neval\r\n$3\r\n1 +\r\n", connection: dbg}
+    - {raw: "*2\r\n$4\r\neval\r\n$3\r\n1 +\r\n", connection: dbg}
+    - {raw: "*2\r\n$4\r\neval\r\n$6\r\nfor do\r\n", connection: dbg}
+    - {raw: "*2\r\n$4\r\neval\r\n$6\r\n1 == =\r\n", connection: dbg}
+    - {raw: "*2\r\n$4\r\neval\r\n$1\r\n)\r\n", connection: dbg}
+    - {raw: "*2\r\n$4\r\neval\r\n$17\r\nreturn {1,{2,{3}}}\r\n", connection: dbg}
+    - {raw: "*2\r\n$6\r\nserver\r\n$4\r\nping\r\n", connection: dbg}
+    - {raw: "*1\r\n$8\r\ncontinue\r\n", connection: dbg}
+    - {read: true, connection: dbg}
+    - {command: [PING], expect: {equals: PONG}}
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ldb}

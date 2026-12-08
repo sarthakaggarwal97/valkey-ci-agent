@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 27667f0cd2dc..05adf22b7f56.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-79549c915d57
+seed: 1
+experiment:
+  id: proposed.ldb-eval-nested-table
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7000

@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "c0ddbd42de11131f5a4a2be30b824776b6f67962",
+  "parent": "05adf22b7f56311e0b93de99f03d5caf1035b4a8",
+  "pr": 5823,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix sdssplitargs heap overflow on arguments longer than 4 GiB (CVE-2026-125941) (#5823)",
+  "date": "2026-12-08",
+  "unstable": "f249154ced8b587bc0d49691d683e5ab0147621f",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.5496,
+  "findings": [],
+  "recorded": [],
+  "reason": "The fix changes sdsnsplitargs/sdsparsearg only for inputs at or above the 4 GiB boundary: the heap overflow occurs when one argument's parsed length exceeds 2^32 bytes (the old 32-bit len wraps, sdsnewlen under-allocates, and the second pass writes >4 GiB into the short buffer), and the new `*argc < INT_MAX` guard fires only at ~2^31 tokens. For any input small enough to run, the parent and fixed builds parse byte-for-byte identically, so a compared sequence would show no difference (an error, not a finding). The bug is driven by the actual allocated/written byte length, not by a count or offs"
+}

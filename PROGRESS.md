@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-08T21:08+00:00.
+Updated 2026-12-08T21:18+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2658 | 0 | #12477 (2023-08-14) | 11 | 16.4 |
+| valkey-io/valkey | 2664 | 0 | #12477 (2023-08-14) | 16 | 17.3 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 730 | 1 | f8106e72e984 (2024-11-27) | 9 | 8.9 |
@@ -13,8 +13,12 @@ Updated 2026-12-08T21:08+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-08T19:01:41+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48137025137): 0 merge(s) tested, 0 without a code change.
+[2026-12-08T21:18:38+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48143115694): 4 merge(s) tested, 2 without a code change.
 
+- [valkey-io/valkey#5827](https://github.com/valkey-io/valkey/pull/5827) ([tests](tests/valkey/5827-3634c1529/)): Quote Sentinel addresses that would not read back as one config argument (CVE-2026-125945) (#5827): declined: The change is confined to rewriteConfigSentinelOption()/sentinelCatAnnounceAddr() in src/sentinel.c, which runs only when server.sentinel_mode is set (config.c calls it behind if (server.sentinel_mode), and a 'sentinel' directive in a non-sentinel server's config file is a startup load err
+- [valkey-io/valkey#5826](https://github.com/valkey-io/valkey/pull/5826) ([tests](tests/valkey/5826-27667f0cd/)): Only switch primaries from Pub/Sub hellos to promoted known replicas (CVE-2026-125944) (#5826): declined: The change is confined to src/sentinel.c (sentinelProcessHelloMessage and its callers), which only executes in Sentinel mode. The fuzzer has no Sentinel deployment mode or component: catalog experiments/components deploy only standalone/cluster valkey-server instances and none starts or ta
+- [valkey-io/valkey#5825](https://github.com/valkey-io/valkey/pull/5825) ([tests](tests/valkey/5825-05adf22b7/)): Pop the compile error in the Lua debugger's eval command (CVE-2026-125943) (#5825): 0 of 3 test(s) reached the change, coverage 20%
+- [valkey-io/valkey#5823](https://github.com/valkey-io/valkey/pull/5823) ([tests](tests/valkey/5823-c0ddbd42d/)): Fix sdssplitargs heap overflow on arguments longer than 4 GiB (CVE-2026-125941) (#5823): declined: The fix changes sdsnsplitargs/sdsparsearg only for inputs at or above the 4 GiB boundary: the heap overflow occurs when one argument's parsed length exceeds 2^32 bytes (the old 32-bit len wraps, sdsnewlen under-allocates, and the second pass writes >4 GiB into the short buffer), and the ne
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +37,10 @@ Updated 2026-12-08T21:08+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1093 of 1743 tested (63%)
-- Changed-line coverage: median 100% of 1165 merge(s) measured, 68 under 50%
+- Merges whose tests reached the change: 1093 of 1744 tested (63%)
+- Changed-line coverage: median 100% of 1166 merge(s) measured, 69 under 50%
 - Recall: 301 parents flagged of 455 fix merges
-- Claude: $87.66 in the last 24 hours, $975.73 in the last 7 days, $12246.35 in all
+- Claude: $97.68 in the last 24 hours, $985.75 in the last 7 days, $12256.37 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
