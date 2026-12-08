@@ -285,9 +285,9 @@ def test_a_merge_whose_jobs_vanished_before_the_payload_cap_gets_one_more_walk(j
 
 
 def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
-    # valkey-search #1766 was declined because validation refused expect.not_equals with a list, a fuzzer bug
-    # since fixed: nothing of the merge was tested. It is walked once more; a fixed validator never says that
-    # reason again, so a later decline of the same merge stays done.
+    # valkey-search #1766 was declined because validation refused expect.not_equals with a list, and #1778
+    # expect.contains with one, fuzzer bugs since fixed: nothing of the merges was tested. Each is walked once
+    # more; a fixed validator never says that reason again, so a later decline of the same merge stays done.
     shas = _shas(json_repo)
     state = initial_state(JSON)
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
@@ -297,16 +297,22 @@ def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
                                         "components.cursorcap.config.commands[9].expect.not_equals must be a string "
                                         "or an integer or a number or a boolean, got list"}
     state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "declined", "reason": "a comment-only change"}
+    state["done"][shas[3]] = {"repo": JSON, "pr": 2, "outcome": "declined",
+                              "reason": "no proposed test validated: Error: scenario validation failed: component "
+                                        "'valkey.action.commands' rejected 'hybrid': "
+                                        "components.hybrid.config.commands[4].expect.contains must be a string "
+                                        "or an integer or a number or a boolean, got list"}
     planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
-    assert _jobs(planned) == [4]
+    assert _jobs(planned) == [4, 2]
 
-    # Declined again, without the bug's reason (and after the decline detail's date, as any redo is), the
-    # merge is done and the next plan leaves it alone.
-    redone = planned["merges"][0]
-    result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
-              "hunted": 0, "recall": False, "cost_usd": 0.1, "reason": "no proposed test validated"}
-    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-05T12:00:00+00:00")
-    assert after["done"][redone["sha"]]["outcome"] == "declined"
+    # Declined again, without the bugs' reasons (and after the decline detail's date, as any redo is), the
+    # merges are done and the next plan leaves them alone.
+    redone = planned["merges"]
+    results = [{**{k: merge.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
+                "hunted": 0, "recall": False, "cost_usd": 0.1, "reason": "no proposed test validated"}
+               for merge in redone]
+    after = update(state, {**planned, "merges": redone, "skipped": []}, results, now="2026-12-05T12:00:00+00:00")
+    assert all(after["done"][merge["sha"]]["outcome"] == "declined" for merge in redone)
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
 
