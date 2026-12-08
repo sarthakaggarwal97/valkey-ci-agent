@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b28150832d0f..9453530d41c7.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-77f53dbc7091
+seed: 56491
+experiment:
+  id: proposed.acl-db-list-rejected-keeps-dbs
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

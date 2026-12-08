@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-08T02:53+00:00.
+Updated 2026-12-08T02:56+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2651 | 0 | #12477 (2023-08-14) | 14 | 17.0 |
+| valkey-io/valkey | 2656 | 0 | #12477 (2023-08-14) | 19 | 17.7 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 2 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 727 | 1 | f8106e72e984 (2024-11-27) | 16 | 8.6 |
@@ -13,8 +13,13 @@ Updated 2026-12-08T02:53+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-08T00:43:33+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47956221426): 0 merge(s) tested, 0 without a code change.
+[2026-12-08T02:56:10+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/47960741280): 5 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#4636](https://github.com/valkey-io/valkey/pull/4636) ([tests](tests/valkey/4636-74d76a2cb/)): Reject bulk lengths that would overflow the bulk-size arithmetic (#4636): declined: no proposed test validated: Error: scenario validation failed: component 'valkey.action.commands' rejected 'seq': commands[1] needs one of command, raw, read, and restart
+- [valkey-io/valkey#4792](https://github.com/valkey-io/valkey/pull/4792) ([tests](tests/valkey/4792-05b1a68e7/)): Fix protocol error log truncating the query buffer at null bytes (#4792): 0 of 4 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#4803](https://github.com/valkey-io/valkey/pull/4803) ([tests](tests/valkey/4803-14cc4fe50/)): Fix crash when disabling prefetching with I/O threads enabled (#4803): 0 of 2 test(s) reached the change, coverage 100%; [check, predates #4803](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/269)
+- [valkey-io/valkey#5342](https://github.com/valkey-io/valkey/pull/5342) ([tests](tests/valkey/5342-b28150832/)): Batch Path Hash fields during AOF rewrite (#5342): 0 of 3 test(s) reached the change, coverage 75%
+- [valkey-io/valkey#5649](https://github.com/valkey-io/valkey/pull/5649) ([tests](tests/valkey/5649-9453530d4/)): Keep a selector's databases when a db= list is rejected (#5649): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -39,11 +44,11 @@ Updated 2026-12-08T02:53+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1091 of 1738 tested (63%)
-- Changed-line coverage: median 100% of 1161 merge(s) measured, 68 under 50%
-- Recall: 300 parents flagged of 452 fix merges
-- Claude: $151.17 in the last 24 hours, $1039.30 in the last 7 days, $12200.57 in all
-- Issues filed: 88
+- Merges whose tests reached the change: 1092 of 1742 tested (63%)
+- Changed-line coverage: median 100% of 1165 merge(s) measured, 68 under 50%
+- Recall: 300 parents flagged of 454 fix merges
+- Claude: $187.72 in the last 24 hours, $1075.85 in the last 7 days, $12237.13 in all
+- Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/102
@@ -83,6 +88,7 @@ Updated 2026-12-08T02:53+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/266
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/267
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/268
+  - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/269
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/40
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/42
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/43

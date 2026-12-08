@@ -1,0 +1,63 @@
+id: proposed.protocol-error-log-sample
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    setProtocolError must sample the query buffer with sdscatrepr: NUL bytes are escaped
+    as \x00 instead of truncating the sample, the two-end sample keeps a real escaped
+    tail, and the sample threshold is 64 bytes. The unfixed parent logs 'foo' truncated
+    at the first NUL, an empty '' tail when the tail starts with a NUL, the wrong
+    remaining-byte count, and dumps up to 128 bytes unsampled. Requires loglevel verbose
+    or debug and hide-user-data-from-log no in the deployment server_config. Liveness
+    is composed directly (not via valkey.liveness) because the intended protocol-error
+    replies raise errorstat_ERR, which the error-counters oracle cannot explain for
+    raw bytes.
+components:
+- use: valkey.action.commands
+  id: proto
+  config:
+    timeout_s: 20
+    commands:
+    - {command: [PING], expect: {equals: PONG}}
+    - raw: "*3\r\n$3\r\nSET\r\n$1\r\nx\r\nfoo\0bar\r\n"
+      connection: bad-mbulk
+      expect: {error: "Protocol error"}
+    - raw: "*3\r\n$3\r\nSET\r\n$1\r\nx\r\nfoo\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0bar\r\n"
+      connection: bad-large
+      expect: {error: "Protocol error"}
+    - raw: "foo\0bar\r\n"
+      connection: bad-inline
+      expect: {error: "embedded NUL byte"}
+    - raw: "*3\r\n$3\r\nSET\r\n$1\r\nx\r\nQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ\r\
+        \n"
+      connection: bad-boundary
+      expect: {error: "Protocol error"}
+    - {command: [PING], expect: {equals: PONG}}
+- use: valkey.observer.log
+  id: log-check
+  config:
+    expect:
+    - evidence_id: valkey.log.nul-escaped
+      required: true
+      pattern: 'expected \$ but got something else.*Query buffer: "foo\\x00bar\\r\\n"'
+    - evidence_id: valkey.log.tail-sampled
+      required: true
+      pattern: 'more \d+ bytes \.\.\.\) "(\\x00)+bar\\r\\n"'
+    - evidence_id: valkey.log.inline-nul-escaped
+      required: true
+      pattern: 'embedded NUL byte in inline request.*Query buffer: "foo\\x00bar\\r\\n"'
+    - evidence_id: valkey.log.boundary-two-end
+      required: true
+      pattern: 'more \d+ bytes \.\.\.\) "Q+\\r\\n"'
+    forbidden:
+    - {pattern: "Query buffer: 'foo'"}
+    - {pattern: "bytes \\.\\.\\.\\) ''"}
+    - {pattern: 'Q{40}'}
+- use: valkey.oracle.liveness
+  id: liveness
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: proto}

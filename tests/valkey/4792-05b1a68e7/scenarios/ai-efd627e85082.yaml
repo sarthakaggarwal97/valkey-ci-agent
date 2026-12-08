@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 74d76a2cbb04..05b1a68e7185.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-efd627e85082
+seed: 101
+experiment:
+  id: proposed.protocol-error-log-sample
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
+  server_config:
+    loglevel: verbose
+    hide-user-data-from-log: 'no'

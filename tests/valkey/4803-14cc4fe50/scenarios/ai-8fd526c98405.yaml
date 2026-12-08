@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 05b1a68e7185..14cc4fe50f98.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8fd526c98405
+seed: 480302
+experiment:
+  id: proposed.prefetch-resize-reentrant-uaf
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+    io_threads: 8
+deployment:
+  mode: standalone
+  base_port: 7100

@@ -1,0 +1,60 @@
+extends: [valkey.liveness]
+id: proposed.path-hash-aof-rewrite-restart
+deployment:
+  modes: [standalone]
+metadata:
+  description: AOF rewrite batches PHSET fields; after BGREWRITEAOF and a restart
+    every Path Hash field at the 64-field batch boundaries must read back identically
+    on both builds
+inputs:
+  properties:
+    hash_max_listpack_entries: {type: integer, minimum: 0, default: 512}
+components:
+- use: valkey.action.commands
+  id: aofrw
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: 2
+    timeout_s: 60
+    server_config:
+      appendonly: "yes"
+      appendfsync: everysec
+      aof-use-rdb-preamble: "no"
+      auto-aof-rewrite-percentage: 0
+      save: "3600 1000000"
+      hash-max-listpack-entries: {$ref: inputs.hash_max_listpack_entries}
+    commands:
+    - {command: [EVAL, "local t=KEYS[1] local function fill(p,n) for i=1,n do redis.call('PHSET',t,p,'FIELDS',1,'f'..i..string.char(i%251),'v'..i..string.char(i%256))\
+          \ end end fill('p1',1) fill('p63',63) fill('p64',64) fill('p65',65) fill('p650',650)\
+          \ fill(string.char(0,255)..'bin'..string.char(0),64) return 'ok'", 1, tree],
+      expect: {equals: ok}}
+    - {command: [PHSET, tree, plain, FIELDS, 2, alpha, "1", beta, "2"], expect: {
+        equals: OK}}
+    - {command: [PHPATHCOUNT, tree], expect: {equals: 7}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "rdb_bgsave_in_progress:0"}}
+    - {command: [BGREWRITEAOF], expect: {contains: rewriting}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [INFO, persistence], compare: skip, expect: {contains: "aof_last_bgrewrite_status:ok"}}
+    - {command: [EVAL, "local t=KEYS[1] for i=1,70 do redis.call('PHSET',t,'post','FIELDS',1,'f'..i..string.char(i%251),'v'..i..string.char(i%256))\
+          \ end return 'ok'", 1, tree], expect: {equals: ok}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [PHPATHCOUNT, tree], expect: {equals: 8}}
+    - {command: [EVAL, "local t=KEYS[1] local function chk(p,n) local a=redis.call('PHGETALL',t,p)\
+          \ if #a~=2*n then return p..':len:'..#a end for i=1,n do local v=redis.call('PHGET',t,p,'f'..i..string.char(i%251))\
+          \ if v[1]~='v'..i..string.char(i%256) then return p..':'..i end end end\
+          \ return chk('p1',1) or chk('p63',63) or chk('p64',64) or chk('p65',65)\
+          \ or chk('p650',650) or chk('post',70) or chk(string.char(0,255)..'bin'..string.char(0),64)\
+          \ or 'ok'", 1, tree], expect: {equals: ok}}
+    - {command: [PHGETALL, tree, plain], compare: unordered-pairs, expect: {equals: [
+          alpha, "1", beta, "2"]}}
+    - {command: [DEBUG, DIGEST-VALUE, tree]}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [aofrw.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: aofrw}

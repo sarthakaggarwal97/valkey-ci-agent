@@ -1,0 +1,119 @@
+extends: [valkey.liveness]
+id: proposed.prefetch-resize-reentrant-uaf
+deployment:
+  modes: [standalone]
+metadata:
+  description: Changing prefetch-batch-max-size to 0 during reentrant batch processing
+    must not free an in-use batch (crash before the fix)
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    io_threads: {type: integer, default: 4}
+components:
+- use: valkey.action.commands
+  id: race
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    server_config:
+      io-threads: {$ref: inputs.io_threads}
+      io-threads-always-active: 'yes'
+      busy-reply-threshold: 1
+    commands:
+    - {command: [SET, a, "1"], compare: skip}
+    - {command: [CONFIG, SET, prefetch-batch-max-size, "4"], compare: skip}
+    - {raw: "CONFIG SET prefetch-batch-max-size 0\r\n", connection: cfg}
+    - {raw: "EVAL \"local x=0 for i=1,30000000 do x=x+i end return x\" 0\r\n", connection: ev}
+    - {raw: "GET a\r\n", connection: g0}
+    - {raw: "GET a\r\n", connection: g1}
+    - {raw: "GET a\r\n", connection: g2}
+    - {raw: "GET a\r\n", connection: g3}
+    - {raw: "GET a\r\n", connection: g4}
+    - {raw: "GET a\r\n", connection: g5}
+    - {read: true, connection: ev, compare: skip}
+    - {command: [CONFIG, SET, prefetch-batch-max-size, "4"], compare: skip}
+    - {raw: "CONFIG SET prefetch-batch-max-size 0\r\n", connection: cfg}
+    - {raw: "EVAL \"local x=0 for i=1,30000000 do x=x+i end return x\" 0\r\n", connection: ev}
+    - {raw: "GET a\r\n", connection: g0}
+    - {raw: "GET a\r\n", connection: g1}
+    - {raw: "GET a\r\n", connection: g2}
+    - {raw: "GET a\r\n", connection: g3}
+    - {raw: "GET a\r\n", connection: g4}
+    - {raw: "GET a\r\n", connection: g5}
+    - {read: true, connection: ev, compare: skip}
+    - {command: [CONFIG, SET, prefetch-batch-max-size, "4"], compare: skip}
+    - {raw: "CONFIG SET prefetch-batch-max-size 0\r\n", connection: cfg}
+    - {raw: "EVAL \"local x=0 for i=1,30000000 do x=x+i end return x\" 0\r\n", connection: ev}
+    - {raw: "GET a\r\n", connection: g0}
+    - {raw: "GET a\r\n", connection: g1}
+    - {raw: "GET a\r\n", connection: g2}
+    - {raw: "GET a\r\n", connection: g3}
+    - {raw: "GET a\r\n", connection: g4}
+    - {raw: "GET a\r\n", connection: g5}
+    - {read: true, connection: ev, compare: skip}
+    - {command: [CONFIG, SET, prefetch-batch-max-size, "4"], compare: skip}
+    - {raw: "CONFIG SET prefetch-batch-max-size 0\r\n", connection: cfg}
+    - {raw: "EVAL \"local x=0 for i=1,30000000 do x=x+i end return x\" 0\r\n", connection: ev}
+    - {raw: "GET a\r\n", connection: g0}
+    - {raw: "GET a\r\n", connection: g1}
+    - {raw: "GET a\r\n", connection: g2}
+    - {raw: "GET a\r\n", connection: g3}
+    - {raw: "GET a\r\n", connection: g4}
+    - {raw: "GET a\r\n", connection: g5}
+    - {read: true, connection: ev, compare: skip}
+    - {command: [CONFIG, SET, prefetch-batch-max-size, "4"], compare: skip}
+    - {raw: "CONFIG SET prefetch-batch-max-size 0\r\n", connection: cfg}
+    - {raw: "EVAL \"local x=0 for i=1,30000000 do x=x+i end return x\" 0\r\n", connection: ev}
+    - {raw: "GET a\r\n", connection: g0}
+    - {raw: "GET a\r\n", connection: g1}
+    - {raw: "GET a\r\n", connection: g2}
+    - {raw: "GET a\r\n", connection: g3}
+    - {raw: "GET a\r\n", connection: g4}
+    - {raw: "GET a\r\n", connection: g5}
+    - {read: true, connection: ev, compare: skip}
+    - {command: [CONFIG, SET, prefetch-batch-max-size, "4"], compare: skip}
+    - {raw: "CONFIG SET prefetch-batch-max-size 0\r\n", connection: cfg}
+    - {raw: "EVAL \"local x=0 for i=1,30000000 do x=x+i end return x\" 0\r\n", connection: ev}
+    - {raw: "GET a\r\n", connection: g0}
+    - {raw: "GET a\r\n", connection: g1}
+    - {raw: "GET a\r\n", connection: g2}
+    - {raw: "GET a\r\n", connection: g3}
+    - {raw: "GET a\r\n", connection: g4}
+    - {raw: "GET a\r\n", connection: g5}
+    - {read: true, connection: ev, compare: skip}
+    - {command: [CONFIG, SET, prefetch-batch-max-size, "4"], compare: skip}
+    - {raw: "CONFIG SET prefetch-batch-max-size 0\r\n", connection: cfg}
+    - {raw: "EVAL \"local x=0 for i=1,30000000 do x=x+i end return x\" 0\r\n", connection: ev}
+    - {raw: "GET a\r\n", connection: g0}
+    - {raw: "GET a\r\n", connection: g1}
+    - {raw: "GET a\r\n", connection: g2}
+    - {raw: "GET a\r\n", connection: g3}
+    - {raw: "GET a\r\n", connection: g4}
+    - {raw: "GET a\r\n", connection: g5}
+    - {read: true, connection: ev, compare: skip}
+    - {command: [CONFIG, SET, prefetch-batch-max-size, "4"], compare: skip}
+    - {raw: "CONFIG SET prefetch-batch-max-size 0\r\n", connection: cfg}
+    - {raw: "EVAL \"local x=0 for i=1,30000000 do x=x+i end return x\" 0\r\n", connection: ev}
+    - {raw: "GET a\r\n", connection: g0}
+    - {raw: "GET a\r\n", connection: g1}
+    - {raw: "GET a\r\n", connection: g2}
+    - {raw: "GET a\r\n", connection: g3}
+    - {raw: "GET a\r\n", connection: g4}
+    - {raw: "GET a\r\n", connection: g5}
+    - {read: true, connection: ev, compare: skip}
+    - {command: [PING], expect_difference: true, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: race}

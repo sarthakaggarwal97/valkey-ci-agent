@@ -1,0 +1,47 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "14cc4fe50f980710f43caef1bfd050e41add06f8",
+  "parent": "05b1a68e7185aef99ab4d380662aa592109e8b6c",
+  "pr": 4803,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix crash when disabling prefetching with I/O threads enabled (#4803)",
+  "date": "2026-12-07",
+  "unstable": "9453530d41c7b30c7a8302f0bf48367bdc278938",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 0,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 3,
+    "executed": 3,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 5.5042,
+  "findings": [
+    {
+      "rule": "check",
+      "detail": "variant-mismatch: command 81 (PING) replies otherwise with server_config {\"hash-max-listpack-entries\":0,\"list-max-listpack-size\":0,\"set-max-intset-entries\":0,\"set-max-listpack-entries\":0,\"zset-max-listpack-entries\":0}: {\"error\":\"BUSY Valkey is busy running a script. You can only call SCRIPT KILL or ",
+      "scenario": "ai-8fd526c98405",
+      "seed": 480302,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "predates #4803",
+      "fingerprint": "331537617441c391b67b",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/269"
+    }
+  ],
+  "recorded": [],
+  "recall_round": {
+    "tests": 0,
+    "recall": false
+  }
+}

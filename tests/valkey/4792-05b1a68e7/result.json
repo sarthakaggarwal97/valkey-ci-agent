@@ -1,0 +1,32 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "05b1a68e7185aef99ab4d380662aa592109e8b6c",
+  "parent": "74d76a2cbb04289d282dde237f882e811fcf971e",
+  "pr": 4792,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix protocol error log truncating the query buffer at null bytes (#4792)",
+  "date": "2026-12-07",
+  "unstable": "9453530d41c7b30c7a8302f0bf48367bdc278938",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 10,
+    "executed": 10,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 11.2019,
+  "findings": [],
+  "recorded": [],
+  "recall_round": {
+    "tests": 2,
+    "recall": false
+  }
+}

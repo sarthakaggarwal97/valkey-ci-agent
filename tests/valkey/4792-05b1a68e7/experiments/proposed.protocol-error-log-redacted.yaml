@@ -1,0 +1,38 @@
+extends: [valkey.liveness]
+id: proposed.protocol-error-log-redacted
+deployment:
+  modes: [standalone]
+metadata:
+  description: With hide-user-data-from-log yes, the rewritten protocol-error log
+    path still prints only *redacted* and never leaks the query buffer bytes
+startup_overlays:
+- overlay_id: verbose-redacted
+  server_config:
+    loglevel: verbose
+    hide-user-data-from-log: "yes"
+components:
+- use: valkey.action.commands
+  id: proto
+  config:
+    timeout_s: 10
+    commands:
+    - {raw: "*3\r\n$3\r\nSET\r\n$1\r\nx\r\nsekrit\0payload\r\n", connection: c1, expect: {
+        error: "expected '$', got 's'"}}
+- use: valkey.observer.log
+  id: logs
+  config:
+    instances: primary
+    expect:
+    - {pattern: 'Protocol error \(expected \$ but got something else\) from client',
+      evidence_id: valkey.protocol-error.logged, required: true}
+    - {pattern: 'Query buffer: \*redacted\*', evidence_id: valkey.protocol-error.redacted}
+    forbidden:
+    - {pattern: sekrit}
+- use: valkey.oracle.evidence
+  id: log-check
+  depends_on: [logs]
+  config:
+    require:
+    - {evidence_id: valkey.protocol-error.redacted, source: logs}
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: proto}

@@ -1,0 +1,56 @@
+extends: [valkey.liveness]
+id: proposed.protocol-error-log-nul-bytes
+deployment:
+  modes: [standalone]
+metadata:
+  description: A protocol error logged at loglevel verbose samples the query buffer
+    with NUL bytes escaped (sdscatrepr) instead of truncating at the first NUL, keeps
+    a 64-byte buffer as one sample, and samples both ends of a larger buffer without
+    the log line being truncated
+startup_overlays:
+- overlay_id: verbose-log
+  server_config:
+    loglevel: verbose
+    hide-user-data-from-log: "no"
+components:
+- use: valkey.action.commands
+  id: proto
+  config:
+    timeout_s: 10
+    commands:
+    - {command: [CLIENT, SETNAME, nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn],
+      connection: c4, expect: {equals: OK}}
+    - {raw: "*3\r\n$3\r\nSET\r\n$1\r\nx\r\nfoo\0bar\r\n", connection: c1, expect: {
+        error: "expected '$', got 'f'"}}
+    - {raw: "inl\0ine\r\n", connection: c2, expect: {error: "embedded NUL byte"}}
+    - {raw: "*3\r\n$3\r\nSET\r\n$1\r\nx\r\nboo\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\
+        \0bar\r\n", connection: c3, expect: {error: "expected '$', got 'b'"}}
+    - {raw: "*3\r\n$3\r\nSET\r\n$1\r\nx\r\nbig\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\
+        \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0end\r\n", connection: c4, expect: {error: "expected\
+          \ '$', got 'b'"}}
+- use: valkey.observer.log
+  id: logs
+  config:
+    instances: primary
+    expect:
+    - {pattern: 'Protocol error \(expected \$ but got something else\) from client',
+      evidence_id: valkey.protocol-error.logged, min_count: 3, required: true}
+    - {pattern: 'Protocol error \(embedded NUL byte in inline request\) from client',
+      evidence_id: valkey.protocol-error.inline-logged, required: true}
+    - {pattern: 'Query buffer: "foo\\x00bar\\r\\n"', evidence_id: valkey.protocol-error.nul-escaped}
+    - {pattern: 'Query buffer: "inl\\x00ine', evidence_id: valkey.protocol-error.inline-nul-escaped}
+    - {pattern: 'Query buffer: "boo(\\\\x00){56}bar\\r\\n"', evidence_id: valkey.protocol-error.boundary-full-sample}
+    - {pattern: '\(\.\.\. more 14 bytes \.\.\.\) "(\\\\x00){27}end\\r\\n"', evidence_id: valkey.protocol-error.split-tail-escaped}
+- use: valkey.oracle.evidence
+  id: log-check
+  depends_on: [logs]
+  config:
+    require:
+    - {evidence_id: valkey.protocol-error.nul-escaped, source: logs}
+    - {evidence_id: valkey.protocol-error.inline-nul-escaped, source: logs}
+    - {evidence_id: valkey.protocol-error.boundary-full-sample, source: logs}
+    - {evidence_id: valkey.protocol-error.split-tail-escaped, source: logs}
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: proto}
