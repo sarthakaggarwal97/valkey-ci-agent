@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-08T12:53+00:00.
+Updated 2026-12-08T13:02+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2657 | 0 | #12477 (2023-08-14) | 10 | 17.6 |
+| valkey-io/valkey | 2657 | 0 | #12477 (2023-08-14) | 10 | 17.4 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 730 | 1 | f8106e72e984 (2024-11-27) | 10 | 8.9 |
@@ -28,16 +28,16 @@ Updated 2026-12-08T12:53+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-08T11:54:24+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48018592670): 1 merge(s) tested, 0 without a code change.
+[2026-12-08T13:02:31+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48054299278): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1778](https://github.com/valkey-io/valkey-search/pull/1778) ([tests](tests/valkey-search/1778-40b1900f5/)): fix(cancel): make cancel::TokenImpl thread-safe and count each cancel once (#1427) (#1778): 3 of 5 test(s) reached the change
+- [valkey-io/valkey-search#1226](https://github.com/valkey-io/valkey-search/pull/1226): to retry, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
 
 ## Totals
 
 - Merges whose tests reached the change: 1093 of 1743 tested (63%)
 - Changed-line coverage: median 100% of 1165 merge(s) measured, 68 under 50%
 - Recall: 301 parents flagged of 455 fix merges
-- Claude: $97.28 in the last 24 hours, $1055.54 in the last 7 days, $12246.10 in all
+- Claude: $97.28 in the last 24 hours, $1055.14 in the last 7 days, $12246.10 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -132,7 +132,7 @@ Updated 2026-12-08T12:53+00:00.
 
 ## Retries
 
-- [valkey-io/valkey-search#1226](https://github.com/valkey-io/valkey-search/pull/1226): refusal 1 of 5, next try after 2026-12-08T09:09:15+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
+- [valkey-io/valkey-search#1226](https://github.com/valkey-io/valkey-search/pull/1226): refusal 2 of 5, next try after 2026-12-09T13:02:31+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
 
 ## Given up
 
