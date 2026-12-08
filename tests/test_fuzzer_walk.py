@@ -1324,6 +1324,25 @@ def test_a_test_skipped_as_unsupported_is_dropped_and_its_reason_shown(monkeypat
     assert walk._summary(_merge(), result, "now")["skipped"] == {"count": 1, "reason": summary}
 
 
+def test_a_merge_whose_every_test_dropped_on_an_error_is_an_error_not_tested(monkeypatch, tmp_path):
+    # valkey-search #49, #57, #63, #64, 1d8e30e25: every test errored at the probe ("Server aborting", the
+    # ASan build cannot load the old module), none skipped as unsupported, and each merge was recorded
+    # "tested" with hunted 0 — done forever with nothing run, until a redo rule named the day's cause. An
+    # error instead: the merge is retried, and one that keeps dropping is given up under "Given up".
+    test = _scenario("seed: 10\nexperiment: {id: proposed.lset}\ndeployment: {mode: standalone}\n")
+    reason = ("runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the "
+              "candidate build (...) does not start with {...}: probe server exited: Can't load module from "
+              "/w/merge/libsearch.so: module initialization failed. Server aborting.")
+
+    def fuzz(fuzzer_bin, doc, seed, *, candidate, compare, core, experiment_dir, run_dir):
+        return {"status": "ERROR", "reason": None, "reached": False, "parent_exited": False,
+                "reached_commands": set(), "found": {}, "summary": reason}
+
+    result, _ = _walk_merge(monkeypatch, tmp_path, fuzz, (test,))
+    assert (result["hunted"], result["dropped"]) == (0, 1)
+    assert result["error"].startswith("every test was dropped: ") and "Server aborting" in result["error"]
+
+
 def test_a_skip_reasons_rejected_directive_survives_in_the_summary():
     # valkey #2777/#2986: the rejected config sits at the tail of the FATAL CONFIG error, past the capability
     # prefix, so a 200-char cut dropped the ">>> 'name'" and PROGRESS.md read uselessly "...at line ".

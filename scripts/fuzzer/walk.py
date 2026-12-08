@@ -199,8 +199,11 @@ CONFIG_GATE_SINCE = "2026-11-14"
 # unfixed cause three times in one day, each re-walk's ``at`` still before it. Just after the fix's own
 # record, too, not the fix: ``at`` is when the run was recorded, and a job checks the fuzzer out when it
 # starts, so the six merges' last re-walk ran the pre-fix fuzzer for hours and was recorded at 17:24:35,
-# past a cutoff of 16:30 — done forever without one walk on the fixed probe.
-DROPPED_WHOLE_SINCE = "2026-12-07T17:25:00+00:00"
+# past a cutoff of 16:30 — done forever without one walk on the fixed probe. Since _walk errors a merge
+# whose every test dropped, no later entry reads "tested" with nothing run: the cutoff re-queues the five
+# merges the fixed probe's re-walk dropped whole again (valkey-search #49, #57, #63, #64, 1d8e30e25, the
+# probe's "Server aborting" module-load exit), and one that keeps dropping is retried and given up visibly.
+DROPPED_WHOLE_SINCE = "2026-12-08T23:00:00+00:00"
 PROMPT_RULE_ERRORS = ("is not supported by experiment", "needs one of command, raw, read, and restart",
                       "is an option the harness manages", "takes one channel",
                       "experiment.inputs is missing required field", "must be an environment reference, got",
@@ -1664,6 +1667,14 @@ def _walk(merge: dict[str, Any], result: dict[str, Any], ask: Callable[[str, Pat
             retried += walk_tests(scenarios)
         result["recall_round"] = {"tests": len(retried), "recall": result["recall"]}
     all_started()
+    if not result["hunted"] and result["dropped"] and not any(
+            record.get("status") == "SKIP_UNSUPPORTED" for record in result["recorded"]):
+        # Every test was dropped on an error, none skipped as unsupported: nothing of the merge ran, and
+        # "tested" with hunted 0 read as done forever (redis-era tool lookups, changed_write's IndexError,
+        # the unused-module-config probe: each sat silent until a redo rule named it). An error instead:
+        # the merge is retried, and one that keeps dropping is given up in the open, under "Given up".
+        first: dict[str, Any] = next((record for record in result["recorded"] if record.get("reason")), {})
+        raise RuntimeError(f"every test was dropped: {first.get('reason') or 'no reason recorded'}")
 
 
 class _Unmeasured(Exception):
