@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 9c977542fce6..d2066cb1b910.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-fcf88c4f551d
+seed: 1005
+experiment:
+  id: valkey.slot-migration-chaos
+deployment:
+  mode: cluster
+  primaries: 3
+  replicas_per_primary: 2
+  base_port: 7400
+  server_config:
+    appendonly: 'yes'
+    aof-use-rdb-preamble: 'no'
+    auto-aof-rewrite-percentage: 1
+    auto-aof-rewrite-min-size: 1kb

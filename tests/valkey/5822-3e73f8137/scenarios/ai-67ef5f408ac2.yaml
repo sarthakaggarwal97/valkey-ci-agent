@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey e60e71e2141d..3e73f8137553.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-67ef5f408ac2
+seed: 101
+experiment:
+  id: proposed.restore-dup-expired-hash-field
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

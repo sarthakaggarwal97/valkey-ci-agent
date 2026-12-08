@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-08T22:25+00:00.
+Updated 2026-12-08T22:33+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2664 | 0 | #12477 (2023-08-14) | 15 | 17.3 |
+| valkey-io/valkey | 2674 | 0 | #12477 (2023-08-14) | 25 | 18.7 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 730 | 1 | f8106e72e984 (2024-11-27) | 9 | 8.9 |
@@ -13,12 +13,21 @@ Updated 2026-12-08T22:25+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-08T21:18:38+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48143115694): 4 merge(s) tested, 2 without a code change.
+[2026-12-08T22:33:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48163728289): 10 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5827](https://github.com/valkey-io/valkey/pull/5827) ([tests](tests/valkey/5827-3634c1529/)): Quote Sentinel addresses that would not read back as one config argument (CVE-2026-125945) (#5827): declined: The change is confined to rewriteConfigSentinelOption()/sentinelCatAnnounceAddr() in src/sentinel.c, which runs only when server.sentinel_mode is set (config.c calls it behind if (server.sentinel_mode), and a 'sentinel' directive in a non-sentinel server's config file is a startup load err
-- [valkey-io/valkey#5826](https://github.com/valkey-io/valkey/pull/5826) ([tests](tests/valkey/5826-27667f0cd/)): Only switch primaries from Pub/Sub hellos to promoted known replicas (CVE-2026-125944) (#5826): declined: The change is confined to src/sentinel.c (sentinelProcessHelloMessage and its callers), which only executes in Sentinel mode. The fuzzer has no Sentinel deployment mode or component: catalog experiments/components deploy only standalone/cluster valkey-server instances and none starts or ta
-- [valkey-io/valkey#5825](https://github.com/valkey-io/valkey/pull/5825) ([tests](tests/valkey/5825-05adf22b7/)): Pop the compile error in the Lua debugger's eval command (CVE-2026-125943) (#5825): 0 of 3 test(s) reached the change, coverage 20%
-- [valkey-io/valkey#5823](https://github.com/valkey-io/valkey/pull/5823) ([tests](tests/valkey/5823-c0ddbd42d/)): Fix sdssplitargs heap overflow on arguments longer than 4 GiB (CVE-2026-125941) (#5823): declined: The fix changes sdsnsplitargs/sdsparsearg only for inputs at or above the 4 GiB boundary: the heap overflow occurs when one argument's parsed length exceeds 2^32 bytes (the old 32-bit len wraps, sdsnewlen under-allocates, and the second pass writes >4 GiB into the short buffer), and the ne
+- [valkey-io/valkey#5821](https://github.com/valkey-io/valkey/pull/5821) ([tests](tests/valkey/5821-e60e71e21/)): Reject a negative HSETEX field count (CVE-2026-125946) (#5821): 2 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5822](https://github.com/valkey-io/valkey/pull/5822) ([tests](tests/valkey/5822-3e73f8137/)): Reject hash payloads that repeat an already-expired field (CVE-2026-125940) (#5822): 2 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5824](https://github.com/valkey-io/valkey/pull/5824) ([tests](tests/valkey/5824-9c977542f/)): Disallow CLUSTER REPLICATE inside scripts (CVE-2026-125947) (#5824): 1 of 2 test(s) reached the change
+- [valkey-io/valkey#5804](https://github.com/valkey-io/valkey/pull/5804) ([tests](tests/valkey/5804-d2066cb1b/)): Preserve importing slots and keys during RESP AOF rewrite (#5804): 0 of 5 test(s) reached the change, coverage 86%
+- [valkey-io/valkey#5809](https://github.com/valkey-io/valkey/pull/5809) ([tests](tests/valkey/5809-2e072a813/)): Preserve expired hash fields during replica RESP AOF rewrite (#5809): 4 of 5 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5810](https://github.com/valkey-io/valkey/pull/5810) ([tests](tests/valkey/5810-c027d14f4/)): Fail closed on non-ENOENT stat/fstat errors during AOF startup (#5810): declined: no proposed test validated
+- [valkey-io/valkey#5808](https://github.com/valkey-io/valkey/pull/5808) ([tests](tests/valkey/5808-20dc8206d/)): Fix event loop busy-spin when slot migration target disconnects (#5808): 0 of 6 test(s) reached the change, coverage 57%
+- [valkey-io/valkey#5812](https://github.com/valkey-io/valkey/pull/5812) ([tests](tests/valkey/5812-4f651a88f/)): Fsync truncated AOF on load and never mutate non-final files (#5812): 2 of 6 test(s) reached the change, coverage 65%
+- [valkey-io/valkey#5802](https://github.com/valkey-io/valkey/pull/5802) ([tests](tests/valkey/5802-1aa3ecb80/)): Fix recursive SIGSEGV when logging OBJ_ENCODING_INT client argv (#5802): declined: The change hardens two crash-report helpers in src/debug.c (_serverAssertPrintClientInfo and logCurrentClient) so that logging an OBJ_ENCODING_INT client argv no longer causes a recursive SIGSEGV: it replaces sdslen((sds)objectGetVal(...)) with stringObjectLen(...) and guards the auth-stri
+- [valkey-io/valkey#5803](https://github.com/valkey-io/valkey/pull/5803) ([tests](tests/valkey/5803-ee7771725/)): Defer IO-thread write offload in processClientIOWriteDone when appendfsync is always (#5803): 0 of 3 test(s) reached the change, coverage 100%
+- model `slot-migration` for [valkey-io/valkey#5804](https://github.com/valkey-io/valkey/pull/5804): no model change: Rules checked: the TEstablish guard (view[T].owner = S), RApply's unconditional apply of ESTABLISH, Promote's key handling, and the exclusion "A restart of a crashed node from its RDB file, AOF or nodes.conf." 1. TEstablish models clusterCommandSyncSlotsEstablish on the migration co
+- model `persistence` for [valkey-io/valkey#5810](https://github.com/valkey-io/valkey/pull/5810): no model change: Rule checked — the model's file-existence abstraction and the restart/load it drives. The model represents a file as binary membership in `present` ("the AOF files that exist"), with `content` giving each present file's data. Loading is a total function of `present`, `content` and `
+- model `persistence` for [valkey-io/valkey#5812](https://github.com/valkey-io/valkey/pull/5812): no model change: The rule checked is the model's restart-load definition, `LoadAof`/`Restore` used by `Crash` (model.tla lines 81-86, 267-296), which models loadAppendOnlyFiles/loadDataFromDisk as: a restart concatenates the base and each incremental file the manifest names, whole and in order, and 
 
 ### valkey-io/valkey-bloom
 
@@ -37,10 +46,10 @@ Updated 2026-12-08T22:25+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1093 of 1744 tested (63%)
-- Changed-line coverage: median 100% of 1166 merge(s) measured, 69 under 50%
-- Recall: 301 parents flagged of 455 fix merges
-- Claude: $92.19 in the last 24 hours, $985.75 in the last 7 days, $12256.37 in all
+- Merges whose tests reached the change: 1098 of 1752 tested (63%)
+- Changed-line coverage: median 100% of 1173 merge(s) measured, 69 under 50%
+- Recall: 301 parents flagged of 456 fix merges
+- Claude: $173.33 in the last 24 hours, $1066.89 in the last 7 days, $12337.52 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -131,7 +140,7 @@ Updated 2026-12-08T22:25+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 12 asked for, 12 with no model change, 0 rejected, 0 failed; 0 pull request(s)
+- Model updates: 15 asked for, 15 with no model change, 0 rejected, 0 failed; 0 pull request(s)
 
 ## Retries
 

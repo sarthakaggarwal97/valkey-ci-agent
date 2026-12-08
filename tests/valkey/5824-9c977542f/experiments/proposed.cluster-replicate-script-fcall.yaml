@@ -1,0 +1,37 @@
+extends: [valkey.liveness]
+id: proposed.cluster-replicate-script-fcall
+deployment:
+  modes: [standalone, cluster]
+metadata:
+  description: A read-only function calling CLUSTER REPLICATE is refused via FCALL_RO
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.commands
+  id: fcall
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 1
+    timeout_s: 20
+    commands:
+    - {command: [FUNCTION, LOAD, "#!lua name=detach\nserver.register_function{function_name='detach',\
+          \ callback=function() return server.call('CLUSTER', 'REPLICATE', 'NO', 'ONE')\
+          \ end, flags={'no-writes'}}"], expect: {equals: detach}}
+    - {command: [FCALL_RO, detach, "0"], expect_difference: true, expect: {error: "not\
+          \ allowed from script"}}
+    - {command: [ROLE], compare: skip}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: fcall}

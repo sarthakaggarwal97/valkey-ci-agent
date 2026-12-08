@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.hsetex-negative-numfields
+deployment:
+  modes: [standalone]
+metadata:
+  description: HSETEX must reject a negative field count instead of accepting it and
+    acting on it
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: hsetex
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [HSETEX, h0, FIELDS, 1, f, v], expect: {equals: 1}}
+    - {command: [HSETEX, hneg, FIELDS, -9223372036854775807, f1, v1], expect_difference: true,
+      expect: {error: true}}
+    - {command: [EXISTS, hneg], expect_difference: true, expect: {equals: 0}}
+    - {command: [HGET, hneg, f1], expect_difference: true, expect: {exists: false}}
+    - {command: [HSETEX, hmin, NX, EX, 100, FIELDS, -9223372036854775808], expect_difference: true,
+      expect: {error: true}}
+    - {command: [HSETEX, hcrash, EXAT, 1, FIELDS, -9223372036854775807, c1, v1], expect_difference: true,
+      expect: {error: true}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: hsetex}

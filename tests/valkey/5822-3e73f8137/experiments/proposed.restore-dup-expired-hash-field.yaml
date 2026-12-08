@@ -1,0 +1,42 @@
+extends: [valkey.liveness]
+id: proposed.restore-dup-expired-hash-field
+deployment:
+  modes: [standalone]
+metadata:
+  description: RESTORE of a HASH_2 payload that repeats an already-expired field,
+    loaded straight into hashtable encoding, is rejected as corrupt rather than creating
+    a hash with two identically-named fields (CVE-2026-125940)
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: restore
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    server_config: {hash-max-listpack-entries: 1, enable-debug-command: "yes"}
+    commands:
+    - {command: [DEBUG, SET-SKIP-CHECKSUM-VALIDATION, 1], expect: {equals: OK}}
+    - {command: [RESTORE, k1, 0, !!binary "FgIBYQF4AQAAAAAAAAABYQF5AAAAAAAAEABQAAAAAAAAAAAA"],
+      expect_difference: true, expect: {error: "Bad data format"}}
+    - {command: [EXISTS, k1], expect_difference: true, expect: {equals: 0}}
+    - {command: [RESTORE, k2, 0, !!binary "FgMBYgJiYv//////////AWEBeAEAAAAAAAAAAWEBeQAAAAAAABAAUAAAAAAAAAAAAA=="],
+      expect_difference: true, expect: {error: "Bad data format"}}
+    - {command: [EXISTS, k2], expect_difference: true, expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [restore.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: restore}

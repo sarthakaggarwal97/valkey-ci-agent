@@ -1,0 +1,24 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey c027d14f4e81..20dc8206d5c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-904303a38e3c
+seed: 580803
+experiment:
+  id: valkey.slot-migration-chaos
+  inputs:
+    waves:
+    - - op: migrate
+        key: '{s}'
+      - op: kill
+        target: target
+        signal: SIGTERM
+        at: snapshot
+    - - op: migrate
+        key: '{s}'
+    keys_per_slot: 500
+deployment:
+  mode: cluster
+  primaries: 4
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    rdb-key-save-delay: 2000

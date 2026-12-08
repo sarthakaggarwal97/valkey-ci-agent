@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey d2066cb1b910..2e072a8130fb.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f5c6f77f85c2
+seed: 104
+experiment:
+  id: proposed.import-mode-aof-rewrite-expired-hash
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    hash_max_listpack_entries: 0
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7300

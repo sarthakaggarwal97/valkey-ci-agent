@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "c027d14f4e81e4b0389fea7f3b18e5d5b882b3a4",
+  "parent": "2e072a8130fbab69609ee2d822f8dcbf6c88d832",
+  "pr": 5810,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fail closed on non-ENOENT stat/fstat errors during AOF startup (#5810)",
+  "date": "2026-12-08",
+  "unstable": "ee7771725357d8889c6639fa3c6c58c33773e071",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 3.9781,
+  "findings": [],
+  "recorded": [],
+  "reason": "no proposed test validated"
+}

@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "1aa3ecb804c3a1ae9b5593aec41286210246f311",
+  "parent": "4f651a88f5b47de0ef19ada89426c1af1dfd3525",
+  "pr": 5802,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix recursive SIGSEGV when logging OBJ_ENCODING_INT client argv (#5802)",
+  "date": "2026-12-08",
+  "unstable": "ee7771725357d8889c6639fa3c6c58c33773e071",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 2.4745,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change hardens two crash-report helpers in src/debug.c (_serverAssertPrintClientInfo and logCurrentClient) so that logging an OBJ_ENCODING_INT client argv no longer causes a recursive SIGSEGV: it replaces sdslen((sds)objectGetVal(...)) with stringObjectLen(...) and guards the auth-string check with sdsEncodedObject(...). Both functions run exclusively while a crash or assertion report is being written \u2014 logCurrentClient only from printCrashReport, and _serverAssertPrintClientInfo only from _serverAssertWithInfo/_serverAssert, which always ends in abort(). Every path that reaches the change"
+}

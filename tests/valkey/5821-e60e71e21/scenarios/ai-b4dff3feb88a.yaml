@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey f249154ced8b..e60e71e2141d.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b4dff3feb88a
+seed: 1
+experiment:
+  id: proposed.hsetex-negative-numfields
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

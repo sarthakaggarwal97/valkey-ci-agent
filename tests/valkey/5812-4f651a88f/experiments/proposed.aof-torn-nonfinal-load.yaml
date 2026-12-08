@@ -1,0 +1,100 @@
+extends: [valkey.liveness]
+id: proposed.aof-torn-nonfinal-load
+deployment:
+  modes: [standalone]
+metadata:
+  description: Torn non-final AOF files fail DEBUG LOADAOF without on-disk mutation;
+    the parent truncates them so a repeated load diverges
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: torn-incr
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "no", aof-integrity-check: "no", aof-load-truncated: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    files:
+      appendonlydir/appendonly.aof.1.base.aof: "*3\r\n$3\r\nSET\r\n$5\r\nbasek\r\n\
+        $5\r\nbasev\r\n"
+      appendonlydir/appendonly.aof.1.incr.aof: "*3\r\n$3\r\nSET\r\n$2\r\nk1\r\n$2\r\
+        \nv1\r\n*3\r\n$3\r\nSET\r\n$2\r\nk2\r\n$2\r\nv"
+      appendonlydir/appendonly.aof.2.incr.aof: "*3\r\n$3\r\nSET\r\n$2\r\nk3\r\n$2\r\
+        \nv3\r\n"
+      appendonlydir/appendonly.aof.manifest: "file appendonly.aof.1.base.aof seq 1\
+        \ type b\nfile appendonly.aof.1.incr.aof seq 1 type i\nfile appendonly.aof.2.incr.aof\
+        \ seq 2 type i\n"
+    commands:
+    - {command: [DEBUG, LOADAOF], expect: {error: true}}
+    - {command: [DEBUG, LOADAOF], expect_difference: true, expect: {error: "Error\
+          \ trying to load the AOF"}}
+    - {command: [GET, k3], expect_difference: true, expect: {exists: false}}
+    - {command: [GET, k1], expect: {equals: v1}}
+    - {command: [GET, basek], expect: {equals: basev}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: torn-base
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "no", aof-integrity-check: "no", aof-load-truncated: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    files:
+      appendonlydir/appendonly.aof.1.base.aof: "*3\r\n$3\r\nSET\r\n$5\r\nbasek\r\n\
+        $5\r\nbasev\r\n*3\r\n$3\r\nSET\r\n$4\r\ntorn\r\n$3\r\nva"
+      appendonlydir/appendonly.aof.1.incr.aof: "*3\r\n$3\r\nSET\r\n$2\r\nk1\r\n$2\r\
+        \nv1\r\n"
+      appendonlydir/appendonly.aof.manifest: "file appendonly.aof.1.base.aof seq 1\
+        \ type b\nfile appendonly.aof.1.incr.aof seq 1 type i\n"
+    commands:
+    - {command: [DEBUG, LOADAOF], expect: {error: true}}
+    - {command: [DEBUG, LOADAOF], expect_difference: true, expect: {error: "Error\
+          \ trying to load the AOF"}}
+    - {command: [GET, k1], expect_difference: true, expect: {exists: false}}
+    - {command: [GET, basek], expect: {equals: basev}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: torn-last
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "no", aof-integrity-check: "no", aof-load-truncated: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    files:
+      appendonlydir/appendonly.aof.1.base.aof: "*3\r\n$3\r\nSET\r\n$5\r\nbasek\r\n\
+        $5\r\nbasev\r\n"
+      appendonlydir/appendonly.aof.1.incr.aof: "*3\r\n$3\r\nSET\r\n$2\r\nk1\r\n$2\r\
+        \nv1\r\n*3\r\n$3\r\nSET\r\n$2\r\nk2\r\n$2\r\nv"
+      appendonlydir/appendonly.aof.manifest: "file appendonly.aof.1.base.aof seq 1\
+        \ type b\nfile appendonly.aof.1.incr.aof seq 1 type i\n"
+    commands:
+    - {command: [DEBUG, LOADAOF], expect: {error: true}}
+    - {command: [GET, basek], expect: {equals: basev}}
+    - {command: [GET, k1], expect: {equals: v1}}
+    - {command: [GET, k2], expect: {exists: false}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [torn-incr.completed, torn-base.completed, torn-last.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: torn-incr}
+- {evidence_id: valkey.command.sequence, source: torn-base}
+- {evidence_id: valkey.command.sequence, source: torn-last}

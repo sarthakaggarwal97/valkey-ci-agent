@@ -1,0 +1,51 @@
+extends: [valkey.liveness]
+id: proposed.resp-aof-rewrite-import
+deployment:
+  modes: [standalone, cluster]
+metadata:
+  description: A RESP-format AOF rewrite on a node importing a slot preserves the
+    importing keys and the import job across a reload
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.commands
+  id: import-rewrite
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 2
+    server_config: {appendonly: "yes", aof-use-rdb-preamble: "no"}
+    timeout_s: 30
+    commands:
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 1], node: 0, expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 1], node: 1, expect: {equals: OK}}
+    - {command: [SET, "{6ZJ}:1", v1], node: 0, expect: {equals: OK}}
+    - {command: [SET, "{6ZJ}:2", v2], node: 0, expect: {equals: OK}}
+    - {command: [SET, "{6ZJ}:3", v3], node: 0, expect: {equals: OK}}
+    - {command: [SET, "{6ZJ}:4", v4], node: 0, expect: {equals: OK}}
+    - {command: [SET, "{6ZJ}:5", v5], node: 0, expect: {equals: OK}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, 16383, 16383, NODE, "<node.1.id>"],
+      node: 0, expect: {equals: OK}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 16383], node: 1, wait_s: 30, expect: {
+        equals: 5}}
+    - {command: [BGREWRITEAOF], node: 1, expect: {contains: rewriting}}
+    - {command: [INFO, persistence], node: 1, wait_s: 15, compare: skip, expect: {
+        contains: "aof_rewrite_in_progress:0"}}
+    - {command: [DEBUG, LOADAOF], node: 1, expect: {equals: OK}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 16383], node: 1, expect_difference: true,
+      expect: {equals: 5}}
+    - {command: [DBSIZE], node: 1, expect_difference: true, expect: {equals: 5}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: import-rewrite}

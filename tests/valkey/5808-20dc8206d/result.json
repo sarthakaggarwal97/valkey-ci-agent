@@ -1,0 +1,36 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "20dc8206d5c42ee96684f0efb0cf98bc2b3dd0cb",
+  "parent": "c027d14f4e81e4b0389fea7f3b18e5d5b882b3a4",
+  "pr": 5808,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix event loop busy-spin when slot migration target disconnects (#5808)",
+  "date": "2026-12-08",
+  "unstable": "ee7771725357d8889c6639fa3c6c58c33773e071",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 6,
+  "proven": 0,
+  "hunted": 6,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 7,
+    "executed": 4,
+    "percent": 57,
+    "uncovered": [
+      "src/replication.c:2399",
+      "src/replication.c:2400",
+      "src/replication.c:2401"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 10.459,
+  "findings": [],
+  "recorded": [],
+  "recall_round": {
+    "tests": 0,
+    "recall": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "4f651a88f5b47de0ef19ada89426c1af1dfd3525",
+  "parent": "20dc8206d5c42ee96684f0efb0cf98bc2b3dd0cb",
+  "pr": 5812,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fsync truncated AOF on load and never mutate non-final files (#5812)",
+  "date": "2026-12-08",
+  "unstable": "ee7771725357d8889c6639fa3c6c58c33773e071",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 6,
+  "proven": 2,
+  "hunted": 6,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 35,
+    "executed": 23,
+    "percent": 65,
+    "uncovered": [
+      "src/aof.c:2264",
+      "src/aof.c:2265",
+      "src/aof.c:2273",
+      "src/aof.c:2274",
+      "src/aof.c:2275",
+      "src/aof.c:2282",
+      "src/aof.c:2283",
+      "src/aof.c:2284",
+      "src/aof.c:2288",
+      "src/aof.c:2289",
+      "src/aof.c:2610",
+      "src/aof.c:2637"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 13.2352,
+  "findings": [],
+  "recorded": []
+}

@@ -1,0 +1,41 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "d2066cb1b910bb7a934adf30c217002d2f033c2a",
+  "parent": "9c977542fce622ebecd698c4698a718fec1601f8",
+  "pr": 5804,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Preserve importing slots and keys during RESP AOF rewrite (#5804)",
+  "date": "2026-12-08",
+  "unstable": "ee7771725357d8889c6639fa3c6c58c33773e071",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 5,
+  "proven": 0,
+  "hunted": 5,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 38,
+    "executed": 33,
+    "percent": 86,
+    "uncovered": [
+      "src/cluster_migrateslots.c:452",
+      "src/cluster_migrateslots.c:453",
+      "src/cluster_migrateslots.c:457",
+      "src/cluster_migrateslots.c:458",
+      "src/cluster_migrateslots.c:459"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 9.4874,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-fae4fdd2b099",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'import-rewrite' returned ERROR: expectations both builds violate alike, so they are no [\u2026] 83 on node 1), 13 (DBSIZE on node 1) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}

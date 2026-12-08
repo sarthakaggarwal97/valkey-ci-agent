@@ -1,0 +1,22 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 1aa3ecb804c3..ee7771725357.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-cd70a3087e6b
+seed: 58032
+experiment:
+  id: valkey.aof-durability
+  inputs:
+    appendfsync: always
+    loss_window_s: 0
+    value_size: 65536
+    mutation_rate: 2000
+    mutable_keys: 200
+    stable_keys: 100
+    run_before_crash_s: 5
+    run_after_crash_s: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7100
+  server_config:
+    io-threads: 2
+    io-threads-always-active: 'yes'

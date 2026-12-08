@@ -1,0 +1,59 @@
+extends: [valkey.liveness]
+id: proposed.import-mode-aof-rewrite-expired-hash
+deployment:
+  modes: [standalone]
+metadata:
+  description: Import-mode RESP AOF rewrite must preserve expired-but-unreaped volatile
+    hash fields across a restart; the parent drops them
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    hash_max_listpack_entries: {type: integer, enum: [0, 128], default: 128}
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: rewrite
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    server_config:
+      appendonly: "yes"
+      aof-use-rdb-preamble: "no"
+      auto-aof-rewrite-percentage: 0
+      import-mode: "yes"
+      hash-max-listpack-entries: {$ref: inputs.hash_max_listpack_entries}
+    commands:
+    - {command: [HSET, mixed, persist, vp], expect: {equals: 1}}
+    - {command: [HSETEX, mixed, PX, 3600000, FIELDS, 1, live, vl], expect: {equals: 1}}
+    - {command: [HSETEX, mixed, PXAT, 1, FIELDS, 1, expired, ve], expect: {equals: 1}}
+    - {command: [HSETEX, only_expired, PXAT, 1, FIELDS, 1, expired, ve2], expect: {
+        equals: 1}}
+    - {command: [HEXISTS, mixed, expired], expect: {equals: 0}}
+    - {command: [HLEN, mixed], expect: {equals: 3}}
+    - {command: [HLEN, only_expired], expect: {equals: 1}}
+    - {command: [BGREWRITEAOF], compare: skip, expect: {contains: rewriting}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [INFO, persistence], compare: skip, expect: {contains: "aof_last_bgrewrite_status:ok"}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [HLEN, mixed], expect_difference: true, expect: {equals: 3}}
+    - {command: [EXISTS, only_expired], expect_difference: true, expect: {equals: 1}}
+    - {command: [HLEN, only_expired], expect_difference: true, expect: {equals: 1}}
+    - {command: [HGET, mixed, persist], expect: {equals: vp}}
+    - {command: [HGET, mixed, live], expect: {equals: vl}}
+    - {command: [HGET, mixed, expired], expect: {equals: null}}
+    - {command: [HPTTL, mixed, FIELDS, 1, expired], expect: {equals: [-2]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [rewrite.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: rewrite}
