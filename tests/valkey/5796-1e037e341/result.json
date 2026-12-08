@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "1e037e341e4552504fb0a8725a6caa9421eba6f7",
+  "parent": "2181791da91a7583617da49f35d531f0bc9fd2c1",
+  "pr": 5796,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Skip tags on unstable commits in the module API doc generator (#5796)",
+  "date": "2026-12-08",
+  "unstable": "1e037e341e4552504fb0a8725a6caa9421eba6f7",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2508,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only modifies utils/generate-module-api-doc.rb, a Ruby documentation-generation script run at doc-build time. It does not touch the server, any command, replication, persistence, or the bundled tools (valkey-cli, valkey-benchmark, valkey-check-rdb, valkey-check-aof), so no runtime behavior can be reached by any fuzzer scenario. No test is needed."
+}

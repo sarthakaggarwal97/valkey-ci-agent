@@ -1,20 +1,21 @@
 # Fuzzer walk
 
-Updated 2026-12-08T17:16+00:00.
+Updated 2026-12-08T17:27+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2657 | 0 | #12477 (2023-08-14) | 10 | 16.9 |
+| valkey-io/valkey | 2658 | 0 | #12477 (2023-08-14) | 11 | 17.0 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 730 | 1 | f8106e72e984 (2024-11-27) | 10 | 8.9 |
+| valkey-io/valkey-search | 730 | 1 | f8106e72e984 (2024-11-27) | 9 | 8.9 |
 
 ## Last runs
 
 ### valkey-io/valkey
 
-[2026-12-08T16:50:38+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48110816424): 0 merge(s) tested, 0 without a code change.
+[2026-12-08T17:27:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48117136294): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5796](https://github.com/valkey-io/valkey/pull/5796) ([tests](tests/valkey/5796-1e037e341/)): Skip tags on unstable commits in the module API doc generator (#5796): declined: The change only modifies utils/generate-module-api-doc.rb, a Ruby documentation-generation script run at doc-build time. It does not touch the server, any command, replication, persistence, or the bundled tools (valkey-cli, valkey-benchmark, valkey-check-rdb, valkey-check-aof), so no runti
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-08T17:16+00:00.
 - Merges whose tests reached the change: 1093 of 1743 tested (63%)
 - Changed-line coverage: median 100% of 1165 merge(s) measured, 68 under 50%
 - Recall: 301 parents flagged of 455 fix merges
-- Claude: $97.28 in the last 24 hours, $1022.47 in the last 7 days, $12246.10 in all
+- Claude: $87.66 in the last 24 hours, $1022.72 in the last 7 days, $12246.35 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
