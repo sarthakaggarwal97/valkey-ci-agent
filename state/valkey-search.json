@@ -736,5 +736,5 @@
 "failed": {
   "a9a8b9ad2183e59c33b76dd6dd4f210990f42506": {"attempts": 0, "cost_usd": 8.5289, "date": "2026-07-06", "error": "Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrictions on violative cyber content and was blocked under Anthropic's Usage Policy. To request an adjustment pursuant to our Cyber", "parent": "87978b530ad6b18396f51d597e7b5ebb49e13106", "pr": 1226, "pr_repo": "valkey-io/valkey-search", "refusals": 2, "repo": "valkey-io/valkey-search", "retry_after": "2026-12-09T13:02:31+00:00", "sha": "a9a8b9ad2183e59c33b76dd6dd4f210990f42506", "subject": "Handle kOneReplicaPerShard in GetTargetsForSlot for single-slot indexes (#1226)"}
 },
-"last_run": {"at": "2026-12-08T20:16:54+00:00", "cost_usd": 0.0, "merges": [], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48151773140"}
+"last_run": {"at": "2026-12-08T20:47:47+00:00", "cost_usd": 0.0, "merges": [], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48157690170"}
 }
