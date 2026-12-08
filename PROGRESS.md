@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-08T17:27+00:00.
+Updated 2026-12-08T17:28+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-08T17:27+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-08T17:27:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48117136294): 1 merge(s) tested, 0 without a code change.
+[2026-12-08T17:28:43+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48118579510): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5796](https://github.com/valkey-io/valkey/pull/5796) ([tests](tests/valkey/5796-1e037e341/)): Skip tags on unstable commits in the module API doc generator (#5796): declined: The change only modifies utils/generate-module-api-doc.rb, a Ruby documentation-generation script run at doc-build time. It does not touch the server, any command, replication, persistence, or the bundled tools (valkey-cli, valkey-benchmark, valkey-check-rdb, valkey-check-aof), so no runti
 
 ### valkey-io/valkey-bloom
 
