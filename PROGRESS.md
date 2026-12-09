@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-09T00:42+00:00.
+Updated 2026-12-09T00:43+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-09T00:42+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-09T00:42:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48197405535): 1 merge(s) tested, 0 without a code change.
+[2026-12-09T00:43:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48198496322): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5797](https://github.com/valkey-io/valkey/pull/5797) ([tests](tests/valkey/5797-09991e12f/)): Move core documentation from valkey-doc into docs/ (#5797): declined: The change moves documentation from the valkey-doc repository into docs/ and adjusts CI workflows and spellchecker config to match. Every file in the diff is markdown under docs/, a GitHub workflow, spellchecker/typos config, license text, or REUSE metadata; nothing under src/, tests/, dep
 
 ### valkey-io/valkey-bloom
 
