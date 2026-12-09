@@ -554,6 +554,30 @@ def test_an_approved_draft_fails_the_draft_gate_and_goes_back(tmp_path, fuzzer_d
     assert result["verdict"] == "passed"
 
 
+def test_a_timed_out_draft_is_not_asked_again(tmp_path, fuzzer_dir, fake_fuzzer, jar):
+    # valkey #5811's model job: the same prompt read for an hour twice, timing out both times, and the
+    # give-up's reason was the bare stderr, losing the result event's detail.
+    timed_out = AgentRunResult(profile="fuzzer_spec_draft_readonly", stdout="", stderr="timeout after 3600s",
+                               returncode=1, prompt_sha256="x", cwd="", allowed_tools="", model="",
+                               started_at="", finished_at="")
+    runner = StubRunner(timed_out, _bundle(REGISTER))
+    with pytest.raises(RuntimeError, match="timeout after 3600s"):
+        _draft(runner, tmp_path, fuzzer_dir, fake_fuzzer, jar)
+    assert len(runner.prompts) == 1
+
+
+def test_a_failed_draft_names_the_result_events_error(tmp_path, fuzzer_dir, fake_fuzzer, jar):
+    # The CLI's stderr is folded into its stream: a failure with an empty stderr once recorded
+    # "Claude Code failed (rc=1): " with nothing after it.
+    stream = json.dumps({"type": "result", "result": "API Error: something broke"})
+    failed = AgentRunResult(profile="fuzzer_spec_draft_readonly", stdout=stream, stderr="", returncode=1,
+                            prompt_sha256="x", cwd="", allowed_tools="", model="", started_at="", finished_at="")
+    runner = StubRunner(failed, failed)
+    with pytest.raises(RuntimeError, match="API Error: something broke"):
+        _draft(runner, tmp_path, fuzzer_dir, fake_fuzzer, jar)
+    assert len(runner.prompts) == 2
+
+
 def test_an_unparseable_answer_is_repaired(tmp_path, fuzzer_dir, fake_fuzzer, jar):
     runner = StubRunner(_result("I could not decide."), _bundle(REGISTER))
     _, result, _ = _draft(runner, tmp_path, fuzzer_dir, fake_fuzzer, jar)

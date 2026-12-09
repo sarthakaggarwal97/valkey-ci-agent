@@ -216,6 +216,14 @@ PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"
 TIME_UP_PROMPT = ("Your time is up. Stop reading and answer now with what you have: the one JSON object the first "
                   "message asks for, or its \"reason\" alone if you found no test worth writing.")
 TIME_UP_TIMEOUT_S = 600
+# A model job's time-up: its answer is blocks, not JSON (valkey #5811: the persistence update read for an
+# hour, timed out, and everything it read was lost).
+MODEL_TIME_UP_PROMPT = ("Your time is up. Stop reading and answer now with what you have: the blocks the first "
+                        "message asks for, or NO-MODEL-CHANGE with the reason if the model still describes the "
+                        "code as far as you read.")
+# When a model job cut off by its timeout learnt to answer in the same session: a job given up on a timeout
+# before it gets one more ask, by its record's date (just after valkey #5811's, the only one).
+MODEL_TIME_UP_SINCE = "2026-12-09T02:00:00+00:00"
 # The tests asked for: MIN_TESTS for a change of a few lines, one more per 50 changed lines of code and per file
 # of code past the first, at most MAX_TESTS.
 MIN_TESTS, MAX_TESTS = 3, 15
@@ -558,13 +566,19 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
     # A model job that failed in the harness before Claude ran (the preflight skip-gate bug, since fixed)
     # judged nothing, and a model job is planned only when its merge is new: its bundle would silently miss
     # the merge's update forever. One more ask each: an error update() records since carries ``gave_up``,
-    # so none is re-asked twice.
+    # so none is re-asked twice. A job that timed out before it learnt to answer in the same session
+    # (valkey #5811's persistence update) judged nothing either: one more ask each, by its record's date.
+    def lost_to_a_harness_fault(entry: dict[str, Any]) -> bool:
+        reason = str(entry.get("reason") or "")
+        if PREFLIGHT_FAILED in reason:
+            return "gave_up" not in entry
+        return "timeout after" in reason and str(entry.get("at") or "") < MODEL_TIME_UP_SINCE
+
     if repo == VALKEY_REPO and scopes:
         planned_models = {(job["sha"], job["protocol"]) for job in models}
         for sha, bundles in (state.get("models") or {}).items():
             lost = {protocol for protocol, entry in bundles.items()
-                    if entry.get("verdict") == "error" and PREFLIGHT_FAILED in str(entry.get("reason") or "")
-                    and "gave_up" not in entry}
+                    if entry.get("verdict") == "error" and lost_to_a_harness_fault(entry)}
             if lost and sha in index:
                 models += [job for job in model_jobs(repo_dir, history[index[sha]], scopes)
                            if job["protocol"] in lost and (job["sha"], job["protocol"]) not in planned_models]
@@ -1690,9 +1704,22 @@ def model(job: dict[str, Any], *, gh: Any, token: str, fuzzer_dir: Path, fuzzer_
               "reason": "the run did not finish", "cost_usd": 0.0}
     cost = [0.0]
 
+    def agent(prompt: str, workdir: Path, resume: str | None = None) -> AgentRunResult:
+        if runner:
+            return runner(prompt, workdir)
+        return run_agent(SPEC_DRAFT_PROFILE, prompt, cwd=str(workdir), resume=resume,
+                         timeout=TIME_UP_TIMEOUT_S if resume else None)
+
     def ask(prompt: str, workdir: Path) -> AgentRunResult:
-        answer = runner(prompt, workdir) if runner else run_agent(SPEC_DRAFT_PROFILE, prompt, cwd=str(workdir))
+        answer = agent(prompt, workdir)
         cost[0] += claude_cost(answer.stdout)
+        # A long reading of a complex change can run out the clock before it answers: what it read is kept
+        # (valkey #5811: the persistence update read for an hour and everything it read was lost).
+        session = session_id(answer.stdout) if answer.stderr.startswith("timeout") else None
+        if session:
+            logger.warning("Claude ran out of time; asking it to answer with what it has")
+            answer = agent(MODEL_TIME_UP_PROMPT, workdir, resume=session)
+            cost[0] += claude_cost(answer.stdout)
         return answer
 
     try:

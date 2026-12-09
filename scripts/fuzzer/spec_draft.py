@@ -1053,7 +1053,14 @@ def _ask_claude(runner: Runner, prompt: str, workdir: Path) -> str:
         result = runner(prompt, workdir)
         if result.returncode == 0:
             return result.stdout
-        last_error = RuntimeError(f"Claude Code failed (rc={result.returncode}): {result.stderr[:300]}")
+        # The CLI's stderr is folded into its stream, whose result event says why it failed (an API error).
+        text = result_text(result.stdout)
+        detail = result.stderr or (text if text != result.stdout else "")
+        last_error = RuntimeError(f"Claude Code failed (rc={result.returncode}): {detail[:300]}")
+        if "timeout after" in result.stderr or "Usage Policy" in detail or "output token maximum" in detail:
+            # The same prompt explores the same way: valkey #5811's model job read for an hour, timed out,
+            # and the retry read the same hour again and timed out too.
+            raise last_error
         if attempt + 1 < _CLAUDE_MAX_ATTEMPTS:
             logger.warning("Claude failed, retrying: %s", last_error)
     raise last_error or RuntimeError("_CLAUDE_MAX_ATTEMPTS must be >= 1")
