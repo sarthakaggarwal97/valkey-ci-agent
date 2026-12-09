@@ -1,0 +1,21 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ee7771725357..06ac516cb878.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f19d32026c2b
+seed: 5813
+experiment:
+  id: valkey.aof-durability
+  inputs:
+    appendfsync: always
+    loss_window_s: 0
+    mutation_rate: 800
+    value_size: 1024
+    run_before_crash_s: 4
+    run_after_crash_s: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200
+  server_config:
+    aof-disable-auto-gc: 'yes'
+    auto-aof-rewrite-percentage: 10
+    auto-aof-rewrite-min-size: 4096

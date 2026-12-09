@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ee7771725357..06ac516cb878.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-7a4c438ed439
+seed: 5812
+experiment:
+  id: proposed.aof-off-rewrite-incr-collision
+  inputs:
+    rdb_preamble: 'no'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

@@ -1,0 +1,45 @@
+extends: [valkey.liveness]
+id: proposed.aof-off-rewrite-incr-collision
+deployment:
+  modes: [standalone]
+metadata:
+  description: After an AOF-off BGREWRITEAOF with auto-gc disabled, a restart must
+    advance the INCR sequence past history entries and truncate a stale INCR file
+    instead of appending to it; the parent replays the stale commands after a second
+    restart
+inputs:
+  properties:
+    rdb_preamble: {type: string, enum: ["yes", "no"], default: "yes"}
+components:
+- use: valkey.action.commands
+  id: aof-restart
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      appendonly: "yes"
+      aof-use-rdb-preamble: {$ref: inputs.rdb_preamble}
+      aof-disable-auto-gc: "yes"
+      save: ""
+    timeout_s: 60
+    commands:
+    - {command: [SET, k1, old], expect: {equals: OK}}
+    - {command: [CONFIG, SET, appendonly, "no"], expect: {equals: OK}}
+    - {command: [SET, k1, new], expect: {equals: OK}}
+    - {command: [BGREWRITEAOF], expect: {contains: started}}
+    - {command: [INFO, persistence], wait_s: 30, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, k1], expect: {equals: new}}
+    - {command: [SET, k2, v2], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, k1], expect_difference: true, expect: {equals: new}}
+    - {command: [GET, k2], expect: {equals: v2}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [aof-restart.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: aof-restart}

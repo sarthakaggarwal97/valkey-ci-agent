@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-09T00:28+00:00.
+Updated 2026-12-09T00:35+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2674 | 0 | #12477 (2023-08-14) | 24 | 18.6 |
+| valkey-io/valkey | 2675 | 0 | #12477 (2023-08-14) | 25 | 18.7 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 731 | 1 | f8106e72e984 (2024-11-27) | 10 | 8.9 |
@@ -13,21 +13,10 @@ Updated 2026-12-09T00:28+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-08T22:33:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48163728289): 10 merge(s) tested, 0 without a code change.
+[2026-12-09T00:35:30+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48177733491): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5821](https://github.com/valkey-io/valkey/pull/5821) ([tests](tests/valkey/5821-e60e71e21/)): Reject a negative HSETEX field count (CVE-2026-125946) (#5821): 2 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5822](https://github.com/valkey-io/valkey/pull/5822) ([tests](tests/valkey/5822-3e73f8137/)): Reject hash payloads that repeat an already-expired field (CVE-2026-125940) (#5822): 2 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5824](https://github.com/valkey-io/valkey/pull/5824) ([tests](tests/valkey/5824-9c977542f/)): Disallow CLUSTER REPLICATE inside scripts (CVE-2026-125947) (#5824): 1 of 2 test(s) reached the change
-- [valkey-io/valkey#5804](https://github.com/valkey-io/valkey/pull/5804) ([tests](tests/valkey/5804-d2066cb1b/)): Preserve importing slots and keys during RESP AOF rewrite (#5804): 0 of 5 test(s) reached the change, coverage 86%
-- [valkey-io/valkey#5809](https://github.com/valkey-io/valkey/pull/5809) ([tests](tests/valkey/5809-2e072a813/)): Preserve expired hash fields during replica RESP AOF rewrite (#5809): 4 of 5 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5810](https://github.com/valkey-io/valkey/pull/5810) ([tests](tests/valkey/5810-c027d14f4/)): Fail closed on non-ENOENT stat/fstat errors during AOF startup (#5810): declined: no proposed test validated
-- [valkey-io/valkey#5808](https://github.com/valkey-io/valkey/pull/5808) ([tests](tests/valkey/5808-20dc8206d/)): Fix event loop busy-spin when slot migration target disconnects (#5808): 0 of 6 test(s) reached the change, coverage 57%
-- [valkey-io/valkey#5812](https://github.com/valkey-io/valkey/pull/5812) ([tests](tests/valkey/5812-4f651a88f/)): Fsync truncated AOF on load and never mutate non-final files (#5812): 2 of 6 test(s) reached the change, coverage 65%
-- [valkey-io/valkey#5802](https://github.com/valkey-io/valkey/pull/5802) ([tests](tests/valkey/5802-1aa3ecb80/)): Fix recursive SIGSEGV when logging OBJ_ENCODING_INT client argv (#5802): declined: The change hardens two crash-report helpers in src/debug.c (_serverAssertPrintClientInfo and logCurrentClient) so that logging an OBJ_ENCODING_INT client argv no longer causes a recursive SIGSEGV: it replaces sdslen((sds)objectGetVal(...)) with stringObjectLen(...) and guards the auth-stri
-- [valkey-io/valkey#5803](https://github.com/valkey-io/valkey/pull/5803) ([tests](tests/valkey/5803-ee7771725/)): Defer IO-thread write offload in processClientIOWriteDone when appendfsync is always (#5803): 0 of 3 test(s) reached the change, coverage 100%
-- model `slot-migration` for [valkey-io/valkey#5804](https://github.com/valkey-io/valkey/pull/5804): no model change: Rules checked: the TEstablish guard (view[T].owner = S), RApply's unconditional apply of ESTABLISH, Promote's key handling, and the exclusion "A restart of a crashed node from its RDB file, AOF or nodes.conf." 1. TEstablish models clusterCommandSyncSlotsEstablish on the migration co
-- model `persistence` for [valkey-io/valkey#5810](https://github.com/valkey-io/valkey/pull/5810): no model change: Rule checked — the model's file-existence abstraction and the restart/load it drives. The model represents a file as binary membership in `present` ("the AOF files that exist"), with `content` giving each present file's data. Loading is a total function of `present`, `content` and `
-- model `persistence` for [valkey-io/valkey#5812](https://github.com/valkey-io/valkey/pull/5812): no model change: The rule checked is the model's restart-load definition, `LoadAof`/`Restore` used by `Crash` (model.tla lines 81-86, 267-296), which models loadAppendOnlyFiles/loadDataFromDisk as: a restart concatenates the base and each incremental file the manifest names, whole and in order, and 
+- [valkey-io/valkey#5811](https://github.com/valkey-io/valkey/pull/5811) ([tests](tests/valkey/5811-06ac516cb/)): Prevent startup INCR AOF reuse/collision after AOF-off rewrite (#5811): 2 of 3 test(s) reached the change, coverage 100%
+- model `persistence` for [valkey-io/valkey#5811](https://github.com/valkey-io/valkey/pull/5811): error: Claude Code failed (rc=1): timeout after 3600s
 
 ### valkey-io/valkey-bloom
 
@@ -47,10 +36,10 @@ Updated 2026-12-09T00:28+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1098 of 1752 tested (63%)
-- Changed-line coverage: median 100% of 1173 merge(s) measured, 69 under 50%
+- Merges whose tests reached the change: 1099 of 1753 tested (63%)
+- Changed-line coverage: median 100% of 1174 merge(s) measured, 69 under 50%
 - Recall: 301 parents flagged of 456 fix merges
-- Claude: $171.08 in the last 24 hours, $1064.13 in the last 7 days, $12337.80 in all
+- Claude: $179.67 in the last 24 hours, $1072.72 in the last 7 days, $12346.40 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -141,7 +130,7 @@ Updated 2026-12-09T00:28+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 15 asked for, 15 with no model change, 0 rejected, 0 failed; 0 pull request(s)
+- Model updates: 16 asked for, 15 with no model change, 0 rejected, 1 failed; 0 pull request(s)
 
 ## Retries
 
