@@ -28,14 +28,8 @@ Updated 2026-12-09T08:03+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-09T08:03:06+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48235639849): 6 merge(s) tested, 0 without a code change.
+[2026-12-09T08:03:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48257283169): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1789](https://github.com/valkey-io/valkey-search/pull/1789) ([tests](tests/valkey-search/1789-e528b35de/)): Catch uninitialized variables: member-init clang-tidy gate and pattern stack init (#1789): declined: This PR is a build/CI and defensive-hardening change with no observable behavior change: a clang-tidy member-init gate (CI-only), the -ftrivial-auto-var-init=pattern compiler flag added only to sanitizer/debug builds (which merely makes an uninitialized read deterministic rather than chang
-- [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49): Add ACL support to Valkey Search. (#49): error: every test was dropped: runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci- […] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_f
-- [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1): fixing json data-type handling: error: every test was dropped: runner execution failed during action.run: RunnerError: action 'ftreturn' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_f
-- [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64): Fix parsing double/float from string (#64): error: every test was dropped: runner execution failed during action.run: RunnerError: action 'nan' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-age […] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_f
-- [valkey-io/valkey-search#63](https://github.com/valkey-io/valkey-search/pull/63): Enforce vector indexed attribute (#63): error: every test was dropped: runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_f
-- [valkey-io/valkey-search#57](https://github.com/valkey-io/valkey-search/pull/57): Ensure that Index names and Prefixes do not have a slot tag (#57): error: every test was dropped: runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. Server aborting. (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_f
 
 ## Totals
 
