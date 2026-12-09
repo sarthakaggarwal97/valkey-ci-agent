@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-09T17:04+00:00.
+Updated 2026-12-09T17:05+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-09T17:04+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-09T17:04:03+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48349681208): 2 merge(s) tested, 0 without a code change.
+[2026-12-09T17:05:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48356997599): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5547](https://github.com/valkey-io/valkey/pull/5547) ([tests](tests/valkey/5547-efb7de7e9/)): Don't busy-wait in kvstoreIncrementallyRehash on a paused hash table (#5547): 0 of 4 test(s) reached the change, coverage 87%
-- [valkey-io/valkey#5502](https://github.com/valkey-io/valkey/pull/5502) ([tests](tests/valkey/5502-a66eb90c0/)): Avoid copying the whole set in SPOP with count >= set size (#5502): 2 of 2 test(s) reached the change, coverage 81%
 
 ### valkey-io/valkey-bloom
 
