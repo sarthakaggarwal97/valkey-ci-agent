@@ -6,30 +6,17 @@
   "pr_repo": "valkey-io/valkey-search",
   "subject": "Handle kOneReplicaPerShard in GetTargetsForSlot for single-slot indexes (#1226)",
   "date": "2026-07-06",
-  "unstable": "82fdc03670bdf29421265036415c147fe0c39f81",
-  "module_head": "8fe95df384e329ccba6ce43b6a3665e4ea9b5ba6",
-  "outcome": "tested",
-  "proposed": 2,
+  "unstable": "c436cab4af62d73be3b8ff4ddf8e13ca08a65788",
+  "module_head": "e528b35de4e9e881fbd6b65ce14e842b4095e2bf",
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
   "hunted": 0,
-  "dropped": 2,
+  "dropped": 0,
   "recall": false,
   "coverage": null,
-  "cost_usd": 7.6542,
+  "cost_usd": 6.2628,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-d5e7385fc7f8",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'search' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes',"
-    },
-    {
-      "scenario": "ai-80867d4d548d",
-      "build": "merge",
-      "status": "ERROR",
-      "reason": "runner execution failed during action.run: RunnerError: action 'search' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-agent/unstable/src/valkey-server) does not start with {'sanitize-dump-payload': 'yes', 'enable-debug-command': 'yes', 'search.use-coordinator': 'yes',"
-    }
-  ],
-  "coverage_reason": "not measured for modules yet"
+  "recorded": [],
+  "reason": "The changed code (the new kOneReplicaPerShard case in ClusterMap::GetTargetsForSlot) runs only via ComputeSearchTargets inside the do_fanout block of QueryCommand::Execute, and do_fanout requires UsingCoordinator() \u2014 i.e. the valkey-search module loaded with the --use-coordinator argument (CME mode). That option is hidden (src/valkey_search_options.cc:144) and skipped from Valkey config registration (vmsdk/src/module_config.cc:125-129), so it can only be enabled as a module load-time argument. The fuzzer loads modules as bare paths only (no module arguments reach the module, per providers.md a"
 }
