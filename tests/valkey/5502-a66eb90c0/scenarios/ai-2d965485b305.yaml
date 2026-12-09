@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey efb7de7e9770..a66eb90c01d9.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-2d965485b305
+seed: 5502
+experiment:
+  id: proposed.spop-count-ge-size
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

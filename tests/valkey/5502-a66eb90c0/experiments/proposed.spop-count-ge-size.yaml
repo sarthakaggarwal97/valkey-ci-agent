@@ -1,0 +1,62 @@
+extends: [valkey.liveness]
+id: proposed.spop-count-ge-size
+deployment:
+  modes: [standalone]
+metadata:
+  description: SPOP with count >= set size replies the whole set without building
+    a copy, across intset/listpack/hashtable encodings, and no longer counts a keyspace
+    hit for the internal lookup
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: spopall
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {set-max-listpack-entries: 4}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [SADD, si, 1, 2, 3], expect: {equals: 3}}
+    - {command: [SPOP, si, 3], compare: unordered}
+    - {command: [EXISTS, si], expect: {equals: 0}}
+    - {command: [SADD, sl, a, b, "", d], expect: {equals: 4}}
+    - {command: [SPOP, sl, 9223372036854775807], compare: unordered}
+    - {command: [EXISTS, sl], expect: {equals: 0}}
+    - {command: [SADD, sh, m1, m2, m3, m4, m5, m6, m7, m8], expect: {equals: 8}}
+    - {command: [OBJECT, ENCODING, sh], compare: skip, expect: {equals: hashtable}}
+    - {command: [SPOP, sh, 8], compare: unordered}
+    - {command: [EXISTS, sh], expect: {equals: 0}}
+    - {command: [SADD, sr, a, a, a], expect: {equals: 1}}
+    - {command: [SPOP, sr, 2], expect: {equals: [a]}}
+    - {command: [SADD, s0, 1], expect: {equals: 1}}
+    - {command: [SPOP, s0, 0]}
+    - {command: [SCARD, s0], expect: {equals: 1}}
+    - {command: [SPOP, nokey, 5]}
+    - {command: [SET, str1, v], expect: {equals: OK}}
+    - {command: [SPOP, str1, 2], expect: {error: WRONGTYPE}}
+    - {command: [SADD, sm, 10, 20, 30], expect: {equals: 3}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SPOP, sm, 3], expect: {equals: QUEUED}}
+    - {command: [EXEC]}
+    - {command: [EXISTS, sm], expect: {equals: 0}}
+    - {command: [CONFIG, SET, lazyfree-lazy-server-del, yes], expect: {equals: OK}}
+    - {command: [SADD, sz, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10], expect: {equals: 10}}
+    - {command: [SPOP, sz, 100], compare: unordered}
+    - {command: [EXISTS, sz], expect: {equals: 0}}
+    - {command: [SADD, sk, x, y, z], expect: {equals: 3}}
+    - {command: [CONFIG, RESETSTAT], expect: {equals: OK}}
+    - {command: [SPOP, sk, 100], compare: unordered}
+    - {command: [EVAL, "return string.match(redis.call('INFO','stats'),'keyspace_hits:(%d+)')",
+        0], expect_difference: true, expect: {equals: "0"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [spopall.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: spopall}

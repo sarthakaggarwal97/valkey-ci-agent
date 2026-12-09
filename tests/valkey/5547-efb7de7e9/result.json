@@ -1,0 +1,37 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "efb7de7e97707a41517604de5948583dbc0ffc9e",
+  "parent": "c436cab4af62d73be3b8ff4ddf8e13ca08a65788",
+  "pr": 5547,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Don't busy-wait in kvstoreIncrementallyRehash on a paused hash table (#5547)",
+  "date": "2026-12-09",
+  "unstable": "a66eb90c01d9d8f7a7aa570356684ea78b803f95",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 3,
+  "dropped": 1,
+  "recall": false,
+  "coverage": {
+    "lines": 8,
+    "executed": 7,
+    "percent": 87,
+    "uncovered": [
+      "src/kvstore.c:755"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 4.5586,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-16acb6ed8e15",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during oracle.evaluate: RunnerError: oracle 'full-resync' returned ERROR: not judged: the preconditions were not recorded: val [\u2026] put-limit-logged from logs (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:829 in evaluate_oracles)"
+    }
+  ]
+}

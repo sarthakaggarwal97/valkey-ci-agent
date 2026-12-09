@@ -1,0 +1,21 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey c436cab4af62..efb7de7e9770.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-2b662ec73bd0
+seed: 404
+experiment:
+  id: valkey.snapshot-equivalence
+  inputs:
+    operations: 300000
+    mutation_rate: 20000
+    mutable_keys: 100000
+    stable_keys: 200000
+    value_size: 64
+deployment:
+  mode: standalone
+  base_port: 7300
+  server_config:
+    forkless-infrastructure-enabled: 'yes'
+    forkless-policy: prefer-forkless
+    activerehashing: 'yes'
+    activedefrag: 'yes'
+    hz: '500'

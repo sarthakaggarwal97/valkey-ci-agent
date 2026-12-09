@@ -1,0 +1,32 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "a66eb90c01d9d8f7a7aa570356684ea78b803f95",
+  "parent": "efb7de7e97707a41517604de5948583dbc0ffc9e",
+  "pr": 5502,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Avoid copying the whole set in SPOP with count >= set size (#5502)",
+  "date": "2026-12-09",
+  "unstable": "a66eb90c01d9d8f7a7aa570356684ea78b803f95",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 16,
+    "executed": 13,
+    "percent": 81,
+    "uncovered": [
+      "src/t_set.c:856",
+      "src/t_set.c:1532",
+      "src/t_set.c:1678"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.7204,
+  "findings": [],
+  "recorded": []
+}
