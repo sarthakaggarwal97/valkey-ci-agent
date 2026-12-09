@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-09T02:48+00:00.
+Updated 2026-12-09T02:52+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2676 | 0 | #12477 (2023-08-14) | 25 | 17.9 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 731 | 1 | f8106e72e984 (2024-11-27) | 4 | 8.9 |
+| valkey-io/valkey-search | 732 | 6 | f8106e72e984 (2024-11-27) | 5 | 9.0 |
 
 ## Last runs
 
@@ -28,16 +28,21 @@ Updated 2026-12-09T02:48+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-09T00:11:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48180607659): 1 merge(s) tested, 0 without a code change.
+[2026-12-09T02:52:40+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48193723163): 6 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1785](https://github.com/valkey-io/valkey-search/pull/1785) ([tests](tests/valkey-search/1785-6c8f27238/)): Remove obsolete TSAN source patches for valkey-server (#1785): declined: The change is a CI/build-script cleanup only: it removes three obsolete sed patches in scripts/common.rc that valkey-search's sanitizer CI applied to valkey-server sources when building a TSAN server (the fixes are now upstream in Valkey core). No module source, command behaviour, reply, i
+- [valkey-io/valkey-search#1760](https://github.com/valkey-io/valkey-search/pull/1760) ([tests](tests/valkey-search/1760-c507f3eda/)): test(thread-pool): fix flaky ThreadPoolTest.TestCPUUsage (#1760): declined: The change touches only the unit test file vmsdk/testing/thread_pool_test.cc: it fixes the flaky ThreadPoolTest.TestCPUUsage by changing the test tasks' sleep cadence (modulo values) and guarding a division by zero in the test helper. No shipped module code, command, or thread-pool impleme
+- [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49): to retry, every test was dropped: runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci- […] logs for more info. S
+- [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1): to retry, every test was dropped: runner execution failed during action.run: RunnerError: action 'ftreturn' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
+- [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64): to retry, every test was dropped: runner execution failed during action.run: RunnerError: action 'nan' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-age […] logs for more info. S
+- [valkey-io/valkey-search#63](https://github.com/valkey-io/valkey-search/pull/63): to retry, every test was dropped: runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
+- [valkey-io/valkey-search#57](https://github.com/valkey-io/valkey-search/pull/57): to retry, every test was dropped: runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
 
 ## Totals
 
 - Merges whose tests reached the change: 1099 of 1753 tested (63%)
 - Changed-line coverage: median 100% of 1174 merge(s) measured, 69 under 50%
 - Recall: 301 parents flagged of 456 fix merges
-- Claude: $146.46 in the last 24 hours, $1030.19 in the last 7 days, $12347.04 in all
+- Claude: $146.75 in the last 24 hours, $1030.47 in the last 7 days, $12347.32 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -133,6 +138,11 @@ Updated 2026-12-09T02:48+00:00.
 ## Retries
 
 - [valkey-io/valkey-search#1226](https://github.com/valkey-io/valkey-search/pull/1226): refusal 2 of 5, next try after 2026-12-09T13:02:31+00:00, Claude Code failed (rc=1): API Error: Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). This request triggered restrict
+- [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49): attempt 1 of 3, every test was dropped: runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci- […] logs for more info. S
+- [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1): attempt 1 of 3, every test was dropped: runner execution failed during action.run: RunnerError: action 'ftreturn' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
+- [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64): attempt 1 of 3, every test was dropped: runner execution failed during action.run: RunnerError: action 'nan' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-age […] logs for more info. S
+- [valkey-io/valkey-search#63](https://github.com/valkey-io/valkey-search/pull/63): attempt 1 of 3, every test was dropped: runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
+- [valkey-io/valkey-search#57](https://github.com/valkey-io/valkey-search/pull/57): attempt 1 of 3, every test was dropped: runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
 
 ## Given up
 

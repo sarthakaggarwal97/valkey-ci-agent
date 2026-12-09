@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "c507f3eda4852f5c640e6a83916b5fd874657c6a",
+  "parent": "6c8f27238e4a6dd49005aa0d577fd8149e811d06",
+  "pr": 1760,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "test(thread-pool): fix flaky ThreadPoolTest.TestCPUUsage (#1760)",
+  "date": "2026-12-08",
+  "unstable": "09991e12f1638962684bb6baf395d4b11e28a994",
+  "module_head": "c507f3eda4852f5c640e6a83916b5fd874657c6a",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2821,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change touches only the unit test file vmsdk/testing/thread_pool_test.cc: it fixes the flaky ThreadPoolTest.TestCPUUsage by changing the test tasks' sleep cadence (modulo values) and guarding a division by zero in the test helper. No shipped module code, command, or thread-pool implementation is modified, so the two builds behave identically at runtime and there is nothing a scenario could reach."
+}
