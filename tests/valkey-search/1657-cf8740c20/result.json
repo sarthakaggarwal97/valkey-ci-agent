@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "cf8740c20b561f7a8d8c223929836e9677288014",
+  "parent": "c507f3eda4852f5c640e6a83916b5fd874657c6a",
+  "pr": 1657,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Require GCC 13 (#1657)",
+  "date": "2026-12-08",
+  "unstable": "09991e12f1638962684bb6baf395d4b11e28a994",
+  "module_head": "c63f4b68ab769afd6f444ba86393c4044fa1fd44",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2571,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only raises the minimum GCC version from 12 to 13 in README.md, ci/install_deps.sh, and the CMake compiler check (because src/indexes/fp16.h uses _Float16, which GCC 12 rejects in C++ on AArch64). It is a build/CI requirement change with no modification to any runtime code: the module's commands, indexing, replication, and persistence behavior are identical on both builds, so no scenario can observe a difference. A too-old compiler fails at CMake configure time, before any server exists to test."
+}

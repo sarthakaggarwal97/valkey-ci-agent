@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "c63f4b68ab769afd6f444ba86393c4044fa1fd44",
+  "parent": "cf8740c20b561f7a8d8c223929836e9677288014",
+  "pr": 1805,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "chore(utils): remove the unused LRU utility (#1805)",
+  "date": "2026-12-08",
+  "unstable": "09991e12f1638962684bb6baf395d4b11e28a994",
+  "module_head": "c63f4b68ab769afd6f444ba86393c4044fa1fd44",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2806,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only deletes an unused header-only LRU utility (src/utils/lru.h), its CMake interface-library target, and its unit test. Nothing in the module's source references the LRU class, so no runtime code path, command reply, or behaviour changes \u2014 it is pure dead-code removal with no testable effect."
+}
