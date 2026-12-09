@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-08T23:57+00:00.
+Updated 2026-12-09T00:11+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2674 | 0 | #12477 (2023-08-14) | 25 | 18.6 |
+| valkey-io/valkey | 2674 | 0 | #12477 (2023-08-14) | 24 | 18.6 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 730 | 1 | f8106e72e984 (2024-11-27) | 9 | 8.7 |
+| valkey-io/valkey-search | 731 | 1 | f8106e72e984 (2024-11-27) | 10 | 8.9 |
 
 ## Last runs
 
@@ -41,15 +41,16 @@ Updated 2026-12-08T23:57+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-08T22:20:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48175135341): 0 merge(s) tested, 0 without a code change.
+[2026-12-09T00:11:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48180607659): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1785](https://github.com/valkey-io/valkey-search/pull/1785) ([tests](tests/valkey-search/1785-6c8f27238/)): Remove obsolete TSAN source patches for valkey-server (#1785): declined: The change is a CI/build-script cleanup only: it removes three obsolete sed patches in scripts/common.rc that valkey-search's sanitizer CI applied to valkey-server sources when building a TSAN server (the fixes are now upstream in Valkey core). No module source, command behaviour, reply, i
 
 ## Totals
 
 - Merges whose tests reached the change: 1098 of 1752 tested (63%)
 - Changed-line coverage: median 100% of 1173 merge(s) measured, 69 under 50%
 - Recall: 301 parents flagged of 456 fix merges
-- Claude: $170.79 in the last 24 hours, $1063.84 in the last 7 days, $12337.52 in all
+- Claude: $171.08 in the last 24 hours, $1064.13 in the last 7 days, $12337.80 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

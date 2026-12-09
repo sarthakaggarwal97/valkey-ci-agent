@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "6c8f27238e4a6dd49005aa0d577fd8149e811d06",
+  "parent": "db26a22af3293bf4b7de4612ee366d322f9f9cfb",
+  "pr": 1785,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Remove obsolete TSAN source patches for valkey-server (#1785)",
+  "date": "2026-12-08",
+  "unstable": "06ac516cb878b657bc866554b7391608e83fc25a",
+  "module_head": "6c8f27238e4a6dd49005aa0d577fd8149e811d06",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2878,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is a CI/build-script cleanup only: it removes three obsolete sed patches in scripts/common.rc that valkey-search's sanitizer CI applied to valkey-server sources when building a TSAN server (the fixes are now upstream in Valkey core). No module source, command behaviour, reply, indexing, replication or persistence path changes, and the fuzzer runs against a pinned Valkey build where these patches never apply, so no scenario can reach or distinguish the change."
+}
