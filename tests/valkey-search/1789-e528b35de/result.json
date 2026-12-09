@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "e528b35de4e9e881fbd6b65ce14e842b4095e2bf",
+  "parent": "c63f4b68ab769afd6f444ba86393c4044fa1fd44",
+  "pr": 1789,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Catch uninitialized variables: member-init clang-tidy gate and pattern stack init (#1789)",
+  "date": "2026-12-08",
+  "unstable": "c436cab4af62d73be3b8ff4ddf8e13ca08a65788",
+  "module_head": "e528b35de4e9e881fbd6b65ce14e842b4095e2bf",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.844,
+  "findings": [],
+  "recorded": [],
+  "reason": "This PR is a build/CI and defensive-hardening change with no observable behavior change: a clang-tidy member-init gate (CI-only), the -ftrivial-auto-var-init=pattern compiler flag added only to sanitizer/debug builds (which merely makes an uninitialized read deterministic rather than changing any correct path), and ~25 defensive member/stack initializers. Every initializer reachable from a command is either set before use on all paths (pointers, radius_, distance_metric_, LIMIT offset_/limit_, bitfields), an array slot past the valid count n that is never read (numeric_btree separators/childre"
+}
