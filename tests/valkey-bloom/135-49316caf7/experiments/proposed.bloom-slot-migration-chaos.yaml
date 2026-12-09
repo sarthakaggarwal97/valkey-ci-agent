@@ -1,0 +1,98 @@
+extends: [valkey.liveness]
+id: proposed.bloom-slot-migration-chaos
+deployment:
+  modes: [cluster]
+  primaries: {minimum: 3}
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Bloom objects seeded into the migrated slot, then atomic slot migrations
+    in waves with kills, a cancel and a clean pass; the module's BF.LOAD export/import
+    and import-cleanup run under the faults, the cluster must converge and no node
+    may crash
+inputs:
+  type: object
+  additionalProperties: false
+  properties:
+    waves:
+      type: array
+      description: "waves of operations that start together: migrate {key, shard,\
+        \ timeout_s}, kill {target, signal, at}, cancel {at}, restart {target}"
+      default:
+      - - {op: migrate, key: '{s}'}
+        - {op: kill, target: target, signal: SIGKILL, at: handoff}
+      - - {op: migrate, key: '{s}'}
+        - {op: kill, target: source, signal: SIGKILL, at: snapshot}
+        - {op: restart, target: killed, after: 1, delay_s: 2}
+      - - {op: migrate, key: '{s}'}
+        - {op: cancel, at: snapshot}
+      - - {op: migrate, key: '{s}'}
+    validation:
+      type: object
+      default: {}
+      description: state validation config
+    keys_per_slot: {type: integer, minimum: 0, maximum: 1000, default: 20, shrinkable: true}
+components:
+- use: valkey.capability.build-probe
+  id: build
+  config:
+    commands: [BF.RESERVE]
+    deployment_config: [loadmodule]
+- use: valkey.observer.log-trigger
+  id: migration-log
+  config:
+    instances: all
+    poll_interval_s: 0.001
+    spec: slot-migration
+    rules:
+    - {publish: slot-migration.started, evidence_id: valkey.slot-migration.started-logged,
+      required: true}
+    - {publish: slot-migration.import.created}
+    - {publish: slot-migration.tracking.created}
+    - {publish: slot-migration.snapshot.started}
+    - {publish: slot-migration.snapshot.received}
+    - {publish: slot-migration.paused}
+    - {publish: slot-migration.failover.requested}
+    - {publish: slot-migration.failover.granted}
+    - {publish: slot-migration.claimed}
+    - {publish: slot-migration.owner.learned}
+    - {publish: slot-migration.import.cleanup}
+    - {publish: slot-migration.cancelled}
+    - {publish: slot-migration.finished}
+    - {publish: slot-migration.pause.ended}
+    - {publish: slot-migration.link.lost}
+    - {publish: slot-migration.replica.promoted}
+- use: valkey.observer.trace
+  id: trace
+  config: {interval_s: 0.25, spec: slot-migration}
+- use: valkey.action.commands
+  id: seed
+  config:
+    instances: primary
+    timeout_s: 60
+    commands:
+    - {command: [BF.RESERVE, '{s}:scaled', '0.001', '5', EXPANSION, '2'], expect: {
+        equals: OK}}
+    - {command: [BF.MADD, '{s}:scaled', a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11,
+        a12], expect: {exists: true}}
+    - {command: [BF.RESERVE, '{s}:ns', '0.01', '500', NONSCALING], expect: {equals: OK}}
+    - {command: [BF.MADD, '{s}:ns', b1, b2, b3, b4, b5, b6, b7, b8], expect: {exists: true}}
+    - {command: [BF.INSERT, '{s}:ins', ERROR, '0.0001', CAPACITY, '200', ITEMS, c1,
+        c2], expect: {exists: true}}
+- use: valkey.action.slot-migration-chaos
+  id: chaos
+  depends_on: [migration-log, trace, seed]
+  config:
+    waves: {$ref: inputs.waves}
+    validation: {$ref: inputs.validation}
+    keys_per_slot: {$ref: inputs.keys_per_slot}
+- use: valkey.oracle.deployment-state
+  id: cluster
+  config:
+    validation: {$ref: inputs.validation}
+    chaos: chaos
+required_events: [seed.completed, chaos.migration-started, chaos.wave-validated]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seed}
+- {evidence_id: valkey.chaos.schedule, source: chaos}
+- {evidence_id: valkey.trace.recorded, source: trace}
+- {evidence_id: valkey.deployment.validated, source: cluster}
