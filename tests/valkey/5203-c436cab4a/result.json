@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "c436cab4af62d73be3b8ff4ddf8e13ca08a65788",
+  "parent": "09991e12f1638962684bb6baf395d4b11e28a994",
+  "pr": 5203,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix timers when the clock jumps backwards (#5203)",
+  "date": "2026-12-08",
+  "unstable": "c436cab4af62d73be3b8ff4ddf8e13ca08a65788",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 1.1343,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only alters behaviour when the process's monotonic clock goes backwards (now < eventLoop->lastTime in ae.c), e.g. after a CRIU checkpoint/restore onto a host with a shorter uptime. No installed component can produce that condition: valkey.fault.clock-skew shifts only the wall clock and explicitly sets DONT_FAKE_MONOTONIC so the event loop stays on the host's real monotonic clock; no command or config touches the monotonic source; SIGSTOP and restarts jump the clock forward or reinitialize lastTime, both already-handled cases; and a real monotonic regression needs CRIU/root the runs "
+}

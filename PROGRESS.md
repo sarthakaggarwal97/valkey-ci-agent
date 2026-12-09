@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-09T04:35+00:00.
+Updated 2026-12-09T04:37+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2676 | 0 | #12477 (2023-08-14) | 20 | 17.9 |
+| valkey-io/valkey | 2677 | 0 | #12477 (2023-08-14) | 21 | 18.0 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 732 | 6 | f8106e72e984 (2024-11-27) | 5 | 9.0 |
@@ -13,8 +13,9 @@ Updated 2026-12-09T04:35+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-09T03:58:20+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48224786092): 0 merge(s) tested, 0 without a code change.
+[2026-12-09T04:37:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48228733432): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5203](https://github.com/valkey-io/valkey/pull/5203) ([tests](tests/valkey/5203-c436cab4a/)): Fix timers when the clock jumps backwards (#5203): declined: The change only alters behaviour when the process's monotonic clock goes backwards (now < eventLoop->lastTime in ae.c), e.g. after a CRIU checkpoint/restore onto a host with a shorter uptime. No installed component can produce that condition: valkey.fault.clock-skew shifts only the wall cl
 
 ### valkey-io/valkey-bloom
 
@@ -42,7 +43,7 @@ Updated 2026-12-09T04:35+00:00.
 - Merges whose tests reached the change: 1099 of 1753 tested (63%)
 - Changed-line coverage: median 100% of 1174 merge(s) measured, 69 under 50%
 - Recall: 301 parents flagged of 456 fix merges
-- Claude: $110.19 in the last 24 hours, $1030.47 in the last 7 days, $12347.32 in all
+- Claude: $111.33 in the last 24 hours, $1031.61 in the last 7 days, $12348.45 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
