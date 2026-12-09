@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-09T20:57+00:00.
+Updated 2026-12-09T20:58+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -18,9 +18,8 @@ Updated 2026-12-09T20:57+00:00.
 
 ### valkey-io/valkey-bloom
 
-[2026-12-09T20:57:51+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48390087302): 1 merge(s) tested, 0 without a code change.
+[2026-12-09T20:58:57+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48403667247): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-bloom#135](https://github.com/valkey-io/valkey-bloom/pull/135) ([tests](tests/valkey-bloom/135-49316caf7/)): Declare support for atomic slot migration (#135): 3 of 4 test(s) reached the change
 
 ### valkey-io/valkey-json
 
