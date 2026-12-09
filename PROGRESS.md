@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-09T00:35+00:00.
+Updated 2026-12-09T00:42+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2675 | 0 | #12477 (2023-08-14) | 25 | 18.7 |
+| valkey-io/valkey | 2676 | 0 | #12477 (2023-08-14) | 25 | 18.9 |
 | valkey-io/valkey-bloom | 113 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.1 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 731 | 1 | f8106e72e984 (2024-11-27) | 10 | 8.9 |
@@ -13,10 +13,9 @@ Updated 2026-12-09T00:35+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-09T00:35:30+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48177733491): 1 merge(s) tested, 0 without a code change.
+[2026-12-09T00:42:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48197405535): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5811](https://github.com/valkey-io/valkey/pull/5811) ([tests](tests/valkey/5811-06ac516cb/)): Prevent startup INCR AOF reuse/collision after AOF-off rewrite (#5811): 2 of 3 test(s) reached the change, coverage 100%
-- model `persistence` for [valkey-io/valkey#5811](https://github.com/valkey-io/valkey/pull/5811): error: Claude Code failed (rc=1): timeout after 3600s
+- [valkey-io/valkey#5797](https://github.com/valkey-io/valkey/pull/5797) ([tests](tests/valkey/5797-09991e12f/)): Move core documentation from valkey-doc into docs/ (#5797): declined: The change moves documentation from the valkey-doc repository into docs/ and adjusts CI workflows and spellchecker config to match. Every file in the diff is markdown under docs/, a GitHub workflow, spellchecker/typos config, license text, or REUSE metadata; nothing under src/, tests/, dep
 
 ### valkey-io/valkey-bloom
 
@@ -39,7 +38,7 @@ Updated 2026-12-09T00:35+00:00.
 - Merges whose tests reached the change: 1099 of 1753 tested (63%)
 - Changed-line coverage: median 100% of 1174 merge(s) measured, 69 under 50%
 - Recall: 301 parents flagged of 456 fix merges
-- Claude: $179.67 in the last 24 hours, $1072.72 in the last 7 days, $12346.40 in all
+- Claude: $179.99 in the last 24 hours, $1073.36 in the last 7 days, $12347.04 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "09991e12f1638962684bb6baf395d4b11e28a994",
+  "parent": "06ac516cb878b657bc866554b7391608e83fc25a",
+  "pr": 5797,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Move core documentation from valkey-doc into docs/ (#5797)",
+  "date": "2026-12-08",
+  "unstable": "09991e12f1638962684bb6baf395d4b11e28a994",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.6416,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change moves documentation from the valkey-doc repository into docs/ and adjusts CI workflows and spellchecker config to match. Every file in the diff is markdown under docs/, a GitHub workflow, spellchecker/typos config, license text, or REUSE metadata; nothing under src/, tests/, deps/, or the build system changes, so the compiled server and tools are identical to the parent commit. There is no runtime behaviour change to test."
+}
