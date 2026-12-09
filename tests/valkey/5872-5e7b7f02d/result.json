@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "5e7b7f02de251093321e43179ada9f47f032cdc9",
+  "parent": "a66eb90c01d9d8f7a7aa570356684ea78b803f95",
+  "pr": 5872,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Check a clean slot migration index once per event loop iteration (#5872)",
+  "date": "2026-12-09",
+  "unstable": "5e7b7f02de251093321e43179ada9f47f032cdc9",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 0,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 3,
+    "executed": 3,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 2.0234,
+  "findings": [],
+  "recorded": []
+}
