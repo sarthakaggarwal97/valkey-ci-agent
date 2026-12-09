@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-09T18:31+00:00.
+Updated 2026-12-09T18:32+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-09T18:31+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-09T18:31:41+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48369722285): 1 merge(s) tested, 0 without a code change.
+[2026-12-09T18:32:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48374918667): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5872](https://github.com/valkey-io/valkey/pull/5872) ([tests](tests/valkey/5872-5e7b7f02d/)): Check a clean slot migration index once per event loop iteration (#5872): 0 of 3 test(s) reached the change, coverage 100%
-- model `slot-migration` for [valkey-io/valkey#5872](https://github.com/valkey-io/valkey/pull/5872): no model change: Rule checked: Deliver(n), the model's action for clusterUpdateSlotsConfigWith (the in-scope function the change touches): a bus message with a newer epoch updates the node's view of the slot's owner; a primary that loses the slot deletes its keys in it (the dirty-slot path); and on 
 
 ### valkey-io/valkey-bloom
 
