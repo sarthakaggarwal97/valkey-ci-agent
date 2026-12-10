@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "6b806eb1896b4aad8003c67977ac15df27bfa4cd",
+  "parent": "efceec8b95ec3013fb25e156dce048bd28217004",
+  "pr": 1825,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Enforce numeric configuration bounds in module load arguments (#1825)",
+  "date": "2026-12-10",
+  "unstable": "e0f56bca209b86899bb434ba7bdc18821fd050eb",
+  "module_head": "6b806eb1896b4aad8003c67977ac15df27bfa4cd",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 4.9677,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only alters vmsdk Number::FromString, which is invoked solely from ModuleConfigManager::ParseAndLoadArgv on the module's load-time argv (the words after the module path on a loadmodule directive or MODULE LOAD). The fuzzer cannot deliver module load arguments: valkey.artifact.local-module and the modules/modules_parent fields of valkey.action.commands load a bare path only, a server_config loadmodule value is one argument so arguments cannot reach the module, MODULE LOAD/LOADEX are refused in command sequences, and valkey.action.tools refuses absolute-path arguments so valkey-cli ca"
+}

@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-10T21:39+00:00.
+Updated 2026-12-10T21:41+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2686 | 0 | #12477 (2023-08-14) | 7 | 17.7 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.3 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 0.3 |
-| valkey-io/valkey-search | 736 | 0 | f8106e72e984 (2024-11-27) | 1 | 8.7 |
+| valkey-io/valkey-search | 737 | 0 | f8106e72e984 (2024-11-27) | 2 | 8.9 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-10T21:39+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-10T19:41:26+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48630959678): 0 merge(s) tested, 0 without a code change.
+[2026-12-10T21:41:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48637020261): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1825](https://github.com/valkey-io/valkey-search/pull/1825) ([tests](tests/valkey-search/1825-6b806eb18/)): Enforce numeric configuration bounds in module load arguments (#1825): declined: The change only alters vmsdk Number::FromString, which is invoked solely from ModuleConfigManager::ParseAndLoadArgv on the module's load-time argv (the words after the module path on a loadmodule directive or MODULE LOAD). The fuzzer cannot deliver module load arguments: valkey.artifact.lo
 
 ## Totals
 
 - Merges whose tests reached the change: 1106 of 1758 tested (63%)
 - Changed-line coverage: median 100% of 1181 merge(s) measured, 70 under 50%
 - Recall: 302 parents flagged of 455 fix merges
-- Claude: $70.39 in the last 24 hours, $1135.83 in the last 7 days, $12499.08 in all
+- Claude: $75.35 in the last 24 hours, $1140.79 in the last 7 days, $12504.05 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
