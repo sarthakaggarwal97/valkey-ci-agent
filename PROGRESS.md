@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-10T21:04+00:00.
+Updated 2026-12-10T21:05+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2684 | 0 | #12477 (2023-08-14) | 5 | 17.4 |
+| valkey-io/valkey | 2686 | 0 | #12477 (2023-08-14) | 7 | 17.7 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.3 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 736 | 0 | f8106e72e984 (2024-11-27) | 1 | 8.7 |
@@ -13,10 +13,8 @@ Updated 2026-12-10T21:04+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-10T21:04:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48641704053): 2 merge(s) tested, 0 without a code change.
+[2026-12-10T21:05:10+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48647166012): 0 merge(s) tested, 2 without a code change.
 
-- [valkey-io/valkey#5347](https://github.com/valkey-io/valkey/pull/5347) ([tests](tests/valkey/5347-0da2be59b/)): Update `CLUSTER HELP` command (#5347): 2 of 2 test(s) reached the change
-- [valkey-io/valkey#929](https://github.com/valkey-io/valkey/pull/929) ([tests](tests/valkey/929-4faf757dd/)): Remove direct reference to conn->fd and use the connection abstraction (#929): 0 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
