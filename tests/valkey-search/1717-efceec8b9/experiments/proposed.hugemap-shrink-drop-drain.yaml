@@ -1,0 +1,76 @@
+extends: [valkey.liveness]
+id: proposed.hugemap-shrink-drop-drain
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    Mass deletes start shrink cycles in the index-owned maps (the new RemoveKeyFromAllIndexes
+    request path); dropping a second index while its migration requests are still
+    queued exercises the cron queue's dead weak_ptr path. Cron on the change drains
+    everything to 0; the parent stays above 0. A KNN search over the surviving docs
+    must match exactly on both builds.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  timeout_s: 420
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 400
+    server_config:
+      hz: 100
+      search.info-developer-visible: "yes"
+      search.huge-hash-map-migrate-batch: 1
+    commands:
+    - command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, vec, VECTOR,
+        FLAT, "6", TYPE, FLOAT32, DIM, "4", DISTANCE_METRIC, L2]
+      expect: {equals: OK}
+    - command: [FT.CREATE, idx2, ON, HASH, PREFIX, "1", "aux:", SCHEMA, vec, VECTOR,
+        FLAT, "6", TYPE, FLOAT32, DIM, "4", DISTANCE_METRIC, L2]
+      expect: {equals: OK}
+    - command: [EVAL, "local p=ARGV[1] local s=tonumber(ARGV[2]) local n=tonumber(ARGV[3])\
+          \ for i=s,s+n-1 do redis.call('HSET',p..i,'vec',struct.pack('<ffff',i,i,i,i))\
+          \ end return n", "0", "doc:", "0", "20000"]
+      expect: {equals: 20000}
+    - command: [EVAL, "local p=ARGV[1] local s=tonumber(ARGV[2]) local n=tonumber(ARGV[3])\
+          \ for i=s,s+n-1 do redis.call('HSET',p..i,'vec',struct.pack('<ffff',i,i,i,i))\
+          \ end return n", "0", "aux:", "0", "12000"]
+      expect: {equals: 12000}
+    - command: [FT.INFO, idx]
+      wait_s: 90
+      compare: skip
+      expect: {contains: "20000"}
+    - command: [FT.INFO, idx2]
+      wait_s: 90
+      compare: skip
+      expect: {contains: "12000"}
+    - command: [EVAL, "local p=ARGV[1] local a=tonumber(ARGV[2]) local b=tonumber(ARGV[3])\
+          \ local d=0 for i=a,b-1 do d=d+redis.call('DEL',p..i) end return d", "0",
+        "doc:", "1777", "20000"]
+      expect: {equals: 18223}
+    - command: [FT.DROPINDEX, idx2]
+      expect: {equals: OK}
+    - command: [INFO, everything]
+      wait_s: 90
+      expect_difference: true
+      expect: {contains: "huge_hash_maps_migrating:0"}
+    - command: [FT.INFO, idx]
+      wait_s: 60
+      compare: skip
+      expect: {contains: "1777"}
+    - command: [FT.SEARCH, idx, "*=>[KNN 10 @vec $B]", PARAMS, "2", B, !!binary "AAAAAAAAAAAAAAAAAAAAAA==",
+        NOCONTENT, DIALECT, "2"]
+      expect: {exists: true}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

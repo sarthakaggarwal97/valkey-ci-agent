@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search e528b35de4e9..efceec8b95ec.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-87f294023956
+seed: 105
+experiment:
+  id: proposed.hugemap-shrink-drop-drain
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7400

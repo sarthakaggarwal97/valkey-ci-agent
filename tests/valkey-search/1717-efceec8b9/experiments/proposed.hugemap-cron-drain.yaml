@@ -1,0 +1,77 @@
+extends: [valkey.liveness]
+id: proposed.hugemap-cron-drain
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    Ingest with migrate-batch 1 leaves HugeFlatHashMap backgrounds in the index-owned
+    tables. With no further search traffic, server cron on the change drains huge_hash_maps_migrating
+    to 0; the parent's cron never touches the index-owned tables, so its count stays
+    above 0.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    algorithm: {type: string, enum: [FLAT, HNSW], default: FLAT}
+    num_docs: {type: string, default: "20000"}
+    extra_docs: {type: string, default: "3000"}
+    total_docs: {type: string, default: "23000"}
+    cron_batch: {type: integer, minimum: 1, maximum: 1048576, default: 4096}
+components:
+- use: valkey.action.commands
+  id: seq
+  timeout_s: 420
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 400
+    server_config:
+      hz: 100
+      search.info-developer-visible: "yes"
+      search.huge-hash-map-migrate-batch: 1
+      search.huge-hash-map-cron-migrate-batch: {$ref: inputs.cron_batch}
+    commands:
+    - command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, vec, VECTOR,
+        {$ref: inputs.algorithm}, "6", TYPE, FLOAT32, DIM, "4", DISTANCE_METRIC, L2]
+      expect: {equals: OK}
+    - command: [EVAL, "local p=ARGV[1] local s=tonumber(ARGV[2]) local n=tonumber(ARGV[3])\
+          \ for i=s,s+n-1 do redis.call('HSET',p..i,'vec',struct.pack('<ffff',i,i,i,i))\
+          \ end return n", "0", "doc:", "0", {$ref: inputs.num_docs}]
+      expect: {exists: true}
+    - command: [FT.INFO, idx]
+      wait_s: 90
+      compare: skip
+      expect: {contains: {$ref: inputs.num_docs}}
+    - command: [FT.SEARCH, idx, "*=>[KNN 10 @vec $B]", PARAMS, "2", B, !!binary "AAAAAAAAAAAAAAAAAAAAAA==",
+        NOCONTENT, DIALECT, "2"]
+      compare: skip
+      expect: {exists: true}
+    - command: [INFO, everything]
+      wait_s: 60
+      expect_difference: true
+      expect: {contains: "huge_hash_maps_migrating:0"}
+    - command: [EVAL, "local p=ARGV[1] local s=tonumber(ARGV[2]) local n=tonumber(ARGV[3])\
+          \ for i=s,s+n-1 do redis.call('HSET',p..i,'vec',struct.pack('<ffff',i,i,i,i))\
+          \ end return n", "0", "doc:", {$ref: inputs.num_docs}, {$ref: inputs.extra_docs}]
+      expect: {exists: true}
+    - command: [FT.INFO, idx]
+      wait_s: 90
+      compare: skip
+      expect: {contains: {$ref: inputs.total_docs}}
+    - command: [INFO, everything]
+      wait_s: 60
+      expect_difference: true
+      expect: {contains: "huge_hash_maps_migrating:0"}
+    - command: [FT.SEARCH, idx, "*=>[KNN 10 @vec $B]", PARAMS, "2", B, !!binary "AAAAAAAAAAAAAAAAAAAAAA==",
+        NOCONTENT, DIALECT, "2"]
+      compare: skip
+      expect: {exists: true}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

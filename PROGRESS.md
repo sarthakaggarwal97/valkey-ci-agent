@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-10T13:29+00:00.
+Updated 2026-12-10T13:30+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2682 | 0 | #12477 (2023-08-14) | 6 | 17.6 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.3 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 735 | 1 | f8106e72e984 (2024-11-27) | 1 | 8.6 |
+| valkey-io/valkey-search | 736 | 0 | f8106e72e984 (2024-11-27) | 2 | 8.7 |
 
 ## Last runs
 
@@ -28,16 +28,16 @@ Updated 2026-12-10T13:29+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-10T09:50:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48494390176): 1 merge(s) tested, 0 without a code change.
+[2026-12-10T13:30:02+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48518792060): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1717](https://github.com/valkey-io/valkey-search/pull/1717): to retry, Claude Code failed (rc=1): timeout after 600s
+- [valkey-io/valkey-search#1717](https://github.com/valkey-io/valkey-search/pull/1717) ([tests](tests/valkey-search/1717-efceec8b9/)): Drain index HugeFlatHashMaps from server cron (#1717): 4 of 7 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1103 of 1754 tested (63%)
+- Merges whose tests reached the change: 1104 of 1755 tested (63%)
 - Changed-line coverage: median 100% of 1180 merge(s) measured, 70 under 50%
 - Recall: 302 parents flagged of 455 fix merges
-- Claude: $91.41 in the last 24 hours, $1126.71 in the last 7 days, $12489.96 in all
+- Claude: $94.51 in the last 24 hours, $1129.80 in the last 7 days, $12493.05 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -133,7 +133,7 @@ Updated 2026-12-10T13:29+00:00.
 
 ## Retries
 
-- [valkey-io/valkey-search#1717](https://github.com/valkey-io/valkey-search/pull/1717): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
+None.
 
 ## Given up
 

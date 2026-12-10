@@ -1,0 +1,65 @@
+extends: [valkey.liveness]
+id: proposed.hugemap-rdb-load-drain
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    An RDB load rebuilds the index tables by insertion and leaves backgrounds behind;
+    the load replays every indexed key as a mutation, which requests the migration.
+    After SAVE and a restart, cron on the change drains huge_hash_maps_migrating to
+    0 with no traffic; the parent stays above 0.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: seq
+  timeout_s: 480
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 460
+    server_config:
+      hz: 100
+      search.info-developer-visible: "yes"
+      search.huge-hash-map-migrate-batch: 1
+    commands:
+    - command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, vec, VECTOR,
+        FLAT, "6", TYPE, FLOAT32, DIM, "4", DISTANCE_METRIC, L2]
+      expect: {equals: OK}
+    - command: [EVAL, "local p=ARGV[1] local s=tonumber(ARGV[2]) local n=tonumber(ARGV[3])\
+          \ for i=s,s+n-1 do redis.call('HSET',p..i,'vec',struct.pack('<ffff',i,i,i,i))\
+          \ end return n", "0", "doc:", "0", "20000"]
+      expect: {equals: 20000}
+    - command: [FT.INFO, idx]
+      wait_s: 90
+      compare: skip
+      expect: {contains: "20000"}
+    - command: [INFO, everything]
+      wait_s: 60
+      expect_difference: true
+      expect: {contains: "huge_hash_maps_migrating:0"}
+    - command: [SAVE]
+      expect: {equals: OK}
+    - restart: true
+    - command: [FT.INFO, idx]
+      wait_s: 120
+      compare: skip
+      expect: {contains: "20000"}
+    - command: [INFO, everything]
+      wait_s: 90
+      expect_difference: true
+      expect: {contains: "huge_hash_maps_migrating:0"}
+    - command: [FT.SEARCH, idx, "*=>[KNN 10 @vec $B]", PARAMS, "2", B, !!binary "AAAAAAAAAAAAAAAAAAAAAA==",
+        NOCONTENT, DIALECT, "2"]
+      expect: {exists: true}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

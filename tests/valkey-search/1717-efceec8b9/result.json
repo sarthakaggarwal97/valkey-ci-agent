@@ -1,0 +1,41 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "efceec8b95ec3013fb25e156dce048bd28217004",
+  "parent": "e528b35de4e9e881fbd6b65ce14e842b4095e2bf",
+  "pr": 1717,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Drain index HugeFlatHashMaps from server cron (#1717)",
+  "date": "2026-12-09",
+  "unstable": "e0f56bca209b86899bb434ba7bdc18821fd050eb",
+  "module_head": "efceec8b95ec3013fb25e156dce048bd28217004",
+  "outcome": "tested",
+  "proposed": 7,
+  "proven": 4,
+  "hunted": 4,
+  "dropped": 3,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 3.0949,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-0dbf49fff73b",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "component 'seq' did not undo its process.private-server on /tmp/vfc-w7s8jfmn: it was undone by the runner (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/deadlines.py:119 in call_with_watchdog)"
+    },
+    {
+      "scenario": "ai-e39690b5e7d3",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "component 'seq' did not undo its process.private-server on /tmp/vfc-sdpvjy2o: it was undone by the runner (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/deadlines.py:119 in call_with_watchdog)"
+    },
+    {
+      "scenario": "ai-7dfb50332a47",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "component 'seq' did not undo its process.private-server on /tmp/vfc-9ufi7_1_: it was undone by the runner (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/deadlines.py:119 in call_with_watchdog)"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
+}

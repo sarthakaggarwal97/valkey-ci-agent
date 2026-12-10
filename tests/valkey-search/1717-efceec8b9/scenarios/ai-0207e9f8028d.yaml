@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search e528b35de4e9..efceec8b95ec.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-0207e9f8028d
+seed: 104
+experiment:
+  id: proposed.hugemap-cron-drain
+  inputs:
+    resp: 2
+    algorithm: FLAT
+    num_docs: '30000'
+    extra_docs: '3000'
+    total_docs: '33000'
+    cron_batch: 64
+deployment:
+  mode: standalone
+  base_port: 7300
