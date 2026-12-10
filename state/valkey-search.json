@@ -1,6 +1,6 @@
 {
 "repo": "valkey-io/valkey-search",
-"pointer": {"cursor": "f8106e72e984983b3f534a5873ec65949da6f3e2", "cursor_date": "2024-11-27", "cursor_pr": null, "end": "f8106e72e984983b3f534a5873ec65949da6f3e2", "head": "e528b35de4e9e881fbd6b65ce14e842b4095e2bf", "remaining": 0},
+"pointer": {"cursor": "f8106e72e984983b3f534a5873ec65949da6f3e2", "cursor_date": "2024-11-27", "cursor_pr": null, "end": "f8106e72e984983b3f534a5873ec65949da6f3e2", "head": "efceec8b95ec3013fb25e156dce048bd28217004", "remaining": 0},
 "done": {
   "ec01f05a1ef46a6db55c732da57f5516ce440bac": {"at": "2026-11-05T06:22:48+00:00", "outcome": "no-code-change", "pr": 1483, "pr_repo": "valkey-io/valkey-search", "repo": "valkey-io/valkey-search", "subject": "Scoring compatibility tests CME (#1483)"},
   "6d1eb2667d214c4841a8c5c59b249b02bbbdd7b8": {"at": "2026-11-05T06:22:48+00:00", "outcome": "no-code-change", "pr": 1446, "pr_repo": "valkey-io/valkey-search", "repo": "valkey-io/valkey-search", "subject": "Remove stale local copy of the benchmark configs (#1446)"},
@@ -739,6 +739,7 @@
   "e528b35de4e9e881fbd6b65ce14e842b4095e2bf": {"at": "2026-12-09T08:03:06+00:00", "cost_usd": 0.844, "coverage": null, "findings": [], "folder": "tests/valkey-search/1789-e528b35de", "hunted": 0, "outcome": "declined", "pr": 1789, "pr_repo": "valkey-io/valkey-search", "proposed": 0, "proven": 0, "reason": "This PR is a build/CI and defensive-hardening change with no observable behavior change: a clang-tidy member-init gate (CI-only), the -ftrivial-auto-var-init=pattern compiler flag added only to sanitizer/debug builds (which merely makes an uninitialized read deterministic rather than changing any correct path), and ~25 defensive member/stack initializers. Every initializer reachable from a command is either set before use on all paths (pointers, radius_, distance_metric_, LIMIT offset_/limit_, bitfields), an array slot past the valid count n that is never read (numeric_btree separators/childre", "recall": false, "repo": "valkey-io/valkey-search", "subject": "Catch uninitialized variables: member-init clang-tidy gate and pattern stack init (#1789)"}
 },
 "failed": {
+  "efceec8b95ec3013fb25e156dce048bd28217004": {"attempts": 1, "cost_usd": 0.0, "date": "2026-12-09", "error": "Claude Code failed (rc=1): timeout after 600s", "misses": 0, "parent": "e528b35de4e9e881fbd6b65ce14e842b4095e2bf", "pr": 1717, "pr_repo": "valkey-io/valkey-search", "repo": "valkey-io/valkey-search", "sha": "efceec8b95ec3013fb25e156dce048bd28217004", "subject": "Drain index HugeFlatHashMaps from server cron (#1717)"}
 },
-"last_run": {"at": "2026-12-10T06:47:26+00:00", "cost_usd": 0.0, "merges": [], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48490099975"}
+"last_run": {"at": "2026-12-10T09:50:46+00:00", "cost_usd": 0.0, "merges": ["efceec8b95ec3013fb25e156dce048bd28217004"], "skipped": 0, "url": "https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48494390176"}
 }

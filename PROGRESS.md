@@ -7,7 +7,7 @@ Updated 2026-12-10T09:50+00:00.
 | valkey-io/valkey | 2682 | 0 | #12477 (2023-08-14) | 6 | 17.6 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.3 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 735 | 0 | f8106e72e984 (2024-11-27) | 1 | 8.6 |
+| valkey-io/valkey-search | 735 | 1 | f8106e72e984 (2024-11-27) | 1 | 8.6 |
 
 ## Last runs
 
@@ -28,8 +28,9 @@ Updated 2026-12-10T09:50+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-10T06:47:26+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48490099975): 0 merge(s) tested, 0 without a code change.
+[2026-12-10T09:50:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48494390176): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1717](https://github.com/valkey-io/valkey-search/pull/1717): to retry, Claude Code failed (rc=1): timeout after 600s
 
 ## Totals
 
@@ -132,7 +133,7 @@ Updated 2026-12-10T09:50+00:00.
 
 ## Retries
 
-None.
+- [valkey-io/valkey-search#1717](https://github.com/valkey-io/valkey-search/pull/1717): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
 
 ## Given up
 
