@@ -1,0 +1,23 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 5e7b7f02de25..418d7c82e0bf.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-627b5a76ac13
+seed: 7202
+experiment:
+  id: proposed.dual-channel-stream-interrupted
+  inputs:
+    primary_kill_delay_s: 13
+    mutation_rate: 500
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7200
+  server_config:
+    dual-channel-replication-enabled: 'yes'
+    repl-diskless-sync: 'yes'
+    repl-diskless-sync-delay: '0'
+    repl-diskless-load: disabled
+    repl-backlog-size: 16kb
+    key-load-delay: '20000'
+    loading-process-events-interval-bytes: '1024'
+    appendonly: 'yes'
+    appendfsync: everysec

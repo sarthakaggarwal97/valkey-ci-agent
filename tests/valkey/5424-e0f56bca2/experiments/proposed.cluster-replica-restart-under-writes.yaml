@@ -1,0 +1,33 @@
+extends: [valkey.base]
+id: proposed.cluster-replica-restart-under-writes
+deployment:
+  modes: [cluster]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Restart a cluster replica while writes run; it must resync via its
+    RDB-restored cached primary with no acknowledged write lost
+inputs:
+  properties:
+    signal: {type: string, enum: [SIGTERM, SIGKILL], default: SIGTERM}
+components:
+- use: valkey.fault.process-signal
+  id: restart-replica
+  config:
+    when_event: warm-up.completed
+    instance: replica
+    signal: {$ref: inputs.signal}
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: warm-up
+  depends_on: [writes, restart-replica]
+  config: {seconds: 2}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [warm-up]
+  config: {seconds: 5}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [warm-up.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: restart-replica}

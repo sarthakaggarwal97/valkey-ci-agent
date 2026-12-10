@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 418d7c82e0bf..e0f56bca209b.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-663504df12f6
+seed: 1
+experiment:
+  id: proposed.cluster-replica-restart-multidb
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7000

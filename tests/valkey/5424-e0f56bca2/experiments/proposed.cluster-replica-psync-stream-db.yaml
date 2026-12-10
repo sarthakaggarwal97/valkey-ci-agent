@@ -1,0 +1,57 @@
+extends: [valkey.liveness]
+id: proposed.cluster-replica-psync-stream-db
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    A cluster replica restarted from its shutdown RDB partially resyncs and the continued
+    replication stream, which carries no SELECT, must be applied in the DB of the
+    stream (kept in the cached primary loaded from the RDB), not in DB 0 as the parent's
+    re-synthesized cached primary does.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    db: {type: integer, minimum: 1, maximum: 15, default: 5}
+components:
+- use: valkey.action.commands
+  id: resync
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    server_config:
+      cluster-databases: 16
+      appendonly: "no"
+    commands:
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 1, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 1, wait_s: 60, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [SELECT, {$ref: inputs.db}], expect: {equals: OK}}
+    - {command: [SET, a, 1], expect: {equals: OK}}
+    - {command: [WAIT, 1, 10000], expect: {equals: 1}}
+    - {command: [SAVE], node: 1, expect: {equals: OK}}
+    - {restart: true, node: 1, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 1, wait_s: 60, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [SET, c, 3], expect: {equals: OK}}
+    - {command: [WAIT, 1, 10000], expect: {equals: 1}}
+    - {command: [INFO, stats], compare: skip}
+    - {command: [READONLY], node: 1, expect: {equals: OK}}
+    - {command: [SELECT, {$ref: inputs.db}], node: 1, expect: {equals: OK}}
+    - {command: [GET, a], node: 1, expect: {equals: "1"}}
+    - {command: [GET, c], node: 1, expect_difference: true, expect: {equals: "3"}}
+    - {command: [SELECT, 0], node: 1, expect: {equals: OK}}
+    - {command: [EXISTS, c], node: 1, expect_difference: true, expect: {equals: 0}}
+    - {command: [EXISTS, a], node: 1, expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [resync.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: resync}

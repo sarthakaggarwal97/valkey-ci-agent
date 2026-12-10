@@ -1,20 +1,25 @@
 # Fuzzer walk
 
-Updated 2026-12-10T01:09+00:00.
+Updated 2026-12-10T01:35+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2680 | 0 | #12477 (2023-08-14) | 4 | 17.4 |
+| valkey-io/valkey | 2682 | 0 | #12477 (2023-08-14) | 6 | 17.7 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 1 | 1.3 |
 | valkey-io/valkey-json | 66 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 735 | 0 | f8106e72e984 (2024-11-27) | 10 | 9.0 |
+| valkey-io/valkey-search | 735 | 0 | f8106e72e984 (2024-11-27) | 10 | 8.9 |
 
 ## Last runs
 
 ### valkey-io/valkey
 
-[2026-12-09T23:10:37+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48427705988): 0 merge(s) tested, 0 without a code change.
+[2026-12-10T01:35:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48432737443): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5423](https://github.com/valkey-io/valkey/pull/5423) ([tests](tests/valkey/5423-418d7c82e/)): Set up replication state and restart AOF before dual-channel sync applies its buffered stream (#5423): 1 of 9 test(s) reached the change, coverage 92%
+- [valkey-io/valkey#5424](https://github.com/valkey-io/valkey/pull/5424) ([tests](tests/valkey/5424-e0f56bca2/)): Fix cluster replica erroneously applying writes to DB 0 after restart (#5424): 2 of 5 test(s) reached the change, coverage 100%
+- model `replication` for [valkey-io/valkey#5423](https://github.com/valkey-io/valkey/pull/5423): the update passed every gate, [pull request](https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270)
+- model `persistence` for [valkey-io/valkey#5424](https://github.com/valkey-io/valkey/pull/5424): no model change: Rule checked: the model's restart rule, Crash with Restore == IF state # "off" THEN LoadAof ELSE rdb (model.tla), which renders src/server.c:loadDataFromDisk — the only function in the bundle's scope near this change: a restart loads the files the manifest names when appendonly is y
+- model `replication` for [valkey-io/valkey#5424](https://github.com/valkey-io/valkey/pull/5424): no model change: The rule checked is the model's cached-primary rule: a cached primary is always a claim at the node's own replication ID and offset. `CanPartial(r, p) == cached[r] /\ CanContinue(p, replid[r], off[r] + 1)` and `Continues`/`Claims` give a node with `cached[r]` a claim at exactly `(re
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +38,10 @@ Updated 2026-12-10T01:09+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1101 of 1751 tested (63%)
-- Changed-line coverage: median 100% of 1177 merge(s) measured, 69 under 50%
-- Recall: 301 parents flagged of 454 fix merges
-- Claude: $114.40 in the last 24 hours, $1081.07 in the last 7 days, $12432.67 in all
+- Merges whose tests reached the change: 1103 of 1753 tested (63%)
+- Changed-line coverage: median 100% of 1179 merge(s) measured, 69 under 50%
+- Recall: 302 parents flagged of 455 fix merges
+- Claude: $164.59 in the last 24 hours, $1127.65 in the last 7 days, $12482.86 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -127,7 +132,8 @@ Updated 2026-12-10T01:09+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 17 asked for, 16 with no model change, 0 rejected, 1 failed; 0 pull request(s)
+- Model updates: 20 asked for, 18 with no model change, 0 rejected, 1 failed; 1 pull request(s)
+  - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
 
 ## Retries
 

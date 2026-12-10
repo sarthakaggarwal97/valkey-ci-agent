@@ -1,0 +1,38 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "418d7c82e0bff14eeda54db08eaee1f6c69a6ca5",
+  "parent": "5e7b7f02de251093321e43179ada9f47f032cdc9",
+  "pr": 5423,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Set up replication state and restart AOF before dual-channel sync applies its buffered stream (#5423)",
+  "date": "2026-12-09",
+  "unstable": "e0f56bca209b86899bb434ba7bdc18821fd050eb",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 9,
+  "proven": 1,
+  "hunted": 8,
+  "dropped": 1,
+  "recall": true,
+  "coverage": {
+    "lines": 28,
+    "executed": 26,
+    "percent": 92,
+    "uncovered": [
+      "src/replication.c:4097",
+      "src/replication.c:5299"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 5.2284,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-2927fb5e91f9",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "component 'kill-replica' did not undo its process.stopped on valkey-1: it is still active"
+    }
+  ]
+}

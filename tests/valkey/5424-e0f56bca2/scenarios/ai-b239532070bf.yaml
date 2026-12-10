@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 418d7c82e0bf..e0f56bca209b.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b239532070bf
+seed: 3
+experiment:
+  id: proposed.cluster-replica-restart-under-writes
+  inputs:
+    signal: SIGKILL
+deployment:
+  mode: cluster
+  primaries: 3
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    save: 1 1
