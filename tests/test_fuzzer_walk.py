@@ -305,11 +305,12 @@ def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
     planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
     assert _jobs(planned) == [4, 2]
 
-    # Declined again, without the bugs' reasons (and after the decline detail's date, as any redo is), the
-    # merges are done and the next plan leaves them alone.
+    # Declined again, without the bugs' reasons (a decline since the detail always carries an error, Claude's
+    # reason, or the no-proposal note), the merges are done and the next plan leaves them alone.
     redone = planned["merges"]
     results = [{**{k: merge.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
-                "hunted": 0, "recall": False, "cost_usd": 0.1, "reason": "no proposed test validated"}
+                "hunted": 0, "recall": False, "cost_usd": 0.1,
+                "reason": "no proposed test validated: Claude proposed no scenario and gave no reason"}
                for merge in redone]
     after = update(state, {**planned, "merges": redone, "skipped": []}, results, now="2026-12-05T12:00:00+00:00")
     assert all(after["done"][merge["sha"]]["outcome"] == "declined" for merge in redone)
@@ -408,29 +409,32 @@ def test_a_merge_declined_on_a_missing_or_mistyped_experiment_input_gets_one_mor
 
 def test_a_merge_declined_bare_before_the_detail_gets_one_more_walk(json_repo):
     # 76 merges declined as "no proposed test validated" alone before the decline named the first validation
-    # error: the redo rules keyed on reasons cannot tell whether a since-fixed bug refused every proposal, so
-    # each sits untested forever. Each is walked once more, by the detail's date; a later decline carries the
-    # error or Claude's reason, so it is never re-queued.
+    # error, and valkey #5810 declined bare again when Claude proposed nothing and gave no reason: the redo
+    # rules keyed on reasons cannot tell whether a since-fixed bug refused every proposal, so each sits
+    # untested forever. Each is walked once more, by the later detail's date; a later decline carries the
+    # error, Claude's reason, or the no-proposal note, so it is never re-queued.
     shas = _shas(json_repo)
     state = initial_state(JSON)
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
     state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "declined", "at": "2026-11-10T09:03:08+00:00",
                               "reason": "no proposed test validated"}
-    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "declined", "at": "2026-11-22T00:00:00+00:00",
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "declined", "at": "2026-12-08T22:33:53+00:00",
                               "reason": "no proposed test validated"}
     state["done"][shas[3]] = {"repo": JSON, "pr": 2, "outcome": "declined", "at": "2026-11-10T09:03:08+00:00",
                               "reason": "no proposed test validated: scenario references artifacts.module.path "
                                         "but no module is built"}
     planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
-    assert _jobs(planned) == [4]
+    assert _jobs(planned) == [4, 3]
 
-    # Declined again, now with the first validation error, the merge is done and the next plan leaves it alone.
-    redone = planned["merges"][0]
-    result = {**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
-              "hunted": 0, "recall": False, "cost_usd": 0.1,
-              "reason": "no proposed test validated: Error: scenario validation failed: unknown component"}
-    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now=NOW)
-    assert after["done"][redone["sha"]]["outcome"] == "declined"
+    # Declined again, now with the first validation error or the no-proposal note, each merge is done and the
+    # next plan leaves it alone.
+    results = [{**{k: redone.get(k) for k in walk.MERGE_KEYS}, "outcome": "declined", "proposed": 0, "proven": 0,
+                "hunted": 0, "recall": False, "cost_usd": 0.1, "reason": reason}
+               for redone, reason in zip(planned["merges"], (
+                   "no proposed test validated: Error: scenario validation failed: unknown component",
+                   "no proposed test validated: Claude proposed no scenario and gave no reason"))]
+    after = update(state, {**planned, "skipped": []}, results, now=NOW)
+    assert all(after["done"][result["sha"]]["outcome"] == "declined" for result in results)
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
 
 
@@ -1290,6 +1294,33 @@ def test_a_decline_without_claudes_reason_says_why_nothing_validated(monkeypatch
     assert result["outcome"] == "declined"
     assert result["reason"] == ("no proposed test validated: scenario references artifacts.module.path "
                                 "but no module is built")
+
+
+def test_a_decline_with_nothing_proposed_and_no_reason_says_so(monkeypatch, tmp_path):
+    # valkey #5810: Claude answered an empty scenarios list with no reason, so there was no dropped proposal's
+    # error to name and the decline was bare again, indistinguishable from a validator misfiring.
+    merge = _merge()
+    change = Change(repo=merge["repo"], pr_number=None, title="", base_sha=merge["parent"], head_sha=merge["sha"],
+                    diff="diff")
+
+    def propose(change_, *, out_dir, runner, count, extra="", **kw):
+        for directory in ("scenarios", "experiments"):
+            (out_dir / directory).mkdir(parents=True)
+        return ProposalRun(change=change_)
+
+    monkeypatch.setattr(walk, "fetch", lambda repo, sha, dest: dest)
+    monkeypatch.setattr(walk, "build_valkey", lambda src, asan=False, coverage=False: src / "src" / "valkey-server")
+    monkeypatch.setattr(walk, "fetch_change", lambda gh, token, request: change)
+    monkeypatch.setattr(walk, "load_catalog", lambda fuzzer_bin: {})
+    monkeypatch.setattr(walk, "propose", propose)
+    answer = AgentRunResult(profile="fuzzer_proposal_readonly", stdout="", stderr="", returncode=0,
+                            prompt_sha256="", cwd="", allowed_tools="", model="", started_at="", finished_at="")
+    result = walk.run(merge, gh=MagicMock(), token="t", publisher=MagicMock(), fuzzer_repo="o/valkey-fuzzer",
+                      fuzzer_dir=tmp_path, fuzzer_bin="valkey-fuzzer", heads={walk.VALKEY_REPO: "c" * 40},
+                      unstable=tmp_path / "unstable", module_head=None, out=tmp_path / "out", work=tmp_path / "work",
+                      tests_url="https://t", runner=lambda prompt, workdir: answer)
+    assert result["outcome"] == "declined"
+    assert result["reason"] == "no proposed test validated: Claude proposed no scenario and gave no reason"
 
 
 def test_a_test_whose_expectation_both_builds_violate_hunts_and_keeps_what_it_expected(monkeypatch, tmp_path):

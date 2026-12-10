@@ -180,9 +180,13 @@ COVERAGE_RECORDED_SINCE = "2026-11-05"
 PROMPT_RULES_SINCE = "2026-12-07T09:00:00+00:00"
 # When a decline without Claude's reason learnt to name the first validation error (76 merges declined as
 # "no proposed test validated" alone, their errors only in proposals.json, among them the validator bugs the
-# rules above re-walk by their reasons): a merge declined bare before it gets one more walk.
+# rules above re-walk by their reasons), then to say when nothing was proposed at all (valkey #5810: Claude
+# answered an empty scenarios list with no reason, so there was no error to name and the decline was bare
+# again): a merge declined bare before the later date gets one more walk.
 DECLINE_DETAIL_SINCE = "2026-11-21"
+NO_PROPOSAL_DETAIL_SINCE = "2026-12-10T03:00:00+00:00"
 BARE_DECLINE = "no proposed test validated"
+NO_PROPOSAL = ": Claude proposed no scenario and gave no reason"
 # When proposals learnt to set only configs the checkout's src/config.c has (the server_config gate, and the
 # prompt's rule to propose probed experiments only for builds that know their configs): a merge whose every
 # test died before it on a startup config the builds predate gets one more walk.
@@ -467,12 +471,13 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
                 and str(entry.get("at") or "") < PROMPT_RULES_SINCE)
 
     def declined_bare_before_the_detail(entry: dict[str, Any]) -> bool:
-        # Declined as "no proposed test validated" alone, before the decline named the first validation error:
-        # the rules above cannot tell whether a since-fixed bug refused every proposal, so the merge sits
-        # untested forever. One more walk each, by the detail's date: a later decline carries the error or
-        # Claude's reason, so none is re-queued twice.
+        # Declined as "no proposed test validated" alone, before the decline named the first validation error
+        # or the no-proposal case: the rules above cannot tell whether a since-fixed bug refused every
+        # proposal, so the merge sits untested forever. One more walk each, by the later detail's date: a
+        # later decline carries the error, Claude's reason, or the no-proposal note, so none is re-queued
+        # twice.
         return (entry.get("outcome") == "declined" and str(entry.get("reason") or "") == BARE_DECLINE
-                and str(entry.get("at") or "") < DECLINE_DETAIL_SINCE)
+                and str(entry.get("at") or "") < NO_PROPOSAL_DETAIL_SINCE)
 
     def unmeasured_before_coverage_was_fixed(entry: dict[str, Any]) -> bool:
         # Tested, but the coverage measurement failed on a bug since fixed (valkey #4526 and #5183: deps/lua
@@ -1468,11 +1473,14 @@ def _walk(merge: dict[str, Any], result: dict[str, Any], ask: Callable[[str, Pat
         result["outcome"] = "declined"
         # Without Claude's reason, the first dropped proposal's error says why nothing validated: 76 merges
         # declined as "no proposed test validated" alone, with the errors only in proposals.json, so a
-        # validator misfiring on every proposal would never show in the state or PROGRESS.md.
+        # validator misfiring on every proposal would never show in the state or PROGRESS.md. With nothing
+        # dropped either, Claude proposed no scenario and gave no reason (valkey #5810): said too, or the
+        # decline is bare again and reads as a validator's.
         errors = [error for error in (p.error for p in first_round.dropped) if error]
         errors += [error for error in (e.error for e in first_round.dropped_experiments) if error]
-        detail = f": {' '.join(errors[0].split())[:300]}" if errors else ""
-        result["reason"] = first_round.reason or f"no proposed test validated{detail}"
+        detail = f": {' '.join(errors[0].split())[:300]}" if errors else NO_PROPOSAL if not first_round.proposals \
+            and not first_round.experiments else ""
+        result["reason"] = first_round.reason or f"{BARE_DECLINE}{detail}"
         return
     against = {"merge": "parent", "parent": "merge", "unstable": "parent"}
     runs: dict[tuple[str, str, int], dict[str, Any]] = {}
