@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-10T21:15+00:00.
+Updated 2026-12-10T21:16+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -23,9 +23,8 @@ Updated 2026-12-10T21:15+00:00.
 
 ### valkey-io/valkey-json
 
-[2026-12-10T21:15:23+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48636970044): 1 merge(s) tested, 0 without a code change.
+[2026-12-10T21:16:12+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48649289936): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-json#136](https://github.com/valkey-io/valkey-json/pull/136) ([tests](tests/valkey-json/136-d538154c0/)): Opt in to forkless save on Valkey 9.2 (#136): 1 of 4 test(s) reached the change
 
 ### valkey-io/valkey-search
 
