@@ -1,0 +1,35 @@
+extends: [valkey.liveness]
+id: proposed.cluster-help-text
+deployment:
+  modes: [standalone]
+metadata:
+  description: CLUSTER HELP reply carries the updated subcommand help lines (FLUSHSLOT,
+    REPLICATE NO ONE, SETSLOT TIMEOUT, SLOT-STATS forms) and the server stays healthy
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: help
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [CLUSTER, HELP], expect_difference: true, expect: {contains: "FLUSHSLOT\
+          \ <slot> [ASYNC|SYNC]"}}
+    - {command: [CLUSTER, HELP], expect_difference: true, expect: {contains: "REPLICATE\
+          \ (<node-id>|NO ONE)"}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 0], expect: {equals: 0}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [help.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: help}

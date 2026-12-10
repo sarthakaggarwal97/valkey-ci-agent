@@ -1,0 +1,29 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "0da2be59b1f080fae7b2858dd27656af27dddc78",
+  "parent": "e0f56bca209b86899bb434ba7bdc18821fd050eb",
+  "pr": 5347,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Update `CLUSTER HELP` command (#5347)",
+  "date": "2026-12-10",
+  "unstable": "4faf757dd6b7498d8de4dfc065af65b5b823d5e9",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 0,
+    "executed": 0,
+    "percent": null,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 0.559,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
+}
