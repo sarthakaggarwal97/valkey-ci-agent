@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-10T01:35+00:00.
+Updated 2026-12-10T01:36+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,13 +13,8 @@ Updated 2026-12-10T01:35+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-10T01:35:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48432737443): 2 merge(s) tested, 0 without a code change.
+[2026-12-10T01:36:32+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48449712234): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5423](https://github.com/valkey-io/valkey/pull/5423) ([tests](tests/valkey/5423-418d7c82e/)): Set up replication state and restart AOF before dual-channel sync applies its buffered stream (#5423): 1 of 9 test(s) reached the change, coverage 92%
-- [valkey-io/valkey#5424](https://github.com/valkey-io/valkey/pull/5424) ([tests](tests/valkey/5424-e0f56bca2/)): Fix cluster replica erroneously applying writes to DB 0 after restart (#5424): 2 of 5 test(s) reached the change, coverage 100%
-- model `replication` for [valkey-io/valkey#5423](https://github.com/valkey-io/valkey/pull/5423): the update passed every gate, [pull request](https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270)
-- model `persistence` for [valkey-io/valkey#5424](https://github.com/valkey-io/valkey/pull/5424): no model change: Rule checked: the model's restart rule, Crash with Restore == IF state # "off" THEN LoadAof ELSE rdb (model.tla), which renders src/server.c:loadDataFromDisk — the only function in the bundle's scope near this change: a restart loads the files the manifest names when appendonly is y
-- model `replication` for [valkey-io/valkey#5424](https://github.com/valkey-io/valkey/pull/5424): no model change: The rule checked is the model's cached-primary rule: a cached primary is always a claim at the node's own replication ID and offset. `CanPartial(r, p) == cached[r] /\ CanContinue(p, replid[r], off[r] + 1)` and `Continues`/`Claims` give a node with `cached[r]` a claim at exactly `(re
 
 ### valkey-io/valkey-bloom
 
