@@ -1,0 +1,24 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-json b0b6b63ececb..d538154c07b9.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8b48e5a7728c
+seed: 9203
+experiment:
+  id: proposed.json-forkless-save-crash
+  inputs:
+    stable_keys: 1000
+    mutable_keys: 300
+    mutation_rate: 1000
+    value_size: 64
+    command_rate: 200
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    loadmodule:
+      $ref: artifacts.module.path
+    forkless-infrastructure-enabled: 'yes'
+    forkless-policy: prefer-forkless
+    rdb-key-save-delay: 500
+    appendonly: 'yes'
+    appendfsync: everysec

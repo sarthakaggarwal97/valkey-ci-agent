@@ -1,0 +1,60 @@
+extends: [valkey.liveness]
+id: proposed.json-forkless-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Forkless BGSAVE of JSON documents on Valkey 9.2, verified by INFO persistence
+    and a restart that reloads the forkless-saved RDB, compared across the two module
+    builds
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: forkless
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    server_config:
+      save: ""
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+    commands:
+    - {command: [JSON.SET, doc1, ".", '{"n":1,"s":"","e":[],"o":{},"fields":[1,2,3]}'],
+      expect: {equals: OK}}
+    - {command: [JSON.NUMINCRBY, doc1, ".n", "1"], compare: json, expect: {equals: 2}}
+    - {command: [JSON.SET, deep, ".", "[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]"], expect: {
+        equals: OK}}
+    - {command: [JSON.SET, doc3, ".", '{"a":[0,1,2,3,4,5,6,7],"fields":{"fields":[""]}}'],
+      expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {contains: "Background saving started"}}
+    - {command: [JSON.SET, doc1, ".n", "100"], expect: {equals: OK}}
+    - {command: [JSON.NUMINCRBY, doc3, ".a[0]", "42"], compare: json, expect: {equals: 42}}
+    - {command: [INFO, persistence], wait_s: 30, expect: {contains: "rdb_bgsave_in_progress:0"},
+      compare: skip}
+    - {command: [INFO, persistence], expect_difference: true, expect: {contains: "rdb_last_bgsave_type:forkless"}}
+    - {restart: true}
+    - {command: [JSON.GET, doc1], compare: json, expect: {equals: '{"n":2,"s":"","e":[],"o":{},"fields":[1,2,3]}'}}
+    - {command: [JSON.GET, deep], compare: json, expect: {equals: "[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]"}}
+    - {command: [JSON.GET, doc3], compare: json, expect: {equals: '{"a":[0,1,2,3,4,5,6,7],"fields":{"fields":[""]}}'}}
+    - {command: [JSON.ARRAPPEND, doc1, ".fields", "4"], expect: {equals: 4}}
+    - {command: [JSON.GET, doc1, ".fields"], compare: json, expect: {equals: [1, 2,
+          3, 4]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [forkless.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: forkless}

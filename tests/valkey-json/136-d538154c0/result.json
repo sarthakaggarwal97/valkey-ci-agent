@@ -1,0 +1,35 @@
+{
+  "repo": "valkey-io/valkey-json",
+  "sha": "d538154c07b92c349d33445400fc71c0c2cd5744",
+  "parent": "b0b6b63ececb8b8a32726241d0a563382838b435",
+  "pr": 136,
+  "pr_repo": "valkey-io/valkey-json",
+  "subject": "Opt in to forkless save on Valkey 9.2 (#136)",
+  "date": "2026-12-10",
+  "unstable": "e0f56bca209b86899bb434ba7bdc18821fd050eb",
+  "module_head": "d538154c07b92c349d33445400fc71c0c2cd5744",
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 1,
+  "hunted": 2,
+  "dropped": 2,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 1.6265,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-e4dd391d52b5",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during oracle.evaluate: UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 15: invalid start byte (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey/_parsers/libvalkey.py:126 in read_response)"
+    },
+    {
+      "scenario": "ai-172c45175227",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during oracle.evaluate: UnicodeDecodeError: 'utf-8' codec can't decode byte 0x80 in position 15: invalid start byte (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey/_parsers/libvalkey.py:126 in read_response)"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
+}
