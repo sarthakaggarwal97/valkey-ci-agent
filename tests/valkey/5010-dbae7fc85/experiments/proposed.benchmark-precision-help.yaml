@@ -1,0 +1,19 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-precision-help
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-benchmark --help describes --precision as significant figures
+    in latency histograms (default 3, maximum 4), compared against the parent build's
+    old wording
+components:
+- use: valkey.action.tools
+  id: help
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    runs:
+    - {tool: valkey-benchmark, args: [--help], expect_difference: true, expect: {
+        exit: {equals: 0}, stdout: {contains: "--precision        Number of significant\
+            \ figures in latency histograms"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: help}

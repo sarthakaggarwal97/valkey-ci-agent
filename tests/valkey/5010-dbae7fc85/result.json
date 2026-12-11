@@ -1,0 +1,29 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "dbae7fc85a81fad5410742d49006a0c60ae199c0",
+  "parent": "4ac26ab9a3ea53f6f1d057c2e7cce5d82cc3b180",
+  "pr": 5010,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix valkey-benchmark --precision help text (#5010)",
+  "date": "2026-12-11",
+  "unstable": "dbae7fc85a81fad5410742d49006a0c60ae199c0",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 1,
+  "proven": 1,
+  "hunted": 1,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 0,
+    "executed": 0,
+    "percent": null,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.3796,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
+}
