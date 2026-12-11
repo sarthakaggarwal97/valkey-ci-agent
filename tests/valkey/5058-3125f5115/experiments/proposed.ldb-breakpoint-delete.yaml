@@ -1,0 +1,70 @@
+extends: [valkey.liveness]
+id: proposed.ldb-breakpoint-delete
+deployment:
+  modes: [standalone]
+metadata:
+  description: Deleting a Lua debugger breakpoint keeps the remaining breakpoints
+    intact and firing (memmove byte-count fix in ldbDelBreakpoint)
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: bp-list
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [SCRIPT, DEBUG, SYNC], expect: {equals: OK}}
+    - {command: [EVAL, "local a = 1\nlocal b = 2\nlocal c = 3\nlocal d = 4\nlocal\
+          \ e = 5\nlocal f = 6\nreturn a", "0"]}
+    - {command: [break, "2"]}
+    - {command: [break, "4"]}
+    - {command: [break, "6"]}
+    - {command: [break], expect: {equals: ["3 breakpoints set:", "  #2   local b =\
+            \ 2", "  #4   local d = 4", "  #6   local f = 6"]}}
+    - {command: [break, "-2"], expect: {equals: ["Breakpoint removed."]}}
+    - {command: [break], expect_difference: true, expect: {equals: ["2 breakpoints\
+            \ set:", "  #4   local d = 4", "  #6   local f = 6"]}}
+    - {command: [break, "-6"], expect_difference: true, expect: {equals: ["Breakpoint\
+            \ removed."]}}
+    - {command: [break, "-4"], expect: {equals: ["Breakpoint removed."]}}
+    - {command: [break], expect_difference: true, expect: {equals: ["No breakpoints\
+            \ set. Use 'b <line>' to add one."]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: bp-fire
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [SCRIPT, DEBUG, SYNC], expect: {equals: OK}}
+    - {command: [EVAL, "local a = 1\nlocal b = 2\nlocal c = 3\nlocal d = 4\nlocal\
+          \ e = 5\nlocal f = 6\nreturn a", "0"]}
+    - {command: [break, "3"]}
+    - {command: [break, "5"]}
+    - {command: [break, "7"]}
+    - {command: [break, "-3"], expect: {equals: ["Breakpoint removed."]}}
+    - {command: [continue], expect: {equals: ["* Stopped at 5, stop reason = break\
+            \ point", "->#5   local e = 5"]}}
+    - {command: [continue], expect_difference: true, expect: {equals: ["* Stopped\
+            \ at 7, stop reason = break point", "->#7   return a"]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [bp-list.completed, bp-fire.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: bp-list}
+- {evidence_id: valkey.command.sequence, source: bp-fire}
