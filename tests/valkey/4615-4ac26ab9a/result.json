@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "4ac26ab9a3ea53f6f1d057c2e7cce5d82cc3b180",
+  "parent": "3125f5115634db45c745c9e7730651d079f351f2",
+  "pr": 4615,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "valkey-benchmark: fix cluster node pointer array allocation size (#4615)",
+  "date": "2026-12-11",
+  "unstable": "4ac26ab9a3ea53f6f1d057c2e7cce5d82cc3b180",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 1.0261,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change fixes addClusterNode() in valkey-benchmark.c to allocate the cluster-node array as count * sizeof(clusterNode *) instead of count * sizeof(clusterNode). Since sizeof(clusterNode) (~80 bytes) is larger than a pointer (8 bytes), the parent build over-allocated: the buffer was always big enough, every access to config.cluster_nodes[i] was in bounds on both builds, and no crash, sanitizer report, output, or exit-status difference exists between parent and candidate. The fix only reduces wasted heap memory in the benchmark tool, an amount far too small to observe. There is no observable "
+}

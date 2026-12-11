@@ -4,7 +4,7 @@ Updated 2026-12-11T18:48+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2688 | 0 | #12477 (2023-08-14) | 6 | 15.9 |
+| valkey-io/valkey | 2689 | 0 | #12477 (2023-08-14) | 7 | 16.0 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.3 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 0.3 |
 | valkey-io/valkey-search | 737 | 0 | f8106e72e984 (2024-11-27) | 1 | 8.4 |
@@ -13,9 +13,9 @@ Updated 2026-12-11T18:48+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-11T18:40:31+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48844204050): 1 merge(s) tested, 0 without a code change.
+[2026-12-11T18:48:51+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48849897208): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5058](https://github.com/valkey-io/valkey/pull/5058) ([tests](tests/valkey/5058-3125f5115/)): Fix breakpoint list corruption when deleting a Lua debugger breakpoint (#5058): 2 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#4615](https://github.com/valkey-io/valkey/pull/4615) ([tests](tests/valkey/4615-4ac26ab9a/)): valkey-benchmark: fix cluster node pointer array allocation size (#4615): declined: The change fixes addClusterNode() in valkey-benchmark.c to allocate the cluster-node array as count * sizeof(clusterNode *) instead of count * sizeof(clusterNode). Since sizeof(clusterNode) (~80 bytes) is larger than a pointer (8 bytes), the parent build over-allocated: the buffer was alwa
 
 ### valkey-io/valkey-bloom
 
@@ -37,7 +37,7 @@ Updated 2026-12-11T18:48+00:00.
 - Merges whose tests reached the change: 1107 of 1759 tested (63%)
 - Changed-line coverage: median 100% of 1182 merge(s) measured, 70 under 50%
 - Recall: 303 parents flagged of 456 fix merges
-- Claude: $15.10 in the last 24 hours, $1066.99 in the last 7 days, $12508.15 in all
+- Claude: $16.13 in the last 24 hours, $1068.01 in the last 7 days, $12509.18 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
