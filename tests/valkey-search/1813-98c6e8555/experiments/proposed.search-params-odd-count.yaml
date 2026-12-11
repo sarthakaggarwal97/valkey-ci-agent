@@ -1,0 +1,99 @@
+extends: [valkey.liveness]
+id: proposed.search-params-odd-count
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.AGGREGATE and FT.HYBRID reject an odd PARAMS count instead of silently
+    reading values past it
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: params
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, products, ON, HASH, PREFIX, 1, "p:", SCHEMA, price, NUMERIC],
+      expect: {equals: OK}}
+    - {command: [HSET, "p:1", price, 10], expect: {equals: 1}}
+    - {command: [HSET, "p:2", price, 20], expect: {equals: 1}}
+    - {command: [HSET, "p:3", price, 500], expect: {equals: 1}}
+    - {command: [FT.INFO, products], compare: skip, wait_s: 30, expect: {contains: "3"}}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        4, lo, 1, hi, 1000, LIMIT, 0, 1], compare: skip}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        0, LIMIT, 0, 1], compare: skip}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        1, lo], expect_difference: true, expect: {error: "Parameter count must be\
+          \ an even number"}}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        3, lo, 1, hi, 1000], expect_difference: true, expect: {error: "Parameter count\
+          \ must be an even number"}}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        3, lo, 1, hi, LIMIT, 0, 10], expect_difference: true, expect: {error: "Parameter\
+          \ count must be an even number"}}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        2147483647, lo, 1], expect_difference: true, expect: {error: "Parameter count\
+          \ must be an even number"}}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        4294967294, lo, 1], expect: {error: true}}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        -1, lo, 1], expect: {error: true}}
+    - {command: [FT.AGGREGATE, products, "@price:[1 1000]", LOAD, 1, price, PARAMS,
+        2, "bad-name", 1], expect: {error: "invalid character"}}
+    - {command: [FT.CREATE, hyb, ON, HASH, PREFIX, 1, "doc:", SCHEMA, title, TEXT,
+        vec, VECTOR, HNSW, 6, TYPE, FLOAT32, DIM, 4, DISTANCE_METRIC, L2], expect: {
+        equals: OK}}
+    - {command: [HSET, "doc:1", title, "hello world 1", vec, !!binary "AACAPwAAAEAAAEBAAACAQA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:2", title, "hello world 2", vec, !!binary "AACAPwAAAEAAAEBAAACAQA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:3", title, "hello world 3", vec, !!binary "AACAPwAAAEAAAEBAAACAQA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:4", title, "hello world 4", vec, !!binary "AACAPwAAAEAAAEBAAACAQA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:5", title, "hello world 5", vec, !!binary "AACAPwAAAEAAAEBAAACAQA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:6", title, "hello world 6", vec, !!binary "AACAPwAAAEAAAEBAAACAQA=="],
+      expect: {equals: 2}}
+    - {command: [HSET, "doc:7", title, "hello world 7", vec, !!binary "AACAPwAAAEAAAEBAAACAQA=="],
+      expect: {equals: 2}}
+    - {command: [FT.INFO, hyb], compare: skip, wait_s: 30, expect: {contains: "7"}}
+    - {command: [FT.HYBRID, hyb, SEARCH, "@title:hello", VSIM, "@vec", "$q", KNN,
+        2, K, 5, PARAMS, 2, q, !!binary "AACAPwAAAEAAAEBAAACAQA=="], compare: skip}
+    - {command: [FT.HYBRID, hyb, SEARCH, "@title:hello", VSIM, "@vec", "$q", KNN,
+        2, K, 5, PARAMS, 1, q], expect_difference: true, expect: {error: "Parameter\
+          \ count must be an even number"}}
+    - {command: [FT.HYBRID, hyb, SEARCH, "@title:hello", VSIM, "@vec", "$q", KNN,
+        2, K, 5, PARAMS, 3, q, !!binary "AACAPwAAAEAAAEBAAACAQA==", x], expect_difference: true,
+      expect: {error: "Parameter count must be an even number"}}
+    - {command: [FT.HYBRID, hyb, SEARCH, "@title:hello", VSIM, "@vec", "$q", KNN,
+        2, K, 5, PARAMS, 3, q, !!binary "AACAPwAAAEAAAEBAAACAQA==", extra, 7], expect_difference: true,
+      expect: {error: "Parameter count must be an even number"}}
+    - {command: [FT.HYBRID, hyb, SEARCH, "@title:hello", VSIM, "@vec", "$q", KNN,
+        2, K, 5, PARAMS, 3, q, !!binary "AACAPwAAAEAAAEBAAACAQA==", LIMIT, 0, 1],
+      expect_difference: true, expect: {error: "Parameter count must be an even number"}}
+    - {command: [FT.HYBRID, hyb, SEARCH, "@title:hello", VSIM, "@vec", "$q", KNN,
+        2, K, 5, PARAMS, 2, q, !!binary "AACAPwAAAEAAAEBAAACAQA=="], compare: skip}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [params.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: params}
