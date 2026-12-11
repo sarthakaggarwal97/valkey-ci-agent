@@ -1,0 +1,65 @@
+extends: [valkey.liveness]
+id: proposed.aof-offload-stall-and-toggle
+deployment:
+  modes: [standalone]
+metadata:
+  description: Offloaded AOF flush stalled past the soft timeout, forced drain on
+    appendonly off, enable inside EXEC, and a BLPOP timeout reply, compared against
+    the parent build
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: offload
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", appendfsync: always}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, appendfsync, everysec], expect: {equals: OK}}
+    - {command: [SET, warm, a], expect: {equals: OK}}
+    - {command: [CONFIG, SET, appendfsync, always], expect: {equals: OK}}
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, aof-offload-write-timeout, "100 0"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, aof-offload-write-timeout, "5000 4000"], expect_difference: true,
+      expect: {error: "must not be greater"}}
+    - {command: [CONFIG, SET, aof-offload-write-timeout, "100"], expect_difference: true,
+      expect: {error: "requires two arguments"}}
+    - {command: [CONFIG, SET, aof-offload-write-timeout, "-1 100"], expect_difference: true,
+      expect: {error: "non-negative"}}
+    - {command: [CONFIG, GET, aof-offload-write-timeout], expect_difference: true,
+      expect: {exists: true}}
+    - {command: [DEBUG, aof-flush-sleep, "1500000"], expect: {equals: OK}}
+    - {command: [SET, k1, v1], expect: {equals: OK}}
+    - {command: [DEBUG, aof-flush-sleep, "0"], expect: {equals: OK}}
+    - {command: [INFO, persistence], compare: skip, expect: {contains: "aof_offload_flush_timeouts:1"}}
+    - {command: [DEBUG, aof-flush-sleep, "1200000"], expect: {equals: OK}}
+    - {command: [SET, k2, v2], connection: w}
+    - {command: [CONFIG, SET, appendonly, "no"], expect: {equals: OK}}
+    - {read: true, connection: w}
+    - {command: [DEBUG, aof-flush-sleep, "0"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, appendonly, "yes"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "no"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, m1, "1"], expect: {equals: QUEUED}}
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect_difference: true, expect: {contains: OK}}
+    - {command: [SET, m2, "2"], expect: {equals: OK}}
+    - {command: [RPUSH, bl, x], expect: {equals: 1}}
+    - {command: [LPOP, bl], expect: {equals: x}}
+    - {command: [BLPOP, bl, "0.1"]}
+    - {command: [GET, k1], expect: {equals: v1}}
+    - {command: [GET, k2], expect: {equals: v2}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [offload.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: offload}

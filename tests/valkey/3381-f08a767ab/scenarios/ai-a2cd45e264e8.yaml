@@ -1,0 +1,9 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dbae7fc85a81..f08a767ab5c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a2cd45e264e8
+seed: 21
+experiment:
+  id: proposed.aof-offload-hard-timeout-exit
+deployment:
+  mode: standalone
+  base_port: 7200

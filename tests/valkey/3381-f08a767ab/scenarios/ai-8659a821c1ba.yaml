@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dbae7fc85a81..f08a767ab5c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8659a821c1ba
+seed: 41
+experiment:
+  id: proposed.reply-blocking-module-notify-timeout
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7400

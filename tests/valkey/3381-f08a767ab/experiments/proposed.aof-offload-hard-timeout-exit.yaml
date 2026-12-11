@@ -1,0 +1,34 @@
+extends: [valkey.liveness]
+id: proposed.aof-offload-hard-timeout-exit
+deployment:
+  modes: [standalone]
+metadata:
+  description: An offloaded AOF write hung past the hard aof-offload-write-timeout
+    makes the node exit; after restart the hung write is gone and earlier durable
+    data survives
+components:
+- use: valkey.action.commands
+  id: hardstop
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", appendfsync: always}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, aof-offload-write-timeout, "100 400"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [SET, pre, durable], expect: {equals: OK}}
+    - {command: [DEBUG, aof-flush-sleep, "3000000"], expect: {equals: OK}}
+    - {command: [SET, doomed, v], expect_difference: true, expect: {exists: false}}
+    - {restart: true}
+    - {command: [GET, pre], expect: {equals: durable}}
+    - {command: [GET, doomed], expect_difference: true, expect: {exists: false}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [hardstop.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: hardstop}

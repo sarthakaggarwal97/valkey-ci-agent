@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dbae7fc85a81..f08a767ab5c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-49e232c4b570
+seed: 103
+experiment:
+  id: proposed.reply-blocking-pushes
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7200

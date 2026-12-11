@@ -1,0 +1,49 @@
+extends: [valkey.liveness]
+id: proposed.reply-blocking-pushes
+deployment:
+  modes: [standalone]
+metadata:
+  description: RESP3 tracking invalidations and pub/sub pushes are held until the
+    write is durable, then delivered intact
+components:
+- use: valkey.action.commands
+  id: pushes
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", appendfsync: always, enable-debug-command: "yes"}
+    resp: 3
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [SET, k, v1], expect: {equals: OK}}
+    - {connection: t, command: [CLIENT, TRACKING, "on"], expect: {equals: OK}}
+    - {connection: t, command: [GET, k], expect: {equals: v1}}
+    - {command: [SET, k, v2], expect: {equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {connection: t, read: true, expect: {exists: true}}
+    - {connection: t, command: [GET, k], expect: {equals: v2}}
+    - {connection: s, command: [SUBSCRIBE, ch], expect: {exists: true}}
+    - {command: [SET, pk, pv], expect: {equals: OK}}
+    - {command: [PUBLISH, ch, hello], expect: {equals: 1}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {connection: s, read: true, expect: {exists: true}}
+    - {command: [DEBUG, reply-blocking-pause, aof], expect_difference: true, expect: {
+        equals: OK}}
+    - {connection: w, raw: "SET k v3\r\n", expect_difference: true, expect: {exists: false}}
+    - {command: [DEBUG, reply-blocking-resume, aof], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {connection: w, read: true, expect_difference: true, expect: {exists: true}}
+    - {connection: t, read: true, expect: {exists: true}}
+    - {command: [GET, k], expect: {equals: v3}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [pushes.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: pushes}

@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dbae7fc85a81..f08a767ab5c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-bd6b0ac9aedb
+seed: 108
+experiment:
+  id: valkey.replication-partial-resync
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7700
+  server_config:
+    appendonly: 'yes'
+    appendfsync: always
+    bio-aof-offload-enabled: 'yes'

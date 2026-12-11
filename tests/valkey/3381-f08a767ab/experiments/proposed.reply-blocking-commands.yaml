@@ -1,0 +1,82 @@
+extends: [valkey.liveness]
+id: proposed.reply-blocking-commands
+deployment:
+  modes: [standalone]
+metadata:
+  description: Reply blocking under bio AOF offload is reply-transparent; new configs,
+    MULTI toggle, SWAPDB/FLUSHALL, pause/release wire blocking and restart durability
+    compared against the parent
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: rb
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", appendfsync: always, enable-debug-command: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, aof-offload-write-timeout, "3000 1000"], expect_difference: true,
+      expect: {error: "soft timeout"}}
+    - {command: [CONFIG, SET, aof-offload-write-timeout, "1000 8000"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, GET, aof-offload-write-timeout], expect_difference: true,
+      expect: {exists: true}}
+    - {command: [SET, k1, v1], expect: {equals: OK}}
+    - {command: [GET, k1], expect: {equals: v1}}
+    - {command: [APPEND, k1, "-more"], expect: {equals: 7}}
+    - {command: [GET, k1], expect: {equals: v1-more}}
+    - {command: [DBSIZE], expect: {equals: 1}}
+    - {command: [KEYS, "*"], compare: unordered, expect: {exists: true}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "no"], expect: {equals: QUEUED}}
+    - {command: [SET, t1, tv], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect_difference: true, expect: {exists: true}}
+    - {command: [GET, t1], expect: {equals: tv}}
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [DBSIZE], expect: {equals: 0}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [GET, k1], expect: {equals: v1-more}}
+    - {command: [EVAL, "return redis.call('SET', KEYS[1], ARGV[1])", 1, s1, sv], expect: {
+        equals: OK}}
+    - {command: [WAITAOF, 1, 0, 0], expect: {equals: [1, 0]}}
+    - {command: [DEBUG, reply-blocking-pause, aof], expect_difference: true, expect: {
+        equals: OK}}
+    - {connection: w, raw: "SET kp vp\r\n", expect_difference: true, expect: {exists: false}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [DEBUG, reply-blocking-resume, aof], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {connection: w, read: true, expect_difference: true, expect: {exists: true}}
+    - {command: [GET, kp], expect: {equals: vp}}
+    - {command: [FLUSHALL], expect: {equals: OK}}
+    - {command: [DBSIZE], expect: {equals: 0}}
+    - {command: [SET, r1, rv], expect: {equals: OK}}
+    - {command: [CONFIG, SET, appendonly, "no"], expect: {equals: OK}}
+    - {command: [SET, a1, av], expect: {equals: OK}}
+    - {command: [CONFIG, SET, appendonly, "yes"], expect: {equals: OK}}
+    - {command: [SET, a2, av2], expect: {equals: OK}}
+    - {command: [GET, a2], expect: {equals: av2}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [GET, r1], expect: {equals: rv}}
+    - {command: [GET, a1], expect: {equals: av}}
+    - {command: [GET, a2], expect: {equals: av2}}
+    - {command: [CONFIG, GET, bio-aof-offload-enabled], expect_difference: true, expect: {
+        exists: true}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [rb.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: rb}

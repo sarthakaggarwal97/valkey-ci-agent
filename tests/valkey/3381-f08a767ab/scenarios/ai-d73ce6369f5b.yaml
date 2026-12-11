@@ -1,0 +1,9 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dbae7fc85a81..f08a767ab5c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-d73ce6369f5b
+seed: 31
+experiment:
+  id: proposed.aof-offload-short-write-truncate
+deployment:
+  mode: standalone
+  base_port: 7300

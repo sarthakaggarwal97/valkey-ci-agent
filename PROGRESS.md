@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-11T22:49+00:00.
+Updated 2026-12-11T22:55+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2690 | 0 | #12477 (2023-08-14) | 4 | 15.4 |
+| valkey-io/valkey | 2691 | 0 | #12477 (2023-08-14) | 5 | 15.6 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.3 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.3 |
 | valkey-io/valkey-search | 738 | 0 | f8106e72e984 (2024-11-27) | 1 | 8.6 |
@@ -13,8 +13,11 @@ Updated 2026-12-11T22:49+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-11T19:31:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48858916604): 0 merge(s) tested, 0 without a code change.
+[2026-12-11T22:55:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48864401311): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#3381](https://github.com/valkey-io/valkey/pull/3381) ([tests](tests/valkey/3381-f08a767ab/)): Dirty-key tracking and reply blocking for async AOF-based durability (#3381): 11 of 25 test(s) reached the change, coverage 80%; crash, intended by #3381: a panic the change adds (recorded); crash, intended by #3381: a panic the change adds (recorded)
+- model `persistence` for [valkey-io/valkey#3381](https://github.com/valkey-io/valkey/pull/3381): the update passed every gate, [pull request](https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271)
+- model `replication` for [valkey-io/valkey#3381](https://github.com/valkey-io/valkey/pull/3381): no model change: The change touches four functions the scope names; I checked the model rule standing for each, and the exclusion that covers everything the change adds. Promote (model.tla `Promote`, README "Promote: replicationUnsetPrimary, shiftReplicationId"): at head, replicationUnsetPrimary (va
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +36,10 @@ Updated 2026-12-11T22:49+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1109 of 1761 tested (63%)
-- Changed-line coverage: median 100% of 1182 merge(s) measured, 70 under 50%
+- Merges whose tests reached the change: 1110 of 1762 tested (63%)
+- Changed-line coverage: median 100% of 1183 merge(s) measured, 70 under 50%
 - Recall: 304 parents flagged of 457 fix merges
-- Claude: $12.60 in the last 24 hours, $1061.69 in the last 7 days, $12516.64 in all
+- Claude: $74.12 in the last 24 hours, $1123.21 in the last 7 days, $12578.17 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -127,8 +130,9 @@ Updated 2026-12-11T22:49+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 20 asked for, 18 with no model change, 0 rejected, 1 failed; 1 pull request(s)
+- Model updates: 22 asked for, 19 with no model change, 0 rejected, 1 failed; 2 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
+  - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
 
 ## Retries
 

@@ -1,0 +1,52 @@
+extends: [valkey.liveness]
+id: proposed.reply-blocking-debug-controls
+deployment:
+  modes: [standalone]
+metadata:
+  description: New DEBUG reply-blocking pause/ack/resume and aof-offload-short-write
+    argument validation paths, compared against the parent build
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: ctl
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes", appendfsync: always, enable-debug-command: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [DEBUG, aof-offload-short-write, "-1"], expect_difference: true, expect: {
+        error: "bytes must be positive"}}
+    - {command: [DEBUG, aof-offload-short-write, "99999999999999999999"], expect_difference: true,
+      expect: {error: true}}
+    - {command: [DEBUG, reply-blocking-pause, rdb], expect_difference: true, expect: {
+        error: "No such reply-blocking provider"}}
+    - {command: [DEBUG, reply-blocking-resume, rdb], expect_difference: true, expect: {
+        error: "No such reply-blocking provider"}}
+    - {command: [DEBUG, reply-blocking-ack, rdb, "100"], expect_difference: true,
+      expect: {error: "No such reply-blocking provider"}}
+    - {command: [DEBUG, reply-blocking-ack, aof, "100"], expect_difference: true,
+      expect: {error: "The AOF provider is not paused"}}
+    - {command: [DEBUG, reply-blocking-ack, aof, notanumber], expect_difference: true,
+      expect: {error: true}}
+    - {command: [SET, warm, "1"], expect: {equals: OK}}
+    - {command: [DEBUG, reply-blocking-pause, aof], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [DEBUG, reply-blocking-ack, aof, "9223372036854775807"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [DEBUG, reply-blocking-resume, aof], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [GET, warm], expect: {equals: "1"}}
+    - {raw: "PING\r\nSCRIPT DEBUG SYNC\r\n", connection: p}
+    - {read: true, connection: p}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [ctl.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ctl}

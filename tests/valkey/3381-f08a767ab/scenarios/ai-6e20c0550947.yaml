@@ -1,0 +1,28 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dbae7fc85a81..f08a767ab5c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-6e20c0550947
+seed: 93104
+experiment:
+  id: valkey.replication-full-resync
+  inputs:
+    mutation_rate: 2000
+    value_size: 1024
+    pause_s: 2
+    config_changes: 12
+    config_churn_keys:
+      appendonly:
+      - 'yes'
+      - 'no'
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7300
+  server_config:
+    appendonly: 'yes'
+    appendfsync: always
+    bio-aof-offload-enabled: 'yes'
+    forkless-infrastructure-enabled: 'yes'
+    forkless-policy: prefer-forkless
+    repl-diskless-sync: 'yes'
+    repl-diskless-sync-delay: 0
+    save: ''

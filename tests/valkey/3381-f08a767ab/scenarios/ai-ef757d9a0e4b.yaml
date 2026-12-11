@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey dbae7fc85a81..f08a767ab5c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ef757d9a0e4b
+seed: 12
+experiment:
+  id: proposed.aof-offload-stall-and-toggle
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

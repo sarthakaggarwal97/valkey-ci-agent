@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.reply-blocking-module-notify-timeout
+deployment:
+  modes: [standalone]
+metadata:
+  description: A client blocked by a module from a keyspace-notification callback
+    times out; its deferred reply is committed with its durability boundary while
+    an offloaded flush is in flight
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: modblock
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    server_config: {appendonly: "yes", appendfsync: always}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [b_keyspace.settimeout, "200"], expect_difference: true, expect: {
+        equals: OK}}
+    - {command: [DEBUG, aof-flush-sleep, "600000"], expect: {equals: OK}}
+    - {command: [SET, foo, bar], expect: {equals: OK}}
+    - {command: [DEBUG, aof-flush-sleep, "0"], expect: {equals: OK}}
+    - {command: [SET, foo2, baz], expect: {equals: OK}}
+    - {command: [b_keyspace.settimeout, "0"], expect_difference: true, expect: {equals: OK}}
+    - {command: [DEL, foo], expect: {equals: 1}}
+    - {command: [GET, foo2], expect: {equals: baz}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [modblock.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: modblock}
