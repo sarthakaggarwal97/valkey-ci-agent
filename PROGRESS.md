@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-11T18:48+00:00.
+Updated 2026-12-11T18:49+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-11T18:48+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-11T18:48:51+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48849897208): 1 merge(s) tested, 0 without a code change.
+[2026-12-11T18:49:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48851435436): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4615](https://github.com/valkey-io/valkey/pull/4615) ([tests](tests/valkey/4615-4ac26ab9a/)): valkey-benchmark: fix cluster node pointer array allocation size (#4615): declined: The change fixes addClusterNode() in valkey-benchmark.c to allocate the cluster-node array as count * sizeof(clusterNode *) instead of count * sizeof(clusterNode). Since sizeof(clusterNode) (~80 bytes) is larger than a pointer (8 bytes), the parent build over-allocated: the buffer was alwa
 
 ### valkey-io/valkey-bloom
 
