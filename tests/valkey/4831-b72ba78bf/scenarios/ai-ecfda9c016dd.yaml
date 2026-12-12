@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 5601b3c2ae5f..b72ba78bf2a9.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ecfda9c016dd
+seed: 4831
+experiment:
+  id: proposed.hmget-prepared-reply
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+    io_threads: 1
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

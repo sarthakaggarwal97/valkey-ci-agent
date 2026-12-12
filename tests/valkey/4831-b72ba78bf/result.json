@@ -1,0 +1,34 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "b72ba78bf2a949655531e973d587b07e94a77969",
+  "parent": "5601b3c2ae5fda76f05815f7f8f671ef6a3a8dff",
+  "pr": 4831,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Move prepareClientToWrite out of loop for HMGET command (#4831)",
+  "date": "2026-12-12",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 0,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 26,
+    "executed": 21,
+    "percent": 80,
+    "uncovered": [
+      "src/t_hash.c:1396",
+      "src/t_hash.c:1415",
+      "src/t_hash.c:1416",
+      "src/t_hash.c:1417",
+      "src/t_hash.c:1418"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 2.5496,
+  "findings": [],
+  "recorded": []
+}

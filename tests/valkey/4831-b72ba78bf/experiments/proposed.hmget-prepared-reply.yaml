@@ -1,0 +1,94 @@
+extends: [valkey.liveness]
+id: proposed.hmget-prepared-reply
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    HMGET reply paths after the single-prepareClientToWrite refactor (#4831): listpack
+    and hashtable batch lookups at the 16-field batch boundary, interleaved nulls,
+    missing key, replies crossing the 16KB output buffer, the script fake client,
+    MULTI/EXEC, and CLIENT REPLY OFF/SKIP where the one prepare check must suppress
+    the whole reply. Replies are compared against the parent build; the refactor intends
+    no difference, so nothing is marked expect_difference and any drift is an unexplained
+    difference.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    io_threads: {type: integer, enum: [1, 4], default: 1}
+components:
+- use: valkey.action.commands
+  id: hmget
+  config:
+    compare_with: {$ref: inputs.parent}
+    server_config:
+      hash-max-listpack-entries: 8
+      hash-max-listpack-value: 32
+      io-threads: {$ref: inputs.io_threads}
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [HMGET, nokey, a]}
+    - {command: [HMGET, nokey, a, b, c, a, a, b, c, a, b, c, a, b, c, a, b, c, a]}
+    - {command: [HSET, h, f1, v1, f2, '17179869184', f3, '', '', emptyname], expect: {
+        equals: 4}}
+    - {command: [OBJECT, ENCODING, h], compare: skip}
+    - {command: [HMGET, h, f1], expect: {equals: [v1]}}
+    - {command: [HMGET, h, f2], expect: {equals: ['17179869184']}}
+    - {command: [HMGET, h, f1, nope, f2, f3, '']}
+    - {command: [HMGET, h, f1, f1, f1], expect: {equals: [v1, v1, v1]}}
+    - {command: [HSET, bigh, f01, v01, f02, v02, f03, v03, f04, v04, f05, v05, f06,
+        v06, f07, v07, f08, v08, f09, v09, f10, v10, f11, v11, f12, v12, f13, v13,
+        f14, v14, f15, v15, f16, v16, f17, v17, f18, v18, f19, v19, f20, v20], expect: {
+        equals: 20}}
+    - {command: [OBJECT, ENCODING, bigh], compare: skip}
+    - {command: [HMGET, bigh, f05], expect: {equals: [v05]}}
+    - {command: [HMGET, bigh, f01, f02], expect: {equals: [v01, v02]}}
+    - {command: [HMGET, bigh, f01, f02, f03, f04, f05, f06, f07, f08, f09, f10, f11,
+        f12, f13, f14, f15, f16], expect: {equals: [v01, v02, v03, v04, v05, v06,
+          v07, v08, v09, v10, v11, v12, v13, v14, v15, v16]}}
+    - {command: [HMGET, bigh, f01, f02, f03, f04, f05, f06, f07, f08, f09, f10, f11,
+        f12, f13, f14, f15, f16, f17], expect: {equals: [v01, v02, v03, v04, v05,
+          v06, v07, v08, v09, v10, v11, v12, v13, v14, v15, v16, v17]}}
+    - {command: [HMGET, bigh, f01, miss1, f02, f02, miss2, f03, f04, miss3, f05, f06,
+        f07, miss4, f08, f09, f10, f11, miss5, f12, f13, f14, f15, f16, miss6, f17,
+        f18, f19, f20, miss7, f01, f20, miss8, f10, f10]}
+    - {command: [HMGET, bigh, nope1, nope2, nope3]}
+    - {command: [HSET, kw, fields, a, FIELDS, b, numfields, c, HMGET, d], expect: {
+        equals: 4}}
+    - {command: [HMGET, kw, fields, FIELDS, numfields, HMGET, nokeyword]}
+    - {command: [SET, s, x], expect: {equals: OK}}
+    - {command: [HMGET, s, f1], expect: {error: WRONGTYPE}}
+    - {command: [HMGET, bigh], expect: {error: wrong number}}
+    - {command: [GET, nokey]}
+    - {command: [LPOP, nokey]}
+    - {command: [EVAL, "return redis.call('HSET', KEYS[1], 'p1', string.rep('x',4000),\
+          \ 'p2', string.rep('y',4000))", 1, pay], expect: {equals: 2}}
+    - {command: [HMGET, pay, p1, nope, p2, nope, p1, nope, p2, p1, p2]}
+    - {command: [EVAL, "local t={} for i=1,4000 do t[i]='nf' end return redis.call('HMGET',\
+          \ KEYS[1], unpack(t))", 1, nokey]}
+    - {command: [EVAL, "return redis.call('HMGET', KEYS[1], 'f01', 'nope', 'f02')",
+        1, bigh]}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [HMGET, h, f1, nope], expect: {equals: QUEUED}}
+    - {command: [HMGET, nokey, z], expect: {equals: QUEUED}}
+    - {command: [EXEC]}
+    - {connection: c2, raw: "CLIENT REPLY OFF\r\nHMGET h f1 nope\r\nHMGET nokey a\
+        \ b\r\nCLIENT REPLY ON\r\n"}
+    - {connection: c2, raw: "CLIENT REPLY SKIP\r\nHMGET bigh f01 f02\r\nPING\r\n"}
+    - {connection: c2, read: true}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [hmget.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: hmget}
