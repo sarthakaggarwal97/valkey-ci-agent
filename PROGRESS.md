@@ -13,9 +13,8 @@ Updated 2026-12-12T10:46+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-12T10:46:15+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48963278915): 1 merge(s) tested, 0 without a code change.
+[2026-12-12T10:46:58+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48964939419): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4831](https://github.com/valkey-io/valkey/pull/4831) ([tests](tests/valkey/4831-b72ba78bf/)): Move prepareClientToWrite out of loop for HMGET command (#4831): 0 of 3 test(s) reached the change, coverage 80%
 
 ### valkey-io/valkey-bloom
 
