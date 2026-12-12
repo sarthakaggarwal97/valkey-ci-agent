@@ -33,9 +33,8 @@ Updated 2026-12-12T00:36+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-12T00:36:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48894449773): 1 merge(s) tested, 1 without a code change.
+[2026-12-12T00:36:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48906963661): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1818](https://github.com/valkey-io/valkey-search/pull/1818) ([tests](tests/valkey-search/1818-49a4a7004/)): Round calloc's total, not each element, to 16 bytes (#1818): declined: The change rewrites the module's internal calloc shim (vmsdk::Calloc) to round the allocation's total size up to 16 bytes instead of each element, and adds ENOMEM guards for product/rounding overflow. Both the old and new code always allocate at least the requested nmemb*size zeroed bytes,
 
 ## Totals
 
