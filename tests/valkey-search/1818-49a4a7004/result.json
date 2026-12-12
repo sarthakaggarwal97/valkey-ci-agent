@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "49a4a7004889dd1c29937ee3015f7a9741ca05e3",
+  "parent": "d83472278d6604d93adfe0a8b84b4cc333e34199",
+  "pr": 1818,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Round calloc's total, not each element, to 16 bytes (#1818)",
+  "date": "2026-12-11",
+  "unstable": "aee49d498e9d3048c79cb708db00f364ce27b89e",
+  "module_head": "49a4a7004889dd1c29937ee3015f7a9741ca05e3",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 3.9085,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change rewrites the module's internal calloc shim (vmsdk::Calloc) to round the allocation's total size up to 16 bytes instead of each element, and adds ENOMEM guards for product/rounding overflow. Both the old and new code always allocate at least the requested nmemb*size zeroed bytes, so there is no new under-allocation, corruption, data-loss, or leak path, and free()'s accounting stays balanced. The only observable effect on a command reply is a smaller reported module memory (search_used_memory_bytes / INFO), which is a non-deterministic, skip-category value the fuzzer cannot assert in "
+}

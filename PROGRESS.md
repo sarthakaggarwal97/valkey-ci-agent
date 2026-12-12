@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-12T00:30+00:00.
+Updated 2026-12-12T00:36+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2697 | 0 | #12477 (2023-08-14) | 10 | 16.1 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.3 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.3 |
-| valkey-io/valkey-search | 738 | 0 | f8106e72e984 (2024-11-27) | 1 | 8.6 |
+| valkey-io/valkey-search | 740 | 0 | f8106e72e984 (2024-11-27) | 3 | 8.9 |
 
 ## Last runs
 
@@ -33,15 +33,16 @@ Updated 2026-12-12T00:30+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-11T22:32:47+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48889831921): 0 merge(s) tested, 0 without a code change.
+[2026-12-12T00:36:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48894449773): 1 merge(s) tested, 1 without a code change.
 
+- [valkey-io/valkey-search#1818](https://github.com/valkey-io/valkey-search/pull/1818) ([tests](tests/valkey-search/1818-49a4a7004/)): Round calloc's total, not each element, to 16 bytes (#1818): declined: The change rewrites the module's internal calloc shim (vmsdk::Calloc) to round the allocation's total size up to 16 bytes instead of each element, and adds ENOMEM guards for product/rounding overflow. Both the old and new code always allocate at least the requested nmemb*size zeroed bytes,
 
 ## Totals
 
 - Merges whose tests reached the change: 1112 of 1765 tested (63%)
 - Changed-line coverage: median 100% of 1186 merge(s) measured, 70 under 50%
 - Recall: 307 parents flagged of 460 fix merges
-- Claude: $89.66 in the last 24 hours, $1121.82 in the last 7 days, $12593.71 in all
+- Claude: $93.57 in the last 24 hours, $1125.73 in the last 7 days, $12597.61 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
