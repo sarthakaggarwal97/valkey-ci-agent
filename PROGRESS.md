@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-12T00:44+00:00.
+Updated 2026-12-12T00:45+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,11 +13,8 @@ Updated 2026-12-12T00:44+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-12T00:44:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48904614398): 3 merge(s) tested, 0 without a code change.
+[2026-12-12T00:45:00+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48907927703): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#663](https://github.com/valkey-io/valkey/pull/663) ([tests](tests/valkey/663-38d95997e/)): Fix 32-bit atomic linking on powerpc (#663): declined: The change is a build-system-only fix: a single Makefile condition that adds -latomic at link time when uname -m reports 'Power Macintosh' (PowerPC Mac OS X), extending the existing ppc* match. It changes no runtime behaviour, no command, no replication or persistence path; on non-PowerPC 
-- [valkey-io/valkey#3991](https://github.com/valkey-io/valkey/pull/3991) ([tests](tests/valkey/3991-fb39a9b1a/)): Parse the server INFO buffer in place in VM_GetServerInfo (#3991): 3 of 3 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#3603](https://github.com/valkey-io/valkey/pull/3603) ([tests](tests/valkey/3603-8522802fe/)): Handle aeWait errors in connSocketBlockingConnect (#3603): declined: The change only alters connSocketBlockingConnect's behaviour when a signal (EINTR/EAGAIN) interrupts a pending TCP handshake that would otherwise succeed: the parent aborts with a spurious ETIMEDOUT, the change retries to the deadline and connects. The sole user-reachable caller is the MIG
 
 ### valkey-io/valkey-bloom
 
