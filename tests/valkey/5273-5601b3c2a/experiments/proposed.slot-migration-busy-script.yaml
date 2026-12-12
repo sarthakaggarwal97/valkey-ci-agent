@@ -1,0 +1,57 @@
+extends: [valkey.liveness]
+id: proposed.slot-migration-busy-script
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    A busy script on the source no longer fails an atomic slot migration. The parent
+    parses the target's SYNCSLOTS ACK on the export link while the script is busy,
+    replies -BUSY and aborts the job; the fix holds slot-migration client reads back
+    until the script ends.
+inputs:
+  properties:
+    io_threads: {type: integer, enum: [1, 4], default: 1}
+    io_threads_always_active: {type: string, enum: ["no", "yes"], default: "no"}
+components:
+- use: valkey.action.commands
+  id: busy-migration
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    timeout_s: 30
+    server_config:
+      enable-debug-command: "yes"
+      busy-reply-threshold: 100
+      io-threads: {$ref: inputs.io_threads}
+      io-threads-always-active: {$ref: inputs.io_threads_always_active}
+    commands:
+    - {command: [MSET, "{6ZJ}:0", v0, "{6ZJ}:1", v1, "{6ZJ}:2", v2, "{6ZJ}:3", v3,
+        "{6ZJ}:4", v4, "{6ZJ}:5", v5, "{6ZJ}:6", v6, "{6ZJ}:7", v7, "{6ZJ}:8", v8,
+        "{6ZJ}:9", v9], expect: {equals: OK}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 16383], expect: {equals: 10}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 1], expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 1], node: 1, expect: {equals: OK}}
+    - {command: [CLUSTER, MIGRATESLOTS, SLOTSRANGE, 16383, 16383, NODE, "<node.1.id>"],
+      expect: {equals: OK}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 16383], node: 1, wait_s: 15, expect: {
+        equals: 10}}
+    - {command: [EVAL, "local t = tonumber(redis.call('time')[1]) + 4 while tonumber(redis.call('time')[1])\
+          \ < t do end return 1", 0], expect: {equals: 1}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 0], expect: {equals: OK}}
+    - {command: [DEBUG, SLOTMIGRATION, PREVENT-PAUSE, 0], node: 1, expect: {equals: OK}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 16383], wait_s: 20, expect_difference: true,
+      expect: {equals: 0}}
+    - {command: [CLUSTER, COUNTKEYSINSLOT, 16383], node: 1, wait_s: 20, expect_difference: true,
+      expect: {equals: 10}}
+    - {command: [GET, "{6ZJ}:0"], node: 1, expect_difference: true, expect: {equals: v0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [busy-migration.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: busy-migration}

@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-12T09:21+00:00.
+Updated 2026-12-12T09:26+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2700 | 0 | #12477 (2023-08-14) | 13 | 14.4 |
+| valkey-io/valkey | 2701 | 0 | #12477 (2023-08-14) | 14 | 14.6 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.9 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 740 | 0 | f8106e72e984 (2024-11-27) | 3 | 8.1 |
@@ -13,8 +13,9 @@ Updated 2026-12-12T09:21+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-12T07:57:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48949605348): 0 merge(s) tested, 0 without a code change.
+[2026-12-12T09:26:29+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48952312814): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5273](https://github.com/valkey-io/valkey/pull/5273) ([tests](tests/valkey/5273-5601b3c2a/)): Don't fail slot migrations on a busy script (#5273): 2 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-12T09:21+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1113 of 1766 tested (63%)
-- Changed-line coverage: median 100% of 1187 merge(s) measured, 70 under 50%
+- Merges whose tests reached the change: 1114 of 1767 tested (63%)
+- Changed-line coverage: median 100% of 1188 merge(s) measured, 70 under 50%
 - Recall: 307 parents flagged of 460 fix merges
-- Claude: $99.76 in the last 24 hours, $961.99 in the last 7 days, $12603.80 in all
+- Claude: $108.52 in the last 24 hours, $970.75 in the last 7 days, $12612.56 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

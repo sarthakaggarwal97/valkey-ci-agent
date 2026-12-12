@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8522802fe32a..5601b3c2ae5f.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-33cb7079b230
+seed: 52732
+experiment:
+  id: proposed.slot-migration-busy-script
+  inputs:
+    io_threads: 4
+    io_threads_always_active: 'yes'
+deployment:
+  mode: standalone
+  base_port: 7100
