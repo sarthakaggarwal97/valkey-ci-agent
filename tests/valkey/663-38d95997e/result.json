@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "38d95997e514982f757723bfb948d017e5fe844a",
+  "parent": "aee49d498e9d3048c79cb708db00f364ce27b89e",
+  "pr": 663,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix 32-bit atomic linking on powerpc (#663)",
+  "date": "2026-12-11",
+  "unstable": "8522802fe32a9b92231c3a1dbf1592aa5722c753",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2379,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is a build-system-only fix: a single Makefile condition that adds -latomic at link time when uname -m reports 'Power Macintosh' (PowerPC Mac OS X), extending the existing ppc* match. It changes no runtime behaviour, no command, no replication or persistence path; on non-PowerPC CI hosts the condition never fires and the binaries are bit-for-bit behaviourally identical. Any effect is confined to whether linking succeeds on a 32-bit PowerPC host, which compiling the build already verifies, so no fuzzer scenario can exercise it."
+}

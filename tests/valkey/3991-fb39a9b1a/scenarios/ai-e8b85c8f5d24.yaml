@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 38d95997e514..fb39a9b1a3fe.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e8b85c8f5d24
+seed: 39912
+experiment:
+  id: proposed.getserverinfo-inplace-parse
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-12T00:36+00:00.
+Updated 2026-12-12T00:44+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2697 | 0 | #12477 (2023-08-14) | 10 | 16.1 |
+| valkey-io/valkey | 2700 | 0 | #12477 (2023-08-14) | 13 | 16.6 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.3 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.3 |
 | valkey-io/valkey-search | 740 | 0 | f8106e72e984 (2024-11-27) | 3 | 8.9 |
@@ -13,13 +13,11 @@ Updated 2026-12-12T00:36+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-12T00:17:15+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48893435236): 5 merge(s) tested, 1 without a code change.
+[2026-12-12T00:44:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/48904614398): 3 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5227](https://github.com/valkey-io/valkey/pull/5227) ([tests](tests/valkey/5227-5db0f23a8/)): Fix idle IO thread restart after scaling back to one thread (#5227): 1 of 2 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5011](https://github.com/valkey-io/valkey/pull/5011) ([tests](tests/valkey/5011-011661c4c/)): Fix valkey-benchmark crash with --precision 0 (#5011): 0 of 1 test(s) reached the change, coverage 100%; crash, fixed by #5011 (recorded)
-- [valkey-io/valkey#4998](https://github.com/valkey-io/valkey/pull/4998) ([tests](tests/valkey/4998-8c22b98c7/)): Detect a certificate appended to a TLS file on auto-reload (#4998): declined: The change only alters getCertFingerprint in src/tls.c, reached solely from the TLS background auto-reload path (tls-auto-reload-interval > 0) via captureMetadata/tlsConfigure. Its effect is to detect a certificate appended to a CA bundle or chain and trigger a reload. The fuzzer provision
-- [valkey-io/valkey#5734](https://github.com/valkey-io/valkey/pull/5734) ([tests](tests/valkey/5734-8e0a08f74/)): Fix FAST expire cycle ignoring a high stale percentage (#5734): 3 of 3 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#5740](https://github.com/valkey-io/valkey/pull/5740) ([tests](tests/valkey/5740-aee49d498/)): Fix TLS build with OpenSSL 4.0 and 4.1 deprecations (#5740): declined: The change is a build-compatibility fix for OpenSSL 4.0/4.1 deprecations in src/tls.c, fully guarded by OPENSSL_VERSION_NUMBER preprocessor checks. On any given OpenSSL version the compiled behavior is identical to the parent: areAllCaCertsValid returns the same validity answer (the restru
+- [valkey-io/valkey#663](https://github.com/valkey-io/valkey/pull/663) ([tests](tests/valkey/663-38d95997e/)): Fix 32-bit atomic linking on powerpc (#663): declined: The change is a build-system-only fix: a single Makefile condition that adds -latomic at link time when uname -m reports 'Power Macintosh' (PowerPC Mac OS X), extending the existing ppc* match. It changes no runtime behaviour, no command, no replication or persistence path; on non-PowerPC 
+- [valkey-io/valkey#3991](https://github.com/valkey-io/valkey/pull/3991) ([tests](tests/valkey/3991-fb39a9b1a/)): Parse the server INFO buffer in place in VM_GetServerInfo (#3991): 3 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#3603](https://github.com/valkey-io/valkey/pull/3603) ([tests](tests/valkey/3603-8522802fe/)): Handle aeWait errors in connSocketBlockingConnect (#3603): declined: The change only alters connSocketBlockingConnect's behaviour when a signal (EINTR/EAGAIN) interrupts a pending TCP handshake that would otherwise succeed: the parent aborts with a spurious ETIMEDOUT, the change retries to the deadline and connects. The sole user-reachable caller is the MIG
 
 ### valkey-io/valkey-bloom
 
@@ -38,10 +36,10 @@ Updated 2026-12-12T00:36+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1112 of 1765 tested (63%)
-- Changed-line coverage: median 100% of 1186 merge(s) measured, 70 under 50%
+- Merges whose tests reached the change: 1113 of 1766 tested (63%)
+- Changed-line coverage: median 100% of 1187 merge(s) measured, 70 under 50%
 - Recall: 307 parents flagged of 460 fix merges
-- Claude: $93.57 in the last 24 hours, $1125.73 in the last 7 days, $12597.61 in all
+- Claude: $99.76 in the last 24 hours, $1131.92 in the last 7 days, $12603.80 in all
 - Issues filed: 89
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

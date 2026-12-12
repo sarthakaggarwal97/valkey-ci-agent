@@ -1,0 +1,80 @@
+extends: [valkey.liveness]
+id: proposed.getserverinfo-inplace-parse
+deployment:
+  modes: [standalone]
+metadata:
+  description: VM_GetServerInfo's in-place INFO parser returns the same keys and values
+    as the parent's sdssplitlen parser, across sections, colon-bearing values, dict
+    fields, error stats and a replicated topology
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "infotest.so built at the change, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "infotest.so built at the parent, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: info
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    nodes: 2
+    timeout_s: 60
+    commands:
+    - {command: [SET, k1, v1], expect: {equals: OK}}
+    - {command: [SET, k2, v2], expect: {equals: OK}}
+    - {command: [EXPIRE, k1, 10000], expect: {equals: 1}}
+    - {command: [GET], expect: {error: "wrong number"}}
+    - {command: [info.gets, replication, role], expect: {equals: master}}
+    - {command: [info.getc, replication, role], expect: {equals: master}}
+    - {command: [info.geti, stats, expired_keys], expect: {equals: 0}}
+    - {command: [info.getd, stats, expired_stale_perc], expect: {exists: true}}
+    - {command: [info.geti, infotest, infotest_global], expect: {equals: -2}}
+    - {command: [info.getu, infotest, infotest_uglobal], expect: {equals: -2}}
+    - {command: [info.geti, infotest_italian, infotest_due], expect: {equals: 2}}
+    - {command: [info.getd, infotest_italian, infotest_tre], expect: {exists: true}}
+    - {command: [info.gets, infotest_spanish, infotest_uno], expect: {equals: one}}
+    - {command: [info.gets, everything, infotest_colon], expect_difference: true,
+      expect: {equals: "a:b"}}
+    - {command: [info.gets, "", role], expect_difference: true, expect: {equals: master}}
+    - {command: [info.gets, "", nosuchfield], expect: {error: "not found"}}
+    - {command: [info.gets, infotest_keyspace, infotest_db0], expect: {contains: "keys=3"}}
+    - {command: [info.gets, infotest_unsafe, infotest_unsafe_field], expect: {equals: "value=1"}}
+    - {command: [info.gets, everything, db0], compare: skip, expect: {contains: "keys=2"}}
+    - {command: [info.gets, everything, errorstat_ERR], expect: {equals: "count=1"}}
+    - {command: [info.gets, everything, infotest_unsafe_field], expect: {equals: "value=1"}}
+    - {command: [info.gets, everything, run_id], compare: skip, expect: {exists: true}}
+    - {command: [info.gets, everything, valkey_version], compare: skip, expect: {
+        exists: true}}
+    - {command: [info.getu, everything, used_memory], compare: skip, expect: {exists: true}}
+    - {command: [info.gets, all, cmdstat_set], compare: skip, expect: {contains: "calls=2"}}
+    - {command: [info.gets, all, cmdstat_info.gets], compare: skip, expect: {contains: "calls="}}
+    - {command: [info.gets, badsection, role], expect: {error: "not found"}}
+    - {command: [REPLICAOF, "<node.0.host>", "<node.0.port>"], node: 1, expect: {
+        equals: OK}}
+    - {command: [info.gets, replication, master_link_status], node: 1, wait_s: 30,
+      expect: {equals: up}}
+    - {command: [info.gets, replication, role], node: 1, expect: {equals: slave}}
+    - {command: [info.gets, replication, master_host], node: 1, compare: skip, expect: {
+        exists: true}}
+    - {command: [info.gets, replication, master_port], node: 1, compare: skip, expect: {
+        exists: true}}
+    - {command: [info.gets, replication, connected_slaves], node: 0, wait_s: 30, expect: {
+        equals: "1"}}
+    - {command: [info.gets, replication, slave0], node: 0, wait_s: 30, compare: skip,
+      expect: {contains: "state=online"}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [info.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: info}
