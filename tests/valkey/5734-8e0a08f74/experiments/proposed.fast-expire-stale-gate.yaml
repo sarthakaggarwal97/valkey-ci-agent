@@ -1,0 +1,134 @@
+extends: [valkey.liveness]
+id: proposed.fast-expire-stale-gate
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    The FAST expire cycle gate compared the stale-keys estimate (a 0..1 fraction)
+    against config_cycle_acceptable_stale (a percentage), so on the parent the fast
+    cycle never starts on a high stale percentage unless the previous cycle hit its
+    time limit. With serverCron paused (DEBUG PAUSE-CRON) the slow cycle is out of
+    the picture, so only the fast cycle can reclaim logically expired keys and hash
+    fields; after pumping the stale estimate above the threshold with waves of short-TTL
+    keys, the candidate's fast cycle drains the expired backlog (DBSIZE reaches 0)
+    while the parent keeps it forever. Tested for both expiry job types, KEYS (key
+    TTLs) and FIELDS (hash field TTLs via HPEXPIRE), on separate private server pairs
+    so their stale estimates do not interact.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    effort: {type: integer, minimum: 7, maximum: 10, default: 10, description: active-expire-effort;
+        acceptable stale is 10-(effort-1) percent}
+components:
+- use: valkey.action.commands
+  id: keys
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      active-expire-effort: {$ref: inputs.effort}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - command: [EVAL, "for i=1,2000 do redis.call('SET','exp:r1:'..i,'x','PX',150)\
+          \ end return 2000", 0]
+      expect: {equals: 2000}
+    - command: [SET, "probe:1", v, PX, 400]
+      expect: {equals: OK}
+    - command: [GET, "probe:1"]
+      wait_s: 10
+      expect: {exists: false}
+    - command: [EVAL, "for i=1,2000 do redis.call('SET','exp:r2:'..i,'x','PX',150)\
+          \ end return 2000", 0]
+      expect: {equals: 2000}
+    - command: [SET, "probe:2", v, PX, 400]
+      expect: {equals: OK}
+    - command: [GET, "probe:2"]
+      wait_s: 10
+      expect: {exists: false}
+    - command: [EVAL, "for i=1,2000 do redis.call('SET','exp:r3:'..i,'x','PX',150)\
+          \ end return 2000", 0]
+      expect: {equals: 2000}
+    - command: [SET, "probe:3", v, PX, 400]
+      expect: {equals: OK}
+    - command: [GET, "probe:3"]
+      wait_s: 10
+      expect: {exists: false}
+    - command: [DBSIZE]
+      wait_s: 10
+      expect: {equals: 0}
+    - command: [DEBUG, PAUSE-CRON, 1]
+      expect: {equals: OK}
+    - command: [EVAL, "for i=1,500 do redis.call('SET','final:'..i,'x','PX',100) end\
+          \ return 500", 0]
+      expect: {equals: 500}
+    - command: [DBSIZE]
+      wait_s: 15
+      expect: {equals: 0}
+      expect_difference: true
+    - command: [DEBUG, PAUSE-CRON, 0]
+      expect: {equals: OK}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: fields
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      active-expire-effort: {$ref: inputs.effort}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - command: [EVAL, "for i=1,300 do redis.call('HSET','h:r1:'..i,'f','v') redis.call('HPEXPIRE','h:r1:'..i,150,'FIELDS',1,'f')\
+          \ end return 300", 0]
+      expect: {equals: 300}
+    - command: [SET, "probe:1", v, PX, 400]
+      expect: {equals: OK}
+    - command: [GET, "probe:1"]
+      wait_s: 10
+      expect: {exists: false}
+    - command: [EVAL, "for i=1,300 do redis.call('HSET','h:r2:'..i,'f','v') redis.call('HPEXPIRE','h:r2:'..i,150,'FIELDS',1,'f')\
+          \ end return 300", 0]
+      expect: {equals: 300}
+    - command: [SET, "probe:2", v, PX, 400]
+      expect: {equals: OK}
+    - command: [GET, "probe:2"]
+      wait_s: 10
+      expect: {exists: false}
+    - command: [EVAL, "for i=1,300 do redis.call('HSET','h:r3:'..i,'f','v') redis.call('HPEXPIRE','h:r3:'..i,150,'FIELDS',1,'f')\
+          \ end return 300", 0]
+      expect: {equals: 300}
+    - command: [SET, "probe:3", v, PX, 400]
+      expect: {equals: OK}
+    - command: [GET, "probe:3"]
+      wait_s: 10
+      expect: {exists: false}
+    - command: [DBSIZE]
+      wait_s: 10
+      expect: {equals: 0}
+    - command: [DEBUG, PAUSE-CRON, 1]
+      expect: {equals: OK}
+    - command: [EVAL, "for i=1,300 do redis.call('HSET','hf:'..i,'f','v') redis.call('HPEXPIRE','hf:'..i,100,'FIELDS',1,'f')\
+          \ end return 300", 0]
+      expect: {equals: 300}
+    - command: [DBSIZE]
+      wait_s: 15
+      expect: {equals: 0}
+      expect_difference: true
+    - command: [DEBUG, PAUSE-CRON, 0]
+      expect: {equals: OK}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [keys.completed, fields.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: keys}
+- {evidence_id: valkey.command.sequence, source: fields}

@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "8e0a08f74f2e40126df999502824b6254f7037cd",
+  "parent": "8c22b98c7ebb5aa1086dbb5a90eb9280c1d52969",
+  "pr": 5734,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix FAST expire cycle ignoring a high stale percentage (#5734)",
+  "date": "2026-12-11",
+  "unstable": "aee49d498e9d3048c79cb708db00f364ce27b89e",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.2784,
+  "findings": [],
+  "recorded": []
+}

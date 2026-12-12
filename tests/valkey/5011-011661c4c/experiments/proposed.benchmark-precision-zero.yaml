@@ -1,0 +1,31 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-precision-zero
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-benchmark with --precision 0 must not crash; it is clamped to
+    the default precision
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: bench
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 60
+    runs:
+    - {tool: valkey-benchmark, args: [-p, $port, -c, 5, -n, 100, -t, "set,get", --precision,
+        0], expect_difference: true, expect: {exit: {equals: 0}}, compare: skip}
+    - {tool: valkey-benchmark, args: [-p, $port, -c, 5, -n, 100, --threads, 2, -t,
+        "set,get", --precision, 0], expect_difference: true, expect: {exit: {equals: 0}},
+      compare: skip}
+    - {tool: valkey-benchmark, args: [-p, $port, -c, 5, -n, 100, --rps, 200, -t, "set,get",
+        --precision, 0], expect_difference: true, expect: {exit: {equals: 0}}, compare: skip}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench}

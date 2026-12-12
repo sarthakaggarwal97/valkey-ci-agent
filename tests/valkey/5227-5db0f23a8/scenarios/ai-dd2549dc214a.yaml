@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey f08a767ab5c4..5db0f23a878d.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-dd2549dc214a
+seed: 101
+experiment:
+  id: proposed.io-threads-idle-after-scale-down
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+    io_threads_start: '2'
+    io_threads_scaled: '4'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

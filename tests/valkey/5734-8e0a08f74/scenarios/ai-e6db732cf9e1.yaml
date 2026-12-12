@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8c22b98c7ebb..8e0a08f74f2e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e6db732cf9e1
+seed: 57341
+experiment:
+  id: proposed.fast-expire-stale-gate
+  inputs:
+    resp: 2
+    effort: 10
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

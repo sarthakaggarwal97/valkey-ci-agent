@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "8c22b98c7ebb5aa1086dbb5a90eb9280c1d52969",
+  "parent": "011661c4cb827f8aefa044b53f27c0f6fd0b7f35",
+  "pr": 4998,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Detect a certificate appended to a TLS file on auto-reload (#4998)",
+  "date": "2026-12-11",
+  "unstable": "aee49d498e9d3048c79cb708db00f364ce27b89e",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.7437,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only alters getCertFingerprint in src/tls.c, reached solely from the TLS background auto-reload path (tls-auto-reload-interval > 0) via captureMetadata/tlsConfigure. Its effect is to detect a certificate appended to a CA bundle or chain and trigger a reload. The fuzzer provisions no TLS: tls-port is harness-managed, no certificate files are supplied, the default build has no BUILD_TLS, and no installed experiment or fault sets up a TLS context. Nothing can append a certificate to a running server's cert file mid-test (the files: map is written only before start and there is no mutat"
+}

@@ -1,0 +1,79 @@
+extends: [valkey.liveness]
+id: proposed.io-threads-idle-after-scale-down
+deployment:
+  modes: [standalone]
+metadata:
+  description: After IO threads scale back to one (naturally or via CONFIG SET io-threads),
+    the stale main-thread-activity ring must not re-ignite them on an idle server;
+    io_threads_active stays 0 on the fix while the parent re-ignites
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    io_threads_start: {type: string, enum: ["2", "4"], default: "2"}
+    io_threads_scaled: {type: string, enum: ["2", "4"], default: "4"}
+components:
+- use: valkey.action.commands
+  id: scaling
+  config:
+    compare_with: {$ref: inputs.parent}
+    server_config:
+      io-threads: {$ref: inputs.io_threads_start}
+      enable-debug-command: "yes"
+    resp: {$ref: inputs.resp}
+    timeout_s: 25
+    commands:
+    - {command: [BLPOP, settle, "2.5"]}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [INFO, server], compare: skip, wait_s: 5, expect: {contains: "io_threads_active:1"}}
+    - {command: [CONFIG, SET, io-threads, {$ref: inputs.io_threads_scaled}], expect: {
+        equals: OK}}
+    - {command: [INFO, server], expect_difference: true, expect: {contains: "io_threads_active:0"}}
+    - {command: [BLPOP, idle1, "3"]}
+    - {command: [INFO, server], expect_difference: true, expect: {contains: "io_threads_active:0"}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [INFO, server], compare: skip, wait_s: 5, expect: {contains: "io_threads_active:1"}}
+    - {command: [BLPOP, idle2, "4"]}
+    - {command: [INFO, server], expect_difference: true, expect: {contains: "io_threads_active:0"}}
+    - {command: [BLPOP, idle3, "1.5"]}
+    - {command: [INFO, server], expect_difference: true, expect: {contains: "io_threads_active:0"}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [INFO, server], compare: skip, wait_s: 6, expect: {contains: "io_threads_active:1"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [scaling.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: scaling}

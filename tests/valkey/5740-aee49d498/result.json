@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "aee49d498e9d3048c79cb708db00f364ce27b89e",
+  "parent": "8e0a08f74f2e40126df999502824b6254f7037cd",
+  "pr": 5740,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix TLS build with OpenSSL 4.0 and 4.1 deprecations (#5740)",
+  "date": "2026-12-11",
+  "unstable": "aee49d498e9d3048c79cb708db00f364ce27b89e",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.4037,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is a build-compatibility fix for OpenSSL 4.0/4.1 deprecations in src/tls.c, fully guarded by OPENSSL_VERSION_NUMBER preprocessor checks. On any given OpenSSL version the compiled behavior is identical to the parent: areAllCaCertsValid returns the same validity answer (the restructure to valid/break only enables freeing the get1-owned stack on OpenSSL >= 4.0), and asn1StringLength maps a negative/overlong length to 0 exactly as the old 'str_len <= 0' checks did at both call sites. There is no behavior change to test between the two builds, and the fuzzer has no TLS/client-certificate"
+}

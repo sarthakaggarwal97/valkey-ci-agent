@@ -1,0 +1,43 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "011661c4cb827f8aefa044b53f27c0f6fd0b7f35",
+  "parent": "1738801b1f4599e30f6fb610e3af82c280addcf6",
+  "pr": 5011,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix valkey-benchmark crash with --precision 0 (#5011)",
+  "date": "2026-12-11",
+  "unstable": "aee49d498e9d3048c79cb708db00f364ce27b89e",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 1,
+  "proven": 0,
+  "hunted": 1,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.3632,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: killed by signal 11",
+      "scenario": "ai-5b672370acec",
+      "seed": 1,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5011",
+      "fingerprint": "3c9b6d82c5da2b04c973",
+      "issue": null
+    }
+  ],
+  "recorded": []
+}
