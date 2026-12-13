@@ -1,0 +1,115 @@
+extends: [valkey.liveness]
+id: proposed.bitcount-neon-equivalence
+deployment:
+  modes: [standalone]
+metadata:
+  description: BITCOUNT over NEON boundary lengths, unaligned byte offsets, BIT edge
+    masks, int-encoded values and max-density bytes, compared against the scalar parent
+    build
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: bitcount
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUU"], expect: {equals: 15}}
+    - {command: [BITCOUNT, k], expect: {equals: 60}}
+    - {command: [APPEND, k, "U"], expect: {equals: 16}}
+    - {command: [BITCOUNT, k], expect: {equals: 64}}
+    - {command: [APPEND, k, "U"], expect: {equals: 17}}
+    - {command: [BITCOUNT, k], expect: {equals: 68}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUU"], expect: {equals: 31}}
+    - {command: [BITCOUNT, k], expect: {equals: 124}}
+    - {command: [APPEND, k, "U"], expect: {equals: 32}}
+    - {command: [BITCOUNT, k], expect: {equals: 128}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUU"], expect: {equals: 47}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 63}}
+    - {command: [BITCOUNT, k], expect: {equals: 252}}
+    - {command: [APPEND, k, "U"], expect: {equals: 64}}
+    - {command: [BITCOUNT, k], expect: {equals: 256}}
+    - {command: [APPEND, k, "U"], expect: {equals: 65}}
+    - {command: [BITCOUNT, k], expect: {equals: 260}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUU"], expect: {equals: 79}}
+    - {command: [BITCOUNT, k], expect: {equals: 316}}
+    - {command: [APPEND, k, "U"], expect: {equals: 80}}
+    - {command: [BITCOUNT, k], expect: {equals: 320}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUU"], expect: {equals: 95}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 111}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 127}}
+    - {command: [BITCOUNT, k], expect: {equals: 508}}
+    - {command: [APPEND, k, "U"], expect: {equals: 128}}
+    - {command: [BITCOUNT, k], expect: {equals: 512}}
+    - {command: [APPEND, k, "U"], expect: {equals: 129}}
+    - {command: [BITCOUNT, k], expect: {equals: 516}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUU"], expect: {equals: 143}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 159}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 175}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 191}}
+    - {command: [BITCOUNT, k], expect: {equals: 764}}
+    - {command: [APPEND, k, "U"], expect: {equals: 192}}
+    - {command: [BITCOUNT, k], expect: {equals: 768}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUU"], expect: {equals: 207}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 223}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 239}}
+    - {command: [APPEND, k, "UUUUUUUUUUUUUUUU"], expect: {equals: 255}}
+    - {command: [BITCOUNT, k], expect: {equals: 1020}}
+    - {command: [APPEND, k, "U"], expect: {equals: 256}}
+    - {command: [BITCOUNT, k], expect: {equals: 1024}}
+    - {command: [BITCOUNT, k, 0, 0], expect: {equals: 4}}
+    - {command: [BITCOUNT, k, 1, 16], expect: {equals: 64}}
+    - {command: [BITCOUNT, k, 3, 130], expect: {equals: 512}}
+    - {command: [BITCOUNT, k, 5, 99], expect: {equals: 380}}
+    - {command: [BITCOUNT, k, 13, 27], expect: {equals: 60}}
+    - {command: [BITCOUNT, k, -64, -1], expect: {equals: 256}}
+    - {command: [BITCOUNT, k, -255, -2], expect: {equals: 1016}}
+    - {command: [BITCOUNT, k, 250, 100000], expect: {equals: 24}}
+    - {command: [BITCOUNT, k, -100000, 100000], expect: {equals: 1024}}
+    - {command: [BITCOUNT, k, 100, 99], expect: {equals: 0}}
+    - {command: [BITCOUNT, k, 5, 517, BIT], expect: {equals: 257}}
+    - {command: [BITCOUNT, k, 1, 2046, BIT], expect: {equals: 1023}}
+    - {command: [BITCOUNT, k, 9, 15, BIT], expect: {equals: 4}}
+    - {command: [BITCOUNT, k, -2048, -1, BIT], expect: {equals: 1024}}
+    - {command: [BITCOUNT, k, 8, 2039, BIT], expect: {equals: 1016}}
+    - {command: [SET, n, "12345678901234567"], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, n], compare: skip, expect: {equals: int}}
+    - {command: [BITCOUNT, n], expect: {equals: 61}}
+    - {command: [BITCOUNT, n, 2, 18], expect: {equals: 55}}
+    - {command: [BITCOUNT, n, 0, 16, BIT], expect: {equals: 6}}
+    - {command: [SET, f, !!binary "////////////////////////////////////////////////////////////////"],
+      expect: {equals: OK}}
+    - {command: [STRLEN, f], expect: {equals: 48}}
+    - {command: [BITCOUNT, f], expect: {equals: 384}}
+    - {command: [APPEND, f, !!binary "////////////////////////////////////////////////////////////////"],
+      expect: {equals: 96}}
+    - {command: [BITCOUNT, f], expect: {equals: 768}}
+    - {command: [BITCOUNT, f, 1, 94], expect: {equals: 752}}
+    - {command: [BITCOUNT, f, 3, 93, BIT], expect: {equals: 91}}
+    - {command: [SETRANGE, f, 1048575, !!binary "/w=="], expect: {equals: 1048576}}
+    - {command: [BITCOUNT, f], expect: {equals: 776}}
+    - {command: [BITCOUNT, f, 500000, 1048575], expect: {equals: 8}}
+    - {command: [BITCOUNT, f, 33, 95], expect: {equals: 504}}
+    - {command: [BITCOUNT, f, 0, 8388607, BIT], expect: {equals: 776}}
+    - {command: [BITCOUNT, nosuch], expect: {equals: 0}}
+    - {command: [SET, e, ""], expect: {equals: OK}}
+    - {command: [BITCOUNT, e], expect: {equals: 0}}
+    - {command: [BITCOUNT, e, 0, -1], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [bitcount.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: bitcount}

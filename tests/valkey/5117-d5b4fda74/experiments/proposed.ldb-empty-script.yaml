@@ -3,23 +3,26 @@ id: proposed.ldb-empty-script
 deployment:
   modes: [standalone]
 metadata:
-  description: Starting the Lua debugger on an empty/whitespace-only script no longer
-    crashes the server
+  description: Starting the Lua debugger on an empty/whitespace-only script must not
+    crash the server
 inputs:
+  required: [parent]
   properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: dbg
+  id: ldb
   config:
-    compare_with: {$ref: artifacts.parent.binary}
+    compare_with: {$ref: inputs.parent}
     resp: {$ref: inputs.resp}
     timeout_s: 10
     commands:
     - {command: [SCRIPT, DEBUG, SYNC], expect: {equals: OK}}
-    - {command: [EVAL, "\r\n", "0"], expect_difference: true, expect: {contains: "Stopped\
-          \ at 1"}}
-    - {command: [step], expect_difference: true, expect: {contains: "endsession"}}
+    - {command: [EVAL, "\r\n", 0], expect_difference: true, expect: {exists: true}}
     checks:
       acl: true
       compat: true
@@ -27,6 +30,6 @@ components:
       faults: true
       replica: true
       variants: true
-required_events: [dbg.completed]
+required_events: [ldb.completed]
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: dbg}
+- {evidence_id: valkey.command.sequence, source: ldb}

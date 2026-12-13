@@ -3,53 +3,34 @@ id: proposed.info-valkey-version-full
 deployment:
   modes: [standalone]
 metadata:
-  description: INFO server gains valkey_version_full, the version with its release-stage
-    suffix; valkey_version itself stays unchanged
+  description: INFO server gains valkey_version_full carrying the release stage suffix,
+    consistent with valkey_version
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: info-full
+  id: info
   config:
     compare_with: {$ref: artifacts.parent.binary}
     resp: {$ref: inputs.resp}
     timeout_s: 10
     commands:
-    - {command: [INFO, server], compare: skip}
-    - command:
-      - EVAL
-      - 'local i = redis.call("INFO","server") local m = string.match(i, "valkey_version_full:([^\r\n]+)")
-        if m then return m end return "missing"'
-      - "0"
-      expect_difference: true
-      expect: {equals: 255.255.255-dev}
-    - command:
-      - EVAL
-      - 'local i = redis.call("INFO") local m = string.match(i, "valkey_version_full:([^\r\n]+)")
-        if m then return m end return "missing"'
-      - "0"
-      expect_difference: true
-      expect: {equals: 255.255.255-dev}
-    - command:
-      - EVAL
-      - 'local i = redis.call("INFO","everything") local m = string.match(i, "valkey_version_full:([^\r\n]+)")
-        if m then return m end return "missing"'
-      - "0"
-      expect_difference: true
-      expect: {equals: 255.255.255-dev}
-    - command:
-      - EVAL
-      - 'local i = redis.call("INFO","server") local m = string.match(i, "valkey_version:([^\r\n]+)")
-        if m then return m end return "missing"'
-      - "0"
-      expect: {equals: 255.255.255}
-    - command:
-      - EVAL
-      - 'local i = redis.call("INFO","replication") local m = string.match(i, "valkey_version_full:([^\r\n]+)")
-        if m then return m end return "missing"'
-      - "0"
-      expect: {equals: missing}
+    - {command: [INFO, server], compare: skip, expect: {contains: "valkey_version_full:255.255.255-dev"}}
+    - {command: [EVAL, "local i = redis.call('INFO','server'); return string.match(i,\
+          \ 'valkey_version_full:([%w%.%-]+)') or 'absent'", 0], expect_difference: true,
+      expect: {equals: "255.255.255-dev"}}
+    - {command: [EVAL, "local i = redis.call('INFO','server'); local v = string.match(i,\
+          \ 'valkey_version:([%w%.%-]+)'); local f = string.match(i, 'valkey_version_full:([%w%.%-]+)')\
+          \ or ''; if string.sub(f, 1, string.len(v) + 1) == v .. '-' then return\
+          \ 'prefix-ok' else return 'prefix-bad' end", 0], expect_difference: true,
+      expect: {equals: "prefix-ok"}}
+    - {command: [EVAL, "local i = redis.call('INFO'); if string.find(i, 'valkey_version_full:',\
+          \ 1, true) then return 'present' else return 'absent' end", 0], expect_difference: true,
+      expect: {equals: "present"}}
+    - {command: [EVAL, "local i = redis.call('INFO','replication'); if string.find(i,\
+          \ 'valkey_version_full:', 1, true) then return 'leaked' else return 'clean'\
+          \ end", 0], expect: {equals: "clean"}}
     checks:
       acl: true
       compat: true
@@ -57,6 +38,6 @@ components:
       faults: true
       replica: true
       variants: true
-required_events: [info-full.completed]
+required_events: [info.completed]
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: info-full}
+- {evidence_id: valkey.command.sequence, source: info}

@@ -6,49 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Correctly detect address sanitizer with Clang (#1712)",
   "date": "2025-02-11",
-  "unstable": "2d84f93bbf1dcb3fdc656e671c191867cb318e14",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
-  "outcome": "tested",
-  "proposed": 2,
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
-  "hunted": 2,
+  "hunted": 0,
   "dropped": 0,
   "recall": false,
-  "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
-    "uncovered": [],
-    "unnoted": [],
-    "rounds": 0
-  },
-  "cost_usd": 2.1027,
+  "coverage": null,
+  "cost_usd": 0.5356,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-0e7071d9eb77",
-      "build": "merge",
-      "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'modload' returned ERROR: expectations both builds violate alike, so they are not about the change: 5 (datatype.swap k k2), 6 (datatype.get k)"
-    },
-    {
-      "scenario": "ai-0e7071d9eb77",
-      "build": "unstable",
-      "seed": 1712002,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-0e7071d9eb77",
-      "build": "unstable",
-      "seed": 1712003,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-0e7071d9eb77",
-      "build": "unstable",
-      "seed": 1712004,
-      "reason": "unexplained-difference"
-    }
-  ],
-  "coverage_reason": "gcov counts none of the changed lines as code"
+  "recorded": [],
+  "reason": "Compile-time-only change: it adds a VALKEY_ADDRESS_SANITIZER macro so Clang ASAN builds are detected like GCC ASAN builds, and uses it to drop RTLD_DEEPBIND from module dlopen under ASAN. On the non-sanitizer glibc Linux builds the fuzzer runs (and on GCC+ASAN builds), the old and new preprocessor conditions evaluate identically, so moduleLoad and every other runtime path behave the same on the parent and the change. The behaviour difference exists only when Valkey is compiled with Clang+ASAN, a build configuration fix that no command sequence, fault, deployment shape or server config can reac"
 }

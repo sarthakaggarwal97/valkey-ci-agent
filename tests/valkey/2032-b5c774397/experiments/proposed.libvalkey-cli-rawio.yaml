@@ -1,0 +1,40 @@
+extends: [valkey.liveness]
+id: proposed.libvalkey-cli-rawio
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli raw I/O paths that piggyback on the client library's internal
+    buffers (cliWriteConn, readConn) after the hiredis-to-libvalkey swap, --pipe bulk
+    import with inline and binary RESP input including an error reply, --rdb over
+    SYNC, --scan, --bigkeys, and large and deeply nested replies
+components:
+- use: valkey.action.tools
+  id: cli-raw
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 60
+    ignore: ['^\[.*\n', 'after \d+ bytes', '^\d+:[A-Z] .*\n']
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, --pipe], stdin: "SET pk1 aa\r\nSET pk2\
+        \ bbbbbb\r\nNOTACOMMAND\r\nRPUSH plist x y z\r\n", expect: {exit: {equals: 1},
+        stdout: {contains: "errors: 1, replies: 4"}}}
+    - {tool: valkey-cli, args: [-p, $port, --pipe], stdin: !!binary 'KjMNCiQzDQpTRVQNCiQzDQpiaW4NCiQ0DQpBAEL/DQo=',
+      expect: {exit: {equals: 0}, stdout: {contains: "errors: 0, replies: 1"}}}
+    - {tool: valkey-cli, args: [-p, $port, GET, pk2], expect: {stdout: {equals: "bbbbbb\n"}}}
+    - {tool: valkey-cli, args: [-p, $port, --no-raw, GET, bin], expect: {stdout: {
+          contains: '\x00B\xff'}}}
+    - {tool: valkey-cli, args: [-p, $port, --scan, --pattern, "pk*"], compare: unordered,
+      expect: {exit: {equals: 0}, stdout: {contains: pk1}}}
+    - {tool: valkey-cli, args: [-p, $port, --bigkeys], expect: {exit: {equals: 0},
+        stdout: {contains: "Biggest string"}}}
+    - {tool: valkey-cli, args: [-p, $port, --rdb, cli-dump.rdb], expect: {exit: {
+          equals: 0}, stderr: {contains: "Transfer finished with success"}}}
+    - {tool: valkey-check-rdb, args: [cli-dump.rdb], expect: {exit: {equals: 0}, stdout: {
+          contains: "RDB looks OK"}}}
+    - {tool: valkey-cli, args: [-p, $port, EVAL, "local t={} for i=1,10000 do t[i]=tostring(i)\
+          \ end return t", 0], expect: {exit: {equals: 0}, stdout: {contains: "10000"}}}
+    - {tool: valkey-cli, args: [-p, $port, EVAL, "local t={0} for i=1,50 do t={t}\
+          \ end return t", 0], expect: {exit: {equals: 0}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-raw}

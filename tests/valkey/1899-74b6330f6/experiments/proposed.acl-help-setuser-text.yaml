@@ -1,10 +1,10 @@
 extends: [valkey.liveness]
-id: proposed.acl-help-setuser-wording
+id: proposed.acl-help-setuser-text
 deployment:
   modes: [standalone]
 metadata:
-  description: ACL HELP describes SETUSER arguments as rules, not attributes, and
-    ACL SETUSER itself is unchanged
+  description: ACL HELP describes SETUSER arguments as rules instead of attributes;
+    other ACL replies are unchanged
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
@@ -18,10 +18,11 @@ components:
     commands:
     - {command: [ACL, HELP], expect_difference: true, expect: {contains: "SETUSER\
           \ <username> <rule> [<rule> ...]"}}
-    - {command: [ACL, SETUSER, u1, on, ">pw", "~k*", "+get"], expect: {equals: OK}}
-    - {command: [ACL, GETUSER, u1], compare: skip}
-    - {command: [ACL, LIST], compare: unordered}
+    - {command: [ACL, SETUSER, u1, on, ">pw", "~*", "+@all"], expect: {equals: OK}}
+    - {command: [ACL, GETUSER, u1], compare: skip, expect: {exists: true}}
+    - {command: [ACL, USERS], compare: unordered}
     - {command: [ACL, WHOAMI], expect: {equals: default}}
+    - {command: [ACL, DELUSER, u1], expect: {equals: 1}}
     checks:
       acl: true
       compat: true

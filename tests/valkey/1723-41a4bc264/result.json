@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Introduce valkey_version_full info field which includes the release stage (#1723)",
   "date": "2025-02-13",
-  "unstable": "2d84f93bbf1dcb3fdc656e671c191867cb318e14",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -22,7 +22,7 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 0.8542,
+  "cost_usd": 1.0903,
   "findings": [],
   "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"

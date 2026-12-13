@@ -1,12 +1,13 @@
 # Proposed by valkey-ci-agent for valkey-io/valkey 6cf69a44b6f7..af25a5247ad0.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-47aa48eb0fac
-seed: 186702
+scenario_id: ai-2f3307129a34
+seed: 1
 experiment:
-  id: proposed.bitcount-neon-parity
+  id: proposed.bitcount-neon-equivalence
   inputs:
+    parent:
+      $ref: artifacts.parent.binary
     resp: 2
 deployment:
   mode: standalone
-  replicas_per_primary: 0
   base_port: 7000

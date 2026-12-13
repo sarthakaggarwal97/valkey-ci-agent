@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Allow the Lua debugger to start on an empty script (#5117)",
   "date": "2026-11-10",
-  "unstable": "116e7f9534440b7b8d4370a6d3038eb760acbcee",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -15,18 +15,19 @@
   "dropped": 0,
   "recall": true,
   "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.8222,
+  "cost_usd": 1.8132,
   "findings": [
     {
       "rule": "crash",
       "detail": "crash: debug_lua.c:67 'text != NULL && len > 0' is not true",
-      "scenario": "ai-a38c1ce34e1b",
+      "scenario": "ai-bc7567a59423",
       "seed": 1,
       "builds": {
         "parent": true,
@@ -40,7 +41,7 @@
     {
       "rule": "crash",
       "detail": "crash: debug_lua.c:67 'text != NULL && len > 0' is not true",
-      "scenario": "ai-03d2fe5d4042",
+      "scenario": "ai-b53cb884c1e7",
       "seed": 2,
       "builds": {
         "parent": true,

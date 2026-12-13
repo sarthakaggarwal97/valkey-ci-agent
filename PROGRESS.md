@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-13T14:40+00:00.
+Updated 2026-12-13T14:52+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2702 | 0 | #12477 (2023-08-14) | 20 | 12.4 |
+| valkey-io/valkey | 2702 | 0 | #12477 (2023-08-14) | 27 | 13.4 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.4 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 740 | 0 | f8106e72e984 (2024-11-27) | 0 | 4.3 |
@@ -13,28 +13,15 @@ Updated 2026-12-13T14:40+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-13T14:26:42+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49115558262): 20 merge(s) tested, 0 without a code change.
+[2026-12-13T14:52:27+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49121446200): 7 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5283](https://github.com/valkey-io/valkey/pull/5283) ([tests](tests/valkey/5283-745775127/)): bgiteration: remove RO list commands as format changing (#5283): 0 of 3 test(s) reached the change
-- [valkey-io/valkey#5120](https://github.com/valkey-io/valkey/pull/5120) ([tests](tests/valkey/5120-f9262571d/)): Free repeated register_function named arguments (#5120): 0 of 4 test(s) reached the change, coverage 0%
-- [valkey-io/valkey#5208](https://github.com/valkey-io/valkey/pull/5208) ([tests](tests/valkey/5208-d80033654/)): Fix SENTINEL SIMULATE-FAILURE argument metadata (#5208): 1 of 1 test(s) reached the change
-- [valkey-io/valkey#5118](https://github.com/valkey-io/valkey/pull/5118) ([tests](tests/valkey/5118-0bfc99f58/)): Read Lua error table fields without invoking metamethods (#5118): 2 of 2 test(s) reached the change, coverage 100%; crash, fixed by #5118 (recorded)
-- [valkey-io/valkey#5114](https://github.com/valkey-io/valkey/pull/5114) ([tests](tests/valkey/5114-d20193819/)): Allow server.log() during FUNCTION LOAD (#5114): 2 of 2 test(s) reached the change, coverage 100%; crash, fixed by #5114 (recorded)
-- [valkey-io/valkey#5109](https://github.com/valkey-io/valkey/pull/5109) ([tests](tests/valkey/5109-13d7ed2aa/)): Free Lua function name and description with ValkeyModule_FreeString (#5109): 1 of 1 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#3157](https://github.com/valkey-io/valkey/pull/3157) ([tests](tests/valkey/3157-60f3944c1/)): Increase valkey-benchmark max latency bucket to 60 seconds (#3157): 2 of 2 test(s) reached the change
-- [valkey-io/valkey#4105](https://github.com/valkey-io/valkey/pull/4105) ([tests](tests/valkey/4105-c2b8c17a9/)): Send replica version on dual-channel RDB connection (#4105): 1 of 3 test(s) reached the change
-- [valkey-io/valkey#4099](https://github.com/valkey-io/valkey/pull/4099) ([tests](tests/valkey/4099-db7193bbc/)): Fix DEBUG HELP typo and add missing subcommand entry (#4099): 2 of 2 test(s) reached the change
-- [valkey-io/valkey#2648](https://github.com/valkey-io/valkey/pull/2648) ([tests](tests/valkey/2648-21f5000e7/)): Make commandlog-request-larger-than and commandlog-reply-larger-than become SIGNED_MEMORY_CONFIG (#2648): 2 of 2 test(s) reached the change
-- [valkey-io/valkey#3964](https://github.com/valkey-io/valkey/pull/3964) ([tests](tests/valkey/3964-f3bdf50db/)): Omit alldbs rule in ACL SAVE/LIST and CONFIG REWRITE for compatibility (#3964): 3 of 3 test(s) reached the change; [check, introduced by #3964](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/272)
-- [valkey-io/valkey#3925](https://github.com/valkey-io/valkey/pull/3925) ([tests](tests/valkey/3925-2013e029c/)): Fix server crash on FUNCTION DELETE after case-only function name collision (#3925): 2 of 2 test(s) reached the change; crash, fixed by #3925 (recorded)
-- [valkey-io/valkey#3678](https://github.com/valkey-io/valkey/pull/3678) ([tests](tests/valkey/3678-294680700/)): Restore ERR prefix and error-code preservation in Lua scripting (#3678): 4 of 4 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#3401](https://github.com/valkey-io/valkey/pull/3401) ([tests](tests/valkey/3401-1db8bab50/)): Big endian bitmap byte order mismatch fix (#3401): declined: The fix adds memrev64ifbe() byte swaps to the cluster slot-bitmap word iteration in clusterProcessPacket and clusterSendFailoverAuthIfNeeded. memrev64ifbe is defined in src/endianconv.h as a no-op ((void)(0)) when BYTE_ORDER == LITTLE_ENDIAN, and this CI runs on little-endian Linux (azure 
-- [valkey-io/valkey#2934](https://github.com/valkey-io/valkey/pull/2934) ([tests](tests/valkey/2934-8a4a7b25d/)): CLUSTERSCAN Command (#2934): 4 of 6 test(s) reached the change, coverage 100%; crash, fixed by #2934 (recorded)
-- [valkey-io/valkey#3046](https://github.com/valkey-io/valkey/pull/3046) ([tests](tests/valkey/3046-b7b11d77d/)): Avoid duplicate calculations of network-bytes-out in slot stats with copy-avoidance (#3046): 3 of 3 test(s) reached the change
-- [valkey-io/valkey#2877](https://github.com/valkey-io/valkey/pull/2877) ([tests](tests/valkey/2877-a087cc113/)): Add psync offset range information to the failed psync log (#2877): 0 of 2 test(s) reached the change; crash, introduced and since fixed (recorded)
-- [valkey-io/valkey#2836](https://github.com/valkey-io/valkey/pull/2836) ([tests](tests/valkey/2836-05540af40/)): Add script function flags in the module API (#2836): 3 of 3 test(s) reached the change
-- [valkey-io/valkey#2229](https://github.com/valkey-io/valkey/pull/2229) ([tests](tests/valkey/2229-04353aea3/)): Ensure empty error tables in scripts don't crash Valkey (#2229): 2 of 2 test(s) reached the change; crash, fixed by #2229 (recorded)
-- [valkey-io/valkey#2118](https://github.com/valkey-io/valkey/pull/2118) ([tests](tests/valkey/2118-36b51c9e1/)): Show more decimal digits for `avg chain length` field in `debug htstats` full output (#2118): 2 of 2 test(s) reached the change
+- [valkey-io/valkey#1867](https://github.com/valkey-io/valkey/pull/1867) ([tests](tests/valkey/1867-af25a5247/)): Optimize BITCOUNT using ARM NEON SIMD (#1867): 0 of 2 test(s) reached the change
+- [valkey-io/valkey#2032](https://github.com/valkey-io/valkey/pull/2032) ([tests](tests/valkey/2032-b5c774397/)): Replace dependency `hiredis` with `libvalkey` (#2032): 0 of 4 test(s) reached the change
+- [valkey-io/valkey#5117](https://github.com/valkey-io/valkey/pull/5117) ([tests](tests/valkey/5117-d5b4fda74/)): Allow the Lua debugger to start on an empty script (#5117): 2 of 2 test(s) reached the change, coverage 100%; crash, fixed by #5117 (recorded)
+- [valkey-io/valkey#1899](https://github.com/valkey-io/valkey/pull/1899) ([tests](tests/valkey/1899-74b6330f6/)): Update ACL SETUSER command help message (#1899): 2 of 2 test(s) reached the change
+- [valkey-io/valkey#1724](https://github.com/valkey-io/valkey/pull/1724) ([tests](tests/valkey/1724-c4c9c6db4/)): Introduce Valkey release stage indication (#1724): 2 of 2 test(s) reached the change
+- [valkey-io/valkey#1723](https://github.com/valkey-io/valkey/pull/1723) ([tests](tests/valkey/1723-41a4bc264/)): Introduce valkey_version_full info field which includes the release stage (#1723): 2 of 2 test(s) reached the change
+- [valkey-io/valkey#1712](https://github.com/valkey-io/valkey/pull/1712) ([tests](tests/valkey/1712-44675562b/)): Correctly detect address sanitizer with Clang (#1712): declined: Compile-time-only change: it adds a VALKEY_ADDRESS_SANITIZER macro so Clang ASAN builds are detected like GCC ASAN builds, and uses it to drop RTLD_DEEPBIND from module dlopen under ASAN. On the non-sanitizer glibc Linux builds the fuzzer runs (and on GCC+ASAN builds), the old and new prep
 
 ### valkey-io/valkey-bloom
 
@@ -53,10 +40,10 @@ Updated 2026-12-13T14:40+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1114 of 1767 tested (63%)
-- Changed-line coverage: median 100% of 1195 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1114 of 1766 tested (63%)
+- Changed-line coverage: median 100% of 1196 merge(s) measured, 71 under 50%
 - Recall: 307 parents flagged of 459 fix merges
-- Claude: $79.63 in the last 24 hours, $664.30 in the last 7 days, $12614.66 in all
+- Claude: $94.10 in the last 24 hours, $678.77 in the last 7 days, $12613.71 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
