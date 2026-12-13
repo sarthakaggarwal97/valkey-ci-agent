@@ -1,0 +1,33 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-latency-bucket
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-benchmark records a latency above 3 seconds instead of clamping
+    it, after the max latency bucket rose to 60s
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    sleep_s:
+      type: integer
+      default: 4
+      description: "Seconds DEBUG SLEEP blocks the single request, above the old 3s\
+        \ ceiling"
+components:
+- use: valkey.action.tools
+  id: bench
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 30
+    runs:
+    - tool: valkey-benchmark
+      args: [-p, $port, -n, 1, -c, 1, --csv, DEBUG, SLEEP, {$ref: inputs.sleep_s}]
+      expect_difference: true
+      expect: {exit: {equals: 0}, stdout: {contains: "avg_latency_ms"}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench}

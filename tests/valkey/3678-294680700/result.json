@@ -6,22 +6,23 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Restore ERR prefix and error-code preservation in Lua scripting (#3678)",
   "date": "2026-05-18",
-  "unstable": "58a6ddc9dd45a3309ae2e8ab15c97475569b90cc",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 2,
-  "proven": 2,
-  "hunted": 2,
+  "proposed": 4,
+  "proven": 4,
+  "hunted": 4,
   "dropped": 0,
   "recall": true,
   "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
+    "lines": 15,
+    "executed": 15,
+    "percent": 100,
     "uncovered": [],
-    "rounds": 0
+    "unnoted": [],
+    "rounds": 1
   },
-  "cost_usd": 8.1649,
+  "cost_usd": 13.1599,
   "findings": [],
   "recorded": []
 }

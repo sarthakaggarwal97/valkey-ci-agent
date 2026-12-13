@@ -3,107 +3,129 @@ id: proposed.clusterscan-compare
 deployment:
   modes: [standalone]
 metadata:
-  description: CLUSTERSCAN cursor parsing, fingerprint-mismatch restart, slot walk,
-    SLOT/MATCH/COUNT/TYPE options and error paths, compared with the parent build
-    on one-node clusters; SCAN regression checks ride along
+  description: CLUSTERSCAN cursor lifecycle, slot advancement, fingerprint reset,
+    SLOT/MATCH/COUNT/TYPE options and malformed cursors, compared with the parent
+    build on single-node clusters
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: cscan
+  id: seq
   config:
     compare_with: {$ref: artifacts.parent.binary}
     cluster: true
     resp: {$ref: inputs.resp}
     timeout_s: 30
     commands:
-    - {command: [CLUSTERSCAN], expect_difference: true, expect: {error: "wrong number\
-          \ of arguments"}}
+    - {command: [CLUSTER, KEYSLOT, "06S"], expect: {equals: 0}}
+    - {command: [CLUSTER, KEYSLOT, "Qi"], expect: {equals: 1}}
+    - {command: [CLUSTER, KEYSLOT, "5L5"], expect: {equals: 2}}
+    - {command: [CLUSTER, KEYSLOT, "4Iu"], expect: {equals: 3}}
+    - {command: [CLUSTER, KEYSLOT, "6ZJ"], expect: {equals: 16383}}
+    - {command: [SET, "{06S}k1", v], expect: {equals: OK}}
+    - {command: [SET, "{Qi}k1", v], expect: {equals: OK}}
+    - {command: [RPUSH, "{Qi}l1", a], expect: {equals: 1}}
+    - {command: [SET, "{5L5}k1", v], expect: {equals: OK}}
+    - {command: [SET, "{6ZJ}k1", v], expect: {equals: OK}}
+    - command: [MSET, "{4Iu}b00", v, "{4Iu}b01", v, "{4Iu}b02", v, "{4Iu}b03", v,
+        "{4Iu}b04", v, "{4Iu}b05", v, "{4Iu}b06", v, "{4Iu}b07", v, "{4Iu}b08", v,
+        "{4Iu}b09", v, "{4Iu}b10", v, "{4Iu}b11", v, "{4Iu}b12", v, "{4Iu}b13", v,
+        "{4Iu}b14", v, "{4Iu}b15", v, "{4Iu}b16", v, "{4Iu}b17", v, "{4Iu}b18", v,
+        "{4Iu}b19", v, "{4Iu}b20", v, "{4Iu}b21", v, "{4Iu}b22", v, "{4Iu}b23", v,
+        "{4Iu}b24", v, "{4Iu}b25", v, "{4Iu}b26", v, "{4Iu}b27", v, "{4Iu}b28", v,
+        "{4Iu}b29", v, "{4Iu}b30", v, "{4Iu}b31", v, "{4Iu}b32", v, "{4Iu}b33", v,
+        "{4Iu}b34", v, "{4Iu}b35", v, "{4Iu}b36", v, "{4Iu}b37", v, "{4Iu}b38", v,
+        "{4Iu}b39", v, "{4Iu}b40", v, "{4Iu}b41", v, "{4Iu}b42", v, "{4Iu}b43", v,
+        "{4Iu}b44", v, "{4Iu}b45", v, "{4Iu}b46", v, "{4Iu}b47", v, "{4Iu}b48", v,
+        "{4Iu}b49", v, "{4Iu}b50", v, "{4Iu}b51", v, "{4Iu}b52", v, "{4Iu}b53", v,
+        "{4Iu}b54", v, "{4Iu}b55", v, "{4Iu}b56", v, "{4Iu}b57", v, "{4Iu}b58", v,
+        "{4Iu}b59", v, "{4Iu}b60", v, "{4Iu}b61", v, "{4Iu}b62", v, "{4Iu}b63", v,
+        "{4Iu}b64", v, "{4Iu}b65", v, "{4Iu}b66", v, "{4Iu}b67", v, "{4Iu}b68", v,
+        "{4Iu}b69", v, "{4Iu}b70", v, "{4Iu}b71", v, "{4Iu}b72", v, "{4Iu}b73", v,
+        "{4Iu}b74", v, "{4Iu}b75", v, "{4Iu}b76", v, "{4Iu}b77", v, "{4Iu}b78", v,
+        "{4Iu}b79", v, "{4Iu}b80", v, "{4Iu}b81", v, "{4Iu}b82", v, "{4Iu}b83", v,
+        "{4Iu}b84", v, "{4Iu}b85", v, "{4Iu}b86", v, "{4Iu}b87", v, "{4Iu}b88", v,
+        "{4Iu}b89", v, "{4Iu}b90", v, "{4Iu}b91", v, "{4Iu}b92", v, "{4Iu}b93", v,
+        "{4Iu}b94", v, "{4Iu}b95", v, "{4Iu}b96", v, "{4Iu}b97", v, "{4Iu}b98", v,
+        "{4Iu}b99", v]
+      expect: {equals: OK}
     - {command: [CLUSTERSCAN, "0"], expect_difference: true, expect: {equals: ["0-{06S}-0",
           []]}}
-    - {command: [CLUSTERSCAN, "0", SLOT, "1"], expect_difference: true, expect: {
-        equals: ["0-{Qi}-0", []]}}
     - {command: [CLUSTERSCAN, "0-{06S}-0"], expect_difference: true, expect: {equals: [
-          "0-{Qi}-0", []]}}
+          "0-{Qi}-0", ["{06S}k1"]]}}
+    - {command: [CLUSTERSCAN, "0-{Qi}-0", TYPE, string], expect_difference: true,
+      expect: {equals: ["0-{5L5}-0", ["{Qi}k1"]]}}
+    - {command: [CLUSTERSCAN, "0-{Qi}-0"], expect_difference: true, expect: {error: false}}
+    - {command: [CLUSTERSCAN, "0-{5L5}-0", MATCH, "{5L5}*"], expect_difference: true,
+      expect: {equals: ["0-{4Iu}-0", ["{5L5}k1"]]}}
+    - {command: [CLUSTERSCAN, "0-{5L5}-0", MATCH, count, COUNT, "100"], expect_difference: true,
+      expect: {equals: ["0-{4Iu}-0", []]}}
+    - {command: [CLUSTERSCAN, "0-{4Iu}-0", COUNT, "1"], expect_difference: true, expect: {
+        error: false}}
+    - {command: [CLUSTERSCAN, "0-{4Iu}-0", COUNT, "1000", SLOT, "3"], expect_difference: true,
+      expect: {error: false}}
+    - {command: [CLUSTERSCAN, "0", SLOT, "16383"], expect_difference: true, expect: {
+        equals: ["0-{6ZJ}-0", []]}}
+    - {command: [CLUSTERSCAN, "0-{6ZJ}-0", SLOT, "16383"], expect_difference: true,
+      expect: {equals: ["0", ["{6ZJ}k1"]]}}
     - {command: [CLUSTERSCAN, "0-{6ZJ}-0"], expect_difference: true, expect: {equals: [
-          "0", []]}}
-    - {command: [CLUSTERSCAN, abc], expect_difference: true, expect: {error: "Invalid\
+          "0", ["{6ZJ}k1"]]}}
+    - {command: [CLUSTERSCAN, "oooooo-{06S}-99999999", SLOT, "0"], expect_difference: true,
+      expect: {equals: ["0", ["{06S}k1"]]}}
+    - {command: [CLUSTERSCAN, "ab-{06S}-7", SLOT, "0"], expect_difference: true, expect: {
+        equals: ["0", ["{06S}k1"]]}}
+    - {command: [CLUSTERSCAN, "0-{06S}-18446744073709551615", SLOT, "0"], expect_difference: true,
+      expect: {equals: ["0", ["{06S}k1"]]}}
+    - {command: [CLUSTERSCAN, "0-06S-0", SLOT, "0"], expect_difference: true, expect: {
+        equals: ["0", ["{06S}k1"]]}}
+    - {command: [CLUSTERSCAN, "0--0"], expect_difference: true, expect: {error: false}}
+    - {command: [CLUSTERSCAN, "invalid"], expect_difference: true, expect: {error: "Invalid\
           \ cursor"}}
-    - {command: [CLUSTERSCAN, "---"], expect_difference: true, expect: {error: "Invalid\
+    - {command: [CLUSTERSCAN, "0-"], expect_difference: true, expect: {error: "Invalid\
           \ cursor"}}
-    - {command: [CLUSTERSCAN, "0-{a-b}-0"], expect_difference: true, expect: {error: "Invalid\
+    - {command: [CLUSTERSCAN, "0-{06S}"], expect_difference: true, expect: {error: "Invalid\
           \ cursor"}}
-    - {command: [CLUSTERSCAN, "0-{06S}-notanumber"], expect_difference: true, expect: {
-        error: "Invalid cursor"}}
     - {command: [CLUSTERSCAN, "0-{06S}-"], expect_difference: true, expect: {error: "Invalid\
+          \ cursor"}}
+    - {command: [CLUSTERSCAN, "0-{06S}-abc"], expect_difference: true, expect: {error: "Invalid\
+          \ cursor"}}
+    - {command: [CLUSTERSCAN, "0-{06S}--1"], expect_difference: true, expect: {error: "Invalid\
           \ cursor"}}
     - {command: [CLUSTERSCAN, "0-{06S}-18446744073709551616"], expect_difference: true,
       expect: {error: "Invalid cursor"}}
-    - {command: [CLUSTERSCAN, "0", SLOT, "16384"], expect_difference: true, expect: {
-        error: "out of range"}}
-    - {command: [CLUSTERSCAN, "0", SLOT, "-1"], expect_difference: true, expect: {
-        error: "out of range"}}
+    - {command: [CLUSTERSCAN, !!binary "MC17MDZTfS0wAGp1bms="], expect_difference: true,
+      expect: {error: "Invalid cursor"}}
+    - {command: [CLUSTERSCAN, !!binary "MAB4"], expect_difference: true, expect: {
+        equals: ["0-{06S}-0", []]}}
+    - {command: [CLUSTERSCAN, "0-{06S}-0", SLOT, "1"], expect_difference: true, expect: {
+        error: "Cursor slot mismatch"}}
     - {command: [CLUSTERSCAN, "0", SLOT, "0", SLOT, "0"], expect_difference: true,
-      expect: {error: "specified once"}}
+      expect: {error: "can only be specified once"}}
+    - {command: [CLUSTERSCAN, "0", SLOT, "16384"], expect_difference: true, expect: {
+        error: "Invalid or out of range slot"}}
+    - {command: [CLUSTERSCAN, "0", SLOT, "-1"], expect_difference: true, expect: {
+        error: "Invalid or out of range slot"}}
+    - {command: [CLUSTERSCAN, "0", SLOT, "9223372036854775807"], expect_difference: true,
+      expect: {error: "Invalid or out of range slot"}}
+    - {command: [CLUSTERSCAN, "0", SLOT, abc], expect_difference: true, expect: {
+        error: "Invalid or out of range slot"}}
+    - {command: [CLUSTERSCAN, "0", BADOPT], expect_difference: true, expect: {error: "syntax\
+          \ error"}}
+    - {command: [CLUSTERSCAN, "0", COUNT], expect_difference: true, expect: {error: "syntax\
+          \ error"}}
     - {command: [CLUSTERSCAN, "0", SLOT], expect_difference: true, expect: {error: "syntax\
           \ error"}}
-    - {command: [CLUSTERSCAN, "0", NOVALUES], expect_difference: true, expect: {error: "syntax\
-          \ error"}}
-    - {command: [CLUSTERSCAN, "0-{06S}-0", SLOT, "5"], expect_difference: true, expect: {
-        error: "mismatch"}}
     - {command: [CLUSTERSCAN, "0-{06S}-0", COUNT, "0"], expect_difference: true, expect: {
         error: "syntax error"}}
-    - {command: [CLUSTERSCAN, "0-{06S}-0", COUNT, "-1"], expect_difference: true,
-      expect: {error: "syntax error"}}
-    - {command: [CLUSTERSCAN, "0-{06S}-0", COUNT, "9223372036854775808"], expect_difference: true,
-      expect: {error: true}}
-    - {command: [SET, "{06S}one", v], expect: {equals: OK}}
-    - {command: [SET, "{Qi}a", v], expect: {equals: OK}}
-    - {command: [RPUSH, "{Qi}b", x], expect: {equals: 1}}
-    - {command: [CLUSTERSCAN, "0-{06S}-0", COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0-{Qi}-0", ["{06S}one"]]}}
-    - {command: [CLUSTERSCAN, "AAAAAA-{06S}-999999", COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0-{Qi}-0", ["{06S}one"]]}}
-    - {command: [CLUSTERSCAN, "0--123", COUNT, "100"], expect_difference: true, expect: {
-        equals: ["0-{Qi}-0", ["{06S}one"]]}}
-    - {command: [CLUSTERSCAN, "0-06S-0", COUNT, "100"], expect_difference: true, expect: {
-        equals: ["0-{Qi}-0", ["{06S}one"]]}}
-    - {command: [CLUSTERSCAN, "0-{06S}-0", COUNT, "2147483648"], expect_difference: true,
-      expect: {equals: ["0-{Qi}-0", ["{06S}one"]]}}
-    - {command: [CLUSTERSCAN, "0-{Qi}-0", TYPE, list, COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0-{5L5}-0", ["{Qi}b"]]}}
-    - {command: [CLUSTERSCAN, "0-{Qi}-0", TYPE, string, COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0-{5L5}-0", ["{Qi}a"]]}}
-    - {command: [CLUSTERSCAN, "0-{Qi}-0", TYPE, nosuchtype, COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0-{5L5}-0", []]}}
-    - {command: [CLUSTERSCAN, "0-{Qi}-0", TYPE, "", COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0-{5L5}-0", []]}}
-    - {command: [CLUSTERSCAN, "0-{Qi}-0", MATCH, "*a", COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0-{5L5}-0", ["{Qi}a"]]}}
-    - {command: [CLUSTERSCAN, "0-{Qi}-0", MATCH, "", COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0-{5L5}-0", []]}}
-    - {command: [CLUSTERSCAN, "0-{Qi}-0", COUNT, "1", COUNT, "100", MATCH, "*", MATCH,
-        "*a", TYPE, list, TYPE, string], expect_difference: true, expect: {equals: [
-          "0-{5L5}-0", ["{Qi}a"]]}}
-    - {command: [CLUSTERSCAN, "0", MATCH, slot, SLOT, "0"], expect_difference: true,
+    - {command: [CLUSTERSCAN, "0-{06S}-0", COUNT, abc], expect_difference: true, expect: {
+        error: "not an integer"}}
+    - {command: [CLUSTERSCAN, "0-{06S}-0", TYPE, nosuchtype], expect_difference: true,
+      expect: {error: "unknown type name"}}
+    - {command: [CLUSTERSCAN], expect_difference: true, expect: {error: "wrong number\
+          \ of arguments"}}
+    - {command: [CLUSTERSCAN, "0", SLOT, "0", MATCH, SLOT], expect_difference: true,
       expect: {equals: ["0-{06S}-0", []]}}
-    - {command: [CLUSTERSCAN, "0-{Qi}-0", SLOT, "1", MATCH, "*a", COUNT, "100"], expect_difference: true,
-      expect: {equals: ["0", ["{Qi}a"]]}}
-    - {command: [SCAN, "0", MATCH, "{06S}*", COUNT, "1000"], expect: {equals: ["0",
-          ["{06S}one"]]}}
-    - {command: [SCAN, "0", SLOT, "0"], expect: {error: "syntax error"}}
-    - {command: [MSET, "{4Iu}k01", v, "{4Iu}k02", v, "{4Iu}k03", v, "{4Iu}k04", v,
-        "{4Iu}k05", v, "{4Iu}k06", v, "{4Iu}k07", v, "{4Iu}k08", v, "{4Iu}k09", v,
-        "{4Iu}k10", v, "{4Iu}k11", v, "{4Iu}k12", v, "{4Iu}k13", v, "{4Iu}k14", v,
-        "{4Iu}k15", v, "{4Iu}k16", v], expect: {equals: OK}}
-    - {command: [CLUSTERSCAN, "0-{4Iu}-0", COUNT, "5"], compare: skip, expect: {exists: true}}
-    - {command: [DEL, "{4Iu}k01", "{4Iu}k02", "{4Iu}k03", "{4Iu}k04", "{4Iu}k05",
-        "{4Iu}k06", "{4Iu}k07", "{4Iu}k08"], expect: {equals: 8}}
-    - {command: [CLUSTERSCAN, "0-{4Iu}-0", COUNT, "5"], compare: skip, expect: {exists: true}}
-    - {command: [CLUSTERSCAN, "0-{4Iu}-0", SLOT, "3", COUNT, "2"], compare: skip,
-      expect: {exists: true}}
-    - {command: [PING], expect: {equals: PONG}}
     checks:
       acl: true
       compat: true
@@ -111,6 +133,6 @@ components:
       faults: true
       replica: true
       variants: true
-required_events: [cscan.completed]
+required_events: [seq.completed]
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: cscan}
+- {evidence_id: valkey.command.sequence, source: seq}

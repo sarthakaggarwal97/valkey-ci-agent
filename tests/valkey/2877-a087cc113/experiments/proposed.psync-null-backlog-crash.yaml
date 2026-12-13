@@ -3,22 +3,28 @@ id: proposed.psync-null-backlog-crash
 deployment:
   modes: [standalone]
 metadata:
-  description: PSYNC against a primary that has no replication backlog must not crash;
-    the rewritten lack-of-backlog log dereferences a NULL server.repl_backlog
+  description: PSYNC matching replid2 with a NULL backlog must not crash the primary
+    (the lack-of-backlog log now dereferences server.repl_backlog)
 inputs:
+  required: [parent]
   properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
   id: psync
   config:
-    compare_with: {$ref: artifacts.parent.binary}
+    compare_with: {$ref: inputs.parent}
     resp: {$ref: inputs.resp}
-    timeout_s: 10
+    timeout_s: 15
     commands:
-    - {command: [PING], expect: {equals: PONG}}
-    - {command: [PSYNC, "0000000000000000000000000000000000000000", "-1"], connection: repl,
+    - {command: [SET, k, v], expect: {equals: OK}}
+    - {command: [PSYNC, "0000000000000000000000000000000000000000", "-1"], connection: psync,
       expect_difference: true, expect: {exists: false}}
+    - {command: [PING], expect: {equals: PONG}}
     checks:
       acl: true
       compat: true
@@ -26,6 +32,5 @@ components:
       faults: true
       replica: true
       variants: true
-required_events: [psync.completed]
 required_evidence:
 - {evidence_id: valkey.command.sequence, source: psync}

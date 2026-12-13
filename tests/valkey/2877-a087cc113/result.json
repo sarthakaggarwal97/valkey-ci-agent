@@ -6,12 +6,12 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Add psync offset range information to the failed psync log (#2877)",
   "date": "2025-11-29",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 1,
+  "proposed": 2,
   "proven": 0,
-  "hunted": 1,
+  "hunted": 2,
   "dropped": 0,
   "recall": false,
   "coverage": {
@@ -19,14 +19,15 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 3.0192,
+  "cost_usd": 3.7906,
   "findings": [
     {
       "rule": "crash",
       "detail": "crash: crashed by signal: 11 in primaryTryPartialResynchronization",
-      "scenario": "ai-926539489ff4",
+      "scenario": "ai-98c3fb30adc3",
       "seed": 7001,
       "builds": {
         "parent": false,
@@ -38,5 +39,6 @@
       "issue": null
     }
   ],
-  "recorded": []
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

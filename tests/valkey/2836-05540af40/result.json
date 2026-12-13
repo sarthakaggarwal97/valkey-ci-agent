@@ -6,12 +6,12 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Add script function flags in the module API (#2836)",
   "date": "2025-11-20",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 2,
-  "proven": 2,
-  "hunted": 2,
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
   "dropped": 0,
   "recall": true,
   "coverage": {
@@ -19,46 +19,11 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 4.6283,
+  "cost_usd": 4.8783,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-797e7bb8dd74",
-      "build": "unstable",
-      "seed": 20261108,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-797e7bb8dd74",
-      "build": "unstable",
-      "seed": 20261109,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-797e7bb8dd74",
-      "build": "unstable",
-      "seed": 20261110,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-b7fdef479f42",
-      "build": "unstable",
-      "seed": 20261109,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-b7fdef479f42",
-      "build": "unstable",
-      "seed": 20261110,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-b7fdef479f42",
-      "build": "unstable",
-      "seed": 20261111,
-      "reason": "unexplained-difference"
-    }
-  ]
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

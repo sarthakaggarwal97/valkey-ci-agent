@@ -1,0 +1,48 @@
+extends: [valkey.liveness]
+id: proposed.acl-alldbs-module-user
+deployment:
+  modes: [standalone]
+metadata:
+  description: ValkeyModule_GetModuleUserACLString omits the implicit alldbs rule
+    while db= is still emitted and ACL enforcement is unchanged
+inputs:
+  required: [parent, module, module_parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The usercall.so build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's usercall.so build, {$ref: artifacts.module_parent.path}"
+components:
+- use: valkey.action.commands
+  id: moduser
+  config:
+    compare_with: {$ref: inputs.parent}
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    timeout_s: 20
+    commands:
+    - {command: [usercall.reset_user], expect: {equals: OK}}
+    - {command: [usercall.add_to_acl, "~* &* +@all -set"], expect: {equals: OK}}
+    - {command: [usercall.get_acl], expect_difference: true, expect: {equals: "off\
+          \ ~* &* +@all -set"}}
+    - {command: [usercall.add_to_acl, "db=3"], expect: {equals: OK}}
+    - {command: [usercall.get_acl], expect: {equals: "off ~* &* db=3 +@all -set"}}
+    - {command: [usercall.add_to_acl, alldbs], expect: {equals: OK}}
+    - {command: [usercall.get_acl], expect_difference: true, expect: {equals: "off\
+          \ ~* &* +@all -set"}}
+    - {command: [usercall.call_with_user_flag, C, set, x, "10"], expect: {error: "NOPERM"}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [moduser.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: moduser}

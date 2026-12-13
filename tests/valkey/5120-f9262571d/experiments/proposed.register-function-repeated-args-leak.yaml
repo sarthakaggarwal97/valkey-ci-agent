@@ -3,22 +3,66 @@ id: proposed.register-function-repeated-args-leak
 deployment:
   modes: [standalone]
 metadata:
-  description: Repeated case-variant named arguments to server.register_function must
-    not leak server memory
+  description: Repeated case-variant named args to server.register_function must be
+    freed, not leaked
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: regfunc
+  id: fnload
   config:
-    resp: 2
+    compare_with: {$ref: inputs.parent}
+    server_config: {maxmemory-policy: noeviction}
+    resp: {$ref: inputs.resp}
     timeout_s: 30
     commands:
-    - command: [FUNCTION, LOAD, REPLACE, &id001 "#!lua name=leaklib\nlocal big = string.rep('x',\
-          \ 1000000)\nserver.register_function{function_name=big,Function_name=big,FUNCTION_NAME=big,FunctioN_name=big,description=big,Description=big,DESCRIPTION=big,callback=function(keys,\
-          \ args) return 1 end,Callback=function(keys, args) return 2 end}\n"]
-      expect: {equals: leaklib}
-    - {command: [FUNCTION, LOAD, REPLACE, *id001], expect: {equals: leaklib}}
-    - {command: [FUNCTION, LOAD, REPLACE, *id001], expect: {equals: leaklib}}
-    - {command: [FUNCTION, LOAD, REPLACE, *id001], expect: {equals: leaklib}}
-    - {command: [FUNCTION, FLUSH, SYNC], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=lib\nlocal big=string.rep('x',10000000)\n\
+          server.register_function{function_name='f',Function_name='f',callback=function(keys,args)\
+          \ return 1 end,Callback=function(keys,args) return 1 end,description=big,Description=big,DESCRIPTION=big,descriptioN=big}\n"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=lib\nlocal big=string.rep('x',10000000)\n\
+          server.register_function{function_name='f',Function_name='f',callback=function(keys,args)\
+          \ return 1 end,Callback=function(keys,args) return 1 end,description=big,Description=big,DESCRIPTION=big,descriptioN=big}\n"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=lib\nlocal big=string.rep('x',10000000)\n\
+          server.register_function{function_name='f',Function_name='f',callback=function(keys,args)\
+          \ return 1 end,Callback=function(keys,args) return 1 end,description=big,Description=big,DESCRIPTION=big,descriptioN=big}\n"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=lib\nlocal big=string.rep('x',10000000)\n\
+          server.register_function{function_name='f',Function_name='f',callback=function(keys,args)\
+          \ return 1 end,Callback=function(keys,args) return 1 end,description=big,Description=big,DESCRIPTION=big,descriptioN=big}\n"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=lib\nlocal big=string.rep('x',10000000)\n\
+          server.register_function{function_name='f',Function_name='f',callback=function(keys,args)\
+          \ return 1 end,Callback=function(keys,args) return 1 end,description=big,Description=big,DESCRIPTION=big,descriptioN=big}\n"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=lib\nlocal big=string.rep('x',10000000)\n\
+          server.register_function{function_name='f',Function_name='f',callback=function(keys,args)\
+          \ return 1 end,Callback=function(keys,args) return 1 end,description=big,Description=big,DESCRIPTION=big,descriptioN=big}\n"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=lib\nlocal big=string.rep('x',10000000)\n\
+          server.register_function{function_name='f',Function_name='f',callback=function(keys,args)\
+          \ return 1 end,Callback=function(keys,args) return 1 end,description=big,Description=big,DESCRIPTION=big,descriptioN=big}\n"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=lib\nlocal big=string.rep('x',10000000)\n\
+          server.register_function{function_name='f',Function_name='f',callback=function(keys,args)\
+          \ return 1 end,Callback=function(keys,args) return 1 end,description=big,Description=big,DESCRIPTION=big,descriptioN=big}\n"],
+      expect: {equals: lib}}
+    - {command: [CONFIG, SET, maxmemory, 128mb], expect: {equals: OK}}
+    - {command: [SET, k, v], expect_difference: true, expect: {error: false}}
+    - {command: [GET, k], expect_difference: true, expect: {equals: v}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: regfunc}
+- {evidence_id: valkey.command.sequence, source: fnload}

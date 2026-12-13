@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Free Lua function name and description with ValkeyModule_FreeString (#5109)",
   "date": "2026-10-29",
-  "unstable": "686abfe751a7cb0fb21e29d6999119ec80e2bb8f",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 1,
@@ -15,13 +15,14 @@
   "dropped": 0,
   "recall": true,
   "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
+    "lines": 2,
+    "executed": 2,
+    "percent": 100,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 3.683,
+  "cost_usd": 4.5132,
   "findings": [],
   "recorded": []
 }

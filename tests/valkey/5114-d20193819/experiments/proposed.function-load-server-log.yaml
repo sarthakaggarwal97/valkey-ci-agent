@@ -1,0 +1,46 @@
+extends: [valkey.liveness]
+id: proposed.function-load-server-log
+deployment:
+  modes: [standalone]
+metadata:
+  description: server.log() from a library body during FUNCTION LOAD must not crash
+    the server
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: flog
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - command: [FUNCTION, LOAD, "#!lua name=lib2\nredis.log(redis.LOG_WARNING, 'log\
+          \ from function load')\nredis.log(redis.LOG_NOTICE, 'notice from function\
+          \ load')\nredis.register_function('log_at_load', function() return 1 end)"]
+      expect_difference: true
+      expect: {equals: lib2}
+    - command: [FCALL, log_at_load, 0]
+      expect_difference: true
+      expect: {equals: 1}
+    - command: [FUNCTION, LIST]
+      expect_difference: true
+      expect: {exists: true}
+    - command: [PING]
+      expect_difference: true
+      expect: {equals: PONG}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: flog}

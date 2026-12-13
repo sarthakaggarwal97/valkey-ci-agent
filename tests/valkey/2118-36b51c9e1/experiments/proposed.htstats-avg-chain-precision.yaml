@@ -1,0 +1,47 @@
+extends: [valkey.liveness]
+id: proposed.htstats-avg-chain-precision
+deployment:
+  modes: [standalone]
+metadata:
+  description: DEBUG HTSTATS and HTSTATS-KEY full output prints avg chain length with
+    6 decimal digits instead of 2
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: htstats
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      enable-debug-command: "yes"
+      hash-max-listpack-entries: 0
+      zset-max-listpack-entries: 0
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [SET, k1, v1], expect: {equals: OK}}
+    - {command: [SET, k2, v2], expect: {equals: OK}}
+    - {command: [SET, k3, v3], expect: {equals: OK}}
+    - {command: [DEBUG, HTSTATS, "0", full], expect_difference: true, expect: {contains: "avg\
+          \ chain length: 0.000000"}}
+    - {command: [DEBUG, HTSTATS, "0"], expect: {contains: "number of entries: 3"}}
+    - {command: [HSET, h, f1, v1, f2, v2, f3, v3], expect: {equals: 3}}
+    - {command: [DEBUG, HTSTATS-KEY, h, full], expect_difference: true, expect: {
+        contains: "avg chain length: 0.000000"}}
+    - {command: [ZADD, z, 1, a, 2, b, 3, c], expect: {equals: 3}}
+    - {command: [DEBUG, HTSTATS-KEY, z, full], expect_difference: true, expect: {
+        contains: "avg chain length: 0.000000"}}
+    - {command: [DEBUG, HTSTATS-KEY, k1, full], expect: {error: "not"}}
+    - {command: [DEBUG, HTSTATS, "5", full], expect: {contains: "No stats available"}}
+    - {command: [DEBUG, HTSTATS, "99999"], expect: {error: "Out of range database"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [htstats.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: htstats}

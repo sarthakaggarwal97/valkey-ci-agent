@@ -6,22 +6,37 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "bgiteration: remove RO list commands as format changing (#5283)",
   "date": "2026-11-04",
-  "unstable": "c86f6ee511e1a36488feb3b8e62093e69195d332",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 3,
   "proven": 0,
-  "hunted": 3,
-  "dropped": 0,
+  "hunted": 1,
+  "dropped": 2,
   "recall": false,
   "coverage": {
     "lines": 0,
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 13.4246,
+  "cost_usd": 5.6541,
   "findings": [],
-  "recorded": []
+  "recorded": [
+    {
+      "scenario": "ai-3bb24b95fa4a",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "no trustworthy verdict is possible; required components did not do their part outside an oracle or action, depend on one that did not, judged a deployment whose teardown failed, or were skipped: kill-replica"
+    },
+    {
+      "scenario": "ai-828988c65b2b",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "no trustworthy verdict is possible; required components did not do their part outside an oracle or action, depend on one that did not, judged a deployment whose teardown failed, or were skipped: kill-replica"
+    }
+  ],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

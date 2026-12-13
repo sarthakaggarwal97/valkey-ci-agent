@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey f86d57e16241..13d7ed2aa397.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-4f0cec544a25
+seed: 1
+experiment:
+  id: proposed.function-free-leak
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

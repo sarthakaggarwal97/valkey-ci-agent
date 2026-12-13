@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "CLUSTERSCAN Command (#2934)",
   "date": "2026-03-09",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 6,
@@ -14,9 +14,44 @@
   "hunted": 6,
   "dropped": 0,
   "recall": true,
-  "coverage": null,
-  "cost_usd": 5.058,
-  "findings": [],
-  "recorded": [],
-  "coverage_reason": "[Errno 2] No such file or directory: 'walk-work/coverage/src/crc16_slottable.c.gcov'"
+  "coverage": {
+    "lines": 101,
+    "executed": 101,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 8.3829,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: db.c:253 '(int)keyHashSlot(key, (int)sdslen(key)) == server.current_client->slot' is not true",
+      "scenario": "ai-13d357da61d5",
+      "seed": 424201,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #2934",
+      "fingerprint": "57098609d05b16b40205",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: db.c:253 '(int)keyHashSlot(key, (int)sdslen(key)) == server.current_client->slot' is not true",
+      "scenario": "ai-73825a027852",
+      "seed": 424202,
+      "builds": {
+        "parent": true,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "predates #2934, since fixed",
+      "fingerprint": "57098609d05b16b40205",
+      "issue": null
+    }
+  ],
+  "recorded": []
 }

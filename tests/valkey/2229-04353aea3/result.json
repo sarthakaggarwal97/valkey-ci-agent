@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Ensure empty error tables in scripts don't crash Valkey (#2229)",
   "date": "2025-06-18",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -19,15 +19,16 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.1143,
+  "cost_usd": 1.372,
   "findings": [
     {
       "rule": "crash",
       "detail": "crash: crashed by signal: 11",
-      "scenario": "ai-b6c2936e3e56",
-      "seed": 1001,
+      "scenario": "ai-067dac06b301",
+      "seed": 1013,
       "builds": {
         "parent": true,
         "merge": false,
@@ -40,8 +41,8 @@
     {
       "rule": "crash",
       "detail": "crash: crashed by signal: 11",
-      "scenario": "ai-8f770166a9f4",
-      "seed": 1002,
+      "scenario": "ai-0425a7c0a842",
+      "seed": 1014,
       "builds": {
         "parent": true,
         "merge": false,
@@ -52,42 +53,6 @@
       "issue": null
     }
   ],
-  "recorded": [
-    {
-      "scenario": "ai-b6c2936e3e56",
-      "build": "unstable",
-      "seed": 1001,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-b6c2936e3e56",
-      "build": "unstable",
-      "seed": 1002,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-b6c2936e3e56",
-      "build": "unstable",
-      "seed": 1003,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-8f770166a9f4",
-      "build": "unstable",
-      "seed": 1002,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-8f770166a9f4",
-      "build": "unstable",
-      "seed": 1003,
-      "reason": "unexplained-difference"
-    },
-    {
-      "scenario": "ai-8f770166a9f4",
-      "build": "unstable",
-      "seed": 1004,
-      "reason": "unexplained-difference"
-    }
-  ]
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

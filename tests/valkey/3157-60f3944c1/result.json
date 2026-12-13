@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Increase valkey-benchmark max latency bucket to 60 seconds (#3157)",
   "date": "2026-09-24",
-  "unstable": "7836c5afe155c46d9093790b2e7f281d118b968c",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -19,9 +19,11 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 4.8159,
+  "cost_usd": 5.4101,
   "findings": [],
-  "recorded": []
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

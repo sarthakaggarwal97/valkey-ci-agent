@@ -6,22 +6,54 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Free repeated register_function named arguments (#5120)",
   "date": "2026-11-04",
-  "unstable": "d2466b90a281344b61256221616d5963a0b3ff52",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 2,
+  "proposed": 4,
   "proven": 0,
-  "hunted": 2,
+  "hunted": 4,
   "dropped": 0,
   "recall": false,
   "coverage": {
-    "lines": 0,
+    "lines": 5,
     "executed": 0,
-    "percent": null,
-    "uncovered": [],
-    "rounds": 0
+    "percent": 0,
+    "uncovered": [
+      "src/modules/lua/function_lua.c:311",
+      "src/modules/lua/function_lua.c:317",
+      "src/modules/lua/function_lua.c:329",
+      "src/modules/lua/function_lua.c:330",
+      "src/modules/lua/function_lua.c:332"
+    ],
+    "unnoted": [],
+    "rounds": 1
   },
-  "cost_usd": 2.4963,
+  "cost_usd": 4.72,
   "findings": [],
-  "recorded": []
+  "recorded": [
+    {
+      "scenario": "ai-d5286abba158",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'fnload' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] g,DESCRIPTION=big,descriptioN=big} ) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-9db353caed76",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'fnload' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] g,DESCRIPTION=big,descriptioN=big} ) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-c69e7c423d42",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'regfn' returned ERROR: expectations both builds violate alike, so they are not about t [\u2026] DESCRIPTION=string.rep('e',200000)}) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-1ffdbebc9932",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'regfn' returned ERROR: expectations both builds violate alike, so they are not about t [\u2026] DESCRIPTION=string.rep('e',200000)}) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
 }

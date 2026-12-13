@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix server crash on FUNCTION DELETE after case-only function name collision (#3925)",
   "date": "2026-06-08",
-  "unstable": "5b7984e9005b4deea3467b0b5cfe7a4adc2fa7ff",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -19,14 +19,15 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.5148,
+  "cost_usd": 1.1928,
   "findings": [
     {
       "rule": "crash",
       "detail": "crash: functions.c:332 'ret == DICT_OK' is not true",
-      "scenario": "ai-279c35325dd1",
+      "scenario": "ai-ac77c3a31493",
       "seed": 1,
       "builds": {
         "parent": true,
@@ -40,7 +41,7 @@
     {
       "rule": "crash",
       "detail": "crash: functions.c:332 'ret == DICT_OK' is not true",
-      "scenario": "ai-7269f4192feb",
+      "scenario": "ai-086ab3abe018",
       "seed": 2,
       "builds": {
         "parent": true,
@@ -52,5 +53,6 @@
       "issue": null
     }
   ],
-  "recorded": []
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

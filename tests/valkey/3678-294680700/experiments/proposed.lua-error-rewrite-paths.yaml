@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.lua-error-rewrite-paths
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Lua error rewrite branches keep their error codes after the ERR-prefix fix: NOSCRIPT
+    from script (ESPIPE), unknown command (ENOENT), ACL NOPERM (EACCES), the OOM passthrough
+    that re-adds the dash, and the FUNCTION KILL message.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: luaerr
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {busy-reply-threshold: 100}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [EVAL, "return redis.pcall()", 0], expect_difference: true, expect: {
+        error: "ERR Please specify at least one argument"}}
+    - {command: [EVAL, "return redis.pcall('WATCH','w1')", 0], expect: {error: "This\
+          \ Valkey command is not allowed from script"}}
+    - {command: [EVAL, "return redis.pcall('xyzzycmd')", 0], expect: {error: "Unknown\
+          \ command called from script"}}
+    - {command: [ACL, SETUSER, limited, on, nopass, "~*", "+@all", "-get"], expect: {
+        equals: OK}}
+    - {command: [AUTH, limited, x], expect: {equals: OK}}
+    - {command: [EVAL, "return redis.pcall('GET','k1')", 0], expect: {error: "ACL\
+          \ failure in script"}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [CONFIG, SET, maxmemory, 1], expect: {equals: OK}}
+    - {command: [EVAL, "return redis.pcall('SET','k1','v')", 0], expect: {error: "OOM\
+          \ command not allowed"}}
+    - {command: [CONFIG, SET, maxmemory, 0], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nredis.register_function('loop',\
+          \ function() while true do end end)"], expect: {equals: lib}}
+    - {connection: fc, raw: "FCALL loop 0\r\n"}
+    - {command: [FUNCTION, KILL], wait_s: 12, expect: {equals: OK}}
+    - {connection: fc, read: true, expect: {exists: true}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [luaerr.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: luaerr}

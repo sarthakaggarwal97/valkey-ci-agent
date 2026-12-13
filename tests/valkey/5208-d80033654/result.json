@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix SENTINEL SIMULATE-FAILURE argument metadata (#5208)",
   "date": "2026-11-02",
-  "unstable": "d2466b90a281344b61256221616d5963a0b3ff52",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 1,
@@ -19,9 +19,11 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 5.9676,
+  "cost_usd": 3.9001,
   "findings": [],
-  "recorded": []
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

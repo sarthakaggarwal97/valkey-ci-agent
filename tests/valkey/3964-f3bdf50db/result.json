@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Omit alldbs rule in ACL SAVE/LIST and CONFIG REWRITE for compatibility (#3964)",
   "date": "2026-06-10",
-  "unstable": "5b7984e9005b4deea3467b0b5cfe7a4adc2fa7ff",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 3,
@@ -19,28 +19,45 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 9.4035,
-  "findings": [],
+  "cost_usd": 6.5438,
+  "findings": [
+    {
+      "rule": "check",
+      "detail": "acl-overreach: command 7 (usercall.call_with_user_flag C set x 10) as the user 'default +@all resetkeys ~nomatch-*' was refused, though its rule allows it: {\"error\":\"NOPERM User module_user has no permissions to run the 'set' command\"}",
+      "scenario": "ai-2145bde7cd8f",
+      "seed": 3,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "introduced by #3964",
+      "fingerprint": "e884f70d6aead1062807",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/272"
+    }
+  ],
   "recorded": [
     {
-      "scenario": "ai-2ce753bda39b",
+      "scenario": "ai-c9c11083aac4",
       "build": "unstable",
-      "seed": 101,
+      "seed": 1,
       "reason": "unexplained-difference"
     },
     {
-      "scenario": "ai-2ce753bda39b",
+      "scenario": "ai-c9c11083aac4",
       "build": "unstable",
-      "seed": 102,
+      "seed": 2,
       "reason": "unexplained-difference"
     },
     {
-      "scenario": "ai-2ce753bda39b",
+      "scenario": "ai-c9c11083aac4",
       "build": "unstable",
-      "seed": 103,
+      "seed": 3,
       "reason": "unexplained-difference"
     }
-  ]
+  ],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

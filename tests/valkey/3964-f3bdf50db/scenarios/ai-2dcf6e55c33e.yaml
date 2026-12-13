@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 719268e847e7..f3bdf50db381.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-2dcf6e55c33e
+seed: 2
+experiment:
+  id: proposed.acl-alldbs-config-rewrite
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

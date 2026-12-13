@@ -3,31 +3,37 @@ id: proposed.debug-help-text
 deployment:
   modes: [standalone]
 metadata:
-  description: DEBUG HELP lists SET-DISABLE-DENY-SCRIPTS and the corrected DELAY-RDB-CLIENT-FREE-SECONDS
-    entry, and both subcommands still dispatch
+  description: DEBUG HELP lists the corrected DELAY-RDB-CLIENT-FREE-SECONDS spelling
+    and the previously missing SET-DISABLE-DENY-SCRIPTS entry; the subcommands themselves
+    still work on both builds
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: help
+  id: debughelp
   config:
     compare_with: {$ref: artifacts.parent.binary}
     resp: {$ref: inputs.resp}
     timeout_s: 10
     commands:
-    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: "SET-DISABLE-DENY-SCRIPTS"}}
-    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: "DELAY-RDB-CLIENT-FREE-SECONDS"}}
-    - {command: [DEBUG, SET-DISABLE-DENY-SCRIPTS, 1], expect: {equals: OK}}
-    - {command: [DEBUG, SET-DISABLE-DENY-SCRIPTS, 0], expect: {equals: OK}}
+    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: "DELAY-RDB-CLIENT-FREE-SECONDS\
+          \ <seconds>"}}
+    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: "SET-DISABLE-DENY-SCRIPTS\
+          \ <0|1>"}}
     - {command: [DEBUG, DELAY-RDB-CLIENT-FREE-SECONDS, 1], expect: {equals: OK}}
     - {command: [DEBUG, DELAY-RDB-CLIENT-FREE-SECONDS, 0], expect: {equals: OK}}
+    - {command: [DEBUG, SET-DISABLE-DENY-SCRIPTS, 1], expect: {equals: OK}}
+    - {command: [EVAL, "return redis.call('debug','jmap') and 'ran' or 'ran'", 0],
+      compare: skip}
+    - {command: [DEBUG, SET-DISABLE-DENY-SCRIPTS, 0], expect: {equals: OK}}
     checks:
       acl: true
       compat: true
       concurrency: 4
+      faults: true
       replica: true
       variants: true
-required_events: [help.completed]
+required_events: [debughelp.completed]
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: help}
+- {evidence_id: valkey.command.sequence, source: debughelp}

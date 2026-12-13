@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey a1f4cd6f2179..04353aea381f.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-0425a7c0a842
+seed: 1014
+experiment:
+  id: proposed.lua-empty-error-table
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100
+  replicas_per_primary: 0

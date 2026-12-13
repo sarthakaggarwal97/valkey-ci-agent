@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey fc217fca2d7d..8a4a7b25dc6e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-3e22101b5e3f
+seed: 104
+experiment:
+  id: proposed.clusterscan-standalone
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7300

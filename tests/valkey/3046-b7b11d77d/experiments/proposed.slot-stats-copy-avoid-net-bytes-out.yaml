@@ -3,8 +3,12 @@ id: proposed.slot-stats-copy-avoid-net-bytes-out
 deployment:
   modes: [standalone]
 metadata:
-  description: network-bytes-out in CLUSTER SLOT-STATS is not double-counted for copy-avoided
-    (BULK_STR_REF) replies, on the static-buffer and reply-list release paths
+  description: >-
+    CLUSTER SLOT-STATS network-bytes-out is counted exactly once for copy-avoided
+    (BULK_STR_REF) replies; the parent double-counts them in releaseBufReferences
+    after the reply is written. An EVAL script extracts only the network-bytes-out
+    field so the compared value is deterministic (cpu-usec in the raw SLOT-STATS reply
+    is not).
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
@@ -15,39 +19,46 @@ components:
   config:
     compare_with: {$ref: artifacts.parent.binary}
     cluster: true
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
     server_config:
       cluster-slot-stats-enabled: "yes"
       min-string-size-avoid-copy-reply: 1
       min-string-size-avoid-copy-reply-threaded: 1
       io-threads: {$ref: inputs.io_threads}
-    resp: {$ref: inputs.resp}
-    timeout_s: 10
     commands:
-    - command: [SET, foo, AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA]
-      expect: {equals: OK}
+    - command: [SETRANGE, foo, 1023, A]
+      expect: {equals: 1024}
     - command: [GET, foo]
-      expect: {equals: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA}
+      expect: {exists: true}
+    - command: [PING]
+      expect: {equals: PONG}
     - command:
       - EVAL
-      - "local s = redis.call('CLUSTER','SLOT-STATS','SLOTSRANGE','12182','12182')\
-        \ local t = s[1][2] for i=1,#t,2 do if t[i]=='network-bytes-out' then return\
-        \ t[i+1] end end return -1"
-      - "0"
+      - "local s = redis.call('CLUSTER','SLOT-STATS','SLOTSRANGE',ARGV[1],ARGV[1])\
+        \ local m = s[1][2] for i=1,#m,2 do if m[i]=='network-bytes-out' then return\
+        \ m[i+1] end end return -1"
+      - 0
+      - 12182
       expect_difference: true
-      expect: {equals: 76}
-      wait_s: 5
-    - command: [SETRANGE, "{foo}big", 99999, A]
-      expect: {equals: 100000}
-    - command: [GET, "{foo}big"]
+      expect: {equals: 1040}
+    - command: [SETRANGE, "{bar}1", 1023, A]
+      expect: {equals: 1024}
+    - command: [SETRANGE, "{bar}2", 1023, A]
+      expect: {equals: 1024}
+    - command: [MGET, "{bar}1", "{bar}2"]
+      expect: {exists: true}
+    - command: [PING]
+      expect: {equals: PONG}
     - command:
       - EVAL
-      - "local s = redis.call('CLUSTER','SLOT-STATS','SLOTSRANGE','12182','12182')\
-        \ local t = s[1][2] for i=1,#t,2 do if t[i]=='network-bytes-out' then return\
-        \ t[i+1] end end return -1"
-      - "0"
+      - "local s = redis.call('CLUSTER','SLOT-STATS','SLOTSRANGE',ARGV[1],ARGV[1])\
+        \ local m = s[1][2] for i=1,#m,2 do if m[i]=='network-bytes-out' then return\
+        \ m[i+1] end end return -1"
+      - 0
+      - 5061
       expect_difference: true
-      expect: {equals: 100096}
-      wait_s: 5
+      expect: {equals: 2084}
     checks:
       acl: true
       compat: true

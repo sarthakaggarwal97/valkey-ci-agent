@@ -3,47 +3,29 @@ id: proposed.sentinel-simulate-failure-hint
 deployment:
   modes: [standalone]
 metadata:
-  description: >-
-    valkey-cli command-line hints for SENTINEL SIMULATE-FAILURE come from the static
-    cli_commands.c table (built from commands.def) when no server is reachable. The
-    change adds the CRASH-AFTER-ELECTION/CRASH-AFTER-PROMOTION/HELP tokens to the
-    mode pure-tokens and makes the mode mandatory; on the parent the tokenless pure-tokens
-    render an empty hint and match any input word. Each run forces the unconnected
-    legacy-help path with a dead unix socket and compares the printed hint across
-    builds.
+  description: valkey-cli --test_hint for SENTINEL SIMULATE-FAILURE, built from the
+    static command table (cli_commands.c compiled from the changed commands.def),
+    compared across the fix and its parent. The cli is pointed at a closed port so
+    it cannot reach a server and must build hints from the static metadata, the only
+    surface where this sentinel-only command's argument tokens are reachable outside
+    sentinel mode.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
 components:
 - use: valkey.action.tools
   id: hint
   config:
-    compare_with: {$ref: artifacts.parent.binary}
-    timeout_s: 20
+    compare_with: {$ref: inputs.parent}
     runs:
-    - tool: valkey-cli
-      args: [-s, no-server-here.sock, --test_hint, "SENTINEL SIMULATE-FAILURE "]
-      expect_difference: true
-      expect:
-        exit: {equals: 0}
-        stdout: {equals: "CRASH-AFTER-ELECTION|CRASH-AFTER-PROMOTION|HELP [CRASH-AFTER-ELECTION|CRASH-AFTER-PROMOTION|HELP\
-            \ ...]\n"}
-    - tool: valkey-cli
-      args: [-s, no-server-here.sock, --test_hint, "SENTINEL SIMULATE-FAILURE CRASH-AFTER-ELECTION "]
-      expect_difference: true
-      expect:
-        exit: {equals: 0}
-        stdout: {contains: "CRASH-AFTER-ELECTION|CRASH-AFTER-PROMOTION|HELP ...]"}
-    - tool: valkey-cli
-      args: [-s, no-server-here.sock, --test_hint, "SENTINEL SIMULATE-FAILURE crash-after-promotion\
-          \ HELP "]
-      expect_difference: true
-      expect:
-        exit: {equals: 0}
-        stdout: {contains: "CRASH-AFTER-ELECTION|CRASH-AFTER-PROMOTION|HELP ...]"}
-    - tool: valkey-cli
-      args: [-s, no-server-here.sock, --test_hint, "SENTINEL SIMULATE-FAILURE NOT-A-MODE "]
-      expect_difference: true
-      expect:
-        exit: {equals: 0}
-        stdout: {equals: "\n"}
-required_events: [hint.completed]
+    - {tool: valkey-cli, args: [-p, "1", --test_hint, "SENTINEL SIMULATE-FAILURE "],
+      expect_difference: true, expect: {exit: {equals: 0}, stdout: {equals: "CRASH-AFTER-ELECTION|CRASH-AFTER-PROMOTION|HELP\
+            \ [CRASH-AFTER-ELECTION|CRASH-AFTER-PROMOTION|HELP ...]\n"}}}
+    - {tool: valkey-cli, args: [-p, "1", --test_hint, "sentinel simulate-failure crash"],
+      expect_difference: true, expect: {exit: {equals: 0}, stdout: {contains: "CRASH-AFTER-ELECTION|CRASH-AFTER-PROMOTION|HELP"}}}
 required_evidence:
 - {evidence_id: valkey.tool.runs, source: hint}

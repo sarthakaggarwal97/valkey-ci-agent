@@ -3,32 +3,39 @@ id: proposed.lua-error-table-metamethod
 deployment:
   modes: [standalone]
 metadata:
-  description: Lua error-table fields read without invoking __index metamethods; a
-    raising metamethod must not crash the server
+  description: Error-table fields are read raw, so a metatable's __index never runs
+    when building the error reply
 inputs:
+  required: [parent]
   properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
   id: lua_err
   config:
-    compare_with: {$ref: artifacts.parent.binary}
+    compare_with: {$ref: inputs.parent}
     resp: {$ref: inputs.resp}
     timeout_s: 10
     commands:
     - {command: [PING], expect: {equals: PONG}}
-    - {command: [EVAL, "error(setmetatable({}, {__index=function() return 'INJECTED'\
-          \ end}))", "0"], expect_difference: true, expect: {error: "unknown error"}}
-    - {command: [FUNCTION, LOAD, "#!lua name=mylib\nerror(setmetatable({}, {__index=function()\
-          \ return 'FNINJ' end}))"], expect_difference: true, expect: {error: "unknown\
-          \ error"}}
-    - {command: [EVAL, "return setmetatable({err='boom-err'}, {__index=function()\
-          \ error('metaboom') end})", "0"], expect_difference: true, expect: {error: "boom-err"}}
-    - {command: [PING], expect_difference: true, expect: {equals: PONG}}
+    - {command: [EVAL, "error(setmetatable({err='detmsg'}, {__index=function(t,k)\
+          \ return 'INJ' end}))", "0"], expect_difference: true, expect: {error: "detmsg"}}
+    - {command: [EVAL, "return setmetatable({err='retmsg'}, {__index=function(t,k)\
+          \ return 'INJ' end})", "0"], expect: {error: "retmsg"}}
+    - {command: [EVAL, "error(setmetatable({err='crashmsg'}, {__index=function() error('boom')\
+          \ end}))", "0"], expect_difference: true, expect: {error: "crashmsg"}}
+    - {command: [EVAL, "return setmetatable({err='retcrash'}, {__index=function()\
+          \ error('boom') end})", "0"], expect_difference: true, expect: {error: "retcrash"}}
+    - {command: [PING], expect: {equals: PONG}}
     checks:
       acl: true
       compat: true
       concurrency: 4
+      faults: true
       replica: true
       variants: true
 required_events: [lua_err.completed]

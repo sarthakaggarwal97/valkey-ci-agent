@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix DEBUG HELP typo and add missing subcommand entry (#4099)",
   "date": "2026-07-06",
-  "unstable": "a77ca2249f2cbf56737dec2aca7a223b1ded2a83",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -19,9 +19,24 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 0.6597,
+  "cost_usd": 0.5053,
   "findings": [],
-  "recorded": []
+  "recorded": [
+    {
+      "scenario": "ai-54e25ac176bd",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'debughelp' returned ERROR: expectations both builds violate alike, so they are not abo [\u2026] debug','jmap') and 'ran' or 'ran' 0) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-beaec6d17995",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'debughelp' returned ERROR: expectations both builds violate alike, so they are not abo [\u2026] debug','jmap') and 'ran' or 'ran' 0) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

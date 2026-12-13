@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Send replica version on dual-channel RDB connection (#4105)",
   "date": "2026-07-07",
-  "unstable": "c77a4e8da1d0c311d8c0c4b4295fcc7021f108ed",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 3,
@@ -19,9 +19,11 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 3.9048,
+  "cost_usd": 3.21,
   "findings": [],
-  "recorded": []
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

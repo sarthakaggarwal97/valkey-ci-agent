@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Avoid duplicate calculations of network-bytes-out in slot stats with copy-avoidance (#3046)",
   "date": "2026-01-14",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 3,
@@ -19,9 +19,11 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 3.7128,
+  "cost_usd": 4.2779,
   "findings": [],
-  "recorded": []
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

@@ -6,29 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Big endian bitmap byte order mismatch fix (#3401)",
   "date": "2026-04-03",
-  "unstable": "aa7545348b688b469d073a01ce4836ed637577f9",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
-  "outcome": "tested",
-  "proposed": 3,
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
-  "hunted": 2,
-  "dropped": 1,
+  "hunted": 0,
+  "dropped": 0,
   "recall": false,
-  "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
-    "uncovered": [],
-    "rounds": 0
-  },
-  "cost_usd": 1.5239,
+  "coverage": null,
+  "cost_usd": 0.4142,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-9e60c62db934",
-      "build": "merge",
-      "status": "SKIP_UNSUPPORTED",
-      "reason": "required capability 'save-behavior-support' is unsupported"
-    }
-  ]
+  "recorded": [],
+  "reason": "The fix adds memrev64ifbe() byte swaps to the cluster slot-bitmap word iteration in clusterProcessPacket and clusterSendFailoverAuthIfNeeded. memrev64ifbe is defined in src/endianconv.h as a no-op ((void)(0)) when BYTE_ORDER == LITTLE_ENDIAN, and this CI runs on little-endian Linux (azure x86_64/arm64). The parent and change builds therefore compile to identical behavior on every touched code path on this host: no scenario \u2014 compared sequence, cluster failover, or fault injection \u2014 can observe a difference or reach the fixed behavior. The bug and its fix are only reachable on big-endian hardwa"
 }

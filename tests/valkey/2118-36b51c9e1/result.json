@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Show more decimal digits for `avg chain length` field in `debug htstats` full output (#2118)",
   "date": "2025-05-23",
-  "unstable": "caf5f2bfc20dd5371d87202ee338b348593e2a1b",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -19,22 +19,24 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.0541,
+  "cost_usd": 1.7796,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-59048ba984c2",
+      "scenario": "ai-d3e5b0dca30c",
       "build": "merge",
       "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'htstats' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (DEBUG HTSTATS 0), 1 (DEBUG HTSTATS 0 full)"
+      "summary": "runner execution failed during action.run: RunnerError: action 'htstats' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (DEBUG HTSTATS 5 full) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
     },
     {
-      "scenario": "ai-0fe2559f4827",
+      "scenario": "ai-81747762d7cd",
       "build": "merge",
       "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'htstats' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (DEBUG HTSTATS 0), 1 (DEBUG HTSTATS 0 full)"
+      "summary": "runner execution failed during action.run: RunnerError: action 'htstats' returned ERROR: expectations both builds violate alike, so they are not about the change: 10 (DEBUG HTSTATS 5 full) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
     }
-  ]
+  ],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }

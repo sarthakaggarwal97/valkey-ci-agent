@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.clusterscan-routing
+deployment:
+  modes: [standalone]
+metadata:
+  description: CLUSTERSCAN NOT_KEY cursor routing on a two-node cluster - MOVED from
+    a non-owner primary and from a replica, READONLY scan served by the replica
+components:
+- use: valkey.action.commands
+  id: route
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    timeout_s: 60
+    commands:
+    - {command: [SET, "{06S}k1", v], node: 0, expect: {equals: OK}}
+    - {command: [CLUSTERSCAN, "0-{06S}-0"], node: 0, expect_difference: true, expect: {
+        equals: ["0-{Qi}-0", ["{06S}k1"]]}}
+    - {command: [CLUSTERSCAN, "0-{06S}-0"], node: 1, expect_difference: true, expect: {
+        error: "MOVED"}}
+    - {command: [CLUSTERSCAN, "0"], node: 1, expect_difference: true, expect: {error: "MOVED"}}
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 1, expect: {equals: OK}}
+    - {command: [DBSIZE], node: 1, wait_s: 30, expect: {equals: 1}}
+    - {command: [CLUSTERSCAN, "0-{06S}-0"], node: 1, expect_difference: true, expect: {
+        error: "MOVED"}}
+    - {command: [READONLY], node: 1, expect: {equals: OK}}
+    - {command: [CLUSTERSCAN, "0"], node: 1, expect_difference: true, expect: {equals: [
+          "0-{06S}-0", []]}}
+    - {command: [CLUSTERSCAN, "0-{06S}-0"], node: 1, expect_difference: true, expect: {
+        equals: ["0-{Qi}-0", ["{06S}k1"]]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [route.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: route}

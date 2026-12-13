@@ -1,0 +1,58 @@
+extends: [valkey.liveness]
+id: proposed.function-free-leak
+deployment:
+  modes: [standalone]
+metadata:
+  description: Deleting Lua functions with a large description reclaims memory; the
+    parent leaks the description buffer, which still counts against maxmemory and
+    trips DENYOOM on a later FUNCTION LOAD
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: fnleak
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, maxmemory-policy, noeviction], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nserver.register_function{function_name='f1',\
+          \ callback=function() return 1 end, description=('x'):rep(20000000)}"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, DELETE, lib], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nserver.register_function{function_name='f1',\
+          \ callback=function() return 1 end, description=('x'):rep(20000000)}"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, DELETE, lib], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nserver.register_function{function_name='f1',\
+          \ callback=function() return 1 end, description=('x'):rep(20000000)}"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, DELETE, lib], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nserver.register_function{function_name='f1',\
+          \ callback=function() return 1 end, description=('x'):rep(20000000)}"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, DELETE, lib], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nserver.register_function{function_name='f1',\
+          \ callback=function() return 1 end, description=('x'):rep(20000000)}"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, DELETE, lib], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib\nserver.register_function{function_name='f1',\
+          \ callback=function() return 1 end, description=('x'):rep(20000000)}"],
+      expect: {equals: lib}}
+    - {command: [FUNCTION, DELETE, lib], expect: {equals: OK}}
+    - {command: [CONFIG, SET, maxmemory, 60mb], expect: {equals: OK}}
+    - {command: [FUNCTION, LOAD, "#!lua name=lib2\nserver.register_function{function_name='g1',\
+          \ callback=function() return 1 end}"], expect_difference: true, expect: {
+        equals: lib2}}
+    - {command: [FUNCTION, DELETE, lib2], expect_difference: true, expect: {equals: OK}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: fnleak}

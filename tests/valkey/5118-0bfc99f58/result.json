@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Read Lua error table fields without invoking metamethods (#5118)",
   "date": "2026-11-02",
-  "unstable": "d2466b90a281344b61256221616d5963a0b3ff52",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -15,19 +15,20 @@
   "dropped": 0,
   "recall": true,
   "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
+    "lines": 8,
+    "executed": 8,
+    "percent": 100,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 2.9462,
+  "cost_usd": 1.159,
   "findings": [
     {
       "rule": "crash",
       "detail": "crash: exited with status 1",
-      "scenario": "ai-208594defc83",
-      "seed": 1051181,
+      "scenario": "ai-46e3e02eeb5d",
+      "seed": 1,
       "builds": {
         "parent": true,
         "merge": false,
@@ -40,8 +41,8 @@
     {
       "rule": "crash",
       "detail": "crash: exited with status 1",
-      "scenario": "ai-9f28176a952e",
-      "seed": 1051182,
+      "scenario": "ai-99cf685d66a7",
+      "seed": 2,
       "builds": {
         "parent": true,
         "merge": false,

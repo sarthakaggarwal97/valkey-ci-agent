@@ -1,0 +1,38 @@
+extends: [valkey.liveness]
+id: proposed.register-function-dup-args-free
+deployment:
+  modes: [standalone]
+metadata:
+  description: Repeated case-insensitive named arguments to server.register_function
+    free the superseded name/description/callback allocation instead of leaking it
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: regfn
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - command: [FUNCTION, LOAD, "#!lua name=mylib\nserver.register_function{function_name='f1',FUNCTION_NAME='f2',description=string.rep('d',200000),DESCRIPTION=string.rep('e',200000),callback=function(keys,args)\
+          \ return 1 end,CALLBACK=function(keys,args) return 2 end}"]
+      expect: {equals: mylib}
+    - command: [FUNCTION, LOAD, REPLACE, "#!lua name=mylib\nserver.register_function{function_name='g1',FUNCTION_NAME='g2',description=string.rep('d',200000),DESCRIPTION=string.rep('e',200000),callback=function(keys,args)\
+          \ return 1 end,CALLBACK=function(keys,args) return 2 end}"]
+      expect: {equals: mylib}
+    - command: [FUNCTION, LOAD, "#!lua name=errlib\nserver.register_function{function_name='h1',FUNCTION_NAME='h2',description=string.rep('d',200000),DESCRIPTION=string.rep('e',200000)}"]
+      expect: {error: "must get a callback argument"}
+    - command: [FUNCTION, FLUSH, SYNC]
+      expect: {equals: OK}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [regfn.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: regfn}

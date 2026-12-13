@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Make commandlog-request-larger-than and commandlog-reply-larger-than become SIGNED_MEMORY_CONFIG (#2648)",
   "date": "2026-06-24",
-  "unstable": "5b7984e9005b4deea3467b0b5cfe7a4adc2fa7ff",
+  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -19,9 +19,11 @@
     "executed": 0,
     "percent": null,
     "uncovered": [],
+    "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.68,
+  "cost_usd": 4.1592,
   "findings": [],
-  "recorded": []
+  "recorded": [],
+  "coverage_reason": "gcov counts none of the changed lines as code"
 }
