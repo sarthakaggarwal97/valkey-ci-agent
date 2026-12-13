@@ -168,6 +168,12 @@ COVERAGE_MEASURES_SINCE = "2026-11-12"
 # When the walk began recording each merge's changed-line coverage: a Valkey merge tested before it carries
 # no ``coverage`` at all (valkey #5122 and #5170, the first day's), so it gets one more walk.
 COVERAGE_RECORDED_SINCE = "2026-11-05"
+# When a coverage of no measured line learnt to say why: a Valkey merge tested before it can carry
+# ``coverage: null`` with no reason at all, a measurement that failed silently (the lua engine's
+# uninstrumented link, #5117) recorded exactly like a merge with nothing to measure, which no reason rule
+# sees. A timestamp with slack past the fix's record (833bc674, 03:57): ``at`` is when the run was
+# recorded, and a job runs the walk it checked out when it started.
+COVERAGE_SAYS_WHY_SINCE = "2026-11-10T10:00:00+00:00"
 # When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
 # deployment on an experiment without the mode; #5690: a sleep step; #2846: CONFIG SET of a harness-managed
 # option, of which the prompt named only a few; #1265 and #759: a bare or multi-channel UNSUBSCRIBE; #3848:
@@ -495,6 +501,23 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         return (repo == VALKEY_REPO and entry.get("outcome") == "tested" and "coverage" not in entry
                 and str(entry.get("at") or "") < COVERAGE_RECORDED_SINCE)
 
+    def unmeasured_silently_before_coverage_said_why(sha: str, entry: dict[str, Any]) -> bool:
+        # Tested with ``coverage: null`` and no reason at all, before a failed measurement said why: recorded
+        # exactly like a merge with nothing to measure, so no reason rule sees it and its changed lines sit
+        # unmeasured in the state forever (46 Valkey merges, among them #5118 and redis/redis #12892, whose
+        # diffs add lines to C files under src/). Only a merge with such a file had something to measure: one
+        # more walk each, by the detail's date. A later walk measures it or keeps the failure's reason, and
+        # one with nothing to measure carries a later ``at``, so none is re-queued twice.
+        if not (repo == VALKEY_REPO and entry.get("outcome") == "tested" and "coverage" in entry
+                and entry.get("coverage") is None and not entry.get("coverage_reason")
+                and str(entry.get("at") or "") < COVERAGE_SAYS_WHY_SINCE):
+            return False
+        merge = history[index[sha]]
+        rows = (line.split("\t") for line in
+                _git(repo_dir, "diff", "--numstat", merge["parent"], merge["sha"]).splitlines())
+        return any(added not in ("0", "-") and path.startswith("src/") and path.endswith(".c")
+                   and not path.startswith("src/unit/") for added, _, path in rows)
+
     def skipped_whole_before_the_config_gate(entry: dict[str, Any]) -> bool:
         # "Tested", but every test died at startup on a config the builds predate (valkey #2852, #2753: each
         # recorded hunted 0 with only SKIP_UNSUPPORTED runs), so nothing of the merge ran. Proposals set only
@@ -525,6 +548,7 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             if ((declined_on_the_validator_bug(entry) or declined_before_the_prompt_rule(entry)
                     or declined_bare_before_the_detail(entry)
                     or unmeasured_before_coverage_was_fixed(entry) or tested_before_coverage_was_recorded(entry)
+                    or unmeasured_silently_before_coverage_said_why(sha, entry)
                     or skipped_whole_before_the_config_gate(entry)
                     or dropped_whole_before_the_drop_fixes(entry))
                     and sha not in state["failed"]):

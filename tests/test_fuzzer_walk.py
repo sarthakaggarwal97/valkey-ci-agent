@@ -478,7 +478,7 @@ def test_a_valkey_merge_tested_before_coverage_was_recorded_gets_one_more_walk(t
     state["done"][shas[0]] = {"repo": walk.VALKEY_REPO, "pr": 3, "outcome": "tested",
                               "at": "2026-11-04T23:33:34+00:00"}
     state["done"][shas[1]] = {"repo": walk.VALKEY_REPO, "pr": 2, "outcome": "tested", "coverage": None,
-                              "at": "2026-11-04T23:33:34+00:00"}
+                              "at": "2026-11-20T00:00:00+00:00"}
     planned = _with_base(shas[-1], lambda: plan(repo, walk.VALKEY_REPO, state, 5, "", now=NOW))
     assert _jobs(planned) == [3]
 
@@ -495,6 +495,35 @@ def test_a_valkey_merge_tested_before_coverage_was_recorded_gets_one_more_walk(t
     jstate["pointer"] = {"head": jshas[0], "cursor": jshas[-1], "end": jshas[-1]}
     jstate["done"][jshas[1]] = {"repo": JSON, "pr": 4, "outcome": "tested", "at": "2026-11-04T23:15:05+00:00"}
     assert _jobs(plan(json_repo, JSON, jstate, 5, UNSTABLE, now=NOW)) == []
+
+
+def test_a_valkey_merge_unmeasured_silently_before_coverage_said_why_gets_one_more_walk(tmp_path):
+    # 46 Valkey merges whose diffs add lines to C files under src/ were tested before a failed measurement
+    # said why, with ``coverage: null`` and no reason at all (#5118, redis/redis #12892): recorded exactly
+    # like a merge with nothing to measure, so no reason rule saw them and their changed lines sat unmeasured
+    # forever. One whose diff adds such lines is walked once more, by the detail's date; one whose diff adds
+    # none (a header-only change) had nothing to measure and is left alone, and so is one recorded since.
+    repo = _repo(tmp_path, "valkey", [("Base", "src/a.c"), ("Fix one (#1)", "src/b.c"), ("Fix two (#2)", "src/h.h"),
+                                      ("Fix three (#3)", "src/c.c"), ("Fix four (#4)", "src/d.c")])
+    shas = _shas(repo)
+    state = initial_state(walk.VALKEY_REPO)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    unmeasured = {"repo": walk.VALKEY_REPO, "outcome": "tested", "coverage": None,
+                  "at": "2026-11-05T05:58:54+00:00"}
+    state["done"][shas[0]] = {**unmeasured, "pr": 4, "at": "2026-11-20T00:00:00+00:00"}
+    state["done"][shas[1]] = {**unmeasured, "pr": 3}
+    state["done"][shas[2]] = {**unmeasured, "pr": 2}
+    state["done"][shas[3]] = {**unmeasured, "pr": 1, "coverage_reason": "gcov: exit 1",
+                              "at": "2026-11-20T00:00:00+00:00"}
+    planned = _with_base(shas[-1], lambda: plan(repo, walk.VALKEY_REPO, state, 5, "", now=NOW))
+    assert _jobs(planned) == [3]
+
+    # Measured this time, the merge is done and the next plan leaves it alone.
+    redone = planned["merges"][0]
+    result = {**_result(redone), "coverage": {"percent": 75}}
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-11-20T12:00:00+00:00")
+    assert after["done"][redone["sha"]]["coverage"] == 75
+    assert _with_base(shas[-1], lambda: _jobs(plan(repo, walk.VALKEY_REPO, after, 5, "", now=NOW))) == []
 
 
 def test_a_merge_skipped_whole_before_the_config_gate_gets_one_more_walk(json_repo):
