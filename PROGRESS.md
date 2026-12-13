@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-13T14:52+00:00.
+Updated 2026-12-13T14:53+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,15 +13,8 @@ Updated 2026-12-13T14:52+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-13T14:52:27+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49121446200): 7 merge(s) tested, 0 without a code change.
+[2026-12-13T14:53:21+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49124120441): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#1867](https://github.com/valkey-io/valkey/pull/1867) ([tests](tests/valkey/1867-af25a5247/)): Optimize BITCOUNT using ARM NEON SIMD (#1867): 0 of 2 test(s) reached the change
-- [valkey-io/valkey#2032](https://github.com/valkey-io/valkey/pull/2032) ([tests](tests/valkey/2032-b5c774397/)): Replace dependency `hiredis` with `libvalkey` (#2032): 0 of 4 test(s) reached the change
-- [valkey-io/valkey#5117](https://github.com/valkey-io/valkey/pull/5117) ([tests](tests/valkey/5117-d5b4fda74/)): Allow the Lua debugger to start on an empty script (#5117): 2 of 2 test(s) reached the change, coverage 100%; crash, fixed by #5117 (recorded)
-- [valkey-io/valkey#1899](https://github.com/valkey-io/valkey/pull/1899) ([tests](tests/valkey/1899-74b6330f6/)): Update ACL SETUSER command help message (#1899): 2 of 2 test(s) reached the change
-- [valkey-io/valkey#1724](https://github.com/valkey-io/valkey/pull/1724) ([tests](tests/valkey/1724-c4c9c6db4/)): Introduce Valkey release stage indication (#1724): 2 of 2 test(s) reached the change
-- [valkey-io/valkey#1723](https://github.com/valkey-io/valkey/pull/1723) ([tests](tests/valkey/1723-41a4bc264/)): Introduce valkey_version_full info field which includes the release stage (#1723): 2 of 2 test(s) reached the change
-- [valkey-io/valkey#1712](https://github.com/valkey-io/valkey/pull/1712) ([tests](tests/valkey/1712-44675562b/)): Correctly detect address sanitizer with Clang (#1712): declined: Compile-time-only change: it adds a VALKEY_ADDRESS_SANITIZER macro so Clang ASAN builds are detected like GCC ASAN builds, and uses it to drop RTLD_DEEPBIND from module dlopen under ASAN. On the non-sanitizer glibc Linux builds the fuzzer runs (and on GCC+ASAN builds), the old and new prep
 
 ### valkey-io/valkey-bloom
 
