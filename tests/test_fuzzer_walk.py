@@ -526,6 +526,35 @@ def test_a_valkey_merge_unmeasured_silently_before_coverage_said_why_gets_one_mo
     assert _with_base(shas[-1], lambda: _jobs(plan(repo, walk.VALKEY_REPO, after, 5, "", now=NOW))) == []
 
 
+def test_a_valkey_merge_unmeasured_on_the_subdir_notes_bug_gets_one_more_walk(tmp_path):
+    # valkey #2229 (src/lua/script_lua.c) was tested with ``coverage: null`` and no reason: src/Makefile
+    # compiles src/lua from src/, the notes record the source as "lua/script_lua.c", and gcov run in src/lua
+    # wrote a preamble-only report read as no executable lines — COVERAGE_NO_CODE, kept as no reason at all.
+    # One whose diff adds lines to a C file in a sub-directory of src/ is walked once more, by the fix's date;
+    # a flat file's silent null was nothing to measure, and src/unit and the src/modules examples never count.
+    repo = _repo(tmp_path, "valkey", [("Base", "src/a.c"), ("Fix one (#1)", "src/lua/b.c"),
+                                      ("Fix two (#2)", "src/lua/c.c"), ("Fix three (#3)", "src/unit/d.c"),
+                                      ("Fix four (#4)", "src/e.c")])
+    shas = _shas(repo)
+    state = initial_state(walk.VALKEY_REPO)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    unmeasured = {"repo": walk.VALKEY_REPO, "outcome": "tested", "coverage": None,
+                  "at": "2026-12-13T14:26:42+00:00"}
+    state["done"][shas[0]] = {**unmeasured, "pr": 4}
+    state["done"][shas[1]] = {**unmeasured, "pr": 3}
+    state["done"][shas[2]] = {**unmeasured, "pr": 2, "at": "2026-12-15T00:00:00+00:00"}
+    state["done"][shas[3]] = {**unmeasured, "pr": 1}
+    planned = _with_base(shas[-1], lambda: plan(repo, walk.VALKEY_REPO, state, 5, "", now=NOW))
+    assert _jobs(planned) == [1]
+
+    # Measured this time, the merge is done and the next plan leaves it alone.
+    redone = planned["merges"][0]
+    result = {**_result(redone), "coverage": {"percent": 75}}
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2026-12-15T12:00:00+00:00")
+    assert after["done"][redone["sha"]]["coverage"] == 75
+    assert _with_base(shas[-1], lambda: _jobs(plan(repo, walk.VALKEY_REPO, after, 5, "", now=NOW))) == []
+
+
 def test_a_merge_skipped_whole_before_the_config_gate_gets_one_more_walk(json_repo):
     # valkey #2852 and #2753 were recorded "tested" with hunted 0: every test died at startup on a config the
     # builds predate (SKIP_UNSUPPORTED), so nothing of the merge ran. Proposals set only configs the checkout's
@@ -1865,6 +1894,29 @@ def test_gcov_of_a_file_without_functions_is_measured_as_no_executable_lines(mon
 
     monkeypatch.setattr(walk.subprocess, "run", run)
     assert walk.gcov(tmp_path, "src/cli_commands.c") == {}
+
+
+def test_gcov_of_a_file_compiled_from_its_parent_is_run_where_the_notes_path_resolves(monkeypatch, tmp_path):
+    # valkey #2229 touched src/lua/script_lua.c, which src/Makefile compiles from src/ as lua/script_lua.o:
+    # its notes record the source as "lua/script_lua.c", so gcov in src/lua cannot open it and writes a
+    # preamble-only report, read as no executable lines — the merge's coverage went silently null. gcov is
+    # re-run from the directory the recorded path resolves in, where the full report lands.
+    (tmp_path / "src" / "lua").mkdir(parents=True)
+    (tmp_path / "src" / "lua" / "script_lua.c").write_text("int f(void) { return 0; }\n")
+    (tmp_path / "src" / "lua" / "script_lua.gcno").write_bytes(b"")
+
+    def run(command, cwd, **kw):
+        if command == ["gcov", "-o", ".", "script_lua.c"]:
+            (Path(cwd) / "script_lua.c.gcov").write_text("        -:    0:Source:lua/script_lua.c\n"
+                                                         "        -:    0:Graph:./script_lua.gcno\n")
+        else:
+            assert command == ["gcov", "-o", "lua", "lua/script_lua.c"] and Path(cwd) == tmp_path / "src"
+            (Path(cwd) / "script_lua.c.gcov").write_text("        -:    0:Source:lua/script_lua.c\n"
+                                                         "        5:    1:int f(void) { return 0; }\n")
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(walk.subprocess, "run", run)
+    assert walk.gcov(tmp_path, "src/lua/script_lua.c") == {1: 5}
 
 
 def test_gcov_of_a_file_another_compiles_is_read_from_the_directorys_notes(monkeypatch, tmp_path):

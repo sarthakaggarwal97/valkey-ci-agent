@@ -174,6 +174,11 @@ COVERAGE_RECORDED_SINCE = "2026-11-05"
 # sees. A timestamp with slack past the fix's record (833bc674, 03:57): ``at`` is when the run was
 # recorded, and a job runs the walk it checked out when it started.
 COVERAGE_SAYS_WHY_SINCE = "2026-11-10T10:00:00+00:00"
+# When gcov learnt to follow the notes' recorded path for a file compiled from its parent directory (src/lua
+# compiles from src/ as lua/script_lua.o, valkey #2229): before, its preamble-only report read as no
+# executable lines, COVERAGE_NO_CODE's silent null. A merge adding lines to a C file in a sub-directory of
+# src/ tested before it gets one more walk; one with nothing to measure carries a later ``at``.
+GCOV_SUBDIR_SINCE = "2026-12-14T23:00:00+00:00"
 # When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
 # deployment on an experiment without the mode; #5690: a sleep step; #2846: CONFIG SET of a harness-managed
 # option, of which the prompt named only a few; #1265 and #759: a bare or multi-channel UNSUBSCRIBE; #3848:
@@ -518,6 +523,23 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         return any(added not in ("0", "-") and path.startswith("src/") and path.endswith(".c")
                    and not path.startswith("src/unit/") for added, _, path in rows)
 
+    def unmeasured_on_the_subdir_notes_bug(sha: str, entry: dict[str, Any]) -> bool:
+        # Tested with ``coverage: null`` and no reason, the changed file a C file in a sub-directory of src/
+        # that src/Makefile compiles from src/ (lua/script_lua.o, valkey #2229): its notes record the source
+        # as "lua/script_lua.c", gcov in src/lua wrote a preamble-only report, and the lines were counted as
+        # non-code — COVERAGE_NO_CODE, kept as no reason at all. One more walk each, by the fix's date; src/unit
+        # is never measured, and the src/modules examples build in their own directory or not at all.
+        if not (repo == VALKEY_REPO and entry.get("outcome") == "tested" and "coverage" in entry
+                and entry.get("coverage") is None and not entry.get("coverage_reason")
+                and str(entry.get("at") or "") < GCOV_SUBDIR_SINCE):
+            return False
+        merge = history[index[sha]]
+        rows = (line.split("\t") for line in
+                _git(repo_dir, "diff", "--numstat", merge["parent"], merge["sha"]).splitlines())
+        return any(added not in ("0", "-") and path.startswith("src/") and path.endswith(".c")
+                   and path.count("/") > 1 and not path.startswith(("src/unit/", "src/modules/"))
+                   for added, _, path in rows)
+
     def skipped_whole_before_the_config_gate(entry: dict[str, Any]) -> bool:
         # "Tested", but every test died at startup on a config the builds predate (valkey #2852, #2753: each
         # recorded hunted 0 with only SKIP_UNSUPPORTED runs), so nothing of the merge ran. Proposals set only
@@ -549,6 +571,7 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
                     or declined_bare_before_the_detail(entry)
                     or unmeasured_before_coverage_was_fixed(entry) or tested_before_coverage_was_recorded(entry)
                     or unmeasured_silently_before_coverage_said_why(sha, entry)
+                    or unmeasured_on_the_subdir_notes_bug(sha, entry)
                     or skipped_whole_before_the_config_gate(entry)
                     or dropped_whole_before_the_drop_fixes(entry))
                     and sha not in state["failed"]):
@@ -789,6 +812,16 @@ def gcov_counts(text: str) -> dict[int, int]:
     return counts
 
 
+def _recorded_source(report: Path) -> str:
+    """The source path a ``.gcov`` report's preamble records: what the compiler was given, relative to where
+    it ran, so a sub-directory's file compiled from its parent reads as ``lua/script_lua.c``."""
+    for row in report.read_text(errors="replace").splitlines():
+        parts = row.split(":", 2)
+        if len(parts) == 3 and parts[2].startswith("Source:"):
+            return parts[2][len("Source:"):]
+    return ""
+
+
 def gcov(tree: Path, path: str) -> dict[int, int] | None:
     """How often each executable line of ``path`` ran on the coverage build in ``tree``, from every run so far;
     None when the directory compiled without instrumentation (objects but no notes)."""
@@ -798,7 +831,20 @@ def gcov(tree: Path, path: str) -> dict[int, int] | None:
         subprocess.run(["gcov", "-o", ".", source.name], cwd=source.parent, check=True, capture_output=True,
                        text=True, timeout=300)
         # A file of data alone (cli_commands.c is tables from commands.def) has no functions: gcov writes no report.
-        return gcov_counts(report.read_text(errors="replace")) if report.is_file() else {}
+        if not report.is_file():
+            return {}
+        counts = gcov_counts(report.read_text(errors="replace"))
+        recorded = _recorded_source(report)
+        if not counts and recorded != source.name and str(source).endswith(f"/{recorded}"):
+            # The notes name the source as the compiler saw it (src/lua compiles from src/ as lua/script_lua.c,
+            # valkey #2229): from the file's own directory gcov cannot open it and writes a preamble-only
+            # report, read as "no executable lines". Run gcov where the recorded path resolves.
+            compile_dir = Path(str(source)[:-len(recorded) - 1])
+            subprocess.run(["gcov", "-o", str(source.parent.relative_to(compile_dir)), recorded],
+                           cwd=compile_dir, check=True, capture_output=True, text=True, timeout=300)
+            moved = compile_dir / f"{source.name}.gcov"
+            counts = gcov_counts(moved.read_text(errors="replace")) if moved.is_file() else {}
+        return counts
     # No notes of its own: a file another compiles (ae.c #includes ae_epoll.c, the walk's #740), one the platform
     # leaves out (ae_select.c under epoll), or one the build never compiles (the src/modules examples). gcov over
     # the directory's notes writes the included files' reports too; a file still without one is compiled nowhere,
