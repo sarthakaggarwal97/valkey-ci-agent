@@ -258,12 +258,13 @@ RECALL_ROUNDS = 1
 MARKED_KEPT = 24
 REPLY_CHARS = 200
 MERGE_KEYS = ("repo", "sha", "parent", "pr", "pr_repo", "subject", "date")
-# The coverage_reason values that mean "nothing to measure", not a measurement that failed: any other reason
-# (the gcov build, its runs or gcov itself failed, or it left no notes of a changed file) shows in PROGRESS.md,
-# so a breakage is not silent.
+# The coverage_reason values that mean "nothing to measure", plain from the merge itself, not a measurement
+# that failed: any other reason shows in PROGRESS.md, so a breakage is not silent. COVERAGE_NO_CODE is not
+# among them: it is gcov's verdict, not the diff's, and a measurement bug can hide behind it (the src/lua
+# sub-directory notes read as no code, valkey #2229) — kept in the state, a null is never a reasonless entry
+# only a diff heuristic can tell from "nothing to measure" (17 merges re-walked in vain on 2026-12-13).
 COVERAGE_NO_CODE = "gcov counts none of the changed lines as code"
-COVERAGE_NOT_APPLICABLE = ("not measured for modules yet", "the merge adds no line to a C file under src/",
-                           COVERAGE_NO_CODE)
+COVERAGE_NOT_APPLICABLE = ("not measured for modules yet", "the merge adds no line to a C file under src/")
 # The checks the walk turns on in every compared command sequence.
 CHECKS = {"variants": True, "replica": True, "acl": True, "concurrency": 4, "compat": True, "faults": True}
 # The diagnostics.reason a failed check gives.
@@ -1839,7 +1840,7 @@ def _summary(merge: dict[str, Any], result: dict[str, Any] | None, now: str) -> 
         entry["recall_round"] = result["recall_round"]
     entry["coverage"] = (result.get("coverage") or {}).get("percent")
     # A measurement that failed (the gcov build, its runs or gcov), kept so the failure shows in PROGRESS.md;
-    # a merge with nothing to measure keeps no reason.
+    # a merge whose diff alone says there is nothing to measure keeps no reason.
     reason = result.get("coverage_reason")
     if entry["coverage"] is None and reason and reason not in COVERAGE_NOT_APPLICABLE:
         entry["coverage_reason"] = str(reason)[:200]

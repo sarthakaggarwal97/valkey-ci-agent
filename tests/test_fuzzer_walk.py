@@ -691,6 +691,21 @@ def test_the_state_marks_done_retries_and_gives_up():
     assert sum(1 for line in text.splitlines() if line.startswith('  "')) == len(state["done"]) + len(state["failed"])
 
 
+def test_gcovs_no_code_verdict_is_kept_in_the_state_a_diffs_is_not():
+    # 17 merges re-walked in vain on 2026-12-13: gcov counted their changed lines as non-code (a table, a
+    # string, a src/lua file misread, valkey #2229), the reason was dropped as "nothing to measure", and the
+    # reasonless null read exactly like a measurement that never ran. gcov's verdict is kept, so it shows in
+    # PROGRESS.md and no redo rule needs a diff heuristic to find it; the diff's own verdicts keep no reason.
+    merges = [_merge(sha=c * 40, pr=i) for i, c in enumerate("bcd", 1)]
+    reasons = [walk.COVERAGE_NO_CODE, "the merge adds no line to a C file under src/", "not measured for modules yet"]
+    planned = {"repo": walk.VALKEY_REPO, "merges": merges, "skipped": [], "pointer": {}}
+    state = update(initial_state(walk.VALKEY_REPO), planned,
+                   [_result(m, coverage=None, coverage_reason=r) for m, r in zip(merges, reasons)], now=NOW)
+    assert state["done"][merges[0]["sha"]]["coverage_reason"] == walk.COVERAGE_NO_CODE
+    assert "coverage_reason" not in state["done"][merges[1]["sha"]]
+    assert "coverage_reason" not in state["done"][merges[2]["sha"]]
+
+
 REFUSED = "Claude Code failed (rc=1): API Error: ... appears to violate our Usage Policy"
 
 
