@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey a1f4cd6f2179..04353aea381f.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-929361590809
+seed: 1003
+experiment:
+  id: proposed.function-empty-error-table
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

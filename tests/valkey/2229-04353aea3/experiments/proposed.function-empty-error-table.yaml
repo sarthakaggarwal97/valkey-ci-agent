@@ -1,0 +1,26 @@
+extends: [valkey.liveness]
+id: proposed.function-empty-error-table
+deployment:
+  modes: [standalone]
+metadata:
+  description: FUNCTION LOAD whose library raises an empty error table returns an
+    error instead of crashing Valkey
+components:
+- use: valkey.action.commands
+  id: fnerr
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    timeout_s: 10
+    commands:
+    - {command: [EVAL, "return 1", "0"], expect: {equals: 1}}
+    - {command: [FUNCTION, LOAD, "#!lua name=mylib\nerror({})"], expect_difference: true,
+      expect: {error: "unknown error"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: fnerr}

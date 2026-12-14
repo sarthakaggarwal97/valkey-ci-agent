@@ -1,0 +1,34 @@
+extends: [valkey.liveness]
+id: proposed.eval-empty-error-table
+deployment:
+  modes: [standalone]
+metadata:
+  description: EVAL raising an error table with no string 'err' field returns an error
+    instead of crashing Valkey
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: evalerr
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [EVAL, "error('plain string error')", "0"], expect: {error: true}}
+    - {command: [EVAL, "error({err='ERR custom table error'})", "0"], expect: {error: "custom\
+          \ table error"}}
+    - {command: [EVAL, "error({err=true})", "0"], expect_difference: true, expect: {
+        error: "unknown error"}}
+    - {command: [EVAL, "error({})", "0"], expect_difference: true, expect: {error: "unknown\
+          \ error"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: evalerr}

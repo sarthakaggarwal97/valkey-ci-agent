@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-14T11:30+00:00.
+Updated 2026-12-14T11:37+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,8 +13,9 @@ Updated 2026-12-14T11:30+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-14T10:55:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49269945519): 0 merge(s) tested, 0 without a code change.
+[2026-12-14T11:37:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49275386093): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2229](https://github.com/valkey-io/valkey/pull/2229) ([tests](tests/valkey/2229-04353aea3/)): Ensure empty error tables in scripts don't crash Valkey (#2229): 2 of 3 test(s) reached the change, coverage 100%; crash, fixed by #2229 (recorded)
 
 ### valkey-io/valkey-bloom
 
@@ -34,9 +35,9 @@ Updated 2026-12-14T11:30+00:00.
 ## Totals
 
 - Merges whose tests reached the change: 1114 of 1767 tested (63%)
-- Changed-line coverage: median 100% of 1197 merge(s) measured, 71 under 50%
+- Changed-line coverage: median 100% of 1198 merge(s) measured, 71 under 50%
 - Recall: 307 parents flagged of 459 fix merges
-- Claude: $99.89 in the last 24 hours, $592.61 in the last 7 days, $12619.49 in all
+- Claude: $99.38 in the last 24 hours, $592.10 in the last 7 days, $12618.98 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
