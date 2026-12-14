@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-14T08:51+00:00.
+Updated 2026-12-14T08:52+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-14T08:51+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-14T08:51:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49244219472): 1 merge(s) tested, 0 without a code change.
+[2026-12-14T08:52:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49248131225): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5807](https://github.com/valkey-io/valkey/pull/5807) ([tests](tests/valkey/5807-c0007dd5a/)): Apply the sender epoch stale check only to senders that own slots (#5807): 0 of 3 test(s) reached the change, coverage 100%
-- model `cluster-election` for [valkey-io/valkey#5807](https://github.com/valkey-io/valkey/pull/5807): no model change: The change tightens the same-shard stale-claim check in the PING/PONG/MEET role-switch branch of clusterProcessPacket (src/cluster_legacy.c:4654): the sender's own remembered epoch now marks a replica claim stale only while the sender owns slots (sender->numslots > 0). The model rea
 
 ### valkey-io/valkey-bloom
 
