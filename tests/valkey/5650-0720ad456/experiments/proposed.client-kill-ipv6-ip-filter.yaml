@@ -1,0 +1,35 @@
+extends: [valkey.liveness]
+id: proposed.client-kill-ipv6-ip-filter
+deployment:
+  modes: [standalone]
+metadata:
+  description: CLIENT LIST and CLIENT KILL IP filter must match the whole bracketed
+    IPv6 address, not a prefix of it ending at one of its colons
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: ipfilter
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    runs:
+    - {tool: valkey-cli, args: [-h, "::1", -p, $port, CLIENT, KILL, ip, ":"], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {equals: "0\n"}}}
+    - {tool: valkey-cli, args: [-h, "::1", -p, $port, CLIENT, KILL, ip, "::1]"], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {equals: "0\n"}}}
+    - {tool: valkey-cli, args: [-h, "::1", -p, $port, CLIENT, LIST, ip, ":"], expect_difference: true,
+      expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-h, "::1", -p, $port, CLIENT, KILL, ip, "::1"], expect: {
+        exit: {equals: 0}, stdout: {equals: "1\n"}}}
+    - {tool: valkey-cli, args: [-h, 127.0.0.1, -p, $port, CLIENT, KILL, ip, 127.0.0.1],
+      expect: {exit: {equals: 0}, stdout: {equals: "1\n"}}}
+    - {tool: valkey-cli, args: [-h, 127.0.0.1, -p, $port, CLIENT, KILL, ip, 127.0.0],
+      expect: {exit: {equals: 0}, stdout: {equals: "0\n"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: ipfilter}

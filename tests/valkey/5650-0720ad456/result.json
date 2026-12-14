@@ -1,0 +1,37 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "0720ad4561f7e25b959e48994f31be67daeba8b1",
+  "parent": "b4460e5c2a67bafe2079a4250dfe7eb0ae5c8150",
+  "pr": 5650,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Match the whole IPv6 address in the CLIENT LIST and CLIENT KILL IP filter (#5650)",
+  "date": "2026-12-14",
+  "unstable": "0720ad4561f7e25b959e48994f31be67daeba8b1",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 1,
+  "proven": 1,
+  "hunted": 1,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 5,
+    "executed": 4,
+    "percent": 80,
+    "uncovered": [
+      "src/networking.c:5771"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.6959,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-461666e7f1f7",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'ipfilter' returned ERROR: expectations both builds violate alike, so they are not abou [\u2026] 1 -p $port CLIENT KILL ip 127.0.0.1) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}

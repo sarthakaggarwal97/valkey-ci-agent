@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-14T19:13+00:00.
+Updated 2026-12-14T19:14+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2704 | 0 | #12477 (2023-08-14) | 3 | 12.0 |
+| valkey-io/valkey | 2706 | 0 | #12477 (2023-08-14) | 5 | 12.3 |
 | valkey-io/valkey-bloom | 114 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.3 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 740 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.9 |
@@ -13,8 +13,10 @@ Updated 2026-12-14T19:13+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-14T18:24:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49359619912): 0 merge(s) tested, 0 without a code change.
+[2026-12-14T19:14:06+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49366035739): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#4942](https://github.com/valkey-io/valkey/pull/4942) ([tests](tests/valkey/4942-b4460e5c2/)): test: remove unnecessary volatile designations (#4899) (#4942): declined: The change only removes `volatile` qualifiers from static test-flag variables in two test-only modules (tests/modules/blockedclient.c and tests/modules/datatype.c). The flags are read in loops that call ValkeyModule_Yield/usleep (opaque calls forcing re-reads) and written under the GIL or 
+- [valkey-io/valkey#5650](https://github.com/valkey-io/valkey/pull/5650) ([tests](tests/valkey/5650-0720ad456/)): Match the whole IPv6 address in the CLIENT LIST and CLIENT KILL IP filter (#5650): 1 of 1 test(s) reached the change, coverage 80%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +35,10 @@ Updated 2026-12-14T19:13+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1114 of 1767 tested (63%)
-- Changed-line coverage: median 100% of 1198 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1115 of 1768 tested (63%)
+- Changed-line coverage: median 100% of 1199 merge(s) measured, 71 under 50%
 - Recall: 307 parents flagged of 459 fix merges
-- Claude: $6.64 in the last 24 hours, $563.45 in the last 7 days, $12618.98 in all
+- Claude: $10.76 in the last 24 hours, $567.57 in the last 7 days, $12623.10 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

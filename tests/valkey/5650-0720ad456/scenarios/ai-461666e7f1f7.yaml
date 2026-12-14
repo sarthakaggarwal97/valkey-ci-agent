@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b4460e5c2a67..0720ad4561f7.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-461666e7f1f7
+seed: 565001
+experiment:
+  id: proposed.client-kill-ipv6-ip-filter
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  base_port: 7000
