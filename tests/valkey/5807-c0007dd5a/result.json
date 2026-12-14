@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "c0007dd5a9b978e0c0a47e841e86082f5b77e010",
+  "parent": "b72ba78bf2a949655531e973d587b07e94a77969",
+  "pr": 5807,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Apply the sender epoch stale check only to senders that own slots (#5807)",
+  "date": "2026-12-14",
+  "unstable": "c0007dd5a9b978e0c0a47e841e86082f5b77e010",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 0,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.8394,
+  "findings": [],
+  "recorded": []
+}
