@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-15T12:40+00:00.
+Updated 2026-12-15T12:58+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2707 | 0 | #12477 (2023-08-14) | 4 | 11.0 |
+| valkey-io/valkey | 2708 | 0 | #12477 (2023-08-14) | 5 | 11.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 13 | 2.0 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 740 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.3 |
@@ -13,8 +13,9 @@ Updated 2026-12-15T12:40+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-15T11:57:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49534294849): 0 merge(s) tested, 0 without a code change.
+[2026-12-15T12:58:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49539821249): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5816](https://github.com/valkey-io/valkey/pull/5816) ([tests](tests/valkey/5816-7612e1c7f/)): Use relaxed stores for two atomics written on every command (#5816): 0 of 4 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-15T12:40+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1115 of 1768 tested (63%)
-- Changed-line coverage: median 100% of 1199 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1115 of 1769 tested (63%)
+- Changed-line coverage: median 100% of 1200 merge(s) measured, 71 under 50%
 - Recall: 307 parents flagged of 459 fix merges
-- Claude: $4.46 in the last 24 hours, $501.62 in the last 7 days, $12623.44 in all
+- Claude: $8.54 in the last 24 hours, $505.70 in the last 7 days, $12627.53 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

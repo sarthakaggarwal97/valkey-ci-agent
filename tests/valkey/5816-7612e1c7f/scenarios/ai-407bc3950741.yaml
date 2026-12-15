@@ -1,0 +1,22 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b6d5d90bc07b..7612e1c7f087.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-407bc3950741
+seed: 58101
+experiment:
+  id: valkey.replication-full-resync
+  inputs:
+    mutable_keys: 300
+    mutation_rate: 2000
+    pause_s: 4
+    stable_keys: 500
+    value_size: 65536
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7000
+  server_config:
+    io-threads: 4
+    io-threads-always-active: 'yes'
+    min-io-threads-avoid-copy-reply: 2
+    min-string-size-avoid-copy-reply-threaded: 64
+    min-string-size-avoid-copy-reply: 64
