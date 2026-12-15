@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-bloom",
+  "sha": "4fa21a389cf6406eefca4f0e40f6c91efacb6cd1",
+  "parent": "b09abcd1691cf45c73b40a1ce4871622b606679b",
+  "pr": null,
+  "pr_repo": "valkey-io/valkey-bloom",
+  "subject": "License docs/ as CC-BY-SA-4.0 with REUSE.toml",
+  "date": "2026-12-14",
+  "unstable": "b6d5d90bc07b6ce2db65bf32f0a0ecfe81f33dcf",
+  "module_head": "5a9f8fabcceeae0b813c11f624e579ddd4e0de2a",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.3403,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change adds only LICENSES/CC-BY-SA-4.0.txt and a REUSE.toml that declares a CC-BY-SA-4.0 license for the docs/ directory. No source code, build configuration, command behavior, persistence, or replication path of the valkey-bloom module is modified, so no runtime behavior can differ between the change and its parent and no scenario is needed."
+}
