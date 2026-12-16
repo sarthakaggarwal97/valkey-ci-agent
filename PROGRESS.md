@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-16T02:46+00:00.
+Updated 2026-12-16T02:47+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,12 +28,8 @@ Updated 2026-12-16T02:46+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-16T02:46:27+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49690823267): 4 merge(s) tested, 0 without a code change.
+[2026-12-16T02:47:27+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49704404546): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1819](https://github.com/valkey-io/valkey-search/pull/1819) ([tests](tests/valkey-search/1819-76fc70d62/)): Make docs/ the source for the search command and topic pages (#1819): declined: The change is documentation-only: it adds a CC-BY-SA-4.0 license text, a REUSE.toml annotation, a docs/nav.yml navigation file, and a new search-monitoring.md topic page, and rewrites relative COMPATIBILITY.md links to absolute GitHub URLs plus a heading rename in existing markdown under d
-- [valkey-io/valkey-search#1846](https://github.com/valkey-io/valkey-search/pull/1846) ([tests](tests/valkey-search/1846-d2c813ef2/)): perf(aggregate): read the record in place in Attribute::GetValue (#1846): declined: The change replaces an accidental by-value copy of the aggregate Record (`auto rec = reinterpret_cast<const Record&>(record)`) with an in-place const reference (`const auto &rec = static_cast<const Record&>(record)`) in Attribute::GetValue. Both versions return a copy of the same element `
-- [valkey-io/valkey-search#1830](https://github.com/valkey-io/valkey-search/pull/1830) ([tests](tests/valkey-search/1830-b839c19d4/)): fix(expr): read non-ASCII characters in an attribute name (#1830): 2 of 2 test(s) reached the change
-- [valkey-io/valkey-search#1827](https://github.com/valkey-io/valkey-search/pull/1827) ([tests](tests/valkey-search/1827-80cd0e80b/)): fix(aggregate): compute STDDEV with Welford's update (#1827): 2 of 2 test(s) reached the change
 
 ## Totals
 
