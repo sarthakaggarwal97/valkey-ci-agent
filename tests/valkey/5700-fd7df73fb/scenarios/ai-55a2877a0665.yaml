@@ -1,0 +1,18 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey d88da811d24e..fd7df73fbe33.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-55a2877a0665
+seed: 109
+experiment:
+  id: valkey.save-crash-points
+  inputs:
+    trigger_command:
+    - BGSAVE
+    nth: 3
+    when: after
+    mutation_rate: 200
+    value_size: 1024
+deployment:
+  mode: standalone
+  syscall_faults: true
+  replicas_per_primary: 0
+  base_port: 7800

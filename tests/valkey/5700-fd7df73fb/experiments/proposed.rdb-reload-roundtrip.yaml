@@ -1,0 +1,67 @@
+extends: [valkey.liveness]
+id: proposed.rdb-reload-roundtrip
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    SAVE writes the RDB through the new rio file buffer (autosync and streaming compression
+    included), a restart loads it back through buffered reads and the signature-probe
+    rewind, and every value read back is compared with the parent build.
+inputs:
+  properties:
+    rdbcompression: {type: string, enum: ["no", "yes", "lz4", "zstd"], default: "yes"}
+components:
+- use: valkey.action.commands
+  id: roundtrip
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      rdbcompression: {$ref: inputs.rdbcompression}
+      enable-debug-command: "yes"
+    timeout_s: 60
+    commands:
+    - {command: [SET, small, hello], expect: {equals: OK}}
+    - {command: [SET, empty, ""], expect: {equals: OK}}
+    - {command: [SETRANGE, big, "131071", x], expect: {equals: 131072}}
+    - {command: [SETRANGE, buf-exact, "65535", y], expect: {equals: 65536}}
+    - {command: [SETRANGE, buf-plus, "65536", z], expect: {equals: 65537}}
+    - {command: [SET, intval, "9223372036854775807"], expect: {equals: OK}}
+    - {command: [RPUSH, biglist, a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p],
+      expect: {equals: 16}}
+    - {command: [HSET, h, f1, v1, f2, "", fields, keyword], expect: {equals: 3}}
+    - {command: [SADD, intset, "1", "2", "-9223372036854775808", "9223372036854775807"],
+      expect: {equals: 4}}
+    - {command: [SADD, strset, a, b, ""], expect: {equals: 3}}
+    - {command: [ZADD, z, "1", a, "2.5", b, "-1", c], expect: {equals: 3}}
+    - {command: [XADD, s, "1-1", f, v], expect: {equals: "1-1"}}
+    - {command: [XADD, s, "2-2", g, w], expect: {equals: "2-2"}}
+    - {command: [PEXPIREAT, small, "33177117420000"], expect: {equals: 1}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [DEBUG, DIGEST]}
+    - {command: [GET, small], expect: {equals: hello}}
+    - {command: [PTTL, small], compare: skip, expect: {min: 1}}
+    - {command: [GET, empty], expect: {equals: ""}}
+    - {command: [STRLEN, big], expect: {equals: 131072}}
+    - {command: [GETRANGE, big, "131071", "131071"], expect: {equals: x}}
+    - {command: [STRLEN, buf-exact], expect: {equals: 65536}}
+    - {command: [STRLEN, buf-plus], expect: {equals: 65537}}
+    - {command: [GET, intval], expect: {equals: "9223372036854775807"}}
+    - {command: [LRANGE, biglist, "0", "-1"], expect: {equals: [a, b, c, d, e, f,
+          g, h, i, j, k, l, m, n, o, p]}}
+    - {command: [HGETALL, h], compare: unordered-pairs}
+    - {command: [SMEMBERS, intset], compare: unordered}
+    - {command: [SMEMBERS, strset], compare: unordered}
+    - {command: [ZRANGE, z, "0", "-1", WITHSCORES]}
+    - {command: [XRANGE, s, "-", "+"]}
+    - {command: [DBSIZE], expect: {equals: 12}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [roundtrip.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: roundtrip}

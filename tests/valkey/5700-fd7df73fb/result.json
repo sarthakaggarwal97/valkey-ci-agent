@@ -1,0 +1,62 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "fd7df73fbe336c585c0ec6f3afbb4ba2e12f588c",
+  "parent": "d88da811d24ef13a9fad8a74176a4c5388c18c45",
+  "pr": 5700,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Buffer RDB and AOF file I/O in rio instead of calling stdio per item (#5700)",
+  "date": "2026-12-15",
+  "unstable": "fd7df73fbe336c585c0ec6f3afbb4ba2e12f588c",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 17,
+  "proven": 0,
+  "hunted": 17,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 98,
+    "executed": 78,
+    "percent": 79,
+    "uncovered": [
+      "src/aof.c:2599",
+      "src/aof.c:2600",
+      "src/aof.c:2601",
+      "src/aof.c:3781",
+      "src/rdb.c:1769",
+      "src/rdb.c:1770",
+      "src/rdb.c:1795",
+      "src/rio.c:214",
+      "src/rio.c:215",
+      "src/rio.c:229",
+      "src/rio.c:230",
+      "src/rio.c:231",
+      "src/rio.c:232",
+      "src/rio.c:243",
+      "src/rio.c:244",
+      "src/rio.c:245",
+      "src/rio.c:246",
+      "src/rio.c:252",
+      "src/rio.c:685",
+      "src/rio.c:686"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 13.4882,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-4421e6e130f4",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'preamble' returned ERROR: expectations both builds violate alike, so they are not about the change: 47 (DBSIZE) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-0e6d1467acf5",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'preamble' returned ERROR: expectations both builds violate alike, so they are not about the change: 47 (DBSIZE) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}

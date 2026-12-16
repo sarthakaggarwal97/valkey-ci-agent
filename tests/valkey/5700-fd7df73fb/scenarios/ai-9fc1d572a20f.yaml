@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey d88da811d24e..fd7df73fbe33.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-9fc1d572a20f
+seed: 104
+experiment:
+  id: proposed.aof-rewrite-reload-roundtrip
+  inputs:
+    preamble: 'yes'
+    integrity: 'no'
+    rdbcompression: lz4
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7300

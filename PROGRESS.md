@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-16T03:18+00:00.
+Updated 2026-12-16T03:23+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2709 | 0 | #12477 (2023-08-14) | 2 | 8.7 |
+| valkey-io/valkey | 2710 | 0 | #12477 (2023-08-14) | 3 | 8.9 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 2.0 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 745 | 0 | f8106e72e984 (2024-11-27) | 5 | 2.7 |
@@ -13,8 +13,10 @@ Updated 2026-12-16T03:18+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-16T01:00:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49688575765): 0 merge(s) tested, 0 without a code change.
+[2026-12-16T03:23:03+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49693343694): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5700](https://github.com/valkey-io/valkey/pull/5700) ([tests](tests/valkey/5700-fd7df73fb/)): Buffer RDB and AOF file I/O in rio instead of calling stdio per item (#5700): 0 of 17 test(s) reached the change, coverage 79%
+- model `persistence` for [valkey-io/valkey#5700](https://github.com/valkey-io/valkey/pull/5700): no model change: Rule checked: the assumption "The RDB file is written to a temporary file, fsynced, and renamed (rdbSave), so it changes atomically", which is what the SaveDone step stands on, together with the kill assumption "a kill keeps what the process wrote with write(2)" that RenameBase, Flu
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +35,10 @@ Updated 2026-12-16T03:18+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1118 of 1772 tested (63%)
-- Changed-line coverage: median 100% of 1200 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1118 of 1773 tested (63%)
+- Changed-line coverage: median 100% of 1201 merge(s) measured, 71 under 50%
 - Recall: 309 parents flagged of 461 fix merges
-- Claude: $14.00 in the last 24 hours, $418.37 in the last 7 days, $12637.44 in all
+- Claude: $30.55 in the last 24 hours, $434.93 in the last 7 days, $12653.99 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -128,7 +130,7 @@ Updated 2026-12-16T03:18+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 23 asked for, 20 with no model change, 0 rejected, 1 failed; 2 pull request(s)
+- Model updates: 24 asked for, 21 with no model change, 0 rejected, 1 failed; 2 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
 

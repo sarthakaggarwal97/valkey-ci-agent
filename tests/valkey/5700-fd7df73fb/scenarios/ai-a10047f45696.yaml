@@ -1,0 +1,28 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey d88da811d24e..fd7df73fbe33.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a10047f45696
+seed: 106
+experiment:
+  id: valkey.save-crash-points
+  inputs:
+    trigger_command:
+    - BGSAVE
+    calls:
+    - fsync
+    - fdatasync
+    nth: 1
+    when: after
+    path: temp-*.rdb
+    mutable_keys: 300
+    mutation_rate: 100
+    stable_keys: 2000
+    value_size: 16384
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7500
+  syscall_faults: true
+  server_config:
+    appendonly: 'yes'
+    appendfsync: always
+    rdb-save-incremental-fsync: 'yes'

@@ -1,0 +1,88 @@
+extends: [valkey.liveness]
+id: proposed.aof-preamble-integrity-reload
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    AOF base RDB preamble written and read back through the new buffered rio: values
+    smaller and larger than the 64 KiB buffer, an integrity-checked base whose end-of-RDB
+    position depends on the release seek-back, a compressed base read through the
+    stream reader on top of the buffered rio, reloaded both by DEBUG LOADAOF and by
+    a full restart.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: preamble
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      appendonly: "yes"
+      aof-use-rdb-preamble: "yes"
+      aof-integrity-check: "yes"
+      appendfsync: everysec
+      hash-max-listpack-entries: 2
+      set-max-intset-entries: 2
+      zset-max-listpack-entries: 2
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [SET, empty, ""], expect: {equals: OK}}
+    - {command: [SETRANGE, big, 65535, x], expect: {equals: 65536}}
+    - {command: [SETRANGE, big2, 131072, y], expect: {equals: 131073}}
+    - {command: [RPUSH, l, a, b, c, ""], expect: {equals: 4}}
+    - {command: [HSET, h, f1, v1, f2, "", fields, "3"], expect: {equals: 3}}
+    - {command: [SADD, s, "1", "2", "3", "4", "5"], expect: {equals: 5}}
+    - {command: [ZADD, z, "1", a, "2", b, "3", c], expect: {equals: 3}}
+    - {command: [XADD, st, 1-1, f, v], expect: {equals: 1-1}}
+    - {command: [SET, expiring, v, EX, "9999"], expect: {equals: OK}}
+    - {command: [BGREWRITEAOF], compare: skip, expect: {contains: rewriting}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 30, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [INFO, persistence], compare: skip, expect: {contains: "aof_last_bgrewrite_status:ok"}}
+    - {command: [SET, after-rewrite, tail1], expect: {equals: OK}}
+    - {command: [DEBUG, LOADAOF], expect: {equals: OK}}
+    - {command: [STRLEN, big], expect: {equals: 65536}}
+    - {command: [GETRANGE, big, 65535, 65535], expect: {equals: x}}
+    - {command: [STRLEN, big2], expect: {equals: 131073}}
+    - {command: [LRANGE, l, 0, -1], expect: {equals: [a, b, c, ""]}}
+    - {command: [HGETALL, h], compare: unordered-pairs}
+    - {command: [SMEMBERS, s], compare: unordered}
+    - {command: [ZRANGE, z, 0, -1], expect: {equals: [a, b, c]}}
+    - {command: [XLEN, st], expect: {equals: 1}}
+    - {command: [EXISTS, expiring], expect: {equals: 1}}
+    - {command: [GET, empty], expect: {equals: ""}}
+    - {command: [GET, after-rewrite], expect: {equals: tail1}}
+    - {restart: true}
+    - {command: [STRLEN, big], expect: {equals: 65536}}
+    - {command: [STRLEN, big2], expect: {equals: 131073}}
+    - {command: [LRANGE, l, 0, -1], expect: {equals: [a, b, c, ""]}}
+    - {command: [ZRANGE, z, 0, -1], expect: {equals: [a, b, c]}}
+    - {command: [GET, after-rewrite], expect: {equals: tail1}}
+    - {command: [CONFIG, SET, rdbcompression, zstd], expect: {equals: OK}}
+    - {command: [BGREWRITEAOF], compare: skip, expect: {contains: rewriting}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 30, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [INFO, persistence], compare: skip, expect: {contains: "aof_last_bgrewrite_status:ok"}}
+    - {command: [SET, after-zstd, tail2], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [STRLEN, big], expect: {equals: 65536}}
+    - {command: [GETRANGE, big, 65535, 65535], expect: {equals: x}}
+    - {command: [STRLEN, big2], expect: {equals: 131073}}
+    - {command: [LRANGE, l, 0, -1], expect: {equals: [a, b, c, ""]}}
+    - {command: [HGETALL, h], compare: unordered-pairs}
+    - {command: [SMEMBERS, s], compare: unordered}
+    - {command: [XLEN, st], expect: {equals: 1}}
+    - {command: [GET, empty], expect: {equals: ""}}
+    - {command: [GET, after-rewrite], expect: {equals: tail1}}
+    - {command: [GET, after-zstd], expect: {equals: tail2}}
+    - {command: [DBSIZE], expect: {equals: 12}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [preamble.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: preamble}

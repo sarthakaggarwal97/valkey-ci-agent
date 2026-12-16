@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey d88da811d24e..fd7df73fbe33.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-bcfc43c61b35
+seed: 101
+experiment:
+  id: proposed.rdb-reload-roundtrip
+  inputs:
+    rdbcompression: 'yes'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
