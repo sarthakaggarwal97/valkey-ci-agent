@@ -1,0 +1,100 @@
+extends: [valkey.liveness]
+id: proposed.rdb-set-load-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: RDB_TYPE_SET loading compared with the parent across the new duplicate-check
+    paths - listpack dup-search hashtable, intset handoff, hashtable fallback on a
+    large element, duplicate rejection, SAVE and reload. The change is behavior-preserving,
+    so no command is marked expect_difference; any reply difference, crash or leak-driven
+    corruption is the finding.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: setload
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [DEBUG, SET-SKIP-CHECKSUM-VALIDATION, "1"], expect: {equals: OK}}
+    - {command: [RESTORE, sA, 0, "\x02\x14\x03e00\x03e01\x03e02\x03e03\x03e04\x03\
+          e05\x03e06\x03e07\x03e08\x03e09\x03e10\x03e11\x03e12\x03e13\x03e14\x03e15\x03\
+          e16\x03e17\x03e18\x03e19\t\0\0\0\0\0\0\0\0\0"], expect: {equals: OK}}
+    - {command: [SCARD, sA], expect: {equals: 20}}
+    - {command: [OBJECT, ENCODING, sA], expect: {equals: listpack}}
+    - {command: [SMEMBERS, sA], compare: unordered, expect: {contains: e19}}
+    - {command: [RESTORE, sB, 0, "\x02\x15\x03e00\x03e01\x03e02\x03e03\x03e04\x03\
+          e05\x03e06\x03e07\x03e08\x03e09\x03e10\x03e11\x03e12\x03e13\x03e14\x03e15\x03\
+          e16\x03e17\x03e18\x03e19\x03e05\t\0\0\0\0\0\0\0\0\0"], expect: {error: "Bad\
+          \ data format"}}
+    - {command: [EXISTS, sB], expect: {equals: 0}}
+    - {command: [RESTORE, sC, 0, "\x02\x13\x011\x012\x013\x014\x015\x016\x017\x01\
+          8\x019\x0210\x02s1\x02s2\x02s3\x02s4\x02s5\x02s6\x02s7\x02s8\x017\t\0\0\0\
+          \0\0\0\0\0\0"], expect: {error: "Bad data format"}}
+    - {command: [EXISTS, sC], expect: {equals: 0}}
+    - {command: [RESTORE, sD, 0, "\x02\x14\x011\x012\x013\x014\x015\x016\x017\x01\
+          8\x019\x0210\x02t1\x02t2\x02t3\x02t4\x02t5\x02t6\x02t7\x02t8\x02t9\x03t10\t\
+          \0\0\0\0\0\0\0\0\0"], expect: {equals: OK}}
+    - {command: [SCARD, sD], expect: {equals: 20}}
+    - {command: [OBJECT, ENCODING, sD], expect: {equals: listpack}}
+    - {command: [SMEMBERS, sD], compare: unordered, expect: {contains: t10}}
+    - {command: [RESTORE, sE, 0, "\x02\x14\x03e00\x03e01\x03e02\x03e03\x03e04\x03\
+          e05\x03e06\x03e07\x03e08\x03e09\x03e10\x03e11\x03e12\x03e13\x03e14\x03e15\x03\
+          e16\x03e17@Fxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\x03\
+          e03\t\0\0\0\0\0\0\0\0\0"], expect: {error: "Bad data format"}}
+    - {command: [EXISTS, sE], expect: {equals: 0}}
+    - {command: [RESTORE, sF, 0, "\x02\x14\x03e00\x03e01\x03e02\x03e03\x03e04\x03\
+          e05\x03e06\x03e07\x03e08\x03e09\x03e10\x03e11\x03e12\x03e13\x03e14\x03e15\x03\
+          e16\x03e17@Fxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\x03\
+          zzz\t\0\0\0\0\0\0\0\0\0"], expect: {equals: OK}}
+    - {command: [SCARD, sF], expect: {equals: 20}}
+    - {command: [OBJECT, ENCODING, sF], expect: {equals: hashtable}}
+    - {command: [CONFIG, SET, set-max-listpack-entries, "24"], expect: {equals: OK}}
+    - {command: [RESTORE, sG, 0, "\x02\x1A\x03e00\x03e01\x03e02\x03e03\x03e04\x03\
+          e05\x03e06\x03e07\x03e08\x03e09\x03e10\x03e11\x03e12\x03e13\x03e14\x03e15\x03\
+          e16\x03e17\x03e18\x03e19\x02f0\x02f1\x02f2\x02f3\x02f4\x02f5\t\0\0\0\0\0\
+          \0\0\0\0"], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, sG], expect: {equals: hashtable}}
+    - {command: [SCARD, sG], expect: {equals: 26}}
+    - {command: [RESTORE, sH, 0, "\x02\x1A\x03e00\x03e01\x03e02\x03e03\x03e04\x03\
+          e05\x03e06\x03e07\x03e08\x03e09\x03e10\x03e11\x03e12\x03e13\x03e14\x03e15\x03\
+          e16\x03e17\x03e18\x03e19\x02f0\x02f1\x02f2\x02f3\x02f4\x03e00\t\0\0\0\0\0\
+          \0\0\0\0"], expect: {error: "Bad data format"}}
+    - {command: [EXISTS, sH], expect: {equals: 0}}
+    - {command: [CONFIG, SET, set-max-listpack-entries, "4"], expect: {equals: OK}}
+    - {command: [SADD, shrunk, m01, m02, m03, m04, m05, m06, m07, m08, m09, m10, m11,
+        m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22, m23, m24, m25, m26,
+        m27, m28, m29, m30], expect: {equals: 30}}
+    - {command: [SREM, shrunk, m21, m22, m23, m24, m25, m26, m27, m28, m29, m30],
+      expect: {equals: 10}}
+    - {command: [OBJECT, ENCODING, shrunk], expect: {equals: hashtable}}
+    - {command: [CONFIG, SET, set-max-listpack-entries, "128"], expect: {equals: OK}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, shrunk], expect: {equals: listpack}}
+    - {command: [SCARD, shrunk], expect: {equals: 20}}
+    - {command: [SMEMBERS, shrunk], compare: unordered, expect: {contains: m20}}
+    - {command: [OBJECT, ENCODING, sG], expect: {equals: listpack}}
+    - {command: [SCARD, sG], expect: {equals: 26}}
+    - {command: [OBJECT, ENCODING, sF], expect: {equals: hashtable}}
+    - {command: [SCARD, sF], expect: {equals: 20}}
+    - {command: [SCARD, sA], expect: {equals: 20}}
+    - {command: [SCARD, sD], expect: {equals: 20}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [setload.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: setload}

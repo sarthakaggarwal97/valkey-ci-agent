@@ -1,0 +1,75 @@
+extends: [valkey.base]
+id: proposed.rdb-set-fullsync-load
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Hashtable-encoded sets are seeded on the primary, a replica is SIGKILLed
+    under writes and must full-resync, loading the primary's plain RDB_TYPE_SET entries
+    through the new duplicate-check path; oracles check no crash, no lost write, links
+    up, and the sets arrive intact on the replica.
+components:
+- use: valkey.action.commands
+  id: seed
+  depends_on: [writes, kill-replica]
+  config:
+    instances: primaries
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, set-max-listpack-entries, "0"], expect: {equals: OK}}
+    - {command: [SADD, 'rdbset:big', b01, b02, b03, b04, b05, b06, b07, b08, b09,
+        b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24,
+        b25, b26, b27, b28, b29, b30, b31, b32, b33, b34, b35, b36, b37, b38, b39,
+        b40], expect: {equals: 40}}
+    - {command: [SREM, 'rdbset:big', b31, b32, b33, b34, b35, b36, b37, b38, b39,
+        b40], expect: {equals: 10}}
+    - {command: [SADD, 'rdbset:mix', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, w01, w02,
+        w03, w04, w05, w06, w07, w08, w09, w10, w11, w12, w13, w14, w15], expect: {
+        equals: 27}}
+    - {command: [CONFIG, SET, set-max-listpack-entries, "128"], expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, 'rdbset:big'], expect: {equals: hashtable}}
+    - {command: [OBJECT, ENCODING, 'rdbset:mix'], expect: {equals: hashtable}}
+- use: valkey.fault.process-signal
+  id: kill-replica
+  config:
+    when_event: seed.completed
+    instance: replica
+    signal: SIGKILL
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [seed]
+  config: {seconds: 8}
+- use: valkey.action.poll
+  id: links-up
+  depends_on: [settle]
+  config:
+    instances: replicas
+    section: replication
+    field: master_link_status
+    predicate: {equals: up}
+    timeout_s: 120
+- use: valkey.action.poll
+  id: big-on-replica
+  depends_on: [links-up]
+  config:
+    instances: all
+    command: [SCARD, 'rdbset:big']
+    predicate: {equals: 30}
+    timeout_s: 60
+- use: valkey.action.poll
+  id: mix-on-replica
+  depends_on: [big-on-replica]
+  config:
+    instances: all
+    command: [SCARD, 'rdbset:mix']
+    predicate: {equals: 27}
+    timeout_s: 60
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [seed.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-replica}
+- {evidence_id: valkey.poll.satisfied, source: big-on-replica}
+- {evidence_id: valkey.poll.satisfied, source: mix-on-replica}

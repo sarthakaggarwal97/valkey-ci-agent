@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey fd7df73fbe33..def22ead2afe.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-4f6c2fbddb57
+seed: 91537
+experiment:
+  id: proposed.rdb-set-load-dup-oom
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

@@ -1,0 +1,52 @@
+extends: [valkey.liveness]
+id: proposed.rdb-set-shrunk-reload
+deployment:
+  modes: [standalone]
+metadata:
+  description: Hashtable-encoded sets shrunk to 10 and 20 string members are SAVEd
+    as element-by-element RDB_TYPE_SET and reloaded across a restart, so the real
+    RDB file load takes the lpFind small-set duplicate scan and the dup-hashtable
+    path
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: reload
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {set-max-listpack-entries: 128, set-max-listpack-value: 64}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [SADD, small, m01, m02, m03, m04, m05, m06, m07, m08, m09, m10, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+      expect: {equals: 11}}
+    - {command: [OBJECT, ENCODING, small], expect: {equals: hashtable}}
+    - {command: [SREM, small, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+      expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, small], expect: {equals: hashtable}}
+    - {command: [SADD, big, b01, b02, b03, b04, b05, b06, b07, b08, b09, b10, b11,
+        b12, b13, b14, b15, b16, b17, b18, b19, b20, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+      expect: {equals: 21}}
+    - {command: [SREM, big, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+      expect: {equals: 1}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [OBJECT, ENCODING, small], expect: {equals: listpack}}
+    - {command: [SORT, small, ALPHA], expect: {equals: [m01, m02, m03, m04, m05, m06,
+          m07, m08, m09, m10]}}
+    - {command: [SCARD, small], expect: {equals: 10}}
+    - {command: [OBJECT, ENCODING, big], expect: {equals: listpack}}
+    - {command: [SORT, big, ALPHA], expect: {equals: [b01, b02, b03, b04, b05, b06,
+          b07, b08, b09, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20]}}
+    - {command: [SCARD, big], expect: {equals: 20}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [reload.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: reload}

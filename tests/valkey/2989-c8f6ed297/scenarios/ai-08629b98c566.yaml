@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey def22ead2afe..c8f6ed29781a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-08629b98c566
+seed: 11
+experiment:
+  id: proposed.empty-shard-reset-soft
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  base_port: 7000

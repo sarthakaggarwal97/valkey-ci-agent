@@ -1,0 +1,20 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey def22ead2afe..c8f6ed29781a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-5b1837fc5c2c
+seed: 202
+experiment:
+  id: valkey.cluster-election-durability
+  inputs:
+    election: kill_primary
+    second_election: force_failover
+    shard: 2
+    restart_delay_s: 1
+    second_election_delay_s: 2.5
+    save_behavior: best-effort
+deployment:
+  mode: cluster
+  primaries: 3
+  replicas_per_primary: 2
+  base_port: 7100
+  server_config:
+    cluster-node-timeout: 5000

@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey def22ead2afe..c8f6ed29781a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-21b97af548c1
+seed: 22
+experiment:
+  id: proposed.empty-shard-replicate-no-one
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

@@ -1,0 +1,46 @@
+extends: [valkey.liveness]
+id: proposed.empty-shard-replicate-no-one
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    CLUSTER REPLICATE NO ONE on the replica of an empty shard must not demote the
+    old empty primary. Unlike RESET SOFT the node keeps its node table and broadcasts
+    its new shard id at once, the second command the fix names; the parent still demotes
+    the old primary via the stale local shard id in the empty-shard check.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.commands
+  id: noone
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 3
+    timeout_s: 60
+    server_config:
+      cluster-node-timeout: 3000
+      cluster-migration-barrier: 999
+    commands:
+    - {command: [CLUSTER, BUMPEPOCH], node: 2, compare: skip, expect: {contains: BUMPED}}
+    - {command: [CLUSTER, REPLICATE, "<node.1.id>"], node: 2, expect: {equals: OK}}
+    - {command: [CLUSTER, NODES], node: 1, wait_s: 30, compare: skip, expect: {contains: slave}}
+    - {command: [CLUSTER, REPLICATE, NO, ONE], node: 2, expect: {equals: OK}}
+    - {command: [WAIT, 1, 15000], node: 2, expect_difference: true, expect: {equals: 0}}
+    - {command: [ROLE], node: 1, expect_difference: true, expect: {contains: master}}
+    - {command: [PING], node: 0, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [noone.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: noone}

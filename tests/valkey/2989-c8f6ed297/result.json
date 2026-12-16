@@ -1,0 +1,36 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "c8f6ed29781a58f8aa7bc398780f5e848f15adae",
+  "parent": "def22ead2afe53f5884f3d22027b4377a49384e9",
+  "pr": 2989,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix empty shard reconfiguration after CLUSTER RESET SOFT / REPLICATE NO ONE (#2989)",
+  "date": "2026-12-15",
+  "unstable": "9ffca7c03145e839b79f3593b9109d649365e90a",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 9,
+  "proven": 3,
+  "hunted": 9,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 31,
+    "executed": 24,
+    "percent": 77,
+    "uncovered": [
+      "src/cluster_legacy.c:3881",
+      "src/cluster_legacy.c:3885",
+      "src/cluster_legacy.c:3886",
+      "src/cluster_legacy.c:3978",
+      "src/cluster_legacy.c:3982",
+      "src/cluster_legacy.c:3983",
+      "src/cluster_legacy.c:5041"
+    ],
+    "unnoted": [],
+    "rounds": 2
+  },
+  "cost_usd": 29.0283,
+  "findings": [],
+  "recorded": []
+}

@@ -1,0 +1,38 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "def22ead2afe53f5884f3d22027b4377a49384e9",
+  "parent": "fd7df73fbe336c585c0ec6f3afbb4ba2e12f588c",
+  "pr": 5698,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Load RDB sets without O(N^2) listpack duplicate checks (#5698)",
+  "date": "2026-12-15",
+  "unstable": "9ffca7c03145e839b79f3593b9109d649365e90a",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 8,
+  "proven": 0,
+  "hunted": 8,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 30,
+    "executed": 21,
+    "percent": 70,
+    "uncovered": [
+      "src/rdb.c:2296",
+      "src/rdb.c:2297",
+      "src/rdb.c:2298",
+      "src/rdb.c:2299",
+      "src/rdb.c:2300",
+      "src/rdb.c:2342",
+      "src/rdb.c:2343",
+      "src/rdb.c:2344",
+      "src/rdb.c:2345"
+    ],
+    "unnoted": [],
+    "rounds": 2
+  },
+  "cost_usd": 6.8966,
+  "findings": [],
+  "recorded": []
+}

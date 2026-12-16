@@ -1,0 +1,34 @@
+extends: [valkey.liveness]
+id: proposed.rdb-set-load-dup-oom
+deployment:
+  modes: [standalone]
+metadata:
+  description: RESTORE of an RDB_TYPE_SET declaring a huge element count makes the
+    listpack duplicate-search hashtable preallocation fail, and the load must error
+    cleanly with no crash or leak
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: restore-oom
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {set-max-intset-entries: 2000000000, set-max-listpack-entries: 2000000000}
+    resp: {$ref: inputs.resp}
+    timeout_s: 20
+    commands:
+    - {command: [DEBUG, SET-SKIP-CHECKSUM-VALIDATION, "1"], expect: {equals: OK}}
+    - {command: [RESTORE, myset, "0", !!binary "AoBAAAAAATUBYQkAAAAAAAAAAAA="], expect: {
+        error: true}}
+    - {command: [EXISTS, myset], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [restore-oom.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: restore-oom}

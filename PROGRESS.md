@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-16T05:38+00:00.
+Updated 2026-12-16T05:46+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2710 | 0 | #12477 (2023-08-14) | 3 | 8.7 |
+| valkey-io/valkey | 2713 | 0 | #12477 (2023-08-14) | 6 | 9.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 2.0 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 745 | 0 | f8106e72e984 (2024-11-27) | 5 | 2.4 |
@@ -13,10 +13,12 @@ Updated 2026-12-16T05:38+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-16T03:23:03+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49693343694): 1 merge(s) tested, 0 without a code change.
+[2026-12-16T05:46:48+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49709539356): 2 merge(s) tested, 1 without a code change.
 
-- [valkey-io/valkey#5700](https://github.com/valkey-io/valkey/pull/5700) ([tests](tests/valkey/5700-fd7df73fb/)): Buffer RDB and AOF file I/O in rio instead of calling stdio per item (#5700): 0 of 17 test(s) reached the change, coverage 79%
-- model `persistence` for [valkey-io/valkey#5700](https://github.com/valkey-io/valkey/pull/5700): no model change: Rule checked: the assumption "The RDB file is written to a temporary file, fsynced, and renamed (rdbSave), so it changes atomically", which is what the SaveDone step stands on, together with the kill assumption "a kill keeps what the process wrote with write(2)" that RenameBase, Flu
+- [valkey-io/valkey#5698](https://github.com/valkey-io/valkey/pull/5698) ([tests](tests/valkey/5698-def22ead2/)): Load RDB sets without O(N^2) listpack duplicate checks (#5698): 0 of 8 test(s) reached the change, coverage 70%
+- [valkey-io/valkey#2989](https://github.com/valkey-io/valkey/pull/2989) ([tests](tests/valkey/2989-c8f6ed297/)): Fix empty shard reconfiguration after CLUSTER RESET SOFT / REPLICATE NO ONE (#2989): 3 of 9 test(s) reached the change, coverage 77%
+- model `cluster-election` for [valkey-io/valkey#2989](https://github.com/valkey-io/valkey/pull/2989): no model change: The bundle models the failover vote, and the only scoped function the change touches is clusterProcessPacket. I checked each rule of the model that lives there, against the head (valkey/src/cluster_legacy.c at c8f6ed29781a): 1. ReceiveVote — "FAILOVER_AUTH_ACK handling in clusterPro
+- model `slot-migration` for [valkey-io/valkey#2989](https://github.com/valkey-io/valkey/pull/2989): no model change: The rule checked is Deliver(n) (model.tla), the model's rendering of clusterUpdateSlotsConfigWith (with clusterUpdateSlotExportsOnOwnershipChange), scoped in claims.yaml and mapped by the `learned` evidence: a bus message carrying a claim of the slot under a newer config epoch updat
 
 ### valkey-io/valkey-bloom
 
@@ -35,10 +37,10 @@ Updated 2026-12-16T05:38+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1118 of 1773 tested (63%)
-- Changed-line coverage: median 100% of 1201 merge(s) measured, 71 under 50%
-- Recall: 309 parents flagged of 461 fix merges
-- Claude: $30.55 in the last 24 hours, $433.26 in the last 7 days, $12653.99 in all
+- Merges whose tests reached the change: 1119 of 1775 tested (63%)
+- Changed-line coverage: median 100% of 1203 merge(s) measured, 71 under 50%
+- Recall: 310 parents flagged of 462 fix merges
+- Claude: $77.91 in the last 24 hours, $480.62 in the last 7 days, $12701.36 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -130,7 +132,7 @@ Updated 2026-12-16T05:38+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 24 asked for, 21 with no model change, 0 rejected, 1 failed; 2 pull request(s)
+- Model updates: 26 asked for, 23 with no model change, 0 rejected, 1 failed; 2 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
 

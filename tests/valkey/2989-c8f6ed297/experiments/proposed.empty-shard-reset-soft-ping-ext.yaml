@@ -1,0 +1,49 @@
+extends: [valkey.liveness]
+id: proposed.empty-shard-reset-soft-ping-ext
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    CLUSTER RESET SOFT in an empty shard while every node also advertises an availability-zone
+    ping extension, so the shard-id extension is not the first extension and getMessageAdvertisedShardId
+    must walk getNextPingExt before finding it; the parent demotes the empty primary,
+    the fix does not
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.commands
+  id: empty-shard
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 3
+    timeout_s: 60
+    server_config:
+      cluster-node-timeout: 2000
+      availability-zone: az-east-1
+    commands:
+    - {command: [CLUSTER, REPLICATE, "<node.1.id>"], node: 2, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 2, compare: skip, wait_s: 30, expect: {
+        contains: "master_link_status:up"}}
+    - {command: [INFO, replication], node: 1, compare: skip, wait_s: 30, expect: {
+        contains: "connected_slaves:1"}}
+    - {command: [CLUSTER, RESET, SOFT], node: 2, expect: {equals: OK}}
+    - {command: [CLUSTER, BUMPEPOCH], node: 2, compare: skip}
+    - {command: [SET, gate, "1", PX, "9000"], node: 0, expect: {equals: OK}}
+    - {command: [EXISTS, gate], node: 0, wait_s: 30, expect: {equals: 0}}
+    - {command: [ROLE], node: 1, expect_difference: true, expect: {contains: master}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [empty-shard.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: empty-shard}

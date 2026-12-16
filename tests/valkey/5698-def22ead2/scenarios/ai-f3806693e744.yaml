@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey fd7df73fbe33..def22ead2afe.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f3806693e744
+seed: 202
+experiment:
+  id: proposed.rdb-set-shrunk-reload
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7100
