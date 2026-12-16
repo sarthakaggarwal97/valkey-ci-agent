@@ -1,0 +1,66 @@
+extends: [valkey.liveness]
+id: proposed.ft-aggregate-stddev-welford
+deployment:
+  modes: [standalone]
+metadata:
+  description: FT.AGGREGATE STDDEV keeps the spread of values sharing a large offset
+    (Welford's update); the parent's sum-of-squares cancels to 0 or nan
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: stddev
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, 'doc:', SCHEMA, n, NUMERIC,
+        g, TAG], expect: {equals: OK}}
+    - {command: [HSET, 'doc:1', g, a, n, '1000000000'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:2', g, a, n, '1000000001'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:3', g, b, n, '1000000000000000'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:4', g, b, n, '1000000000000002'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:5', g, b, n, '1000000000000004'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:6', g, c, n, '1e300'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:7', g, c, n, '1e300'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:8', g, d, n, '1'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:9', g, d, n, '2'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:10', g, d, n, '3'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:11', g, d, n, '4'], expect: {equals: 2}}
+    - {command: [HSET, 'doc:12', g, e, n, '42'], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, '*', LIMIT, 0, 0], wait_s: 30, expect: {equals: [
+          12]}}
+    - {command: [FT.AGGREGATE, idx, '@g:{a}', LOAD, 2, n, g, GROUPBY, 1, '@g', REDUCE,
+        STDDEV, 1, '@n', AS, sd], expect_difference: true, expect: {equals: [1, [
+            g, a, sd, '0.707106781187']]}}
+    - {command: [FT.AGGREGATE, idx, '@g:{b}', LOAD, 2, n, g, GROUPBY, 1, '@g', REDUCE,
+        STDDEV, 1, '@n', AS, sd], expect_difference: true, expect: {equals: [1, [
+            g, b, sd, '2']]}}
+    - {command: [FT.AGGREGATE, idx, '@g:{c}', LOAD, 2, n, g, GROUPBY, 1, '@g', REDUCE,
+        STDDEV, 1, '@n', AS, sd], expect_difference: true, expect: {equals: [1, [
+            g, c, sd, '0']]}}
+    - {command: [FT.AGGREGATE, idx, '@g:{d}', LOAD, 2, n, g, GROUPBY, 1, '@g', REDUCE,
+        STDDEV, 1, '@n', AS, sd], expect: {equals: [1, [g, d, sd, '1.29099444874']]}}
+    - {command: [FT.AGGREGATE, idx, '@g:{e}', LOAD, 2, n, g, GROUPBY, 1, '@g', REDUCE,
+        STDDEV, 1, '@n', AS, sd], expect: {equals: [1, [g, e, sd, '0']]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [stddev.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: stddev}

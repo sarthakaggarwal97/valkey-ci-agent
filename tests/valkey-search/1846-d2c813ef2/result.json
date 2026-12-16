@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "d2c813ef26958b52628198de9261e0218febb88b",
+  "parent": "76fc70d6256509c703247f842e567fb190c513a4",
+  "pr": 1846,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "perf(aggregate): read the record in place in Attribute::GetValue (#1846)",
+  "date": "2026-12-15",
+  "unstable": "d88da811d24ef13a9fad8a74176a4c5388c18c45",
+  "module_head": "80cd0e80b854b2b395b1ed84570b615e008a9869",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.4613,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change replaces an accidental by-value copy of the aggregate Record (`auto rec = reinterpret_cast<const Record&>(record)`) with an in-place const reference (`const auto &rec = static_cast<const Record&>(record)`) in Attribute::GetValue. Both versions return a copy of the same element `fields_.at(record_index_)` from a semantically identical record; the cast swap is equivalent since aggregate::Record directly derives from expr::Expression::Record. No reply, error path, state, or persistence behaviour changes \u2014 it is a pure performance refactor eliminating a redundant copy, so there is nothi"
+}

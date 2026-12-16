@@ -1,0 +1,71 @@
+extends: [valkey.liveness]
+id: proposed.search-expr-nonascii-attribute
+deployment:
+  modes: [standalone]
+metadata:
+  description: Non-ASCII attribute names in FT.AGGREGATE APPLY/FILTER/SORTBY expressions
+    and in FT.CREATE FILTER, compared across the two module builds, including recompiling
+    the persisted non-ASCII FILTER across an RDB save and restart
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: expr
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [HSET, "doc:1", "caf\xE9", "5", "a\U0001F600", "70", n, "1"], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:2", "caf\xE9", "10", "a\U0001F600", "80", n, "2"], expect: {
+        equals: 3}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, "caf\xE9",
+        NUMERIC, "a\U0001F600", NUMERIC, n, NUMERIC], expect: {equals: OK}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: ready}, compare: skip}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "@caf\xE9 + 1", AS, plus, SORTBY,
+        "2", "@plus", ASC], expect_difference: true, expect: {error: false}}
+    - {command: [FT.AGGREGATE, idx, "*", LOAD, "1", "@n", FILTER, "@caf\xE9 >= 6"],
+      expect_difference: true, expect: {error: false}}
+    - {command: [FT.AGGREGATE, idx, "*", LOAD, "1", "@n", SORTBY, "2", "@caf\xE9",
+        DESC], expect_difference: true, expect: {error: false}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "@a\U0001F600 * 2", AS, d, SORTBY,
+        "2", "@d", ASC], expect_difference: true, expect: {error: false}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, !!binary 'QGNhZv8gKyAx', AS, x], expect: {
+        error: true}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, "1", "doc:", FILTER, "@caf\xE9\
+          \ >= 6", SCHEMA, n, NUMERIC], expect_difference: true, expect: {equals: OK}}
+    - {command: [FT.INFO, idx2], wait_s: 10, expect_difference: true, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx2, "*", NOCONTENT], expect_difference: true, expect: {
+        contains: "doc:2"}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [FT.INFO, idx2], wait_s: 10, expect_difference: true, expect: {contains: ready}}
+    - {command: [FT.SEARCH, idx2, "*", NOCONTENT], expect_difference: true, expect: {
+        contains: "doc:2"}}
+    - {command: [HSET, "doc:3", "caf\xE9", "9", n, "3"], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx2, "*", NOCONTENT], wait_s: 10, expect_difference: true,
+      expect: {contains: "doc:3"}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: ready}, compare: skip}
+    - {command: [FT.AGGREGATE, idx, "*", LOAD, "1", "@n", SORTBY, "2", "@caf\xE9",
+        DESC], expect_difference: true, expect: {error: false}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [expr.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: expr}

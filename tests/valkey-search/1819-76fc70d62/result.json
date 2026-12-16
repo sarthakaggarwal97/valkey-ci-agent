@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "76fc70d6256509c703247f842e567fb190c513a4",
+  "parent": "ff8dc488a2c4c769da4fc1402db7e511cde13bcf",
+  "pr": 1819,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Make docs/ the source for the search command and topic pages (#1819)",
+  "date": "2026-12-15",
+  "unstable": "d88da811d24ef13a9fad8a74176a4c5388c18c45",
+  "module_head": "80cd0e80b854b2b395b1ed84570b615e008a9869",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.5368,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is documentation-only: it adds a CC-BY-SA-4.0 license text, a REUSE.toml annotation, a docs/nav.yml navigation file, and a new search-monitoring.md topic page, and rewrites relative COMPATIBILITY.md links to absolute GitHub URLs plus a heading rename in existing markdown under docs/. No source code, build configuration, or module behavior is touched, so the loaded module's commands, replies, persistence and replication paths are identical on both builds; there is nothing for a scenario to reach."
+}
