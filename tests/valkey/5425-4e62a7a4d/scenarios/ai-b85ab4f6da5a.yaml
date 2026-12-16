@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 9ffca7c03145..4e62a7a4dd4b.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b85ab4f6da5a
+seed: 404
+experiment:
+  id: proposed.aof-reploff-restart-under-writes
+  inputs:
+    target: primary
+    signal: SIGTERM
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7300
+  server_config:
+    aof-replication-offset: 'yes'

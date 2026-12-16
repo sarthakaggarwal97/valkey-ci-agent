@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-16T11:32+00:00.
+Updated 2026-12-16T11:43+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2713 | 0 | #12477 (2023-08-14) | 6 | 9.1 |
+| valkey-io/valkey | 2714 | 0 | #12477 (2023-08-14) | 7 | 9.3 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 2.0 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 745 | 0 | f8106e72e984 (2024-11-27) | 5 | 1.6 |
@@ -13,8 +13,11 @@ Updated 2026-12-16T11:32+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-16T07:21:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49742778916): 0 merge(s) tested, 0 without a code change.
+[2026-12-16T11:43:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49747544080): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5425](https://github.com/valkey-io/valkey/pull/5425) ([tests](tests/valkey/5425-4e62a7a4d/)): Restore the replication offset from the AOF after a restart (#5425): 13 of 23 test(s) reached the change, coverage 77%
+- model `persistence` for [valkey-io/valkey#5425](https://github.com/valkey-io/valkey/pull/5425): no model change: The rule checked is the step order the model's actions assign to the scope functions, and the three properties over it. StartRewrite says rewriteAppendOnlyFileBackground is "flushAppendOnlyFile(1), openNewIncrAofForAppend, fork". At the head (src/aof.c:4151-4188) that order is intac
+- model `replication` for [valkey-io/valkey#5425](https://github.com/valkey-io/valkey/pull/5425): the update passed every gate, [pull request](https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/273)
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +36,10 @@ Updated 2026-12-16T11:32+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1119 of 1775 tested (63%)
-- Changed-line coverage: median 100% of 1203 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1120 of 1776 tested (63%)
+- Changed-line coverage: median 100% of 1204 merge(s) measured, 71 under 50%
 - Recall: 310 parents flagged of 462 fix merges
-- Claude: $77.91 in the last 24 hours, $398.32 in the last 7 days, $12701.36 in all
+- Claude: $100.60 in the last 24 hours, $421.01 in the last 7 days, $12724.05 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -128,9 +131,10 @@ Updated 2026-12-16T11:32+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 26 asked for, 23 with no model change, 0 rejected, 1 failed; 2 pull request(s)
+- Model updates: 28 asked for, 24 with no model change, 0 rejected, 1 failed; 3 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
+  - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/273
 
 ## Retries
 

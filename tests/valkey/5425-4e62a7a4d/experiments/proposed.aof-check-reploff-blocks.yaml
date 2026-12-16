@@ -1,0 +1,23 @@
+extends: [valkey.liveness]
+id: proposed.aof-check-reploff-blocks
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-aof treats a parsed
+components:
+- use: valkey.action.tools
+  id: check-aof
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    files:
+      torn.aof: "*3\r\n$3\r\nSET\r\n$1\r\nk\r\n$1\r\nv\r\n#HDR:v1;len:100;reploff:7;\r\
+        \n*2\r\n$3\r\n"
+      torn2.aof: "*3\r\n$3\r\nSET\r\n$1\r\nk\r\n$1\r\nv\r\n#HDR:v1;len:100;reploff:7;\r\
+        \n*2\r\n$3\r\n"
+    runs:
+    - {tool: valkey-check-aof, args: [torn.aof], expect_difference: true, expect: {
+        exit: {equals: 1}, stdout: {contains: "extends past the end of the file"}}}
+    - {tool: valkey-check-aof, args: [--fix, torn2.aof], stdin: "y\n", expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: "Successfully truncated"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-aof}

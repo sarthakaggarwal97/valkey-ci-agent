@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.aof-reploff-check-aof-malformed-headers
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-aof on AOF files with duplicate/invalid reploff and replid
+    header fields, and on a non-integrity block whose declared length extends past
+    the end of the file, compared with the parent's tool which ignores those fields
+components:
+- use: valkey.action.tools
+  id: checkaof
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    ignore: ['^\d+:[A-Z] .*\n']
+    files:
+      dup-reploff.manifest: "file dup-reploff.aof seq 1 type i integrity 1\n"
+      dup-reploff.aof: "#HDR:v1;len:0;reploff:1;reploff:2;checksum:123;\r\n"
+      bad-reploff.manifest: "file bad-reploff.aof seq 1 type i integrity 1\n"
+      bad-reploff.aof: "#HDR:v1;len:0;reploff:-1;checksum:123;\r\n"
+      dup-replid.manifest: "file dup-replid.aof seq 1 type i integrity 1\n"
+      dup-replid.aof: "#HDR:v1;len:0;replid:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;replid:x;checksum:123;\r\
+        \n"
+      bad-replid.manifest: "file bad-replid.aof seq 1 type i integrity 1\n"
+      bad-replid.aof: "#HDR:v1;len:0;replid:xyz;checksum:123;\r\n"
+      torn.manifest: "file torn.aof seq 1 type i\n"
+      torn.aof: "*3\r\n$3\r\nSET\r\n$1\r\na\r\n$1\r\n1\r\n#HDR:v1;len:100;reploff:5;\r\
+        \n*3\r\n"
+    runs:
+    - {tool: valkey-check-aof, args: [dup-reploff.manifest], expect_difference: true,
+      expect: {exit: {min: 1}}}
+    - {tool: valkey-check-aof, args: [bad-reploff.manifest], expect_difference: true,
+      expect: {exit: {min: 1}}}
+    - {tool: valkey-check-aof, args: [dup-replid.manifest], expect_difference: true,
+      expect: {exit: {min: 1}}}
+    - {tool: valkey-check-aof, args: [bad-replid.manifest], expect_difference: true,
+      expect: {exit: {min: 1}}}
+    - {tool: valkey-check-aof, args: [torn.manifest], expect_difference: true, expect: {
+        exit: {min: 1}}}
+required_events: [checkaof.completed]
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: checkaof}

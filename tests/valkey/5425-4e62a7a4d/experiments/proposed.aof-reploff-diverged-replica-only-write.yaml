@@ -1,0 +1,58 @@
+extends: [valkey.liveness]
+id: proposed.aof-reploff-diverged-replica-only-write
+deployment:
+  modes: [standalone]
+metadata:
+  description: A Lua replica-only write (redis.set_repl REPL_SLAVE) with the AOF off
+    takes the early return in aofMarkReplOffsetDiverged; the same write with AOF on
+    and aof-replication-offset yes logs the divergence warning and suspends offsets,
+    so a restart restores nothing
+components:
+- use: valkey.action.commands
+  id: diverge
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    timeout_s: 20
+    commands:
+    - command: [EVAL, "redis.set_repl(redis.REPL_SLAVE) redis.call('set', KEYS[1],\
+          \ 'x') return 1", "1", k0]
+      expect: {equals: 1}
+    - command: [CONFIG, SET, aof-replication-offset, "yes"]
+      expect_difference: true
+      expect: {equals: OK}
+    - command: [CONFIG, SET, appendonly, "yes"]
+      expect: {equals: OK}
+    - command: [INFO, persistence]
+      compare: skip
+      wait_s: 30
+      expect: {contains: "aof_rewrite_in_progress:0"}
+    - command: [SET, k1, v1]
+      expect: {equals: OK}
+    - command: [EVAL, "redis.set_repl(redis.REPL_SLAVE) redis.call('set', KEYS[1],\
+          \ 'y') return 1", "1", k2]
+      expect: {equals: 1}
+    - command: [SET, k3, v3]
+      expect: {equals: OK}
+    - command: [CONFIG, REWRITE]
+      expect: {equals: OK}
+    - {restart: true, expect: {equals: OK}}
+    - command: [ROLE]
+      expect: {equals: [master, 0, []]}
+    - command: [GET, k0]
+      expect: {equals: x}
+    - command: [GET, k1]
+      expect: {equals: v1}
+    - command: [EXISTS, k2]
+      expect: {equals: 0}
+    - command: [GET, k3]
+      expect: {equals: v3}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [diverge.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: diverge}

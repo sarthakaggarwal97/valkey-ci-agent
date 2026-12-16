@@ -1,0 +1,38 @@
+extends: [valkey.liveness]
+id: proposed.aof-reploff-malformed-header-load
+deployment:
+  modes: [standalone]
+metadata:
+  description: Loading an AOF whose offset headers are malformed (duplicate reploff,
+    invalid reploff, duplicate replid, invalid replid) ignores each of them and resets
+    the tracker, while a trailing valid len:0 header restores the replication offset;
+    the parent treats every header as an annotation and restores nothing
+components:
+- use: valkey.action.commands
+  id: load
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes"}
+    timeout_s: 15
+    files:
+      appendonlydir/appendonly.aof.manifest: "file appendonly.aof.1.incr.aof seq 1\
+        \ type i\n"
+      appendonlydir/appendonly.aof.1.incr.aof: "*3\r\n$3\r\nSET\r\n$1\r\na\r\n$1\r\
+        \n1\r\n#HDR:v1;len:0;reploff:1;reploff:2;\r\n#HDR:v1;len:0;reploff:-1;\r\n\
+        #HDR:v1;len:0;replid:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;replid:x;\r\n\
+        #HDR:v1;len:0;replid:short;\r\n*3\r\n$3\r\nSET\r\n$1\r\nb\r\n$1\r\n2\r\n#HDR:v1;len:0;replid:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;reploff:777;\r\
+        \n"
+    commands:
+    - {command: [ROLE], expect_difference: true, expect: {equals: [master, 777, []]}}
+    - {command: [GET, a], expect: {equals: "1"}}
+    - {command: [GET, b], expect: {equals: "2"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [load.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: load}
