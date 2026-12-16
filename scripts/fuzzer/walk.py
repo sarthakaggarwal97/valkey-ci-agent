@@ -155,6 +155,11 @@ UNSTARTED = "could not start"
 # up on one before this rule carries ``gave_up`` already, so its one more walk goes by the give-up's date.
 API_5XX_RE = re.compile(r"API Error: 5\d\d")
 API_5XX_IS_A_MISS_SINCE = "2026-12-03"
+# What a run's error says when GitHub refused the walk's token before anything ran (valkey-io's two-factor
+# enforcement: every fetch_change answered 403 until the account complied): a policy or auth refusal judged
+# nothing of the merge, so it too counts a miss, not an attempt. PyGithub renders such a refusal as the status
+# and the API's JSON body.
+GH_403_RE = re.compile(r'403 \{"message"')
 # What the state records when a merge's job vanished (the runner died, or was shut down, before it wrote a
 # result). Every job of valkey #5122 died so — each proposal built a >2 GB payload that exhausted the runner —
 # until the proposal prompt learnt to give a boundary as the argument that names it, never a value that large:
@@ -1896,8 +1901,10 @@ def update(state: dict[str, Any], planned: dict[str, Any], results: list[dict[st
         entry["error"] = result["error"] if result is not None else NO_RESULT
         # A run that could not start tested nothing: like a job that left no result, it is a miss, not an
         # attempt, so a transient infra blip does not give the merge up after MAX_ATTEMPTS. An API that
-        # failed server-side (a 5xx) judged nothing either, and is a miss the same way.
-        unstarted = result is not None and (UNSTARTED in entry["error"] or bool(API_5XX_RE.search(entry["error"])))
+        # failed server-side (a 5xx) judged nothing either, and is a miss the same way, as is GitHub refusing
+        # the walk's token outright (the 403 of valkey-io's two-factor enforcement).
+        unstarted = result is not None and (UNSTARTED in entry["error"] or bool(API_5XX_RE.search(entry["error"]))
+                                            or bool(GH_403_RE.search(entry["error"])))
         if REFUSAL in entry["error"]:
             entry["refusals"] = entry.get("refusals", 0) + 1
             entry["retry_after"] = (datetime.fromisoformat(now) + REFUSAL_WAIT).isoformat(timespec="seconds")

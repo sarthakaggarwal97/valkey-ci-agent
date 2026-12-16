@@ -269,6 +269,23 @@ def test_a_merge_given_up_on_an_api_5xx_counts_misses_and_gets_one_more_walk(jso
     assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 
+def test_a_merge_refused_by_github_with_a_403_counts_a_miss_not_an_attempt():
+    # valkey-io's two-factor enforcement: GitHub answered every fetch_change with a 403 until the account
+    # complied, a refusal of the walk's token that judged nothing of the merge. Like a 5xx, it is a miss, so
+    # a compliance window does not give merges up after MAX_ATTEMPTS; one refused over MAX_MISSES runs is
+    # given up visibly.
+    error = ('`valkey-io` requires everyone in the organization to enable two-factor authentication: 403 '
+             '{"message": "`valkey-io` requires everyone in the organization to enable two-factor '
+             'authentication", "status": "403"}')
+    merge = _merge(sha="c" * 40, pr=5976)
+    planned = {"repo": walk.VALKEY_REPO, "merges": [merge], "skipped": [], "pointer": {"head": "h"}}
+    state = initial_state(walk.VALKEY_REPO)
+    for misses in range(1, MAX_ATTEMPTS + 2):
+        state = update(state, planned, [_result(merge, error=error, cost_usd=0.0)], now=NOW)
+        entry = state["failed"][merge["sha"]]
+        assert (entry["attempts"], entry["misses"]) == (0, misses)
+
+
 def test_a_merge_whose_jobs_vanished_before_the_payload_cap_gets_one_more_walk(json_repo):
     # valkey #5122: every proposal built a >2 GB payload that exhausted the runner, so every job died with no
     # result and the merge was given up after MAX_MISSES. The proposal prompt caps payload sizes since: a merge
