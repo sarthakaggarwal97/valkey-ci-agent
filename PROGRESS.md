@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-16T20:35+00:00.
+Updated 2026-12-16T20:44+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2715 | 0 | #12477 (2023-08-14) | 7 | 9.0 |
+| valkey-io/valkey | 2716 | 0 | #12477 (2023-08-14) | 8 | 9.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 2.0 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 745 | 0 | f8106e72e984 (2024-11-27) | 5 | 1.4 |
@@ -13,8 +13,9 @@ Updated 2026-12-16T20:35+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-16T20:05:32+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49892241786): 0 merge(s) tested, 0 without a code change.
+[2026-12-16T20:44:02+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49898746349): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5725](https://github.com/valkey-io/valkey/pull/5725) ([tests](tests/valkey/5725-de6bb3d90/)): Fix lpNextRandom() picking an element when none remain (#5725): declined: The fix adds a remaining==0 early return to lpNextRandom(), but every caller in the codebase (SPOP and SRANDMEMBER listpack paths in t_set.c, setTypePopRandom, lpRandomPairsUnique used by HRANDFIELD/ZRANDMEMBER) always passes remaining >= 1, for which the code path and RNG consumption are 
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-16T20:35+00:00.
 - Merges whose tests reached the change: 1120 of 1776 tested (63%)
 - Changed-line coverage: median 100% of 1204 merge(s) measured, 71 under 50%
 - Recall: 310 parents flagged of 462 fix merges
-- Claude: $96.52 in the last 24 hours, $402.05 in the last 7 days, $12724.05 in all
+- Claude: $97.39 in the last 24 hours, $402.92 in the last 7 days, $12724.91 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "de6bb3d901f9529d2fc5f4cafa3ff372bce67bd2",
+  "parent": "88694eae4fe932d008cc493bd72f1526b3563e40",
+  "pr": 5725,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix lpNextRandom() picking an element when none remain (#5725)",
+  "date": "2026-12-16",
+  "unstable": "de6bb3d901f9529d2fc5f4cafa3ff372bce67bd2",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.8667,
+  "findings": [],
+  "recorded": [],
+  "reason": "The fix adds a remaining==0 early return to lpNextRandom(), but every caller in the codebase (SPOP and SRANDMEMBER listpack paths in t_set.c, setTypePopRandom, lpRandomPairsUnique used by HRANDFIELD/ZRANDMEMBER) always passes remaining >= 1, for which the code path and RNG consumption are identical to the parent. The fixed case is unreachable from any command or server behavior, so the two builds are observationally indistinguishable at the server level; the change is latent-API hardening covered by the unit test it ships, and no fuzzer scenario can reach it."
+}
