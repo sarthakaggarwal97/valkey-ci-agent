@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-16T23:09+00:00.
+Updated 2026-12-16T23:18+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2718 | 0 | #12477 (2023-08-14) | 10 | 9.4 |
+| valkey-io/valkey | 2718 | 2 | #12477 (2023-08-14) | 10 | 9.4 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 745 | 0 | f8106e72e984 (2024-11-27) | 5 | 1.4 |
@@ -13,8 +13,11 @@ Updated 2026-12-16T23:09+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-16T22:40:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49923126696): 0 merge(s) tested, 1 without a code change.
+[2026-12-16T23:18:18+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49928799554): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- model `persistence` for [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): error: `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA methods are allowed. Please remove SMS if configured as it is not considered secure. You will
 
 ### valkey-io/valkey-bloom
 
@@ -128,14 +131,15 @@ Updated 2026-12-16T23:09+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 28 asked for, 24 with no model change, 0 rejected, 1 failed; 3 pull request(s)
+- Model updates: 29 asked for, 24 with no model change, 0 rejected, 2 failed; 3 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/273
 
 ## Retries
 
-None.
+- [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): attempt 1 of 3, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031): attempt 1 of 3, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 
 ## Given up
 
