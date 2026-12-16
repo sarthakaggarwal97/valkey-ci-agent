@@ -1,0 +1,72 @@
+extends: [valkey.liveness]
+id: proposed.search-shard-reply-resp
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Background shard reply change with a protocol-version input: resp-neutral marked
+    commands (CONFIG SET of the new search.background-shard-reply option, which the
+    parent rejects), the SearchAsync ScheduleOrReturn path, a reader thread pool resized
+    under a live search queue, and the new queue-depth accounting, compared across
+    the two module builds.
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's module build, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: shardreply
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    server_config: {search.reader-threads: 4, search.writer-threads: 2}
+    commands:
+    - {command: [CONFIG, SET, search.background-shard-reply, "no"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.background-shard-reply, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [FT.CREATE, idx, "ON", HASH, PREFIX, 1, "doc:", SCHEMA, title, TEXT,
+        "n", NUMERIC, SORTABLE], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", title, "hello world 1", "n", 1], expect: {equals: 2}}
+    - {command: [HSET, "doc:2", title, "hello world 2", "n", 2], expect: {equals: 2}}
+    - {command: [HSET, "doc:3", title, "hello world 3", "n", 3], expect: {equals: 2}}
+    - {command: [HSET, "doc:4", title, "hello world 4", "n", 4], expect: {equals: 2}}
+    - {command: [HSET, "doc:5", title, "hello world 5", "n", 5], expect: {equals: 2}}
+    - {command: [FT.SEARCH, idx, "@title:hello", LIMIT, 0, 0], wait_s: 20, expect: {
+        equals: [5]}}
+    - {command: [FT.SEARCH, idx, "@title:hello", SORTBY, "n", ASC, RETURN, 2, title,
+        "n", LIMIT, 0, 10]}
+    - {command: [CONFIG, SET, search.reader-threads, 1], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@title:hello", LIMIT, 0, 0], expect: {equals: [
+          5]}}
+    - {command: [CONFIG, SET, search.reader-threads, 4], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.max-query-queue-depth, 1], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@title:hello", LIMIT, 0, 0], expect: {equals: [
+          5]}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, ForceQueueDepthExceeded, "yes"],
+      expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@title:hello", LIMIT, 0, 0], expect: {error: "queue\
+          \ depth exceeded"}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, SET, ForceQueueDepthExceeded, "no"],
+      expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@title:hello", LIMIT, 0, 0], expect: {equals: [
+          5]}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [shardreply.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: shardreply}

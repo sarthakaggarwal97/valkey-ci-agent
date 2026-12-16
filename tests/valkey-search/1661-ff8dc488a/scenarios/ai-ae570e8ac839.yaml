@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 49a4a7004889..ff8dc488a2c4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ae570e8ac839
+seed: 101
+experiment:
+  id: proposed.search-shard-reply-config
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

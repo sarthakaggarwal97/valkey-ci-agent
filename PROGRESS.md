@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-16T01:00+00:00.
+Updated 2026-12-16T01:13+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2709 | 0 | #12477 (2023-08-14) | 2 | 8.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 13 | 2.0 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 740 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.1 |
+| valkey-io/valkey-search | 741 | 0 | f8106e72e984 (2024-11-27) | 1 | 2.3 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-16T01:00+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-15T22:16:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49661096186): 0 merge(s) tested, 0 without a code change.
+[2026-12-16T01:13:44+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49666753509): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1661](https://github.com/valkey-io/valkey-search/pull/1661) ([tests](tests/valkey-search/1661-ff8dc488a/)): Enable background shard reply in cluster mode fanout (#1661): 3 of 3 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1115 of 1769 tested (63%)
+- Merges whose tests reached the change: 1116 of 1770 tested (63%)
 - Changed-line coverage: median 100% of 1200 merge(s) measured, 71 under 50%
 - Recall: 307 parents flagged of 459 fix merges
-- Claude: $4.43 in the last 24 hours, $408.74 in the last 7 days, $12627.53 in all
+- Claude: $5.94 in the last 24 hours, $410.26 in the last 7 days, $12629.04 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
