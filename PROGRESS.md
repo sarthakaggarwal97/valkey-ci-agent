@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-16T05:46+00:00.
+Updated 2026-12-16T05:48+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,12 +13,8 @@ Updated 2026-12-16T05:46+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-16T05:46:48+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49709539356): 2 merge(s) tested, 1 without a code change.
+[2026-12-16T05:48:05+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49729237620): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5698](https://github.com/valkey-io/valkey/pull/5698) ([tests](tests/valkey/5698-def22ead2/)): Load RDB sets without O(N^2) listpack duplicate checks (#5698): 0 of 8 test(s) reached the change, coverage 70%
-- [valkey-io/valkey#2989](https://github.com/valkey-io/valkey/pull/2989) ([tests](tests/valkey/2989-c8f6ed297/)): Fix empty shard reconfiguration after CLUSTER RESET SOFT / REPLICATE NO ONE (#2989): 3 of 9 test(s) reached the change, coverage 77%
-- model `cluster-election` for [valkey-io/valkey#2989](https://github.com/valkey-io/valkey/pull/2989): no model change: The bundle models the failover vote, and the only scoped function the change touches is clusterProcessPacket. I checked each rule of the model that lives there, against the head (valkey/src/cluster_legacy.c at c8f6ed29781a): 1. ReceiveVote — "FAILOVER_AUTH_ACK handling in clusterPro
-- model `slot-migration` for [valkey-io/valkey#2989](https://github.com/valkey-io/valkey/pull/2989): no model change: The rule checked is Deliver(n) (model.tla), the model's rendering of clusterUpdateSlotsConfigWith (with clusterUpdateSlotExportsOnOwnershipChange), scoped in claims.yaml and mapped by the `learned` evidence: a bus message carrying a claim of the slot under a newer config epoch updat
 
 ### valkey-io/valkey-bloom
 
