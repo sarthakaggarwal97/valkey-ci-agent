@@ -1,0 +1,80 @@
+extends: [valkey.liveness]
+id: proposed.error-crlf-injection
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    CR/LF in user-controlled text echoed by shebang and FUNCTION LOAD/RESTORE error
+    replies must be mapped to spaces. On the parent build the raw CRLF splits the
+    RESP stream and smuggles a forged +FAKE reply, which the next command on the same
+    connection then reads instead of its real reply.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: inject
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {enable-debug-command: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - command: [DEBUG, SET-SKIP-CHECKSUM-VALIDATION, "1"]
+      expect: {equals: OK}
+    - connection: c1
+      command: [EVAL, "#!lua \"bad\\r\\n+FAKE\"\nreturn 1", "0"]
+      expect_difference: true
+      expect: {error: "Unknown lua shebang option: bad"}
+    - connection: c1
+      command: [PING]
+      expect_difference: true
+      expect: {equals: PONG}
+    - connection: c2
+      command: [SCRIPT, LOAD, "#!lua \"bad\\r\\n+FAKE\"\nreturn 1"]
+      expect_difference: true
+      expect: {error: "Unknown lua shebang option: bad"}
+    - connection: c2
+      command: [PING]
+      expect_difference: true
+      expect: {equals: PONG}
+    - connection: c3
+      command: [FUNCTION, LOAD, "#!lua name=lib \"bad\\r\\n+FAKE\"\nreturn 1"]
+      expect_difference: true
+      expect: {error: "Invalid metadata value given: bad"}
+    - connection: c3
+      command: [PING]
+      expect_difference: true
+      expect: {equals: PONG}
+    - connection: c4
+      command: [FUNCTION, LOAD, "#!lua name=lib2\nlocal a = 1 'x\\r\\n+FAKE'"]
+      expect_difference: true
+      expect: {error: "Error compiling function"}
+    - connection: c4
+      command: [PING]
+      expect_difference: true
+      expect: {equals: PONG}
+    - connection: c5
+      command: [FUNCTION, RESTORE, !!binary "9ScjIWx1YSBuYW1lPWxpYjEgImJhZFxyXG4rRkFLRSIKcmV0dXJuIDFRAAAAAAAAAAAA"]
+      expect_difference: true
+      expect: {error: "Invalid metadata value given: bad"}
+    - connection: c5
+      command: [PING]
+      expect_difference: true
+      expect: {equals: PONG}
+    - command: [FUNCTION, LIST]
+      expect: {equals: []}
+    - command: [SET, k, v]
+      expect: {equals: OK}
+    - command: [GET, k]
+      expect: {equals: v}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [inject.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: inject}

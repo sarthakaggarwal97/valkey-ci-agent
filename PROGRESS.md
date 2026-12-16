@@ -4,7 +4,7 @@ Updated 2026-12-16T22:07+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2716 | 0 | #12477 (2023-08-14) | 8 | 9.1 |
+| valkey-io/valkey | 2717 | 0 | #12477 (2023-08-14) | 9 | 9.3 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
 | valkey-io/valkey-search | 745 | 0 | f8106e72e984 (2024-11-27) | 5 | 1.4 |
@@ -13,8 +13,9 @@ Updated 2026-12-16T22:07+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-16T21:16:26+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49906705205): 0 merge(s) tested, 0 without a code change.
+[2026-12-16T22:07:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49912874359): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#4122](https://github.com/valkey-io/valkey/pull/4122) ([tests](tests/valkey/4122-f21336a1d/)): Sanitize CR/LF in shebang and FUNCTION LOAD/RESTORE errors (#4122): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-16T22:07+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1120 of 1776 tested (63%)
-- Changed-line coverage: median 100% of 1204 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1121 of 1777 tested (63%)
+- Changed-line coverage: median 100% of 1205 merge(s) measured, 71 under 50%
 - Recall: 310 parents flagged of 462 fix merges
-- Claude: $97.39 in the last 24 hours, $391.73 in the last 7 days, $12724.91 in all
+- Claude: $101.13 in the last 24 hours, $395.47 in the last 7 days, $12728.66 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

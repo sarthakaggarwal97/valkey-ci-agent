@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "f21336a1d6a467800fc1dd9a7b31afa6e5c38e47",
+  "parent": "de6bb3d901f9529d2fc5f4cafa3ff372bce67bd2",
+  "pr": 4122,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Sanitize CR/LF in shebang and FUNCTION LOAD/RESTORE errors (#4122)",
+  "date": "2026-12-16",
+  "unstable": "f21336a1d6a467800fc1dd9a7b31afa6e5c38e47",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 3,
+    "executed": 3,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.7424,
+  "findings": [],
+  "recorded": []
+}
