@@ -2334,6 +2334,33 @@ def test_a_model_job_lost_to_a_harness_fault_is_asked_once_more(tmp_path):
     assert plan(repo, walk.VALKEY_REPO, after, 10, "", now=NOW, scopes=SCOPES)["models"] == []
 
 
+def test_a_model_job_refused_by_github_with_a_403_is_asked_again_with_the_merges_retries(tmp_path):
+    # valkey #5976's persistence update: GitHub's 403 refused the walk's token before Claude ran, so the
+    # account's refusal judged nothing of the change, and the record's reason, cut to 300 characters, loses
+    # the 403's JSON tail. The merge keeps its full error in the failed state: the job is re-asked beside the
+    # merge's waited retries, and stops once the merge leaves the failed state.
+    repo = _repo(tmp_path, "valkey", [])
+    base = _commit_files(repo, "Base", {"src/register.c": REGISTER_C})
+    head = _commit_files(repo, "Fix the write (#2)", {"src/register.c": REGISTER_C.replace("return v;",
+                                                                                           "return v + 2;")})
+    state = initial_state(walk.VALKEY_REPO)
+    state["pointer"] = {"head": head, "cursor": base, "end": base}
+    state["models"] = {head: {"register": {"repo": walk.VALKEY_REPO, "pr": 2, "verdict": "error",
+                                           "gave_up": True, "reason": GH_403_ERROR[:300]}}}
+    state["failed"][head] = {**{k: None for k in walk.MERGE_KEYS}, "repo": walk.VALKEY_REPO, "sha": head,
+                             "parent": base, "pr": 2, "misses": 1, "attempts": 0, "error": GH_403_ERROR,
+                             "retry_after": "2026-11-05T12:00:00+00:00"}
+    # Waiting, the job takes no run's place; once the wait is out, it is asked beside the merge's retry.
+    assert plan(repo, walk.VALKEY_REPO, state, 10, "", now=NOW, scopes=SCOPES)["models"] == []
+    planned = plan(repo, walk.VALKEY_REPO, state, 10, "", now="2026-11-05T12:00:01+00:00", scopes=SCOPES)
+    assert [(m["pr"], m["protocol"]) for m in planned["models"]] == [(2, "register")]
+    # The merge done (or given up), the account's refusal is over (or moot): the job is never re-asked.
+    del state["failed"][head]
+    state["done"][head] = {"repo": walk.VALKEY_REPO, "pr": 2, "outcome": "tested", "at": NOW}
+    assert plan(repo, walk.VALKEY_REPO, state, 10, "", now="2026-11-05T12:00:01+00:00",
+                scopes=SCOPES)["models"] == []
+
+
 def test_a_modules_merges_get_no_model_job(json_repo):
     state = initial_state(JSON)
     shas = _shas(json_repo)

@@ -635,17 +635,26 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
     # the merge's update forever. One more ask each: an error update() records since carries ``gave_up``,
     # so none is re-asked twice. A job that timed out before it learnt to answer in the same session
     # (valkey #5811's persistence update) judged nothing either: one more ask each, by its record's date.
-    def lost_to_a_harness_fault(entry: dict[str, Any]) -> bool:
+    def lost_to_a_harness_fault(sha: str, entry: dict[str, Any]) -> bool:
         reason = str(entry.get("reason") or "")
         if PREFLIGHT_FAILED in reason:
             return "gave_up" not in entry
-        return "timeout after" in reason and str(entry.get("at") or "") < MODEL_TIME_UP_SINCE
+        if "timeout after" in reason and str(entry.get("at") or "") < MODEL_TIME_UP_SINCE:
+            return True
+        # GitHub's 403 refused the walk's token before Claude ran (valkey #5976's persistence update): the
+        # account's refusal judged nothing of the change. The record's reason, cut to 300 characters, loses
+        # the 403's JSON tail, but the merge, refused the same way, keeps its full error: the job is asked
+        # again beside the merge's own waited retries, so both run once the account complies, and the
+        # merge's give-up or success ends the asking.
+        refused = state["failed"].get(sha) or {}
+        return (bool(GH_403_RE.search(str(refused.get("error") or "")))
+                and refused.get("retry_after", "") <= now)
 
     if repo == VALKEY_REPO and scopes:
         planned_models = {(job["sha"], job["protocol"]) for job in models}
         for sha, bundles in (state.get("models") or {}).items():
             lost = {protocol for protocol, entry in bundles.items()
-                    if entry.get("verdict") == "error" and lost_to_a_harness_fault(entry)}
+                    if entry.get("verdict") == "error" and lost_to_a_harness_fault(sha, entry)}
             if lost and sha in index:
                 models += [job for job in model_jobs(repo_dir, history[index[sha]], scopes)
                            if job["protocol"] in lost and (job["sha"], job["protocol"]) not in planned_models]
