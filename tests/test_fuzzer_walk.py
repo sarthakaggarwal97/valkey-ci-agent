@@ -299,6 +299,23 @@ def test_a_merge_refused_by_github_with_a_403_counts_a_miss_and_waits(json_repo)
     assert _jobs(plan(json_repo, JSON, waiting, 5, UNSTABLE, now="2026-11-05T12:00:01+00:00")) == [4]
 
 
+def test_a_failed_merge_that_changes_no_code_is_done_not_retried(json_repo):
+    # valkey-json 17eb897f licensed docs/ under REUSE (LICENSES/, REUSE.toml), paths _code did not know, so the
+    # 403 that refused its first run left it retrying a merge with nothing to test. A retry whose diff changes
+    # no code is done as no-code-change instead.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["failed"][shas[2]] = {**{k: None for k in walk.MERGE_KEYS}, "repo": JSON, "sha": shas[2],
+                                "parent": shas[3], "pr": 3, "misses": 1, "attempts": 0, "error": GH_403_ERROR}
+    planned = plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)
+    assert _jobs(planned) == []
+    assert [m["pr"] for m in planned["skipped"]] == [3]
+    state = update(state, planned, [], now=NOW)
+    assert shas[2] not in state["failed"]
+    assert state["done"][shas[2]]["outcome"] == "no-code-change"
+
+
 def test_a_merge_given_up_on_the_403_before_the_wait_gets_one_more_walk(json_repo):
     # valkey #5839, #5976, #6031 and #6034 ran out of MAX_MISSES in one night of runs before the 403 waited
     # REFUSAL_WAIT between tries: each is walked once more, by its date; one given up since waited between
@@ -671,6 +688,8 @@ def test_a_pointer_off_the_history_stops_the_plan(json_repo):
 @pytest.mark.parametrize(("paths", "repo", "expected"), [
     (["README.md", "docs/a.txt", ".github/workflows/ci.yml"], JSON, True),
     (["LICENSE"], JSON, True),
+    # valkey-json 17eb897f: REUSE licensing of docs/ (a license text and REUSE.toml), no code at all.
+    (["LICENSES/CC-BY-SA-4.0.txt", "REUSE.toml"], JSON, True),
     (["tests/unit/a.tcl", "integration/test.py"], JSON, True),
     (["tests/modules/datatype.c"], walk.VALKEY_REPO, False),
     (["tests/modules/datatype.c"], JSON, True),

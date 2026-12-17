@@ -378,9 +378,10 @@ def first_parent(repo_dir: Path, repo: str) -> list[dict[str, Any]]:
 
 
 def _code(path: str, repo: str) -> bool:
-    """Whether a changed path is code: not docs (``*.md``, ``LICENSE``, ``docs/``), CI (``.github/``) or tests
-    (``tests/``, but Valkey's tests/modules, and ``integration/``)."""
-    if path.endswith(".md") or path == "LICENSE" or path.startswith(("docs/", ".github/", "integration/")):
+    """Whether a changed path is code: not docs (``*.md``, ``LICENSE``, REUSE's ``LICENSES/`` and ``REUSE.toml``,
+    ``docs/``), CI (``.github/``) or tests (``tests/``, but Valkey's tests/modules, and ``integration/``)."""
+    if (path.endswith(".md") or path in ("LICENSE", "REUSE.toml")
+            or path.startswith(("docs/", "LICENSES/", ".github/", "integration/"))):
         return False
     return not path.startswith("tests/") or (repo == VALKEY_REPO and path.startswith("tests/modules/"))
 
@@ -608,7 +609,12 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             continue
         if kind == "retry":
             merge = {key: item.get(key) for key in MERGE_KEYS}
-            if predates_recipe(merge):
+            if merge["sha"] in index and no_code_change(
+                    _git(repo_dir, "diff", "--name-only", merge["parent"], merge["sha"]).split(), repo):
+                # A merge that failed on a transient error yet changes no code (valkey-json 17eb897f: docs
+                # licensing, refused by GitHub's 403 before _code knew REUSE files): done, not retried forever.
+                skipped.append(merge)
+            elif predates_recipe(merge):
                 skipped.append({**merge, "skip_outcome": "predates-build-recipe"})
             else:
                 jobs.append(merge)
