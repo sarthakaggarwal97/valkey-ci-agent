@@ -2085,10 +2085,13 @@ def progress(states: list[dict[str, Any]], now: datetime) -> str:
               for sha, e in failed.items()] or ["None."]
     # The merges given up with an error stay listed: once the backlog reads done and the retries empty, nothing
     # else says they were never tested (36 merges, 26 of them a valkey-search build window whose recipe fix
-    # landed after they ran out of attempts), so a walk that silently skipped them would look complete.
+    # landed after they ran out of attempts), so a walk that silently skipped them would look complete. One a
+    # redo rule re-queued is retrying, not given up: its give-up stays in the state until a retry succeeds, and
+    # listed under both headings it read as given up while it waited (valkey #5839, #5976, #6031, #6034, each
+    # under "Retries" and "Given up" at once).
     lines += ["", "## Given up", ""]
     lines += [f"- {name(sha, e)}: {str(e.get('reason', ''))[:200]}"
-              for sha, e in done.items() if e.get("outcome") == "error"] or ["None."]
+              for sha, e in done.items() if e.get("outcome") == "error" and sha not in failed] or ["None."]
     return "\n".join(lines) + "\n"
 
 

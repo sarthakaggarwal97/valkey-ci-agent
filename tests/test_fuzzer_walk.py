@@ -941,6 +941,22 @@ def test_progress_lists_the_merges_given_up_with_an_error():
             "the build failed") in text
 
 
+def test_progress_lists_a_given_up_merge_a_redo_requeued_only_as_retrying():
+    # valkey #5839, #5976, #6031 and #6034: given up on the 403, then re-queued by plan's redo rule, each sat
+    # in done (the give-up) and in failed (the retry) at once and PROGRESS.md listed it under "Retries" and
+    # "Given up" both. A merge that is retrying is not given up: one heading, the live one.
+    requeued = _merge(sha="c" * 40, pr=5976)
+    planned = {"repo": walk.VALKEY_REPO, "merges": [requeued], "skipped": [], "pointer": {"head": "h"}}
+    state = initial_state(walk.VALKEY_REPO)
+    state["done"][requeued["sha"]] = {"repo": walk.VALKEY_REPO, "pr": 5976, "outcome": "error", "gave_up": True,
+                                      "at": NOW, "reason": GH_403_ERROR}
+    state = update(state, planned, [_result(requeued, error=GH_403_ERROR, cost_usd=0.0)], now=NOW)
+    assert requeued["sha"] in state["done"] and requeued["sha"] in state["failed"]
+    text = progress([state], datetime(2026, 11, 4, 18, tzinfo=timezone.utc))
+    assert f"miss 1 of {walk.MAX_MISSES}" in text
+    assert "## Given up\n\nNone." in text
+
+
 def _write(name: str, text: str):
     def apply(branch: Path) -> None:
         (branch / "state").mkdir(exist_ok=True)
