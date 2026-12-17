@@ -1,0 +1,81 @@
+extends: [valkey.liveness]
+id: proposed.shrink-abort-rehash-overhead
+deployment:
+  modes: [standalone]
+metadata:
+  description: Aborted shrinking rehash must not leak mem_overhead_db_hashtable_rehashing
+    (keyspace table, standalone)
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: abortshrink
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {enable-debug-command: "yes", save: ""}
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [DEBUG, DICT-RESIZING, "1"], expect: {equals: OK}}
+    - {command: [DEBUG, POPULATE, "500000", key, "8"], expect: {equals: OK}}
+    - {command: [DEBUG, DICT-RESIZING, "0"], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,499999 do redis.call('DEL','key:'..i) end return redis.call('DBSIZE')",
+        "0"], expect: {equals: 1}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [DEBUG, DICT-RESIZING, "1"], expect: {equals: QUEUED}}
+    - {command: [SET, dummy, "1"], expect: {equals: QUEUED}}
+    - {command: [DEL, dummy], expect: {equals: QUEUED}}
+    - {command: [SET, "new:1", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:2", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:3", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:4", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:5", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:6", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:7", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:8", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:9", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:10", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:11", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:12", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:13", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:14", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:15", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:16", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:17", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:18", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:19", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:20", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:21", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:22", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:23", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:24", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:25", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:26", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:27", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:28", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:29", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:30", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:31", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:32", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:33", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:34", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:35", v], expect: {equals: QUEUED}}
+    - {command: [SET, "new:36", v], expect: {equals: QUEUED}}
+    - {command: [DEBUG, DICT-RESIZING, "0"], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {exists: true}}
+    - {command: [DBSIZE], expect: {equals: 37}}
+    - {command: [DEBUG, HTSTATS, "0", full], compare: skip}
+    - {command: [INFO, memory], compare: skip}
+    - {command: [EVAL, "local info = redis.call('INFO','memory') return tonumber(string.match(info,'mem_overhead_db_hashtable_rehashing:(%d+)'))",
+        "0"], expect_difference: true, expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [abortshrink.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: abortshrink}

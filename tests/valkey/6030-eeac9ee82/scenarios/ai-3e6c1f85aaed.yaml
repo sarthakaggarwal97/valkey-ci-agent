@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 46637576d938..eeac9ee82f56.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-3e6c1f85aaed
+seed: 6031
+experiment:
+  id: proposed.dual-channel-chained-endoff-db
+  inputs:
+    diskless_load: swapdb
+deployment:
+  mode: standalone
+  base_port: 7100

@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "eeac9ee82f56c792e4aeb0b558d0a5c7295f2483",
+  "parent": "46637576d9383186677db05f6a7a91b94963be19",
+  "pr": 6030,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Send the snapshot's repl-stream-db in dual-channel $ENDOFF (#6030)",
+  "date": "2026-12-17",
+  "unstable": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 2,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 3,
+    "executed": 3,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 7.6843,
+  "findings": [],
+  "recorded": []
+}

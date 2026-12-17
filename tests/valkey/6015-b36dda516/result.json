@@ -1,0 +1,43 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+  "parent": "eeac9ee82f56c792e4aeb0b558d0a5c7295f2483",
+  "pr": 6015,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix leaked rehashing overhead after shrinking rehashing is aborted (#6015)",
+  "date": "2026-12-17",
+  "unstable": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 2,
+    "executed": 2,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 13.5397,
+  "findings": [
+    {
+      "rule": "check",
+      "detail": "hang: command 4 (MULTI) on connection 0 of 4 got no reply, and the server answered no PING within 120s",
+      "scenario": "ai-65645e0a4eec",
+      "seed": 6016,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "315590851d8886648060",
+      "issue": null
+    }
+  ],
+  "recorded": []
+}

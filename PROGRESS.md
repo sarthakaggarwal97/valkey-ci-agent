@@ -4,7 +4,7 @@ Updated 2026-12-17T13:33+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2727 | 4 | #12477 (2023-08-14) | 13 | 10.3 |
+| valkey-io/valkey | 2729 | 4 | #12477 (2023-08-14) | 15 | 10.6 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 73 | 1 | c1423d7e4b38 (2024-11-25) | 6 | 1.0 |
 | valkey-io/valkey-search | 745 | 4 | f8106e72e984 (2024-11-27) | 0 | 1.3 |
@@ -13,8 +13,10 @@ Updated 2026-12-17T13:33+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-17T12:01:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50047848264): 0 merge(s) tested, 0 without a code change.
+[2026-12-17T13:33:44+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50053517691): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#6030](https://github.com/valkey-io/valkey/pull/6030) ([tests](tests/valkey/6030-eeac9ee82/)): Send the snapshot's repl-stream-db in dual-channel $ENDOFF (#6030): 2 of 4 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#6015](https://github.com/valkey-io/valkey/pull/6015) ([tests](tests/valkey/6015-b36dda516/)): Fix leaked rehashing overhead after shrinking rehashing is aborted (#6015): 3 of 3 test(s) reached the change, coverage 100%; check, introduced and since fixed (recorded)
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +35,10 @@ Updated 2026-12-17T13:33+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1121 of 1777 tested (63%)
-- Changed-line coverage: median 100% of 1205 merge(s) measured, 71 under 50%
-- Recall: 310 parents flagged of 462 fix merges
-- Claude: $7.74 in the last 24 hours, $334.24 in the last 7 days, $12731.79 in all
+- Merges whose tests reached the change: 1123 of 1779 tested (63%)
+- Changed-line coverage: median 100% of 1207 merge(s) measured, 71 under 50%
+- Recall: 311 parents flagged of 463 fix merges
+- Claude: $28.97 in the last 24 hours, $355.47 in the last 7 days, $12753.01 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

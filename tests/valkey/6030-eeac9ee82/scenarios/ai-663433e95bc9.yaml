@@ -1,0 +1,18 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 46637576d938..eeac9ee82f56.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-663433e95bc9
+seed: 6032
+experiment:
+  id: valkey.replication-full-resync
+  inputs:
+    mutation_rate: 1000
+    value_size: 16384
+    pause_s: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7200
+  server_config:
+    dual-channel-replication-enabled: 'yes'
+    repl-diskless-sync: 'yes'
+    repl-diskless-sync-delay: 0
