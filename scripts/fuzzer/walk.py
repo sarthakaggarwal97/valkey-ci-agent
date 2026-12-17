@@ -482,6 +482,12 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             # agent has since moved to, by the upgrade's date; one given up since fails again honestly and
             # stays done.
             return str(entry.get("at") or "") < MODEL_UPGRADE_SINCE
+        if OVERFLOW in reason:
+            # Claude's answer ran past the output token maximum the same way on every try (valkey #2146,
+            # $52 in all), so the merge was done with its error at once and nothing of it was judged. One
+            # more walk on the model every agent has since moved to, by the upgrade's date; one that
+            # overflows again is done at once with a later ``at`` and stays done.
+            return str(entry.get("at") or "") < MODEL_UPGRADE_SINCE
         explained = UNSTARTED in reason or bool(module_file and f"left no {module_file}" in reason)
         return explained and "gave_up" not in entry
 
