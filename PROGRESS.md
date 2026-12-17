@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-17T13:33+00:00.
+Updated 2026-12-17T13:34+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-17T13:33+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-17T13:33:44+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50053517691): 2 merge(s) tested, 0 without a code change.
+[2026-12-17T13:34:57+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50065029029): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6030](https://github.com/valkey-io/valkey/pull/6030) ([tests](tests/valkey/6030-eeac9ee82/)): Send the snapshot's repl-stream-db in dual-channel $ENDOFF (#6030): 2 of 4 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#6015](https://github.com/valkey-io/valkey/pull/6015) ([tests](tests/valkey/6015-b36dda516/)): Fix leaked rehashing overhead after shrinking rehashing is aborted (#6015): 3 of 3 test(s) reached the change, coverage 100%; check, introduced and since fixed (recorded)
 
 ### valkey-io/valkey-bloom
 
