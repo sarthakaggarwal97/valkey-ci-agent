@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "2083c425a9cee551430b3944fd73a7fd44cac428",
+  "parent": "3b5625790b4a0fd4c16a5a139d84f963042553d3",
+  "pr": 5861,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Only rewrite commands.def and fmtargs.h when their content changes (#5861)",
+  "date": "2026-12-16",
+  "unstable": "2083c425a9cee551430b3944fd73a7fd44cac428",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.281,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is build-system only: CMake and Makefile rules plus generate-command-code.py now write commands.def and fmtargs.h through a temp file and replace the target only when content differs, preserving timestamps to avoid unnecessary rebuilds. The generated files' content, and therefore the compiled server and tools, are byte-for-byte unaffected; no runtime behavior, command reply, replication, persistence, or tool path changes, so no fuzzer scenario can reach the change."
+}

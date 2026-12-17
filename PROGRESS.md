@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-17T06:55+00:00.
+Updated 2026-12-17T07:18+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2725 | 4 | #12477 (2023-08-14) | 12 | 10.0 |
+| valkey-io/valkey | 2726 | 4 | #12477 (2023-08-14) | 13 | 10.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 73 | 1 | c1423d7e4b38 (2024-11-25) | 6 | 1.0 |
 | valkey-io/valkey-search | 745 | 4 | f8106e72e984 (2024-11-27) | 0 | 1.4 |
@@ -13,8 +13,9 @@ Updated 2026-12-17T06:55+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-17T06:41:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49993841869): 0 merge(s) tested, 0 without a code change.
+[2026-12-17T07:18:22+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49998412024): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5861](https://github.com/valkey-io/valkey/pull/5861) ([tests](tests/valkey/5861-2083c425a/)): Only rewrite commands.def and fmtargs.h when their content changes (#5861): declined: The change is build-system only: CMake and Makefile rules plus generate-command-code.py now write commands.def and fmtargs.h through a temp file and replace the target only when content differs, preserving timestamps to avoid unnecessary rebuilds. The generated files' content, and therefor
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-17T06:55+00:00.
 - Merges whose tests reached the change: 1121 of 1777 tested (63%)
 - Changed-line coverage: median 100% of 1205 merge(s) measured, 71 under 50%
 - Recall: 310 parents flagged of 462 fix merges
-- Claude: $27.30 in the last 24 hours, $334.20 in the last 7 days, $12728.66 in all
+- Claude: $27.58 in the last 24 hours, $334.49 in the last 7 days, $12728.94 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
