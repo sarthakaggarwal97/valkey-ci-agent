@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-17T03:15+00:00.
+Updated 2026-12-17T03:23+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2725 | 4 | #12477 (2023-08-14) | 16 | 10.1 |
+| valkey-io/valkey | 2725 | 4 | #12477 (2023-08-14) | 15 | 10.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 745 | 2 | f8106e72e984 (2024-11-27) | 0 | 1.4 |
+| valkey-io/valkey-search | 745 | 4 | f8106e72e984 (2024-11-27) | 0 | 1.4 |
 
 ## Last runs
 
@@ -28,8 +28,10 @@ Updated 2026-12-17T03:15+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-17T01:32:10+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49936073124): 2 merge(s) tested, 0 without a code change.
+[2026-12-17T03:23:05+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49951453192): 4 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey-search#1853](https://github.com/valkey-io/valkey-search/pull/1853): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 
@@ -38,7 +40,7 @@ Updated 2026-12-17T03:15+00:00.
 - Merges whose tests reached the change: 1121 of 1777 tested (63%)
 - Changed-line coverage: median 100% of 1205 merge(s) measured, 71 under 50%
 - Recall: 310 parents flagged of 462 fix merges
-- Claude: $91.22 in the last 24 hours, $345.28 in the last 7 days, $12728.66 in all
+- Claude: $74.66 in the last 24 hours, $345.28 in the last 7 days, $12728.66 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -137,12 +139,14 @@ Updated 2026-12-17T03:15+00:00.
 
 ## Retries
 
-- [valkey-io/valkey-search#1853](https://github.com/valkey-io/valkey-search/pull/1853): miss 1 of 10, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765): miss 1 of 10, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey-search#1853](https://github.com/valkey-io/valkey-search/pull/1853): miss 2 of 10, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765): miss 2 of 10, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808): miss 1 of 10, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814): miss 1 of 10, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): refusal 0 of 5, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031): refusal 0 of 5, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): refusal 0 of 5, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): refusal 0 of 5, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 
 ## Given up
 
