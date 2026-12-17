@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-17T05:22+00:00.
+Updated 2026-12-17T05:23+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -23,9 +23,8 @@ Updated 2026-12-17T05:22+00:00.
 
 ### valkey-io/valkey-json
 
-[2026-12-17T05:22:09+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49982608365): 1 merge(s) tested, 6 without a code change.
+[2026-12-17T05:23:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49983102923): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-json@17eb897f2c23](https://github.com/valkey-io/valkey-json/commit/17eb897f2c235d5a2d618ee6b112c90b2ae7ddae): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 
 ### valkey-io/valkey-search
 
