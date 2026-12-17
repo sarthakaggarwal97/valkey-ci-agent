@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search bd3e82bcf5b7..b01476f45316.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-ea99940338d1
+seed: 101
+experiment:
+  id: proposed.search-rdb-roundtrip
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-17T20:49+00:00.
+Updated 2026-12-17T21:00+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2729 | 4 | #12477 (2023-08-14) | 14 | 10.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 73 | 1 | c1423d7e4b38 (2024-11-25) | 6 | 1.0 |
-| valkey-io/valkey-search | 745 | 4 | f8106e72e984 (2024-11-27) | 0 | 1.3 |
+| valkey-io/valkey-search | 745 | 4 | f8106e72e984 (2024-11-27) | 1 | 1.4 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-17T20:49+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-17T17:42:54+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50116957867): 0 merge(s) tested, 0 without a code change.
+[2026-12-17T21:00:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50123245534): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#68](https://github.com/valkey-io/valkey-search/pull/68) ([tests](tests/valkey-search/68-b01476f45/)): Implement new RDB format (#68): 0 of 6 test(s) reached the change; crash, introduced and since fixed (recorded); crash, fixed by #68 (recorded)
 
 ## Totals
 
-- Merges whose tests reached the change: 1124 of 1780 tested (63%)
+- Merges whose tests reached the change: 1124 of 1781 tested (63%)
 - Changed-line coverage: median 100% of 1208 merge(s) measured, 71 under 50%
 - Recall: 311 parents flagged of 463 fix merges
-- Claude: $30.03 in the last 24 hours, $357.40 in the last 7 days, $12754.94 in all
+- Claude: $44.25 in the last 24 hours, $371.62 in the last 7 days, $12769.16 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -147,7 +148,6 @@ Updated 2026-12-17T20:49+00:00.
 
 ## Given up
 
-- [valkey-io/valkey-search#68](https://github.com/valkey-io/valkey-search/pull/68): Claude Code failed (rc=1): timeout after 600s
 - [valkey-io/valkey-search#49](https://github.com/valkey-io/valkey-search/pull/49): every test was dropped: runner execution failed during action.run: RunnerError: action 'acl' returned ERROR: the candidate build (/home/runner/work/valkey-ci-agent/valkey-ci- […] logs for more info. S
 - [valkey-io/valkey-search@1d8e30e25ae6](https://github.com/valkey-io/valkey-search/commit/1d8e30e25ae640522f809f839ed2a81fb191e5c1): every test was dropped: runner execution failed during action.run: RunnerError: action 'ftreturn' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
 - [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64): every test was dropped: runner execution failed during action.run: RunnerError: action 'nan' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-age […] logs for more info. S

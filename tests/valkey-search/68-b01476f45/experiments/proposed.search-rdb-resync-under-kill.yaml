@@ -1,0 +1,65 @@
+extends: [valkey.base]
+id: proposed.search-rdb-resync-under-kill
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Kill an instance while valkey-search indices exist and writes run;
+    the restart and the full sync must reload the new aux RDB format with no crash,
+    no index lost and no acknowledged write lost
+inputs:
+  properties:
+    signal: {type: string, enum: [SIGKILL, SIGTERM], default: SIGKILL}
+    target: {type: string, enum: [replica, primary], default: replica}
+components:
+- use: valkey.action.commands
+  id: ft-setup
+  config:
+    timeout_s: 60
+    commands:
+    - {command: [FT.CREATE, idx1, ON, HASH, PREFIX, 1, "doc:", SCHEMA, vec, VECTOR,
+        HNSW, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2, tag, TAG, num, NUMERIC],
+      expect: {equals: OK}}
+    - {command: [HSET, "doc:1", vec, !!binary "AACAPwAAAAA=", tag, red, num, 1], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:2", vec, !!binary "AAAAAAAAgD8=", tag, blue, num, 2],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:3", vec, !!binary "AACAPwAAgD8=", tag, red, num, 3], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:4", vec, !!binary "AAAAQAAAAEA=", tag, green, num, 4],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:5", vec, !!binary "AABAQAAAAAA=", tag, blue, num, 5],
+      expect: {equals: 3}}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 5 @vec $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {contains: "doc:4"}}
+- use: valkey.fault.process-signal
+  id: kill-target
+  config:
+    when_event: warm-up.completed
+    instance: {$ref: inputs.target}
+    signal: {$ref: inputs.signal}
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: warm-up
+  depends_on: [writes, ft-setup, kill-target]
+  config: {seconds: 2}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [warm-up]
+  config: {seconds: 6}
+- use: valkey.action.commands
+  id: ft-verify
+  depends_on: [settle]
+  config:
+    timeout_s: 90
+    commands:
+    - {command: [FT._LIST], expect: {contains: idx1}}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 5 @vec $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, expect: {contains: "doc:4"}}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [warm-up.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-target}
+- {evidence_id: valkey.command.sequence, source: ft-verify}

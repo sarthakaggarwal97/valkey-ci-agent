@@ -1,0 +1,17 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search bd3e82bcf5b7..b01476f45316.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-7f68d228aaef
+seed: 505
+experiment:
+  id: proposed.search-rdb-live-full-resync
+  inputs:
+    mutation_rate: 500
+    value_size: 16384
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7400
+  server_config:
+    loadmodule:
+      $ref: artifacts.module.path
+    repl-backlog-size: 65536

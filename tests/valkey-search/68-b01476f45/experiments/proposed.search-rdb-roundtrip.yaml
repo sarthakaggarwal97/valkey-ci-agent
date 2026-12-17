@@ -1,0 +1,91 @@
+extends: [valkey.liveness]
+id: proposed.search-rdb-roundtrip
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-search index schemas, HNSW/FLAT vector contents and key-to-ID
+    maps survive SAVE and restart in the new aux RDB format, compared against the
+    parent's keyspace-key format; the parent's transient schema key during BGSAVE
+    is the marked difference
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: roundtrip
+  config:
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    server_config: {appendonly: "no"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 240
+    commands:
+    - {command: [FT._LIST], expect: {equals: []}}
+    - {command: [FT.CREATE, idx1, ON, HASH, PREFIX, 1, "doc:", SCHEMA, vec, VECTOR,
+        HNSW, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2, tag, TAG, num, NUMERIC],
+      expect: {equals: OK}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "doc:", SCHEMA, vec, VECTOR,
+        FLAT, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx1, ON, HASH, PREFIX, 1, "doc:", SCHEMA, vec, VECTOR,
+        FLAT, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {error: true}}
+    - {command: [HSET, "doc:1", vec, !!binary "AACAPwAAAAA=", tag, red, num, 1], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:2", vec, !!binary "AAAAAAAAgD8=", tag, blue, num, 2],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:3", vec, !!binary "AACAPwAAgD8=", tag, red, num, 3], expect: {
+        equals: 3}}
+    - {command: [HSET, "doc:4", vec, !!binary "AAAAQAAAAEA=", tag, green, num, 4],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:5", vec, !!binary "AABAQAAAAAA=", tag, blue, num, 5],
+      expect: {equals: 3}}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 5 @vec $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "doc:4"}}
+    - {command: [FT.SEARCH, idx2, "*=>[KNN 5 @vec $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "doc:4"}}
+    - {command: [FT.INFO, idx1], compare: skip}
+    - {command: [SELECT, 5], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx5, ON, HASH, PREFIX, 1, "d:", SCHEMA, v, VECTOR, FLAT,
+        6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [HSET, "d:1", v, !!binary "AACAPwAAAAA="], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx5, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "d:1"}}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {contains: "Background saving started"}}
+    - {command: [EXISTS, "redis-query-index-schema:idx1"], expect_difference: true,
+      expect: {equals: 0}}
+    - {command: [DBSIZE], wait_s: 10, expect: {equals: 5}}
+    - {command: [SAVE], wait_s: 20, expect: {equals: OK}}
+    - {restart: true}
+    - {command: [FT._LIST], compare: unordered, expect: {contains: idx1}}
+    - {command: [FT.INFO, idx1], compare: skip}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 5 @vec $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "doc:4"}}
+    - {command: [FT.SEARCH, idx2, "*=>[KNN 5 @vec $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "doc:4"}}
+    - {command: [HSET, "doc:6", vec, !!binary "AAAAAAAAAAA=", tag, red, num, 6], expect: {
+        equals: 3}}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 6 @vec $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "doc:6"}}
+    - {command: [SELECT, 5], expect: {equals: OK}}
+    - {command: [FT._LIST], compare: unordered, expect: {equals: [idx5]}}
+    - {command: [FT.SEARCH, idx5, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "d:1"}}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [FT.DROPINDEX, idx2], expect: {equals: OK}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [FT._LIST], compare: unordered, expect: {equals: [idx1]}}
+    - {command: [FT.SEARCH, idx1, "*=>[KNN 6 @vec $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "doc:6"}}
+    - {command: [SELECT, 5], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx5, "*=>[KNN 1 @v $B]", PARAMS, 2, B, !!binary "AACAPwAAAAA=",
+        NOCONTENT, DIALECT, 2], wait_s: 30, compare: unordered, expect: {contains: "d:1"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [roundtrip.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: roundtrip}
