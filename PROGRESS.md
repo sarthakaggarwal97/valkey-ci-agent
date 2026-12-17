@@ -28,12 +28,8 @@ Updated 2026-12-17T04:50+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-17T04:50:06+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49967192940): 4 merge(s) tested, 0 without a code change.
+[2026-12-17T04:50:52+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49978800068): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1853](https://github.com/valkey-io/valkey-search/pull/1853): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 
 ## Totals
 
