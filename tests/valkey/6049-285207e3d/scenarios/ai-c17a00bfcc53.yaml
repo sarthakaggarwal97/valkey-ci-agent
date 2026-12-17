@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 045a56319441..285207e3dba0.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-c17a00bfcc53
+seed: 6051
+experiment:
+  id: proposed.module-zset-xx-empty-key
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    resp: 2
+    zset_max_listpack_entries: 0
+deployment:
+  mode: standalone
+  base_port: 7200

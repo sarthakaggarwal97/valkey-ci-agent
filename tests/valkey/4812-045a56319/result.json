@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "045a56319441fbaff9860e01adef595c441c1228",
+  "parent": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+  "pr": 4812,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "hotkeys: correct the documented bound on a stale RENAME/MOVE/SWAPDB e\u2026 (#4812)",
+  "date": "2026-12-17",
+  "unstable": "285207e3dba0c8f4391276b556c222bb0df3e1d4",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2416,
+  "findings": [],
+  "recorded": [],
+  "reason": "The diff changes only a code comment in src/hotkeys.c and a comment block in valkey.conf, correcting the documented upper bound on how long a stale hotkeys entry (after RENAME/MOVE/SWAPDB) may be reported \u2014 from one reporting window to roughly two. No executable code, configuration option, or reply changes; there is no behaviour to exercise or compare."
+}

@@ -1,0 +1,57 @@
+extends: [valkey.liveness]
+id: proposed.module-zset-xx-empty-key
+deployment:
+  modes: [standalone]
+metadata:
+  description: VM_ZsetAdd and VM_ZsetIncrby with the XX flag on a missing key must
+    not leave an empty sorted set in the keyspace; the change's zset.so is loaded
+    on both sides and the two core builds are compared
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The change's build of tests/modules/zset.so, {$ref: artifacts.module.path};\
+        \ loaded on both private servers, since only the core differs"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    zset_max_listpack_entries: {type: integer, default: 128}
+components:
+- use: valkey.action.commands
+  id: zsetxx
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: inputs.module}]
+    server_config: {zset-max-listpack-entries: {$ref: inputs.zset_max_listpack_entries}}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [ZSET.ADDXX, k, 100, hello], expect: {equals: null}}
+    - {command: [EXISTS, k], expect_difference: true, expect: {equals: 0}}
+    - {command: [TYPE, k], expect_difference: true, expect: {equals: none}}
+    - {command: [DBSIZE], expect_difference: true, expect: {equals: 0}}
+    - {command: [LPUSH, k, x], expect_difference: true, expect: {equals: 1}}
+    - {command: [DEL, k], expect: {equals: 1}}
+    - {command: [ZSET.INCRBYXX, ik, member, 5], expect: {equals: null}}
+    - {command: [EXISTS, ik], expect_difference: true, expect: {equals: 0}}
+    - {command: [ZCARD, ik], expect: {equals: 0}}
+    - {command: [SADD, ik, m], expect_difference: true, expect: {equals: 1}}
+    - {command: [DEL, ik], expect: {equals: 1}}
+    - {command: [ZADD, zk, 100, hello], expect: {equals: 1}}
+    - {command: [ZSET.ADDXX, zk, 200, hello], expect: {equals: OK}}
+    - {command: [ZSCORE, zk, hello], expect: null}
+    - {command: [ZSET.INCRBYXX, zk, hello, 50], expect: null}
+    - {command: [ZSCORE, zk, hello], expect: null}
+    - {command: [ZSET.ADDXX, zk, 1, missing], expect: {equals: null}}
+    - {command: [ZSET.INCRBYXX, zk, missing, 1], expect: {equals: null}}
+    - {command: [EXISTS, zk], expect: {equals: 1}}
+    - {command: [ZCARD, zk], expect: {equals: 1}}
+    - {command: [ZSET.ADD, nk, nan, m], expect: {error: true}}
+    - {command: [EXISTS, nk], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [zsetxx.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: zsetxx}
