@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-17T02:28+00:00.
+Updated 2026-12-17T02:29+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,12 +13,8 @@ Updated 2026-12-17T02:28+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-17T02:28:43+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49958486822): 4 merge(s) tested, 0 without a code change.
+[2026-12-17T02:29:54+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49959616655): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 
 ### valkey-io/valkey-bloom
 
