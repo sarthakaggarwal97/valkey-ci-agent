@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "46637576d9383186677db05f6a7a91b94963be19",
+  "parent": "2083c425a9cee551430b3944fd73a7fd44cac428",
+  "pr": 5979,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "valkey-benchmark: fix out-of-bounds pick for notify-keyspace-events (#5979)",
+  "date": "2026-12-16",
+  "unstable": "46637576d9383186677db05f6a7a91b94963be19",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 2.8528,
+  "findings": [],
+  "recorded": [],
+  "reason": "The fix is confined to valkey-benchmark's --fuzz mode (fuzzer_command_generator.c is linked only into the benchmark binary): it corrects an off-by-one array pick (rand() % 14 over a 13-entry notify-keyspace-events options array) that read one const char* past a static rodata array inside the benchmark process. No server behaviour changes. The buggy line is reached only through a time-seeded, uncontrollable random chain (CONFIG SET picked from ~500 registry entries, notify-keyspace-events picked from ~650 configs, then a 1-in-14 roll) under --fuzz-mode config-commands \u2014 roughly one in several m"
+}

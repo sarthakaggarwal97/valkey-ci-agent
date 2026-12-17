@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-17T09:09+00:00.
+Updated 2026-12-17T09:22+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2726 | 5 | #12477 (2023-08-14) | 13 | 10.1 |
+| valkey-io/valkey | 2727 | 4 | #12477 (2023-08-14) | 14 | 10.3 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 73 | 1 | c1423d7e4b38 (2024-11-25) | 6 | 1.0 |
 | valkey-io/valkey-search | 745 | 4 | f8106e72e984 (2024-11-27) | 0 | 1.4 |
@@ -13,9 +13,9 @@ Updated 2026-12-17T09:09+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-17T09:09:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50004159325): 1 merge(s) tested, 0 without a code change.
+[2026-12-17T09:22:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50017497515): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5979](https://github.com/valkey-io/valkey/pull/5979): to retry, the job left no result
+- [valkey-io/valkey#5979](https://github.com/valkey-io/valkey/pull/5979) ([tests](tests/valkey/5979-46637576d/)): valkey-benchmark: fix out-of-bounds pick for notify-keyspace-events (#5979): declined: The fix is confined to valkey-benchmark's --fuzz mode (fuzzer_command_generator.c is linked only into the benchmark binary): it corrects an off-by-one array pick (rand() % 14 over a 13-entry notify-keyspace-events options array) that read one const char* past a static rodata array inside t
 
 ### valkey-io/valkey-bloom
 
@@ -37,7 +37,7 @@ Updated 2026-12-17T09:09+00:00.
 - Merges whose tests reached the change: 1121 of 1777 tested (63%)
 - Changed-line coverage: median 100% of 1205 merge(s) measured, 71 under 50%
 - Recall: 310 parents flagged of 462 fix merges
-- Claude: $27.58 in the last 24 hours, $334.49 in the last 7 days, $12728.94 in all
+- Claude: $30.43 in the last 24 hours, $337.34 in the last 7 days, $12731.79 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -145,7 +145,6 @@ Updated 2026-12-17T09:09+00:00.
 - [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#5979](https://github.com/valkey-io/valkey/pull/5979): miss 1 of 10, the job left no result
 
 ## Given up
 
