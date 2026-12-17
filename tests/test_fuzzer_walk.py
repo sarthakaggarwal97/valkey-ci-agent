@@ -345,6 +345,22 @@ def test_a_merge_whose_jobs_vanished_before_the_payload_cap_gets_one_more_walk(j
     assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 
+def test_a_merge_given_up_on_a_proposal_timeout_before_the_model_upgrade_gets_one_more_walk(json_repo):
+    # valkey #3362 and valkey-search #68: every attempt's proposal read the whole window and the time-up
+    # answer timed out too, so the merges were given up with nothing judged. Every agent runs a newer model
+    # since: a merge given up on a timeout before the upgrade is walked once more, by its date; one given up
+    # since fails again honestly and stays done.
+    reason = "Claude Code failed (rc=1): timeout after 600s"
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "error",
+                              "at": "2026-11-09T02:28:34+00:00", "reason": reason}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "error", "gave_up": True,
+                              "at": "2026-11-12T00:00:00+00:00", "reason": reason}
+    assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
+
+
 def test_a_merge_declined_on_the_validator_bug_gets_one_more_walk(json_repo):
     # valkey-search #1766 was declined because validation refused expect.not_equals with a list, and #1778
     # expect.contains with one, fuzzer bugs since fixed: nothing of the merges was tested. Each is walked once

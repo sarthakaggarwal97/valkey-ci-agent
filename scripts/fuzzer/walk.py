@@ -171,6 +171,12 @@ GH_403_WAITS_SINCE = "2026-12-17T02:00:00+00:00"
 # give-up's date.
 NO_RESULT = "the job left no result"
 PAYLOAD_CAP_SINCE = "2026-12-07T01:00:00+00:00"
+# When every agent moved to Claude Fable 5.2: a merge given up before it on a proposal timeout — Claude read
+# the whole window and the time-up answer timed out too, run after run (valkey #3362, valkey-search #68) —
+# gets one more walk on the newer model, by the upgrade's date; one given up since fails again honestly and
+# stays done. A timestamp with slack past the upgrade's commit (8d37ab05, 05:03 UTC): a job runs the walk it
+# checked out when it started.
+MODEL_UPGRADE_SINCE = "2026-11-11T06:00:00+00:00"
 # When the last known coverage-measurement bug was fixed (deps/lua's uninstrumented link, a file without
 # functions, a file another compiles): a merge tested before it whose coverage failed gets one more walk.
 COVERAGE_MEASURES_SINCE = "2026-11-12"
@@ -470,6 +476,12 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             # (valkey #5122: every proposal's >2 GB payload killed the runner). One given up before the cap
             # gets one more walk, by its date; one given up since fails again honestly and stays done.
             return str(entry.get("at") or "") < PAYLOAD_CAP_SINCE
+        if "timeout after" in reason:
+            # Claude read the whole window and the time-up answer timed out too, on every attempt (valkey
+            # #3362, valkey-search #68): nothing of the merge was judged. One more walk on the model every
+            # agent has since moved to, by the upgrade's date; one given up since fails again honestly and
+            # stays done.
+            return str(entry.get("at") or "") < MODEL_UPGRADE_SINCE
         explained = UNSTARTED in reason or bool(module_file and f"left no {module_file}" in reason)
         return explained and "gave_up" not in entry
 
