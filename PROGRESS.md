@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-17T20:37+00:00.
+Updated 2026-12-17T20:39+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-17T20:37+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-17T20:37:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50137568212): 1 merge(s) tested, 0 without a code change.
+[2026-12-17T20:39:03+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50152198689): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#3362](https://github.com/valkey-io/valkey/pull/3362) ([tests](tests/valkey/3362-0385d2ffc/)): Include watched keys and pubsub channel/pattern memory in client memory overhead (#3362): 4 of 5 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
