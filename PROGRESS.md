@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-17T21:57+00:00.
+Updated 2026-12-17T21:59+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-17T21:57+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-17T21:57:43+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50164176060): 2 merge(s) tested, 0 without a code change.
+[2026-12-17T21:59:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50167432598): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#4812](https://github.com/valkey-io/valkey/pull/4812) ([tests](tests/valkey/4812-045a56319/)): hotkeys: correct the documented bound on a stale RENAME/MOVE/SWAPDB e… (#4812): declined: The diff changes only a code comment in src/hotkeys.c and a comment block in valkey.conf, correcting the documented upper bound on how long a stale hotkeys entry (after RENAME/MOVE/SWAPDB) may be reported — from one reporting window to roughly two. No executable code, configuration option,
-- [valkey-io/valkey#6049](https://github.com/valkey-io/valkey/pull/6049) ([tests](tests/valkey/6049-285207e3d/)): Module Bug Fix: ZSET.ADD and ZSET.INCRBY with XX flags can leave an empty sorted set (#6049): 3 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
