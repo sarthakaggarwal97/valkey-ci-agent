@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-17T09:22+00:00.
+Updated 2026-12-17T09:24+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-17T09:22+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-17T09:22:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50017497515): 1 merge(s) tested, 0 without a code change.
+[2026-12-17T09:24:46+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50019850536): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5979](https://github.com/valkey-io/valkey/pull/5979) ([tests](tests/valkey/5979-46637576d/)): valkey-benchmark: fix out-of-bounds pick for notify-keyspace-events (#5979): declined: The fix is confined to valkey-benchmark's --fuzz mode (fuzzer_command_generator.c is linked only into the benchmark binary): it corrects an off-by-one array pick (rand() % 14 over a 13-entry notify-keyspace-events options array) that read one const char* past a static rodata array inside t
 
 ### valkey-io/valkey-bloom
 
