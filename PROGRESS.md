@@ -1,22 +1,22 @@
 # Fuzzer walk
 
-Updated 2026-12-17T01:12+00:00.
+Updated 2026-12-17T01:18+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2723 | 2 | #12477 (2023-08-14) | 14 | 10.1 |
+| valkey-io/valkey | 2725 | 0 | #12477 (2023-08-14) | 16 | 10.4 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 67 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.1 |
-| valkey-io/valkey-search | 745 | 0 | f8106e72e984 (2024-11-27) | 5 | 1.4 |
+| valkey-io/valkey-search | 745 | 0 | f8106e72e984 (2024-11-27) | 4 | 1.4 |
 
 ## Last runs
 
 ### valkey-io/valkey
 
-[2026-12-17T01:10:01+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49947050961): 2 merge(s) tested, 0 without a code change.
+[2026-12-17T01:18:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/49948134335): 2 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): to retry, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): Seek from the end of the stream node when the start ID is close to it (#6034): error: `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA methods are allowed. Please remove SMS if configured as it is not considered secure. You will
+- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): Configure jemalloc in the CMake build folder and not in the source tree (#5839): error: `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA methods are allowed. Please remove SMS if configured as it is not considered secure. You will
 
 ### valkey-io/valkey-bloom
 
@@ -38,7 +38,7 @@ Updated 2026-12-17T01:12+00:00.
 - Merges whose tests reached the change: 1121 of 1777 tested (63%)
 - Changed-line coverage: median 100% of 1205 merge(s) measured, 71 under 50%
 - Recall: 310 parents flagged of 462 fix merges
-- Claude: $101.13 in the last 24 hours, $395.47 in the last 7 days, $12728.66 in all
+- Claude: $99.61 in the last 24 hours, $395.47 in the last 7 days, $12728.66 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -137,8 +137,7 @@ Updated 2026-12-17T01:12+00:00.
 
 ## Retries
 
-- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): miss 9 of 10, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): miss 9 of 10, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+None.
 
 ## Given up
 
@@ -152,3 +151,5 @@ Updated 2026-12-17T01:12+00:00.
 - [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): Claude Code failed (rc=1): API Error: Claude's response exceeded the 64000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
 - [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031): `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
