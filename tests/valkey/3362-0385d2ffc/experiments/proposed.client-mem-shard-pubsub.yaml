@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.client-mem-shard-pubsub
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Sharded pubsub accounting on private two-node clusters. Two clients share one
+    shard channel robj; CLUSTER SETSLOT moves the channel's slot away, driving pubsubShardUnsubscribeAllChannelsInSlot,
+    the one removal path the change adjusts with the shared server-side robj rather
+    than a popped one, so an asymmetry there underflows pubsub_object_mem; with maxmemory-clients
+    set, that shows as a spurious eviction the PING sentinels catch.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: shard
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    server_config: {maxmemory-clients: 1048576}
+    resp: {$ref: inputs.resp}
+    timeout_s: 90
+    commands:
+    - {command: [SSUBSCRIBE, '{foo}chan'], connection: s1}
+    - {command: [SSUBSCRIBE, '{foo}chan'], connection: s2}
+    - {command: [SSUBSCRIBE, '{foo}other'], connection: s1}
+    - {command: [SSUBSCRIBE, '{foo}chan'], connection: s1}
+    - {command: [CLIENT, LIST], expect_difference: true, expect: {contains: 'ssub=2'}}
+    - {command: [SPUBLISH, '{foo}chan', hello], expect: {equals: 2}}
+    - {connection: s1, read: true}
+    - {connection: s2, read: true}
+    - {command: [SUNSUBSCRIBE, '{foo}other'], connection: s1}
+    - {command: [CLUSTER, SETSLOT, 12182, NODE, '<node.1.id>'], wait_s: 30, expect: {
+        equals: OK}}
+    - {connection: s1, read: true}
+    - {connection: s2, read: true}
+    - {command: [SUNSUBSCRIBE, '{foo}chan'], connection: s1}
+    - {command: [PING], connection: s1, expect: {equals: PONG}}
+    - {command: [PING], connection: s2, expect: {equals: PONG}}
+    - {command: [CLIENT, LIST], compare: skip}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [shard.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: shard}

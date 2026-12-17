@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 50a0397f4f22..0385d2ffcf52.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-113bc8baac00
+seed: 103
+experiment:
+  id: proposed.client-mem-shard-pubsub
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

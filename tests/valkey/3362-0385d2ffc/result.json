@@ -1,0 +1,41 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "0385d2ffcf52f17210bbb1ccc43172ddf8b6c23d",
+  "parent": "50a0397f4f225603c6c7b68e5c172aa3d3102dad",
+  "pr": 3362,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Include watched keys and pubsub channel/pattern memory in client memory overhead (#3362)",
+  "date": "2026-07-21",
+  "unstable": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 5,
+  "proven": 4,
+  "hunted": 5,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 18,
+    "executed": 18,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 1.9294,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-113bc8baac00",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'shard' returned ERROR: expectations both builds violate alike, so they are not about t [\u2026] UBSCRIBE {foo}chan on connection s1) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-8357de68cdb7",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'shard' returned ERROR: expectations both builds violate alike, so they are not about t [\u2026] UBSCRIBE {foo}chan on connection s1) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}

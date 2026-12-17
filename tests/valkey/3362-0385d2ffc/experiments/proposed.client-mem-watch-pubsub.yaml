@@ -1,0 +1,96 @@
+extends: [valkey.liveness]
+id: proposed.client-mem-watch-pubsub
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    WATCH/UNWATCH and (P)SUBSCRIBE/(P)UNSUBSCRIBE churn under maxmemory-clients. The
+    change adds watched-key and channel/pattern robj memory to CLIENT INFO tot-mem,
+    kept by per-client counters (watched_keys_mem, pubsub_object_mem) that every add/remove
+    path must adjust symmetrically. Duplicate subscribes, unsubscribes of never-subscribed
+    names, empty names, dirty-CAS and FLUSHALL unwatch paths, RESET and a disconnect
+    with live state probe for a counter underflow, which would make tot-mem astronomical
+    and spuriously evict the client; PING sentinels after each phase detect that eviction.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: churn
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {maxmemory-clients: 1048576}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [EXEC], expect: {error: true}}
+    - {command: [SET, wk1, v1], expect: {equals: OK}}
+    - {command: [WATCH, wk1], expect: {equals: OK}}
+    - {command: [WATCH, ''], expect: {equals: OK}}
+    - {command: [WATCH, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww],
+      expect: {equals: OK}}
+    - {command: [WATCH, '12345'], expect: {equals: OK}}
+    - {command: [WATCH, wk1], expect: {equals: OK}}
+    - {command: [CLIENT, INFO], expect_difference: true, expect: {contains: 'watch=4'}}
+    - {command: [UNWATCH], expect: {equals: OK}}
+    - {command: [UNWATCH], expect: {equals: OK}}
+    - {command: [CLIENT, INFO], compare: skip}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [WATCH, wk1], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, wk1, v2], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [OK]}}
+    - {command: [WATCH, wk1], expect: {equals: OK}}
+    - {command: [SET, wk1, dirty], connection: helper, expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [GET, wk1], expect: {equals: QUEUED}}
+    - {command: [EXEC]}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [WATCH, wk1], expect: {equals: OK}}
+    - {command: [WATCH, flushk], expect: {equals: OK}}
+    - {command: [FLUSHALL], connection: helper, expect: {equals: OK}}
+    - {command: [UNWATCH], expect: {equals: OK}}
+    - {command: [SELECT, 1], expect: {equals: OK}}
+    - {command: [WATCH, dbkey], expect: {equals: OK}}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [WATCH, dbkey], expect: {equals: OK}}
+    - {command: [CLIENT, INFO], expect_difference: true, expect: {contains: 'watch=2'}}
+    - {command: [UNWATCH], expect: {equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [SUBSCRIBE, ch1], connection: sub2}
+    - {command: [SUBSCRIBE, ''], connection: sub2}
+    - {command: [SUBSCRIBE, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwc],
+      connection: sub2}
+    - {command: [SUBSCRIBE, ch1], connection: sub2}
+    - {command: [PSUBSCRIBE, 'news.*'], connection: sub2}
+    - {command: [PSUBSCRIBE, 'news.*'], connection: sub2}
+    - {command: [CLIENT, LIST], expect_difference: true, expect: {contains: 'psub=1'}}
+    - {command: [PUBLISH, ch1, hello], connection: helper, expect: {equals: 1}}
+    - {connection: sub2, read: true}
+    - {command: [UNSUBSCRIBE, ch1], connection: sub2}
+    - {command: [UNSUBSCRIBE, ch1], connection: sub2}
+    - {command: [UNSUBSCRIBE, never], connection: sub2}
+    - {command: [PUNSUBSCRIBE, 'news.*'], connection: sub2}
+    - {command: [PUNSUBSCRIBE, 'news.*'], connection: sub2}
+    - {command: [UNSUBSCRIBE, ''], connection: sub2}
+    - {command: [UNSUBSCRIBE, wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwc],
+      connection: sub2}
+    - {command: [PING], connection: sub2, expect: {equals: PONG}}
+    - {command: [SUBSCRIBE, ch1], connection: sub2}
+    - {command: [RESET], connection: sub2, expect: {equals: RESET}}
+    - {command: [PING], connection: sub2, expect: {equals: PONG}}
+    - {command: [WATCH, dk], connection: doomed, expect: {equals: OK}}
+    - {command: [SUBSCRIBE, dch], connection: doomed}
+    - {command: [QUIT], connection: doomed}
+    - {command: [CLIENT, INFO], compare: skip}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [churn.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: churn}
