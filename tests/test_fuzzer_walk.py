@@ -269,21 +269,48 @@ def test_a_merge_given_up_on_an_api_5xx_counts_misses_and_gets_one_more_walk(jso
     assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 
-def test_a_merge_refused_by_github_with_a_403_counts_a_miss_not_an_attempt():
+GH_403_ERROR = ('`valkey-io` requires everyone in the organization to enable two-factor authentication: 403 '
+                '{"message": "`valkey-io` requires everyone in the organization to enable two-factor '
+                'authentication", "status": "403"}')
+
+
+def test_a_merge_refused_by_github_with_a_403_counts_a_miss_and_waits(json_repo):
     # valkey-io's two-factor enforcement: GitHub answered every fetch_change with a 403 until the account
     # complied, a refusal of the walk's token that judged nothing of the merge. Like a 5xx, it is a miss, so
-    # a compliance window does not give merges up after MAX_ATTEMPTS; one refused over MAX_MISSES runs is
-    # given up visibly.
-    error = ('`valkey-io` requires everyone in the organization to enable two-factor authentication: 403 '
-             '{"message": "`valkey-io` requires everyone in the organization to enable two-factor '
-             'authentication", "status": "403"}')
+    # a compliance window does not give merges up after MAX_ATTEMPTS. The refusal is the account's and lasts
+    # until it complies, so the merge also waits REFUSAL_WAIT before its next try: ten runs in one night
+    # burned MAX_MISSES and gave four merges up unwalked (valkey #5839, #5976, #6031, #6034).
     merge = _merge(sha="c" * 40, pr=5976)
     planned = {"repo": walk.VALKEY_REPO, "merges": [merge], "skipped": [], "pointer": {"head": "h"}}
     state = initial_state(walk.VALKEY_REPO)
     for misses in range(1, MAX_ATTEMPTS + 2):
-        state = update(state, planned, [_result(merge, error=error, cost_usd=0.0)], now=NOW)
+        state = update(state, planned, [_result(merge, error=GH_403_ERROR, cost_usd=0.0)], now=NOW)
         entry = state["failed"][merge["sha"]]
         assert (entry["attempts"], entry["misses"]) == (0, misses)
+        assert entry["retry_after"] == "2026-11-05T12:00:00+00:00"
+    # Waiting, the merge takes no run's place; once the wait is out, it is retried.
+    shas = _shas(json_repo)
+    waiting = initial_state(JSON)
+    waiting["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    waiting["failed"][shas[1]] = {**{k: None for k in walk.MERGE_KEYS}, "repo": JSON, "sha": shas[1],
+                                  "parent": shas[2], "pr": 4, "misses": 1, "attempts": 0, "error": GH_403_ERROR,
+                                  "retry_after": "2026-11-05T12:00:00+00:00"}
+    assert _jobs(plan(json_repo, JSON, waiting, 5, UNSTABLE, now=NOW)) == []
+    assert _jobs(plan(json_repo, JSON, waiting, 5, UNSTABLE, now="2026-11-05T12:00:01+00:00")) == [4]
+
+
+def test_a_merge_given_up_on_the_403_before_the_wait_gets_one_more_walk(json_repo):
+    # valkey #5839, #5976, #6031 and #6034 ran out of MAX_MISSES in one night of runs before the 403 waited
+    # REFUSAL_WAIT between tries: each is walked once more, by its date; one given up since waited between
+    # misses and stays done.
+    shas = _shas(json_repo)
+    state = initial_state(JSON)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "error", "gave_up": True,
+                              "at": "2026-12-17T01:18:07+00:00", "reason": GH_403_ERROR}
+    state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "error", "gave_up": True,
+                              "at": "2026-12-18T00:00:00+00:00", "reason": GH_403_ERROR}
+    assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 
 def test_a_merge_whose_jobs_vanished_before_the_payload_cap_gets_one_more_walk(json_repo):

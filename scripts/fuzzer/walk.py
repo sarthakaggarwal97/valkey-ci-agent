@@ -158,8 +158,12 @@ API_5XX_IS_A_MISS_SINCE = "2026-12-03"
 # What a run's error says when GitHub refused the walk's token before anything ran (valkey-io's two-factor
 # enforcement: every fetch_change answered 403 until the account complied): a policy or auth refusal judged
 # nothing of the merge, so it too counts a miss, not an attempt. PyGithub renders such a refusal as the status
-# and the API's JSON body.
+# and the API's JSON body. The refusal is the account's, not the merge's, and lasts until the account complies:
+# the merge waits REFUSAL_WAIT before its next try, or ten runs in one night burn MAX_MISSES (valkey #5839,
+# #5976, #6031 and #6034, given up unwalked in 75 minutes). One given up before the wait gets one more walk,
+# by its date; one given up since waited REFUSAL_WAIT between misses and stays done.
 GH_403_RE = re.compile(r'403 \{"message"')
+GH_403_WAITS_SINCE = "2026-12-17T02:00:00+00:00"
 # What the state records when a merge's job vanished (the runner died, or was shut down, before it wrote a
 # result). Every job of valkey #5122 died so — each proposal built a >2 GB payload that exhausted the runner —
 # until the proposal prompt learnt to give a boundary as the argument that names it, never a value that large:
@@ -455,6 +459,11 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             # A 5xx give-up can carry ``gave_up`` already (#1787 postdates that marking, not this rule): one
             # given up before the rule is still re-queued once, by its date; one after fails again honestly.
             return "gave_up" not in entry or str(entry.get("at") or "") < API_5XX_IS_A_MISS_SINCE
+        if GH_403_RE.search(reason):
+            # GitHub's 403 ran out MAX_MISSES in one night before the refusal waited REFUSAL_WAIT between
+            # tries (valkey #5839, #5976, #6031, #6034): one given up before the wait gets one more walk,
+            # by its date; one given up since waited between misses and stays done.
+            return "gave_up" not in entry or str(entry.get("at") or "") < GH_403_WAITS_SINCE
         if NO_RESULT in reason:
             # Jobs that vanished ran out of MAX_MISSES before the proposal prompt capped payload sizes
             # (valkey #5122: every proposal's >2 GB payload killed the runner). One given up before the cap
@@ -1911,7 +1920,11 @@ def update(state: dict[str, Any], planned: dict[str, Any], results: list[dict[st
         else:
             entry["attempts"] += int(result is not None and not unstarted)
             entry["misses"] = entry.get("misses", 0) + int(result is None or unstarted)
-            entry.pop("retry_after", None)
+            if result is not None and GH_403_RE.search(entry["error"]):
+                # The account's refusal, not the merge's: wait it out, or one night's runs burn MAX_MISSES.
+                entry["retry_after"] = (datetime.fromisoformat(now) + REFUSAL_WAIT).isoformat(timespec="seconds")
+            else:
+                entry.pop("retry_after", None)
         entry["cost_usd"] = round(float(entry.get("cost_usd") or 0) + float((result or {}).get("cost_usd") or 0), 4)
         if (entry["attempts"] >= MAX_ATTEMPTS or entry.get("misses", 0) >= MAX_MISSES
                 or entry.get("refusals", 0) >= MAX_REFUSALS or OVERFLOW in entry["error"]):
@@ -2047,10 +2060,11 @@ def progress(states: list[dict[str, Any]], now: datetime) -> str:
     # counts misses, not attempts, and is given up after MAX_MISSES, so it too showed "attempt 0 of 3" (valkey
     # #5122: three runner shutdowns) and read as a retry that never ran rather than one blocked on infra.
     def _retry_count(e: dict[str, Any]) -> str:
-        if "retry_after" in e:
-            return f"refusal {e.get('refusals', 0)} of {MAX_REFUSALS}, next try after {e['retry_after']}"
+        if e.get("refusals", 0):
+            return f"refusal {e['refusals']} of {MAX_REFUSALS}, next try after {e['retry_after']}"
         if e.get("misses", 0) and not e.get("attempts", 0):
-            return f"miss {e['misses']} of {MAX_MISSES}"
+            waits = f", next try after {e['retry_after']}" if "retry_after" in e else ""
+            return f"miss {e['misses']} of {MAX_MISSES}{waits}"
         return f"attempt {e['attempts']} of {MAX_ATTEMPTS}"
     lines += [f"- {name(sha, e)}: {_retry_count(e)}, {e['error'][:200]}"
               for sha, e in failed.items()] or ["None."]
