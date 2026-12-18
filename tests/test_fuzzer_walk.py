@@ -361,20 +361,20 @@ def test_a_merge_given_up_on_a_proposal_timeout_before_the_model_upgrade_gets_on
     assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 
-def test_a_merge_given_up_on_an_output_overflow_before_the_model_upgrade_gets_one_more_walk(json_repo):
+def test_a_merge_given_up_on_an_output_overflow_before_the_answer_cap_gets_one_more_walk(json_repo):
     # valkey #2146: every run's answer was cut off at the output token maximum the same way, so the merge was
-    # done with its error at once and nothing of it was judged. Every agent runs a newer model since: a merge
-    # given up on the overflow before the upgrade is walked once more, by its date; one given up since
-    # overflows again honestly and stays done.
+    # done with its error at once and nothing of it was judged — the model upgrade's one more walk too. The
+    # proposal prompt bounds the answer itself since: a merge given up on the overflow before the cap is
+    # walked once more, by its date; one given up since overflows the capped prompt too and stays done.
     reason = ("Claude Code failed (rc=1): API Error: Claude's response exceeded the 64000 output token "
               "maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.")
     shas = _shas(json_repo)
     state = initial_state(JSON)
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
     state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "error", "gave_up": True,
-                              "at": "2026-11-09T20:36:46+00:00", "reason": reason}
+                              "at": "2026-12-18T00:44:02+00:00", "reason": reason}
     state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "error", "gave_up": True,
-                              "at": "2026-11-12T00:00:00+00:00", "reason": reason}
+                              "at": "2026-12-18T04:00:00+00:00", "reason": reason}
     assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 

@@ -523,6 +523,16 @@ def test_the_prompt_caps_adversarial_payload_size(tmp_path, fuzzer_dir, no_clone
     assert "500 MB of memory" in prompt
 
 
+def test_the_prompt_caps_the_answers_own_size(tmp_path, fuzzer_dir, no_clone):
+    # valkey #2146: a PATH_MAX check drew scenarios full of >4096-char literal paths, and the answer ran past
+    # the API's 64000 output token maximum the same way on every walk. The prompt now bounds the answer too.
+    runner = StubRunner(_answer([{"rationale": "a", "scenario": GOOD}]))
+    _propose(runner, tmp_path, fuzzer_dir)
+    prompt = runner.prompts[0]
+    assert "output token\nmaximum" in prompt
+    assert "shortest value past it, written once in one scenario" in prompt
+
+
 def test_an_extra_section_goes_before_the_answers_format(tmp_path, fuzzer_dir, no_clone):
     runner = StubRunner(_answer([{"rationale": "a", "scenario": GOOD}]))
     _propose(runner, tmp_path, fuzzer_dir, extra="## Lines the tests did not reach\nsrc/t_list.c:12\n")

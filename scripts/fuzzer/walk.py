@@ -136,6 +136,11 @@ MAX_REFUSALS = 5
 # A proposal whose answer ran past the output token maximum answers the same way again (valkey #2146: three
 # runs, each cut off the same, $52 in all), so the merge is done with its error at once, never retried.
 OVERFLOW = "output token maximum"
+# When the proposal prompt learnt to bound the answer itself (valkey #2146 again, on the upgraded model: a
+# PATH_MAX check drew scenarios full of literal >4096-char paths, cut off at the maximum the same way once
+# more): a merge given up on an overflow before it gets one more walk, by the cap's date; one that overflows
+# the capped prompt too is done at once with a later ``at`` and stays done.
+ANSWER_CAP_SINCE = "2026-12-18T03:00:00+00:00"
 # Seeds each test runs with on unstable: its own and the next ones.
 HUNT_SEEDS = 3
 RUN_TIMEOUT_S = 900
@@ -484,10 +489,11 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             return str(entry.get("at") or "") < MODEL_UPGRADE_SINCE
         if OVERFLOW in reason:
             # Claude's answer ran past the output token maximum the same way on every try (valkey #2146,
-            # $52 in all), so the merge was done with its error at once and nothing of it was judged. One
-            # more walk on the model every agent has since moved to, by the upgrade's date; one that
-            # overflows again is done at once with a later ``at`` and stays done.
-            return str(entry.get("at") or "") < MODEL_UPGRADE_SINCE
+            # $52 in all), so the merge was done with its error at once and nothing of it was judged. The
+            # model upgrade's one more walk overflowed the same way, so the prompt now bounds the answer
+            # itself: one more walk on the capped prompt, by the cap's date; one that overflows it too is
+            # done at once with a later ``at`` and stays done.
+            return str(entry.get("at") or "") < ANSWER_CAP_SINCE
         explained = UNSTARTED in reason or bool(module_file and f"left no {module_file}" in reason)
         return explained and "gave_up" not in entry
 

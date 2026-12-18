@@ -1017,6 +1017,11 @@ SETRANGE/GETRANGE offset, an EXPIRE time, a count field), never by building a
 value that large: two servers run per compared sequence, each capped at
 500 MB of memory, so a payload over a few hundred MB exhausts the runner and
 the run dies with no result instead of a finding.
+Your answer is bounded the same way: one cut off at the API's output token
+maximum overflows the same on every retry, and the merge errs untested. A
+boundary that does need a literal string (a PATH_MAX file path) gets the
+shortest value past it, written once in one scenario, never a family of
+long variants.
 The shapes the maintainers' own audits keep finding bugs with
 (valkey-io/valkey#4604, #4838, #4839, #5151, #5146, #5163): empty strings and
 empty collections; many repeated arguments; arguments at the INT64, 2^31 and
