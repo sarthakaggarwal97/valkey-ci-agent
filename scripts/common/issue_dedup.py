@@ -17,11 +17,6 @@ failures that were fixed between the CI run and the detector. The check is
 opt-in (disabled by default) so workflows that must never suppress a
 recurrence, such as the fuzzer monitor, are unaffected.
 
-A caller can also say that two findings with different fingerprints are
-one (``same_as``): the second is then added to the first's open issue
-instead of getting its own. And it can say that a finding was fixed after
-the event that showed it (``already_fixed``): no issue is then created.
-
 Existing issues are discovered by listing the repository's issues via the
 REST list endpoint and matching markers and titles locally, not via the
 Search API. The list endpoint draws on the core rate limit (thousands of
@@ -95,10 +90,6 @@ class IssueDedupPublisher:
         self._creator = creator
         self._open_issues: dict[str, list[Any]] = {}
         self._recently_closed: dict[str, list[Any]] = {}
-        # The issues this publisher has written, and those of them a
-        # ``same_as`` finding was added to.
-        self._written: set[int] = set()
-        self._shared: set[int] = set()
 
     def upsert(
         self,
@@ -109,8 +100,6 @@ class IssueDedupPublisher:
         idempotency_key: str | None = None,
         body_transform: Callable[[str], str] | None = None,
         title_fallback: str | None = None,
-        same_as: Callable[[str], bool] | None = None,
-        already_fixed: Callable[[], str] | None = None,
     ) -> tuple[str, str]:
         """Create or update the issue for ``fingerprint``.
 
@@ -121,8 +110,7 @@ class IssueDedupPublisher:
         ``"skipped-duplicate"`` (when ``idempotency_key`` matches the last
         recorded key on an existing issue), or ``"skipped-recently-closed"``
         (when no open issue exists but a matching issue was closed within the
-        lookback window). For ``"skipped-already-fixed"`` it returns
-        ``(action, fix)``.
+        lookback window).
 
         If ``idempotency_key`` is set, the publisher records it in the issue
         body as ``<!-- <ns>:last-key:<value> -->`` and refuses to bump the
@@ -146,21 +134,6 @@ class IssueDedupPublisher:
         case-sensitive. Pass the same title ``render`` produces. The same
         fallback applies to the recently-closed check, so a legacy issue
         closed within the lookback window also suppresses creation.
-
-        ``same_as`` lets the caller say that two findings are one although
-        their fingerprints differ. When neither the marker nor the title
-        finds an open issue, the oldest open issue whose body ``same_as``
-        accepts is updated instead of a new one being created. That issue
-        keeps its title and is not stamped with this marker: it stays the
-        issue of the finding it was opened for. One source event can then
-        hold several findings for one issue, so the idempotency key does not
-        stop the later ones of a batch. It still stops a second run over the
-        same event.
-
-        ``already_fixed`` is asked only when a new issue is about to be
-        created. It returns what fixed the finding since its source event,
-        as text for a log, or "" when nothing did. With a fix, no issue is
-        created and ``"skipped-already-fixed"`` is returned with that text.
         """
         repo = retry_github_call(
             lambda: self._gh.get_repo(repo_name),
@@ -181,13 +154,6 @@ class IssueDedupPublisher:
                     existing.number, fingerprint,
                 )
 
-        joined = False
-        if existing is None and same_as is not None:
-            existing = self._find_same(repo, repo_name, same_as)
-            joined = existing is not None
-            if joined:
-                logger.info("Adding %s to issue #%s, the same finding", fingerprint, existing.number)
-
         if existing is None:
             recently_closed = self._find_recently_closed(
                 repo, repo_name, marker, title_fallback,
@@ -198,10 +164,6 @@ class IssueDedupPublisher:
                     recently_closed.number, fingerprint,
                 )
                 return "skipped-recently-closed", recently_closed.html_url
-
-            if already_fixed is not None and (fix := already_fixed()):
-                logger.info("%s was fixed by %s; skipping creation", fingerprint, fix)
-                return "skipped-already-fixed", fix
 
             content = render(marker, 1)
             body = content.body
@@ -219,7 +181,6 @@ class IssueDedupPublisher:
             # repeated fingerprint or title updates it instead of filing a
             # duplicate. _find_existing above guarantees the cache entry exists.
             self._open_issues[repo_name].append(issue)
-            self._written.add(issue.number)
             logger.info("Created issue #%s for %s", issue.number, fingerprint)
             return "created", issue.html_url
 
@@ -229,10 +190,7 @@ class IssueDedupPublisher:
 
         if idempotency_key is not None:
             last = _last_key_re(self._ns).search(body)
-            # A key this batch wrote for another finding of the same event
-            # does not say that this finding was recorded.
-            in_batch = existing.number in self._written and (joined or existing.number in self._shared)
-            if last and last.group(1) == idempotency_key and not in_batch:
+            if last and last.group(1) == idempotency_key:
                 logger.info(
                     "Issue #%s already records key %s; skipping update",
                     existing.number, idempotency_key,
@@ -241,7 +199,7 @@ class IssueDedupPublisher:
 
         # Re-inject the marker if the body lost it (e.g. an editor stripped
         # HTML comments) so future runs continue to dedupe against this issue.
-        if marker not in body and not joined:
+        if marker not in body:
             body = f"{marker}\n{body}".rstrip()
         m = _occurrence_re(self._ns).search(body)
         count = int(m.group(1)) + 1 if m else 2
@@ -258,12 +216,9 @@ class IssueDedupPublisher:
                 new_body = f"{new_body}\n{replacement}"
         content = render(marker, count)
         retry_github_call(
-            lambda: existing.edit(body=new_body, title=existing.title if joined else content.title),
+            lambda: existing.edit(body=new_body, title=content.title),
             retries=2, description=f"update issue #{existing.number}",
         )
-        self._written.add(existing.number)
-        if joined:
-            self._shared.add(existing.number)
         retry_github_call(
             lambda: existing.create_comment(body=content.comment),
             retries=2, description=f"comment on issue #{existing.number}",
@@ -344,11 +299,6 @@ class IssueDedupPublisher:
             if issue.title == title:
                 return self._reload(repo, issue.number)
         return None
-
-    def _find_same(self, repo: Any, repo_name: str, same_as: Callable[[str], bool]) -> Any:
-        """Find the oldest open issue whose body ``same_as`` accepts, or None."""
-        numbers = [issue.number for issue in self._open_issues_for(repo, repo_name) if same_as(issue.body or "")]
-        return self._reload(repo, min(numbers)) if numbers else None
 
     def _find_recently_closed(
         self, repo: Any, repo_name: str, marker: str, title_fallback: str | None,

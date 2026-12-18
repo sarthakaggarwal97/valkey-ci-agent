@@ -190,6 +190,7 @@ class OpenFix:
     # Its diff to the files the failure names, or its whole diff, shortened.
     diff: str = ""
     # For a labelled issue's change: the functions it changes that the issue names, or that the change is in too.
+    # There ``title`` and ``diff`` are a committer's or the bot's own, and "" for anyone else's pull request.
     where: str = ""
 
 
@@ -290,6 +291,10 @@ class ReviewThread:
     comments: tuple[ThreadComment, ...]
     # When that comment was made (ISO 8601): attempts are counted from it.
     asked_at: str = ""
+    # For a request left on a commit that is no longer the pull request's
+    # head: the commits pushed since, oldest first, each as its short SHA and
+    # subject. The head may already do what it asks.
+    pushed_since: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -398,6 +403,10 @@ class FixCandidate:
     # report names. The bot closes nothing: a maintainer decides.
     withdrawn: bool = False
     instead: str = ""
+    # A refusal that follows a review rejecting the diagnosis: the agent
+    # looked again and made no fix. That is not a finding that the branch
+    # needs none.
+    undiagnosed: bool = False
     # For a labelled issue. Whether it asks for new behaviour, not a bug fix,
     # and the acceptance criteria the agent read from it; on a refusal, the
     # questions it could not answer without guessing.
