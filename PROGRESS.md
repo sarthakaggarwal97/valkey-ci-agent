@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-18T07:09+00:00.
+Updated 2026-12-18T07:31+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2732 | 0 | #12477 (2023-08-14) | 13 | 10.6 |
+| valkey-io/valkey | 2732 | 1 | #12477 (2023-08-14) | 12 | 10.6 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 1.0 |
 | valkey-io/valkey-search | 746 | 4 | f8106e72e984 (2024-11-27) | 2 | 1.4 |
@@ -13,8 +13,9 @@ Updated 2026-12-18T07:09+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-18T06:08:37+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50237433258): 0 merge(s) tested, 0 without a code change.
+[2026-12-18T07:31:50+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50241629958): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): to retry, Claude Code failed (rc=1): timeout after 600s
 
 ### valkey-io/valkey-bloom
 
@@ -37,7 +38,7 @@ Updated 2026-12-18T07:09+00:00.
 - Merges whose tests reached the change: 1128 of 1787 tested (63%)
 - Changed-line coverage: median 100% of 1213 merge(s) measured, 71 under 50%
 - Recall: 312 parents flagged of 464 fix merges
-- Claude: $94.05 in the last 24 hours, $414.17 in the last 7 days, $12769.79 in all
+- Claude: $93.77 in the last 24 hours, $414.17 in the last 7 days, $12769.79 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -140,6 +141,7 @@ Updated 2026-12-18T07:09+00:00.
 - [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765): miss 3 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808): miss 2 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814): miss 2 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
+- [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
 
 ## Given up
 
@@ -148,4 +150,3 @@ Updated 2026-12-18T07:09+00:00.
 - [valkey-io/valkey-search#64](https://github.com/valkey-io/valkey-search/pull/64): every test was dropped: runner execution failed during action.run: RunnerError: action 'nan' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-ci-age […] logs for more info. S
 - [valkey-io/valkey-search#63](https://github.com/valkey-io/valkey-search/pull/63): every test was dropped: runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
 - [valkey-io/valkey-search#57](https://github.com/valkey-io/valkey-search/pull/57): every test was dropped: runner execution failed during action.run: RunnerError: action 'ftcreate' returned ERROR: the parent build (/home/runner/work/valkey-ci-agent/valkey-c […] logs for more info. S
-- [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): Claude Code failed (rc=1): API Error: Claude's response exceeded the 64000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
