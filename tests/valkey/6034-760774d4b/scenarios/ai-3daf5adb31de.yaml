@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8935a6df7220..760774d4b137.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-3daf5adb31de
+seed: 1
+experiment:
+  id: proposed.stream-tail-seek
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    node_entries: 100
+    node_bytes: 4096
+deployment:
+  mode: standalone
+  base_port: 7000

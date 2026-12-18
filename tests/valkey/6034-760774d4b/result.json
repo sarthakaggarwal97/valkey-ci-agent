@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "760774d4b13738388115efaeca09194138a54438",
+  "parent": "8935a6df72209b9581473fc9b760c6756b7572e8",
+  "pr": 6034,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Seek from the end of the stream node when the start ID is close to it (#6034)",
+  "date": "2026-12-16",
+  "unstable": "285207e3dba0c8f4391276b556c222bb0df3e1d4",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 33,
+    "executed": 33,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.1393,
+  "findings": [],
+  "recorded": []
+}

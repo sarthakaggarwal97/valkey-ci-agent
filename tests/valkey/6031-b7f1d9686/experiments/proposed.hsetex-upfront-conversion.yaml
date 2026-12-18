@@ -1,0 +1,86 @@
+extends: [valkey.liveness]
+id: proposed.hsetex-upfront-conversion
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    HSETEX converts a listpack hash to hashtable up front when the field argument
+    count exceeds hash-max-listpack-entries (duplicates included), except when the
+    expiration time is already in the past; the single-pass hashTypeSetExpire listpack
+    lookup keeps HEXPIRE/HPERSIST semantics.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: hsetex
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, SET, hash-max-listpack-entries, "4"], expect: {equals: OK}}
+    - {command: [HSETEX, dup, EX, 10000, FIELDS, 5, f, 1, f, 2, f, 3, f, 4, f, 5],
+      expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, dup], expect_difference: true, expect: {equals: hashtable}}
+    - {command: [HGETALL, dup], compare: unordered-pairs}
+    - {command: [HTTL, dup, FIELDS, 1, f], compare: skip}
+    - {command: [HSETEX, edge, EX, 10000, FIELDS, 4, a, 1, b, 2, c, 3, d, 4], expect: {
+        equals: 1}}
+    - {command: [OBJECT, ENCODING, edge], compare: skip, expect: {equals: listpack}}
+    - {command: [HSET, h1, old1, v1], expect: {equals: 1}}
+    - {command: [HSETEX, h1, EX, 10000, FIELDS, 1, old2, v2], expect: {equals: 1}}
+    - {command: [HSETEX, h1, EX, 5000, FIELDS, 5, f1, a, f2, b, f3, c, old2, d, f4,
+        e], expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, h1], compare: skip, expect: {equals: hashtable}}
+    - {command: [HMGET, h1, old1, f1, f2, f3, old2, f4], expect: {equals: [v1, a,
+          b, c, d, e]}}
+    - {command: [HTTL, h1, FIELDS, 5, old1, f1, f2, f3, old2], compare: skip}
+    - {command: [HSETEX, h4, EX, 9000, FIELDS, 3, x, 1, y, 2, z, 3], expect: {equals: 1}}
+    - {command: [HSET, h4, w, 4], expect: {equals: 1}}
+    - {command: [HSETEX, h4, KEEPTTL, FIELDS, 5, x, a, x, b, x, c, x, d, x, e], expect: {
+        equals: 1}}
+    - {command: [OBJECT, ENCODING, h4], expect_difference: true, expect: {equals: hashtable}}
+    - {command: [HGET, h4, x], expect: {equals: e}}
+    - {command: [HTTL, h4, FIELDS, 2, x, w], compare: skip}
+    - {command: [HSET, h2, f1, v1, f2, v2], expect: {equals: 2}}
+    - {command: [HSETEX, h2, PXAT, 1, FIELDS, 5, f1, a, f3, b, f4, c, f5, d, f6, e],
+      expect: {equals: 1}}
+    - {command: [OBJECT, ENCODING, h2], compare: skip, expect: {equals: listpack}}
+    - {command: [HGETALL, h2], compare: unordered-pairs}
+    - {command: [HSET, lp, f1, v1, f2, 12345, "", ev], expect: {equals: 3}}
+    - {command: [HEXPIRE, lp, 100, FIELDS, 1, f1], expect: {equals: [1]}}
+    - {command: [HEXPIRE, lp, 200, NX, FIELDS, 1, f1], expect: {equals: [0]}}
+    - {command: [HEXPIRE, lp, 50, GT, FIELDS, 1, f1], expect: {equals: [0]}}
+    - {command: [HEXPIRE, lp, 500, GT, FIELDS, 1, f1], expect: {equals: [1]}}
+    - {command: [HEXPIRE, lp, 100, XX, FIELDS, 1, f2], expect: {equals: [0]}}
+    - {command: [HEXPIRE, lp, 300, LT, FIELDS, 1, f2], expect: {equals: [1]}}
+    - {command: [HEXPIRE, lp, 100, FIELDS, 1, ""], expect: {equals: [1]}}
+    - {command: [HEXPIRE, lp, 100, FIELDS, 1, missing], expect: {equals: [-2]}}
+    - {command: [HPEXPIREAT, lp, 1, FIELDS, 1, f2], expect: {equals: [2]}}
+    - {command: [HGETALL, lp], compare: unordered-pairs}
+    - {command: [HPERSIST, lp, FIELDS, 1, f1], expect: {equals: [1]}}
+    - {command: [HTTL, lp, FIELDS, 1, f1], expect: {equals: [-1]}}
+    - {command: [HSETEX, lazy, PX, 80, FIELDS, 1, gone, soon], expect: {equals: 1}}
+    - {command: [HSET, lazy, keep, here], expect: {equals: 1}}
+    - {command: [HTTL, lazy, FIELDS, 1, gone], wait_s: 10, expect: {equals: [-2]}}
+    - {command: [HEXPIRE, lazy, 100, FIELDS, 1, gone], expect: {equals: [-2]}}
+    - {command: [HPERSIST, lazy, FIELDS, 1, gone], expect: {equals: [-2]}}
+    - {command: [HSETEX, fields, EX, 10000, FIELDS, 1, FIELDS, FIELDS], expect: {
+        equals: 1}}
+    - {command: [HGET, fields, FIELDS], expect: {equals: FIELDS}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [hsetex.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: hsetex}

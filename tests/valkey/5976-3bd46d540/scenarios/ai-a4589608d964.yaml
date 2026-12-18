@@ -1,0 +1,18 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 09e41f0a8ef3..3bd46d540867.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a4589608d964
+seed: 104
+experiment:
+  id: valkey.replication-full-resync
+  inputs:
+    mutation_rate: 1500
+    value_size: 16384
+    pause_s: 4
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7300
+  server_config:
+    appendonly: 'yes'
+    appendfsync: everysec
+    aof-use-rdb-preamble: 'no'

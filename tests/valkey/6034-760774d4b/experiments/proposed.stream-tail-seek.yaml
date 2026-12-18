@@ -1,0 +1,185 @@
+extends: [valkey.liveness]
+id: proposed.stream-tail-seek
+deployment:
+  modes: [standalone]
+metadata:
+  description: XRANGE/XREAD/XREADGROUP from start IDs near the node tail reply identically
+    on the change and its parent, across node shapes that stress the new backward
+    seek (tombstones at the tail, mixed field counts, big entries, skewed and UINT64-max
+    IDs, trimmed head)
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    node_entries: {type: integer, default: 100}
+    node_bytes: {type: integer, default: 4096}
+components:
+- use: valkey.action.commands
+  id: seq
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: 2
+    timeout_s: 30
+    server_config:
+      stream-node-max-entries: {$ref: inputs.node_entries}
+      stream-node-max-bytes: {$ref: inputs.node_bytes}
+    commands:
+    - {command: [XADD, sa, 1000-1, item, v1], expect: {equals: 1000-1}}
+    - {command: [XADD, sa, 1000-2, item, v2], expect: {equals: 1000-2}}
+    - {command: [XADD, sa, 1000-3, item, v3], expect: {equals: 1000-3}}
+    - {command: [XADD, sa, 1000-4, item, v4], expect: {equals: 1000-4}}
+    - {command: [XADD, sa, 1000-5, item, v5], expect: {equals: 1000-5}}
+    - {command: [XADD, sa, 1000-6, item, v6], expect: {equals: 1000-6}}
+    - {command: [XADD, sa, 1000-7, item, v7], expect: {equals: 1000-7}}
+    - {command: [XADD, sa, 1000-8, item, v8], expect: {equals: 1000-8}}
+    - {command: [XADD, sa, 1000-9, item, v9], expect: {equals: 1000-9}}
+    - {command: [XADD, sa, 1000-10, item, v10], expect: {equals: 1000-10}}
+    - {command: [XADD, sa, 1000-11, item, v11], expect: {equals: 1000-11}}
+    - {command: [XADD, sa, 1000-12, item, v12], expect: {equals: 1000-12}}
+    - {command: [XLEN, sa], expect: {equals: 12}}
+    - {command: [XRANGE, sa, 1000-10, '+'], expect: {equals: [[1000-10, [item, v10]],
+          [1000-11, [item, v11]], [1000-12, [item, v12]]]}}
+    - {command: [XRANGE, sa, 1000-12, '+'], expect: {equals: [[1000-12, [item, v12]]]}}
+    - {command: [XRANGE, sa, '(1000-12', '+'], expect: {equals: []}}
+    - {command: [XRANGE, sa, 1000-13, '+'], expect: {equals: []}}
+    - {command: [XRANGE, sa, '(1000-9', 1000-11], expect: {equals: [[1000-10, [item,
+              v10]], [1000-11, [item, v11]]]}}
+    - {command: [XRANGE, sa, 1000-11, 1000-11], expect: {equals: [[1000-11, [item,
+              v11]]]}}
+    - {command: [XRANGE, sa, 1000-8, '+', COUNT, 2], expect: {equals: [[1000-8, [
+              item, v8]], [1000-9, [item, v9]]]}}
+    - {command: [XREAD, COUNT, 2, STREAMS, sa, 1000-10], expect: {equals: [[sa, [
+              [1000-11, [item, v11]], [1000-12, [item, v12]]]]]}}
+    - {command: [XGROUP, CREATE, sa, g, 1000-10], expect: {equals: OK}}
+    - {command: [XREADGROUP, GROUP, g, c, COUNT, 2, STREAMS, sa, '>'], expect: {equals: [
+          [sa, [[1000-11, [item, v11]], [1000-12, [item, v12]]]]]}}
+    - {command: [XADD, sb, 2000-1, item, w1], expect: {equals: 2000-1}}
+    - {command: [XADD, sb, 2000-2, item, w2, extra, e2], expect: {equals: 2000-2}}
+    - {command: [XADD, sb, 2000-3, item, w3], expect: {equals: 2000-3}}
+    - {command: [XADD, sb, 2000-4, item, w4, extra, e4], expect: {equals: 2000-4}}
+    - {command: [XADD, sb, 2000-5, item, w5], expect: {equals: 2000-5}}
+    - {command: [XADD, sb, 2000-6, item, w6, extra, e6], expect: {equals: 2000-6}}
+    - {command: [XADD, sb, 2000-7, item, w7], expect: {equals: 2000-7}}
+    - {command: [XADD, sb, 2000-8, item, w8, extra, e8], expect: {equals: 2000-8}}
+    - {command: [XADD, sb, 2000-9, item, w9], expect: {equals: 2000-9}}
+    - {command: [XADD, sb, 2000-10, item, w10, extra, e10], expect: {equals: 2000-10}}
+    - {command: [XADD, sb, 2000-11, item, w11], expect: {equals: 2000-11}}
+    - {command: [XADD, sb, 2000-12, item, w12, extra, e12], expect: {equals: 2000-12}}
+    - {command: [XDEL, sb, 2000-12], expect: {equals: 1}}
+    - {command: [XDEL, sb, 2000-10], expect: {equals: 1}}
+    - {command: [XDEL, sb, 2000-5], expect: {equals: 1}}
+    - {command: [XRANGE, sb, 2000-9, '+'], expect: {equals: [[2000-9, [item, w9]],
+          [2000-11, [item, w11]]]}}
+    - {command: [XRANGE, sb, 2000-10, '+'], expect: {equals: [[2000-11, [item, w11]]]}}
+    - {command: [XRANGE, sb, 2000-11, '+'], expect: {equals: [[2000-11, [item, w11]]]}}
+    - {command: [XRANGE, sb, 2000-12, '+'], expect: {equals: []}}
+    - {command: [XRANGE, sb, '(2000-7', '+', COUNT, 3], expect: {equals: [[2000-8,
+            [item, w8, extra, e8]], [2000-9, [item, w9]], [2000-11, [item, w11]]]}}
+    - {command: [XRANGE, sb, 2000-4, 2000-8], expect: {equals: [[2000-4, [item, w4,
+              extra, e4]], [2000-6, [item, w6, extra, e6]], [2000-7, [item, w7]],
+          [2000-8, [item, w8, extra, e8]]]}}
+    - {command: [XREAD, COUNT, 5, STREAMS, sb, 2000-9], expect: {equals: [[sb, [[
+                2000-11, [item, w11]]]]]}}
+    - {command: [XADD, sc, 3000-1, item, u1, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx],
+      expect: {equals: 3000-1}}
+    - {command: [XADD, sc, 3000-2, item, u2, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx],
+      expect: {equals: 3000-2}}
+    - {command: [XADD, sc, 3000-3, item, u3, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx],
+      expect: {equals: 3000-3}}
+    - {command: [XADD, sc, 3000-4, item, u4], expect: {equals: 3000-4}}
+    - {command: [XADD, sc, 3000-5, item, u5], expect: {equals: 3000-5}}
+    - {command: [XADD, sc, 3000-6, item, u6], expect: {equals: 3000-6}}
+    - {command: [XADD, sc, 3000-7, item, u7], expect: {equals: 3000-7}}
+    - {command: [XADD, sc, 3000-8, item, u8], expect: {equals: 3000-8}}
+    - {command: [XADD, sc, 3000-9, item, u9], expect: {equals: 3000-9}}
+    - {command: [XADD, sc, 3000-10, item, u10], expect: {equals: 3000-10}}
+    - {command: [XRANGE, sc, 3000-9, '+'], expect: {equals: [[3000-9, [item, u9]],
+          [3000-10, [item, u10]]]}}
+    - {command: [XRANGE, sc, 3000-10, '+'], expect: {equals: [[3000-10, [item, u10]]]}}
+    - {command: [XRANGE, sc, '(3000-8', '+', COUNT, 1], expect: {equals: [[3000-9,
+            [item, u9]]]}}
+    - {command: [XRANGE, sc, 3000-2, 3000-3, COUNT, 1], expect: {equals: [[3000-2,
+            [item, u2, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]]]}}
+    - {command: [XADD, sd, 4000-1, item, t1], expect: {equals: 4000-1}}
+    - {command: [XADD, sd, 4000-2, item, t2], expect: {equals: 4000-2}}
+    - {command: [XADD, sd, 4000-3, item, t3], expect: {equals: 4000-3}}
+    - {command: [XADD, sd, 4000-4, item, t4], expect: {equals: 4000-4}}
+    - {command: [XADD, sd, 4000-5, item, t5], expect: {equals: 4000-5}}
+    - {command: [XADD, sd, 4000-6, item, t6], expect: {equals: 4000-6}}
+    - {command: [XADD, sd, 4000-7, item, t7], expect: {equals: 4000-7}}
+    - {command: [XADD, sd, 4000-8, item, t8, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx],
+      expect: {equals: 4000-8}}
+    - {command: [XADD, sd, 4000-9, item, t9, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx],
+      expect: {equals: 4000-9}}
+    - {command: [XADD, sd, 4000-10, item, t10, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx],
+      expect: {equals: 4000-10}}
+    - {command: [XRANGE, sd, 4000-9, '+', COUNT, 1], expect: {equals: [[4000-9, [
+              item, t9, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]]]}}
+    - {command: [XRANGE, sd, '(4000-9', '+', COUNT, 1], expect: {equals: [[4000-10,
+            [item, t10, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]]]}}
+    - {command: [XRANGE, sd, 4000-7, '+', COUNT, 1], expect: {equals: [[4000-7, [
+              item, t7]]]}}
+    - {command: [XREAD, COUNT, 1, STREAMS, sd, 4000-9], expect: {equals: [[sd, [[
+                4000-10, [item, t10, big, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]]]]]}}
+    - {command: [XADD, se, 5000-5, n, k1], expect: {equals: 5000-5}}
+    - {command: [XADD, se, 5000-6, n, k2], expect: {equals: 5000-6}}
+    - {command: [XADD, se, 5000-7, n, k3], expect: {equals: 5000-7}}
+    - {command: [XADD, se, 6000-1, n, k4], expect: {equals: 6000-1}}
+    - {command: [XADD, se, 6000-2, n, k5], expect: {equals: 6000-2}}
+    - {command: [XADD, se, 7000-1, n, k6], expect: {equals: 7000-1}}
+    - {command: [XADD, se, 900000000000-1, n, k7], expect: {equals: 900000000000-1}}
+    - {command: [XADD, se, 900000000000-2, n, k8], expect: {equals: 900000000000-2}}
+    - {command: [XADD, se, 900000000000-3, n, k9], expect: {equals: 900000000000-3}}
+    - {command: [XRANGE, se, 900000000000-2, '+'], expect: {equals: [[900000000000-2,
+            [n, k8]], [900000000000-3, [n, k9]]]}}
+    - {command: [XRANGE, se, 899999999999-0, '+'], expect: {equals: [[900000000000-1,
+            [n, k7]], [900000000000-2, [n, k8]], [900000000000-3, [n, k9]]]}}
+    - {command: [XRANGE, se, 6000-2, '+', COUNT, 3], expect: {equals: [[6000-2, [
+              n, k5]], [7000-1, [n, k6]], [900000000000-1, [n, k7]]]}}
+    - {command: [XRANGE, se, 5000-6, 7000-1], expect: {equals: [[5000-6, [n, k2]],
+          [5000-7, [n, k3]], [6000-1, [n, k4]], [6000-2, [n, k5]], [7000-1, [n, k6]]]}}
+    - {command: [XREAD, COUNT, 2, STREAMS, se, 7000-1], expect: {equals: [[se, [[
+                900000000000-1, [n, k7]], [900000000000-2, [n, k8]]]]]}}
+    - {command: [XADD, sf, 18446744073709551615-1, n, a], expect: {equals: 18446744073709551615-1}}
+    - {command: [XADD, sf, 18446744073709551615-2, n, b], expect: {equals: 18446744073709551615-2}}
+    - {command: [XADD, sf, 18446744073709551615-18446744073709551615, n, c], expect: {
+        equals: 18446744073709551615-18446744073709551615}}
+    - {command: [XRANGE, sf, 18446744073709551615-3, '+'], expect: {equals: [[18446744073709551615-18446744073709551615,
+            [n, c]]]}}
+    - {command: [XRANGE, sf, 18446744073709551615-2, '+', COUNT, 1], expect: {equals: [
+          [18446744073709551615-2, [n, b]]]}}
+    - {command: [XRANGE, sf, '(18446744073709551615-18446744073709551615', '+'], expect: {
+        error: true}}
+    - {command: [XADD, sg, 8000-1, n, m1], expect: {equals: 8000-1}}
+    - {command: [XADD, sg, 8000-2, n, m2], expect: {equals: 8000-2}}
+    - {command: [XADD, sg, 8000-3, n, m3], expect: {equals: 8000-3}}
+    - {command: [XADD, sg, 8000-4, n, m4], expect: {equals: 8000-4}}
+    - {command: [XADD, sg, 8000-5, n, m5], expect: {equals: 8000-5}}
+    - {command: [XADD, sg, 8000-6, n, m6], expect: {equals: 8000-6}}
+    - {command: [XADD, sg, 8000-7, n, m7], expect: {equals: 8000-7}}
+    - {command: [XADD, sg, 8000-8, n, m8], expect: {equals: 8000-8}}
+    - {command: [XADD, sg, 8000-9, n, m9], expect: {equals: 8000-9}}
+    - {command: [XADD, sg, 8000-10, n, m10], expect: {equals: 8000-10}}
+    - {command: [XTRIM, sg, MINID, 8000-8], expect: {equals: 7}}
+    - {command: [XLEN, sg], expect: {equals: 3}}
+    - {command: [XRANGE, sg, 8000-8, '+'], expect: {equals: [[8000-8, [n, m8]], [
+            8000-9, [n, m9]], [8000-10, [n, m10]]]}}
+    - {command: [XRANGE, sg, 8000-2, '+', COUNT, 2], expect: {equals: [[8000-8, [
+              n, m8]], [8000-9, [n, m9]]]}}
+    - {command: [XRANGE, sg, 8000-9, '+'], expect: {equals: [[8000-9, [n, m9]], [
+            8000-10, [n, m10]]]}}
+    - {command: [XREAD, COUNT, 2, STREAMS, sg, 8000-8], expect: {equals: [[sg, [[
+                8000-9, [n, m9]], [8000-10, [n, m10]]]]]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [seq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: seq}

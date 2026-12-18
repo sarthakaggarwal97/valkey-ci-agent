@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 3bd46d540867..b7f1d96867e9.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-483f62cf8a00
+seed: 6031
+experiment:
+  id: proposed.hsetex-upfront-conversion
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

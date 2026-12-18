@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-18T03:01+00:00.
+Updated 2026-12-18T03:15+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2731 | 4 | #12477 (2023-08-14) | 8 | 10.4 |
+| valkey-io/valkey | 2731 | 0 | #12477 (2023-08-14) | 12 | 10.4 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 73 | 1 | c1423d7e4b38 (2024-11-25) | 6 | 0.9 |
 | valkey-io/valkey-search | 745 | 5 | f8106e72e984 (2024-11-27) | 1 | 1.3 |
@@ -13,8 +13,13 @@ Updated 2026-12-18T03:01+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-18T02:18:49+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50208200206): 0 merge(s) tested, 0 without a code change.
+[2026-12-18T03:15:40+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50212319047): 4 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976) ([tests](tests/valkey/5976-3bd46d540/)): Open new INCR AOF files with O_APPEND (#5976): 0 of 5 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031) ([tests](tests/valkey/6031-b7f1d9686/)): Avoid quadratic work in HSETEX and HEXPIRE on small hashes (#6031): 2 of 2 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034) ([tests](tests/valkey/6034-760774d4b/)): Seek from the end of the stream node when the start ID is close to it (#6034): 0 of 4 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839) ([tests](tests/valkey/5839-577523092/)): Configure jemalloc in the CMake build folder and not in the source tree (#5839): declined: This change touches only the CMake build system: it moves the jemalloc configure/make step from the source tree into a `jemalloc-objs` directory under the CMake build folder, and switches the imported jemalloc target from `INCLUDE_DIRECTORIES` to `INTERFACE_INCLUDE_DIRECTORIES` (adding exp
+- model `persistence` for [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): no model change: The rule checked is the model's write step: Flush (mapping flushAppendOnlyFile) appends aof_buf to the end of the current incremental file's content in one atomic step (Flushed, model.tla: content' = [content EXCEPT ![cur] = @ \o buf]), together with StartRewrite's step order (flush
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +39,10 @@ Updated 2026-12-18T03:01+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1125 of 1782 tested (63%)
-- Changed-line coverage: median 100% of 1209 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1126 of 1785 tested (63%)
+- Changed-line coverage: median 100% of 1212 merge(s) measured, 71 under 50%
 - Recall: 312 parents flagged of 464 fix merges
-- Claude: $53.26 in the last 24 hours, $373.38 in the last 7 days, $12729.00 in all
+- Claude: $66.79 in the last 24 hours, $386.90 in the last 7 days, $12742.53 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -129,7 +134,7 @@ Updated 2026-12-18T03:01+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 29 asked for, 24 with no model change, 0 rejected, 2 failed; 3 pull request(s)
+- Model updates: 29 asked for, 25 with no model change, 0 rejected, 1 failed; 3 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/273
@@ -142,10 +147,6 @@ Updated 2026-12-18T03:01+00:00.
 - [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808): miss 2 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814): miss 2 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey-search#1684](https://github.com/valkey-io/valkey-search/pull/1684): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
-- [valkey-io/valkey#5976](https://github.com/valkey-io/valkey/pull/5976): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#6031](https://github.com/valkey-io/valkey/pull/6031): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#6034](https://github.com/valkey-io/valkey/pull/6034): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey#5839](https://github.com/valkey-io/valkey/pull/5839): miss 1 of 10, next try after 2026-12-18T02:28:43+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 
 ## Given up
 

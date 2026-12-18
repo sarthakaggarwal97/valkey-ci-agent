@@ -1,0 +1,41 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 09e41f0a8ef3..3bd46d540867.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-af44dca3b91c
+seed: 105
+experiment:
+  id: valkey.replication-chaos
+  inputs:
+    mutation_rate: 400
+    waves:
+    - - op: kill
+        target: primary
+        signal: SIGKILL
+      - op: restart
+        target: killed
+        delay_s: 1.0
+    - - op: backlog_pressure
+        repl_backlog_size: 16384
+        output_limit: 65536
+        duration_s: 2.0
+        delay_s: 0.2
+    - - op: kill
+        target: replica
+        signal: SIGKILL
+        delay_s: 0.5
+      - op: restart
+        target: killed
+        delay_s: 1.5
+    - - op: promote
+        target: replica
+        mode: graceful
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7400
+  server_config:
+    appendonly: 'yes'
+    appendfsync: always
+    aof-use-rdb-preamble: 'yes'
+    repl-diskless-sync: 'no'
+    auto-aof-rewrite-percentage: 1
+    auto-aof-rewrite-min-size: 4kb

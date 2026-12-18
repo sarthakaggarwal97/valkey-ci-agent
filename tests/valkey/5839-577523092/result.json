@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "577523092d4c52d8acb769e3537a16533d0d2055",
+  "parent": "760774d4b13738388115efaeca09194138a54438",
+  "pr": 5839,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Configure jemalloc in the CMake build folder and not in the source tree (#5839)",
+  "date": "2026-12-16",
+  "unstable": "285207e3dba0c8f4391276b556c222bb0df3e1d4",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2563,
+  "findings": [],
+  "recorded": [],
+  "reason": "This change touches only the CMake build system: it moves the jemalloc configure/make step from the source tree into a `jemalloc-objs` directory under the CMake build folder, and switches the imported jemalloc target from `INCLUDE_DIRECTORIES` to `INTERFACE_INCLUDE_DIRECTORIES` (adding explicit include dirs for the RDMA and TLS module targets). No C source, command, reply, replication, persistence or configuration code changes \u2014 the resulting binaries are functionally identical, only built from a cleaner directory layout. Any defect would show up as a compile/link failure in CI, not as runtime"
+}
