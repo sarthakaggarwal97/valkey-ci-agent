@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -709,6 +710,28 @@ def test_a_merge_dropped_whole_before_the_drop_fixes_gets_one_more_walk(json_rep
                    now="2026-12-08T12:00:00+00:00")
     assert all(after["done"][merge["sha"]]["outcome"] == "tested" for merge in redone)
     assert _jobs(plan(json_repo, JSON, after, 5, UNSTABLE, now=NOW)) == []
+
+
+def test_a_git_command_that_fails_is_tried_again_and_raises_with_gits_message(tmp_path, monkeypatch):
+    # A plan's diff on a blobless clone fetches blobs over the network, and one blip ended the whole run
+    # (50400427809; publish's state-branch fetch too, 50381569853): a failing git command is tried again,
+    # and the error that remains carries git's own message, not "exit status 128" alone.
+    monkeypatch.setattr(walk, "GIT_RETRY_WAIT_S", 0)
+    repo = _repo(tmp_path, "flaky", [("Base", "a.txt")])
+    marker, bin_dir = tmp_path / "failed-once", tmp_path / "bin"
+    bin_dir.mkdir()
+    fake = bin_dir / "git"
+    fake.write_text(f"#!/bin/sh\n[ -e {marker} ] || {{ touch {marker}; echo 'fatal: early EOF' >&2; exit 128; }}\n"
+                    f"exec /usr/bin/git \"$@\"\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    assert walk._git(repo, "log", "--format=%s").strip() == "Base"
+    assert marker.exists()
+
+    monkeypatch.setattr(walk, "GIT_TRIES", 1)
+    marker.unlink()
+    with pytest.raises(RuntimeError, match=r"git log in .* failed \(exit 128\): fatal: early EOF"):
+        walk._git(repo, "log", "--format=%s")
 
 
 def test_a_pointer_off_the_history_stops_the_plan(json_repo):

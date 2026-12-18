@@ -116,6 +116,10 @@ STATE_BRANCH = "walk-state"
 STATE_DIR = "state"
 # A push the state branch rejects (another repository's run pushed first) is redone this often.
 MAX_PUSHES = 5
+# A git command that fails is tried this often, waiting between tries: a plan's diff on a blobless clone
+# fetches blobs over the network, and one blip ended the run (50400427809; publish's fetch too, 50381569853).
+GIT_TRIES = 3
+GIT_RETRY_WAIT_S = 10
 PROGRESS_FILE = "PROGRESS.md"
 RESULT_FILE = "result.json"
 # A model job's record of its update: the merge, the bundle, the verdict.
@@ -346,7 +350,17 @@ _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)")
 
 
 def _git(repo_dir: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(repo_dir), *args], check=True, capture_output=True, text=True).stdout
+    # Tried GIT_TRIES times: a plan's diff on a blobless clone fetches the blobs over the network, and one
+    # such fetch failing ended the whole run (plan, run 50400427809; the state branch's fetch too, run
+    # 50381569853). The error carries git's own message: "exit status 128" alone said nothing of either.
+    for attempt in range(1, GIT_TRIES + 1):
+        done = subprocess.run(["git", "-C", str(repo_dir), *args], capture_output=True, text=True)
+        if done.returncode == 0:
+            return done.stdout
+        if attempt < GIT_TRIES:
+            time.sleep(GIT_RETRY_WAIT_S)
+    raise RuntimeError(f"git {args[0]} in {repo_dir} failed (exit {done.returncode}): "
+                       f"{done.stderr.strip()[:300]}")
 
 
 def _name(repo: str) -> str:
