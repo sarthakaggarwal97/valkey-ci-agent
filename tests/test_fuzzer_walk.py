@@ -2633,6 +2633,62 @@ def test_a_model_job_cut_off_by_its_timeout_answers_in_the_same_session(tmp_path
     assert done["verdict"] == "no_model_change" and done["cost_usd"] == 0.5
 
 
+def test_a_model_jobs_time_up_answer_gets_time_to_write_blocks(tmp_path, monkeypatch):
+    # valkey #5811 once more: the resumed answer ran under TIME_UP_TIMEOUT_S, 600s meant for a proposal's one
+    # JSON object; the blocks a model update writes took longer, so the resume timed out too and the bundle
+    # missed the merge's update forever. The re-ask gets MODEL_TIME_UP_TIMEOUT_S, time to write.
+    asks = []
+
+    def run_agent(profile, prompt, *, cwd=None, timeout=None, resume=None, **kw):
+        asks.append((prompt, timeout, resume))
+        cut = len(asks) == 1
+        stream = [json.dumps({"type": "system", "subtype": "init", "session_id": "s-1"})]
+        if not cut:
+            stream.append(json.dumps({"type": "result", "total_cost_usd": 0.5}))
+        return AgentRunResult(profile=profile, stdout="\n".join(stream),
+                              stderr="timeout after 3600s" if cut else "", returncode=int(cut), prompt_sha256="",
+                              cwd="", allowed_tools="", model="", started_at="", finished_at="")
+
+    def fake_draft(change, **kw):
+        answer = kw["runner"]("update", tmp_path)
+        assert answer.returncode == 0
+        return dataclasses.make_dataclass("Run", ["verdict", "reason"])("no_model_change", "unchanged")
+
+    monkeypatch.setattr(walk, "run_agent", run_agent)
+    monkeypatch.setattr(walk, "fetch_change", lambda gh, token, request: Change(
+        repo=request.repo, pr_number=None, title="", base_sha=request.base, head_sha=request.head, diff=""))
+    monkeypatch.setattr(walk, "load_catalog", lambda fuzzer_bin: {"experiments": [], "components": []})
+    monkeypatch.setattr(walk.SpecTools, "preflight", lambda self, fuzzer_dir: None)
+    monkeypatch.setattr(walk, "draft_spec", fake_draft)
+    job = {**_merge(), "protocol": "persistence", "touched": ["src/aof.c:loadAppendOnlyFiles"]}
+    done = walk.model(job, gh=None, token="t", fuzzer_dir=tmp_path, fuzzer_bin="vf", tla2tools="jar",
+                      out=tmp_path / "out")
+    assert [(prompt, timeout, bool(resume)) for prompt, timeout, resume in asks] == [
+        ("update", None, False), (walk.MODEL_TIME_UP_PROMPT, walk.MODEL_TIME_UP_TIMEOUT_S, True)]
+    assert done["verdict"] == "no_model_change"
+
+
+def test_a_model_job_whose_time_up_answer_ran_under_the_proposals_clock_is_asked_once_more(tmp_path):
+    # valkey #5811's resume timed out after the proposal's 600s, so the job was given up again and the bundle
+    # missed the merge's update forever. Its reason names that clock exactly: one more ask, whatever the date;
+    # the re-ask runs under MODEL_TIME_UP_TIMEOUT_S, so a job that times out again never says 600s again.
+    repo = _repo(tmp_path, "valkey", [])
+    base = _commit_files(repo, "Base", {"src/register.c": REGISTER_C})
+    head = _commit_files(repo, "Fix the write (#2)", {"src/register.c": REGISTER_C.replace("return v;",
+                                                                                           "return v + 2;")})
+    state = initial_state(walk.VALKEY_REPO)
+    state["pointer"] = {"head": head, "cursor": base, "end": base}
+    before = {"repo": walk.VALKEY_REPO, "pr": 2, "verdict": "error", "gave_up": True,
+              "reason": "Claude Code failed (rc=1): timeout after 600s", "at": walk.MODEL_TIME_UP_SINCE}
+    state["models"] = {head: {"register": before}}
+    planned = plan(repo, walk.VALKEY_REPO, state, 10, "", now=NOW, scopes=SCOPES)
+    assert [(m["pr"], m["protocol"]) for m in planned["models"]] == [(2, "register")]
+
+    # Timing out again on the longer clock, the reason never says 600s: the next plan leaves it alone.
+    state["models"] = {head: {"register": {**before, "reason": "Claude Code failed (rc=1): timeout after 1800s"}}}
+    assert plan(repo, walk.VALKEY_REPO, state, 10, "", now=NOW, scopes=SCOPES)["models"] == []
+
+
 def test_a_model_job_given_up_on_a_timeout_before_the_resume_is_asked_once_more(tmp_path):
     # valkey #5811's persistence job was given up on "timeout after 3600s" before model jobs learnt to
     # answer in the same session: without a re-ask the bundle misses the merge's update forever.

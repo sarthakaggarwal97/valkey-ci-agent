@@ -270,6 +270,12 @@ MODEL_TIME_UP_PROMPT = ("Your time is up. Stop reading and answer now with what 
 # When a model job cut off by its timeout learnt to answer in the same session: a job given up on a timeout
 # before it gets one more ask, by its record's date (just after valkey #5811's, the only one).
 MODEL_TIME_UP_SINCE = "2026-12-09T02:00:00+00:00"
+# A model time-up's blocks take longer to write than a proposal's one JSON object: the re-ask gets time to
+# write, as an overflow's does (valkey #5811 once more: the resumed persistence update timed out after
+# TIME_UP_TIMEOUT_S's 600s and the bundle missed the merge's update forever). A job given up on that 600s
+# clock is asked once more, by its reason, not a date: the re-ask's own timeout never says 600s again.
+MODEL_TIME_UP_TIMEOUT_S = 1800
+MODEL_TIME_UP_CUT = "timeout after 600s"
 # The tests asked for: MIN_TESTS for a change of a few lines, one more per 50 changed lines of code and per file
 # of code past the first, at most MAX_TESTS.
 MIN_TESTS, MAX_TESTS = 3, 15
@@ -681,6 +687,12 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         if PREFLIGHT_FAILED in reason:
             return "gave_up" not in entry
         if "timeout after" in reason and str(entry.get("at") or "") < MODEL_TIME_UP_SINCE:
+            return True
+        if MODEL_TIME_UP_CUT in reason:
+            # The time-up answer ran under the proposal's 600s, time to answer one JSON object, not blocks
+            # (valkey #5811 once more: the resume timed out too and the bundle missed the update). One more
+            # ask each, by the reason itself: the re-ask's clock is MODEL_TIME_UP_TIMEOUT_S, so a job that
+            # times out again never says 600s and stays done.
             return True
         # GitHub's 403 refused the walk's token before Claude ran (valkey #5976's persistence update): the
         # account's refusal judged nothing of the change. The record's reason, cut to 300 characters, loses
@@ -1860,7 +1872,7 @@ def model(job: dict[str, Any], *, gh: Any, token: str, fuzzer_dir: Path, fuzzer_
         if runner:
             return runner(prompt, workdir)
         return run_agent(SPEC_DRAFT_PROFILE, prompt, cwd=str(workdir), resume=resume,
-                         timeout=TIME_UP_TIMEOUT_S if resume else None)
+                         timeout=MODEL_TIME_UP_TIMEOUT_S if resume else None)
 
     def ask(prompt: str, workdir: Path) -> AgentRunResult:
         answer = agent(prompt, workdir)
