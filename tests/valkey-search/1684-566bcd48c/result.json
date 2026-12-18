@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "566bcd48c288d692e3bad3d8d98037a645709c72",
+  "parent": "a26f0801f9d317f371ea8984d766af9fc6f03ad4",
+  "pr": 1684,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Bound per-shard content in FT.SEARCH fan-out  (#1684)",
+  "date": "2026-12-17",
+  "unstable": "285207e3dba0c8f4391276b556c222bb0df3e1d4",
+  "module_head": "566bcd48c288d692e3bad3d8d98037a645709c72",
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 19.5323,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "not measured for modules yet"
+}

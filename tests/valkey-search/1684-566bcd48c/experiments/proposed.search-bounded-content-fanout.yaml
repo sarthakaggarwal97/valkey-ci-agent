@@ -1,0 +1,107 @@
+extends: [valkey.liveness]
+id: proposed.search-bounded-content-fanout
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    valkey-search bounded content fan-out (#1684): the new search.fanout-bounded-content
+    / fanout-content-min-bytes / fanout-content-refetch-ratio configs exist and hold
+    their ranges on the change build (the parent rejects them), the new controlled
+    variables are registered, and the local FT.SEARCH / FT.AGGREGATE reply path the
+    change rethreaded (head-limited content resolution, span-based contention check,
+    ranked trims) replies exactly as the parent does.
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: search
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 30
+    commands:
+    - {command: [CONFIG, SET, search.fanout-bounded-content, yes], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.fanout-content-min-bytes, 0], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.fanout-content-refetch-ratio, "1.0"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.fanout-content-min-bytes, 1073741824], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.fanout-content-min-bytes, 1073741825], expect_difference: true,
+      expect: {error: true}}
+    - {command: [CONFIG, SET, search.fanout-content-refetch-ratio, "1.5"], expect_difference: true,
+      expect: {error: true}}
+    - {command: [CONFIG, SET, search.fanout-content-min-bytes, 0], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, GET, BoundedContentWarmupSamples],
+      expect_difference: true, expect: {error: false}}
+    - {command: [FT._DEBUG, CONTROLLED_VARIABLE, GET, ForceIgnoreContentLimit], expect_difference: true,
+      expect: {error: false}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, body, TEXT,
+        n, NUMERIC, vec, VECTOR, FLAT, 6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC,
+        L2], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@body:hello", NOCONTENT]}
+    - {command: [HSET, "doc:0", body, hello, n, 0, vec, !!binary "AAAAAAAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:1", body, "hello hello", n, 1, vec, !!binary "AACAPwAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:2", body, "hello hello hello", n, 2, vec, !!binary "AAAAQAAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:3", body, "hello hello hello hello", n, 3, vec, !!binary "AABAQAAAAAA="],
+      expect: {equals: 3}}
+    - {command: [HSET, "doc:4", body, "hello x", n, 4], expect: {equals: 2}}
+    - {command: [HSET, "doc:5", body, "hello x x", n, 5], expect: {equals: 2}}
+    - {command: [HSET, "doc:6", body, "hello hello x", n, 6], expect: {equals: 2}}
+    - {command: [HSET, "doc:7", body, "hello hello x x", n, 7], expect: {equals: 2}}
+    - {command: [HSET, "doc:8", body, "hello hello hello x", n, 8], expect: {equals: 2}}
+    - {command: [HSET, "doc:9", body, "hello x x x", n, 9], expect: {equals: 2}}
+    - {command: [HSET, "doc:10", body, "hello hello x x x", n, 10], expect: {equals: 2}}
+    - {command: [HSET, "doc:11", body, "hello hello hello x x", n, 11], expect: {
+        equals: 2}}
+    - {command: [FT.SEARCH, idx, "@n:[0 100]", NOCONTENT, LIMIT, 0, 20], wait_s: 30,
+      expect: {contains: "doc:11"}}
+    - {command: [FT.SEARCH, idx, "@body:hello", NOCONTENT, LIMIT, 0, 5]}
+    - {command: [FT.SEARCH, idx, "@body:hello", NOCONTENT, LIMIT, 5, 10]}
+    - {command: [FT.SEARCH, idx, "@body:hello", RETURN, 1, n, LIMIT, 0, 10]}
+    - {command: [FT.SEARCH, idx, "@n:[3 7]", RETURN, 1, body, LIMIT, 2, 4]}
+    - {command: [FT.SEARCH, idx, "@body:hello", SORTBY, n, DESC, RETURN, 1, n, LIMIT,
+        0, 5]}
+    - {command: [FT.SEARCH, idx, "@body:hello", NOCONTENT, LIMIT, 0, 0]}
+    - {command: [FT.SEARCH, idx, "@body:hello", NOCONTENT, LIMIT, 4294967295, 10]}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 3 @vec $q]", PARAMS, 2, q, !!binary "AAAAAAAAAAA=",
+        DIALECT, 2, NOCONTENT]}
+    - {command: [FT.SEARCH, idx, "@body:hello=>[KNN 3 @vec $q]", PARAMS, 2, q, !!binary "AAAAAAAAAAA=",
+        DIALECT, 2, NOCONTENT]}
+    - {command: [FT.SEARCH, idx, "*=>[KNN 2 @vec $q]", PARAMS, 2, q, !!binary "AACAPwAAAAA=",
+        DIALECT, 2, RETURN, 1, n]}
+    - {command: [FT.AGGREGATE, idx, "@n:[5 5]", LOAD, 1, "@n", LIMIT, 0, 3]}
+    - {command: [FT.AGGREGATE, idx, "@body:hello", GROUPBY, 0, REDUCE, COUNT, 0, AS,
+        cnt]}
+    - {command: [FT.SEARCH, idx, "@body:hello", NOCONTENT, WITHCURSOR, COUNT, 4],
+      compare: skip}
+    - {command: [CONFIG, SET, search.fanout-bounded-content, no], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@body:hello", NOCONTENT, LIMIT, 0, 5]}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [search.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: search}

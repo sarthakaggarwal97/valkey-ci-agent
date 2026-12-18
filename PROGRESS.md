@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-18T05:06+00:00.
+Updated 2026-12-18T05:19+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2731 | 0 | #12477 (2023-08-14) | 12 | 10.4 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 73 | 1 | c1423d7e4b38 (2024-11-25) | 6 | 0.9 |
-| valkey-io/valkey-search | 745 | 5 | f8106e72e984 (2024-11-27) | 1 | 1.3 |
+| valkey-io/valkey-search | 746 | 4 | f8106e72e984 (2024-11-27) | 2 | 1.4 |
 
 ## Last runs
 
@@ -28,16 +28,16 @@ Updated 2026-12-18T05:06+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-18T02:55:01+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50194078961): 1 merge(s) tested, 0 without a code change.
+[2026-12-18T05:19:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50213101901): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1684](https://github.com/valkey-io/valkey-search/pull/1684): to retry, Claude Code failed (rc=1): timeout after 600s
+- [valkey-io/valkey-search#1684](https://github.com/valkey-io/valkey-search/pull/1684) ([tests](tests/valkey-search/1684-566bcd48c/)): Bound per-shard content in FT.SEARCH fan-out  (#1684): 3 of 3 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1126 of 1785 tested (63%)
+- Merges whose tests reached the change: 1127 of 1786 tested (63%)
 - Changed-line coverage: median 100% of 1212 merge(s) measured, 71 under 50%
 - Recall: 312 parents flagged of 464 fix merges
-- Claude: $67.56 in the last 24 hours, $387.68 in the last 7 days, $12743.31 in all
+- Claude: $87.10 in the last 24 hours, $407.21 in the last 7 days, $12762.84 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -141,7 +141,6 @@ Updated 2026-12-18T05:06+00:00.
 - [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765): miss 3 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808): miss 2 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814): miss 2 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey-search#1684](https://github.com/valkey-io/valkey-search/pull/1684): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
 
 ## Given up
 
