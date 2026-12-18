@@ -1305,7 +1305,8 @@ def _walk_merge(monkeypatch, tmp_path, fuzz, *rounds, merge=None, diff="diff", e
     result = walk.run(merge, gh=MagicMock(), token="t", publisher=publisher, fuzzer_repo="o/valkey-fuzzer",
                       fuzzer_dir=tmp_path, fuzzer_bin="valkey-fuzzer", heads={walk.VALKEY_REPO: "c" * 40},
                       unstable=tmp_path / "unstable", module_head=None, out=tmp_path / "out", work=tmp_path / "work",
-                      tests_url="https://t", runner=runner or (lambda prompt, workdir: answer))
+                      tests_url="https://t",
+                      runner=(lambda prompt, workdir: answer) if runner is None else runner)
     return result, publisher
 
 
@@ -1477,6 +1478,35 @@ def test_claude_cut_off_at_the_output_token_maximum_answers_smaller_in_the_same_
     result, _ = _walk_merge(monkeypatch, tmp_path, fuzz, (test,), runner=runner)
     assert prompts[:2] == ["propose", walk.OVERFLOW_PROMPT]
     assert result["cost_usd"] >= 0.75
+
+
+def test_the_smaller_answer_an_overflow_asks_for_gets_time_to_write(monkeypatch, tmp_path):
+    # valkey #2146 once more: writing the answer is what overflowed, so the time-up's 600s cut the smaller
+    # answer off too. The re-ask gets OVERFLOW_TIMEOUT_S, time to write anew, not TIME_UP_TIMEOUT_S.
+    test = _scenario("seed: 10\nexperiment: {id: proposed.lset}\ndeployment: {mode: standalone}\n")
+    asks = []
+
+    def run_agent(profile, prompt, *, cwd=None, timeout=None, resume=None, **kw):
+        asks.append((prompt, timeout, resume))
+        cut = len(asks) == 1
+        stream = [json.dumps({"type": "system", "subtype": "init", "session_id": "s-1"})]
+        if cut:
+            stream.append(json.dumps({"type": "result", "subtype": "error",
+                                      "result": "API Error: Claude's response exceeded the 64000 output token "
+                                                "maximum.", "total_cost_usd": 0.25}))
+        else:
+            stream.append(json.dumps({"type": "result", "total_cost_usd": 0.5}))
+        return AgentRunResult(profile=profile, stdout="\n".join(stream), stderr="", returncode=int(cut),
+                              prompt_sha256="", cwd="", allowed_tools="", model="", started_at="", finished_at="")
+
+    def fuzz(fuzzer_bin, doc, seed, *, candidate, compare, core, experiment_dir, run_dir):
+        return {"status": "PASS", "reason": None, "reached": True, "parent_exited": False,
+                "reached_commands": set(), "found": {}}
+
+    monkeypatch.setattr(walk, "run_agent", run_agent)
+    _walk_merge(monkeypatch, tmp_path, fuzz, (test,), runner=False)
+    assert [(prompt, timeout, bool(resume)) for prompt, timeout, resume in asks[:2]] == [
+        ("propose", None, False), (walk.OVERFLOW_PROMPT, walk.OVERFLOW_TIMEOUT_S, True)]
 
 
 def test_a_decline_without_claudes_reason_says_why_nothing_validated(monkeypatch, tmp_path):

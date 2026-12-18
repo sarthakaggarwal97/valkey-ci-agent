@@ -252,6 +252,10 @@ PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"
 TIME_UP_PROMPT = ("Your time is up. Stop reading and answer now with what you have: the one JSON object the first "
                   "message asks for, or its \"reason\" alone if you found no test worth writing.")
 TIME_UP_TIMEOUT_S = 600
+# The smaller answer an overflow asks for is written anew, and writing the answer is what ran out the first
+# ask's clock: the re-ask gets time to write, not to read (valkey #2146: the time-up's 600s cut the smaller
+# answer off too, and the walk erred a fourth time).
+OVERFLOW_TIMEOUT_S = 1800
 # What Claude is told when its answer ran past the API's output token maximum, in the same session: everything
 # it read is kept, and the answer it already wrote once says what it meant to test (valkey #2146: three walks'
 # answers cut off the same way, $52 in all, and a fourth on the capped prompt).
@@ -1485,11 +1489,12 @@ def run(merge: dict[str, Any], *, gh: Any, token: str, publisher: Any, fuzzer_re
         result["cost_usd"] = round(cost[0], 4)
         (folder / RESULT_FILE).write_text(json.dumps(result, indent=2), encoding="utf-8")
 
-    def agent(prompt: str, workdir: Path, resume: str | None = None) -> AgentRunResult:
+    def agent(prompt: str, workdir: Path, resume: str | None = None, timeout: int = TIME_UP_TIMEOUT_S,
+              ) -> AgentRunResult:
         if runner:
             return runner(prompt, workdir)
         return run_agent("fuzzer_proposal_readonly", prompt, cwd=str(workdir), resume=resume,
-                         timeout=TIME_UP_TIMEOUT_S if resume else None)
+                         timeout=timeout if resume else None)
 
     def ask(prompt: str, workdir: Path) -> AgentRunResult:
         answer = agent(prompt, workdir)
@@ -1502,11 +1507,11 @@ def run(merge: dict[str, Any], *, gh: Any, token: str, publisher: Any, fuzzer_re
             cost[0] += claude_cost(answer.stdout)
         # An answer cut off at the API's output token maximum overflows the same way on a retry of the whole
         # prompt (valkey #2146, even on the prompt that bounds the answer): asked again in the same session,
-        # smaller, what it read is kept too.
+        # smaller, what it read is kept too, with time to write the answer anew.
         session = session_id(answer.stdout) if answer.returncode != 0 and OVERFLOW in answer.stdout else None
         if session:
             logger.warning("Claude's answer overflowed the output token maximum; asking for a smaller one")
-            answer = agent(OVERFLOW_PROMPT, workdir, resume=session)
+            answer = agent(OVERFLOW_PROMPT, workdir, resume=session, timeout=OVERFLOW_TIMEOUT_S)
             cost[0] += claude_cost(answer.stdout)
         return answer
 
