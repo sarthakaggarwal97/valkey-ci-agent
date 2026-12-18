@@ -13,6 +13,7 @@ from scripts.backport.registry import load_registry
 from scripts.common.github_client import retry_github_call
 from scripts.common.job_summary import emit_job_summary
 from scripts.common.logging_utils import configure_logging, log_outcome
+from scripts.common.rehearsal import only_asked
 from scripts.common.workflow_artifacts import ArtifactClient
 from scripts.common.workflow_jobs import jobs_for_run_attempt
 from scripts.test_failure_detector.download import (
@@ -302,6 +303,8 @@ def run(
         )
     # Whatever could not be read was never analyzed, so the run is not a full pass.
     incomplete = bool(damaged or unread)
+    # Fork rehearsal only, do not merge: file the one failure a case is about, not the run's others.
+    unique_failures, job_failures = only_asked(unique_failures, job_failures)
 
     if not unique_failures and not job_failures:
         log_outcome(logger, logging.INFO, "Run %d: no test failures to report", run_id)
