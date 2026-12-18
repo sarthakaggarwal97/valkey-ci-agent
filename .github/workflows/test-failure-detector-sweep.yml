@@ -19,6 +19,11 @@ on:
         required: false
         default: false
         type: boolean
+      only:
+        description: "Fork rehearsal only, do not merge: file this failure alone (text in a test's name, or a job's whole name)"
+        required: false
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -60,6 +65,7 @@ jobs:
           RUN_ID: ${{ inputs.run_id || '' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true && 'true' || 'false' }}
           E2E_BOT_LOGIN: sarthakaggarwal97  # Fork rehearsal only: the PAT's user stands in for the bot
+          E2E_ONLY: ${{ inputs.only }}  # Fork rehearsal only: the one failure to file
         run: |
           set -euo pipefail
           args=(
