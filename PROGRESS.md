@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-18T08:23+00:00.
+Updated 2026-12-18T08:24+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -29,12 +29,8 @@ Updated 2026-12-18T08:23+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-18T08:23:44+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50231368467): 4 merge(s) tested, 0 without a code change.
+[2026-12-18T08:24:41+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50256396043): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1853](https://github.com/valkey-io/valkey-search/pull/1853) ([tests](tests/valkey-search/1853-b0abdca3c/)): fix(ci): build memtier_benchmark from a pinned, checksummed source release (#1853): declined: The change modifies only the devcontainer Dockerfile and the README: it swaps the memtier-benchmark APT package for a pinned, checksummed source build and updates the setup instructions. No valkey-search module code, command handling, indexing, replication or persistence path changes, so n
-- [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765) ([tests](tests/valkey-search/1765-a123db510/)): Document and check the read-phase lifetime of TermIterator (#1765): declined: The change adds only documentation comments and ABSL_SHARED_LOCKS_REQUIRED compile-time thread-safety annotations to header/function declarations, plus a unit-test fix that acquires the lock those annotations require. Annotations are static-analysis attributes that generate no code; no run
-- [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808) ([tests](tests/valkey-search/1808-389e48102/)): Fix rax padding for the 16-byte node header (#1808): 2 of 4 test(s) reached the change
-- [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814) ([tests](tests/valkey-search/1814-a26f0801f/)): fix(info): restore deprecated vector_externing INFO fields, always 0 (#1814): 2 of 2 test(s) reached the change
 
 ## Totals
 
