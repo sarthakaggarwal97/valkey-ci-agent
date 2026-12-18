@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "b0abdca3ce1f14e2be8898920426e19cc6a8b62e",
+  "parent": "80cd0e80b854b2b395b1ed84570b615e008a9869",
+  "pr": 1853,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "fix(ci): build memtier_benchmark from a pinned, checksummed source release (#1853)",
+  "date": "2026-12-16",
+  "unstable": "b1e57106c64b40abe7c3195d0e0393a9b2438edf",
+  "module_head": "566bcd48c288d692e3bad3d8d98037a645709c72",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2907,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change modifies only the devcontainer Dockerfile and the README: it swaps the memtier-benchmark APT package for a pinned, checksummed source build and updates the setup instructions. No valkey-search module code, command handling, indexing, replication or persistence path changes, so no scenario can exercise it; it is a pure CI/build-environment change that needs no test."
+}

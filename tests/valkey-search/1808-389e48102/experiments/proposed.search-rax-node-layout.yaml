@@ -1,0 +1,114 @@
+extends: [valkey.liveness]
+id: proposed.search-rax-node-layout
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Drives the TEXT/TAG rax radix tree of valkey-search across every node size mod
+    pointer-size: compressed runs of length 1-9, branching nodes with 2-9+ children,
+    key nodes with value pointers, long compressed chains, node splits and merges
+    via overwrite and delete, full-tree iterators (prefix/suffix dumps, fuzzy and
+    contains queries), RDB save/restart reload, backfill re-index and raxFree. The
+    change packs the raxNode header to 12 bytes so raxPadding's 4-mod-8 assumption
+    holds; the parent's 16-byte header left every child/value pointer slot misaligned.
+    Replies must stay equal on both builds; a crash, sanitizer report or divergence
+    is the finding.
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: rax
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", STOPWORDS, 0, SCHEMA,
+        t, TEXT, WITHSUFFIXTRIE], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "tag:", SCHEMA, g, TAG], expect: {
+        equals: OK}}
+    - {command: [HSET, "doc:1", t, "a az"], expect: {equals: 1}}
+    - {command: [HSET, "doc:2", t, "aa aaz"], expect: {equals: 1}}
+    - {command: [HSET, "doc:3", t, "aaa aaaz"], expect: {equals: 1}}
+    - {command: [HSET, "doc:4", t, "aaaa aaaaz"], expect: {equals: 1}}
+    - {command: [HSET, "doc:5", t, "aaaaa aaaaaz"], expect: {equals: 1}}
+    - {command: [HSET, "doc:6", t, "aaaaaa aaaaaaz"], expect: {equals: 1}}
+    - {command: [HSET, "doc:7", t, "aaaaaaa aaaaaaaz"], expect: {equals: 1}}
+    - {command: [HSET, "doc:8", t, "aaaaaaaa aaaaaaaaz"], expect: {equals: 1}}
+    - {command: [HSET, "doc:9", t, "aaaaaaaaa aaaaaaaaaz"], expect: {equals: 1}}
+    - {command: [HSET, "doc:10", t, "k ka kaa kaaa kaaaa kaaaaa kaaaaaa kaaaaaaa kaaaaaaaa\
+          \ kaaaaaaaaa"], expect: {equals: 1}}
+    - {command: [HSET, "doc:11", t, "b c d e f g h i j"], expect: {equals: 1}}
+    - {command: [HSET, "doc:12", t, "running runner runs quickly"], expect: {equals: 1}}
+    - {command: [HSET, "doc:13", t, "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy"],
+      expect: {equals: 1}}
+    - {command: [HSET, "tag:1", g, "u,uu,uuu,uuuu,uuuuu,uuuuuu,uuuuuuu,uuuuuuuu,uuuuuuuuu"],
+      expect: {equals: 1}}
+    - {command: [HSET, "tag:2", g, "v,w,vv,ww,vvv"], expect: {equals: 1}}
+    - {command: [FT.INFO, idx], wait_s: 30, expect: {contains: 13}, compare: skip}
+    - {command: [FT.SEARCH, idx, "*", NOCONTENT, LIMIT, 0, 20], wait_s: 30, expect: {
+        contains: 13}, compare: unordered}
+    - {command: [FT.SEARCH, idx2, "@g:{uuu}", NOCONTENT, LIMIT, 0, 20], wait_s: 30,
+      expect: {contains: "tag:1"}, compare: unordered}
+    - {command: [FT.SEARCH, idx, "aa*", NOCONTENT, LIMIT, 0, 20], expect: {contains: "doc:2"},
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, "kaaaa*", NOCONTENT, LIMIT, 0, 20], expect: {contains: "doc:10"},
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, "*z", NOCONTENT, LIMIT, 0, 20], expect: {contains: "doc:1"},
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, "*aa*", NOCONTENT, LIMIT, 0, 20], expect: {contains: "doc:3"},
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, "%kaa%", NOCONTENT, LIMIT, 0, 20], expect: {contains: "doc:10"},
+      compare: unordered}
+    - {command: [FT.SEARCH, idx, quickly, NOCONTENT, LIMIT, 0, 20], expect: {contains: "doc:12"},
+      compare: unordered}
+    - {command: [FT.SEARCH, idx2, "@g:{v}", NOCONTENT, LIMIT, 0, 20], expect: {contains: "tag:2"},
+      compare: unordered}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, ""], expect: {exists: true}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, SUFFIX, ""], expect: {exists: true}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, STEM, run], compare: skip}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [FT.SEARCH, idx, "*", NOCONTENT, LIMIT, 0, 20], wait_s: 60, expect: {
+        contains: 13}, compare: unordered}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, ""], expect: {exists: true}}
+    - {command: [HSET, "doc:2", t, aa], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, aaz, NOCONTENT, LIMIT, 0, 20], wait_s: 30, expect: {
+        contains: 0}, compare: unordered}
+    - {command: [DEL, "doc:3", "doc:10", "doc:13"], expect: {equals: 3}}
+    - {command: [FT.SEARCH, idx, "k*", NOCONTENT, LIMIT, 0, 20], wait_s: 30, expect: {
+        contains: 0}, compare: unordered}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, ""], expect: {exists: true}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, SUFFIX, ""], expect: {exists: true}}
+    - {command: [DEL, "tag:1"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx2, "@g:{uuu}", NOCONTENT, LIMIT, 0, 20], wait_s: 30,
+      expect: {contains: 0}, compare: unordered}
+    - {command: [FT.CREATE, idx3, ON, HASH, PREFIX, 1, "doc:", STOPWORDS, 0, SCHEMA,
+        t, TEXT, WITHSUFFIXTRIE], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx3, "*", NOCONTENT, LIMIT, 0, 20], wait_s: 60, expect: {
+        contains: 10}, compare: unordered}
+    - {command: [FT._DEBUG, TEXTINFO, idx3, PREFIX, ""], expect: {exists: true}}
+    - {command: [FT.DROPINDEX, idx], expect: {equals: OK}}
+    - {command: [FT.DROPINDEX, idx2], expect: {equals: OK}}
+    - {command: [FT.DROPINDEX, idx3], expect: {equals: OK}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [rax.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: rax}

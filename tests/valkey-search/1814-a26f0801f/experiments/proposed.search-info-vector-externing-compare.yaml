@@ -1,0 +1,63 @@
+extends: [valkey.liveness]
+id: proposed.search-info-vector-externing-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: Deprecated search_vector_externing_* INFO fields are restored always-0
+    and hidden at search.emulate-release >= 2.0.0
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: externing
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [INFO, search_vector_externing], expect_difference: true, expect: {
+        contains: "search_vector_externing_entry_count:0"}}
+    - {command: [INFO, search_vector_externing], expect_difference: true, expect: {
+        contains: "search_vector_externing_hash_extern_errors:0"}}
+    - {command: [INFO, search_vector_externing], expect_difference: true, expect: {
+        contains: "search_vector_externing_generated_value_cnt:0"}}
+    - {command: [INFO, search_vector_externing], expect_difference: true, expect: {
+        contains: "search_vector_externing_num_lru_entries:0"}}
+    - {command: [INFO, search_vector_externing], expect_difference: true, expect: {
+        contains: "search_vector_externing_lru_promote_cnt:0"}}
+    - {command: [INFO, search_vector_externing], expect_difference: true, expect: {
+        contains: "search_vector_externing_deferred_entry_cnt:0"}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, v, VECTOR, FLAT,
+        6, TYPE, FLOAT32, DIM, 2, DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", v, !!binary 'AACAPwAAAEA='], expect: {equals: 1}}
+    - {command: [FT.INFO, idx], compare: skip}
+    - {command: [INFO, search_vector_externing], expect_difference: true, expect: {
+        contains: "search_vector_externing_entry_count:0"}}
+    - {command: [CONFIG, SET, search.emulate-release, "2.0.0"], expect: {error: "must\
+          \ be"}}
+    - {command: [CONFIG, SET, search.debug-mode, "yes"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.emulate-release, "2.0.0"], expect: {equals: OK}}
+    - {command: [INFO, search_vector_externing]}
+    - {command: [CONFIG, SET, search.emulate-release, "1.3.0"], expect: {equals: OK}}
+    - {command: [INFO, search_vector_externing], expect_difference: true, expect: {
+        contains: "search_vector_externing_entry_count:0"}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [externing.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: externing}

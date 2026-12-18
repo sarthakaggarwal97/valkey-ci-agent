@@ -1,0 +1,51 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "389e481023b68c1b627275d59fac153c9b5d2e2d",
+  "parent": "a123db510711219de6b17faa0a302280d6080214",
+  "pr": 1808,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Fix rax padding for the 16-byte node header (#1808)",
+  "date": "2026-12-16",
+  "unstable": "b1e57106c64b40abe7c3195d0e0393a9b2438edf",
+  "module_head": "566bcd48c288d692e3bad3d8d98037a645709c72",
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 2,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 12.3726,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-a1c93d53d2c6",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'rax' returned ERROR: expectations both builds violate alike, so they are not about the [\u2026] EARCH idx *aa* NOCONTENT LIMIT 0 20) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-af80ff1172a3",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'rax' returned ERROR: expectations both builds violate alike, so they are not about the [\u2026] EARCH idx *aa* NOCONTENT LIMIT 0 20) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-20b4d72b68c0",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'raxmem' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] idx *midtoken* NOCONTENT LIMIT 0 50) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-b54b1fc8e299",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'raxmem' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] idx *midtoken* NOCONTENT LIMIT 0 50) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 2,
+    "recall": true
+  }
+}

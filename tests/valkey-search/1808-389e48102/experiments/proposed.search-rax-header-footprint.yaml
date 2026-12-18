@@ -1,0 +1,93 @@
+extends: [valkey.liveness]
+id: proposed.search-rax-header-footprint
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    The parent declares raxNode with the 8-byte subtree_items after the 4-byte bitfield
+    and no packing, so the header is 16 bytes, while raxPadding still assumes a header
+    that is 4 mod pointer size: every child/value pointer slot lands 4 bytes misaligned
+    and every node carries at least 4 wasted bytes. The layout is self-consistent,
+    so on x86 all replies and tree walks are identical; the one reply-visible effect
+    of the fix (packed 12-byte header) is the module's exact memory accounting. This
+    sequence builds prefix, suffix and stem rax trees over ~170 terms covering every
+    size mod 8 class and fanouts 2..10, exercises insert/split/remove/recompress paths,
+    checks structural dumps and searches stay equal, and marks INFO search_memory,
+    whose used_memory_bytes must shrink on the fixed build (leaf nodes drop a whole
+    jemalloc bin, 32 to 16 bytes, times hundreds of nodes).
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: raxmem
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "d:", SCHEMA, body, TEXT, WITHSUFFIXTRIE],
+      expect: {equals: OK}}
+    - {command: [HSET, "d:1", body, "a ab abc abcd abcde abcdef abcdefg abcdefgh abcdefghi\
+          \ abcdefghij"], expect: {equals: 1}}
+    - {command: [HSET, "d:2", body, "abcdefghijk abcdefghijkl abcdefghijklm abcdefghijklmn\
+          \ abcdefghijklmno abcdefghijklmnop"], expect: {equals: 1}}
+    - {command: [HSET, "d:3", body, "b bc bcd bcde bcdef bcdefg bcdefgh bcdefghi bcdefghij\
+          \ bcdefghijx"], expect: {equals: 1}}
+    - {command: [HSET, "d:4", body, "ha hb ia ib ic ja jb jc jd je"], expect: {equals: 1}}
+    - {command: [HSET, "d:5", body, "ka kb kc kd ke la lb lc ld le"], expect: {equals: 1}}
+    - {command: [HSET, "d:6", body, "ma mb mc md me mf mg na nb nc"], expect: {equals: 1}}
+    - {command: [HSET, "d:7", body, "nd ne nf ng nh ni oa ob oc od"], expect: {equals: 1}}
+    - {command: [HSET, "d:8", body, "oe of og oh oi oj pa pb pc pd"], expect: {equals: 1}}
+    - {command: [HSET, "d:9", body, "qa qb qc qd qe qf qg qh qi qj"], expect: {equals: 1}}
+    - {command: [HSET, "d:10", body, "ra rb rc rd re rf rg rh ri rj"], expect: {equals: 1}}
+    - {command: [HSET, "d:11", body, "sharedprefixaa sharedprefixbb sharedprefixcc\
+          \ sharedprefixdd sharedprefixee"], expect: {equals: 1}}
+    - {command: [HSET, "d:12", body, "sharedprefixff sharedprefixgg sharedprefixhh\
+          \ sharedprefixii sharedprefixjj"], expect: {equals: 1}}
+    - {command: [HSET, "d:13", body, "tails tailst tailstr tailstri tailstrin tailstring\
+          \ tailstringx tailstringxy"], expect: {equals: 1}}
+    - {command: [HSET, "d:14", body, "ua uab uabc uabcd uabcde uabcdef uabcdefg uabcdefgh"],
+      expect: {equals: 1}}
+    - {command: [HSET, "d:15", body, "verylongwordaaaaaaaaaaaaaaa verylongwordbbbbbbbbbbbbbbb\
+          \ verylongwordccccccccccccccc"], expect: {equals: 1}}
+    - {command: [HSET, "d:16", body, "wa wb wc wd we wf wg wh wi wj"], expect: {equals: 1}}
+    - {command: [HSET, "d:17", body, "xaa xab xba xbb xca xcb xda xdb xea xeb"], expect: {
+        equals: 1}}
+    - {command: [HSET, "d:18", body, "yes yesterday yearning yellowstone yonder yuletide\
+          \ yardstick yogurt"], expect: {equals: 1}}
+    - {command: [HSET, "d:19", body, "za zb zx zy zigzag zipper zootopia zucchini\
+          \ zephyr zealot"], expect: {equals: 1}}
+    - {command: [HSET, "d:20", body, "qqmidtokenqq zzfinalword"], expect: {equals: 1}}
+    - {command: [FT.SEARCH, idx, zzfinalword, NOCONTENT], wait_s: 60, expect: {contains: "d:20"}}
+    - {command: [DEL, "d:4", "d:9", "d:16"], expect: {equals: 3}}
+    - {command: [HSET, "d:11", body, mutatedsharedprefix], expect: {equals: 0}}
+    - {command: [FT.SEARCH, idx, mutatedsharedprefix, NOCONTENT], wait_s: 60, expect: {
+        contains: "d:11"}}
+    - {command: [FT.INFO, idx], compare: skip}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, a]}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, s]}
+    - {command: [FT._DEBUG, TEXTINFO, idx, SUFFIX, a]}
+    - {command: [FT.SEARCH, idx, "sharedprefix*", NOCONTENT, LIMIT, 0, 50], compare: unordered}
+    - {command: [FT.SEARCH, idx, "*stringxy", NOCONTENT, LIMIT, 0, 50], compare: unordered}
+    - {command: [FT.SEARCH, idx, "*midtoken*", NOCONTENT, LIMIT, 0, 50], compare: unordered}
+    - {command: [INFO, search_memory], expect_difference: true, expect: {contains: used_memory_bytes}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [raxmem.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: raxmem}

@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "a123db510711219de6b17faa0a302280d6080214",
+  "parent": "b0abdca3ce1f14e2be8898920426e19cc6a8b62e",
+  "pr": 1765,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Document and check the read-phase lifetime of TermIterator (#1765)",
+  "date": "2026-12-16",
+  "unstable": "b1e57106c64b40abe7c3195d0e0393a9b2438edf",
+  "module_head": "566bcd48c288d692e3bad3d8d98037a645709c72",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.3214,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change adds only documentation comments and ABSL_SHARED_LOCKS_REQUIRED compile-time thread-safety annotations to header/function declarations, plus a unit-test fix that acquires the lock those annotations require. Annotations are static-analysis attributes that generate no code; no runtime locking, reply, or data-path behavior changes, so the two builds are behaviorally identical and no scenario can reach a difference."
+}

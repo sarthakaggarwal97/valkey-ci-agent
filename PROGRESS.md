@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-18T08:11+00:00.
+Updated 2026-12-18T08:23+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2732 | 1 | #12477 (2023-08-14) | 12 | 10.6 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 1.0 |
-| valkey-io/valkey-search | 746 | 4 | f8106e72e984 (2024-11-27) | 2 | 1.4 |
+| valkey-io/valkey-search | 750 | 0 | f8106e72e984 (2024-11-27) | 6 | 2.0 |
 
 ## Last runs
 
@@ -29,16 +29,19 @@ Updated 2026-12-18T08:11+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-18T05:19:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50213101901): 1 merge(s) tested, 0 without a code change.
+[2026-12-18T08:23:44+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50231368467): 4 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1684](https://github.com/valkey-io/valkey-search/pull/1684) ([tests](tests/valkey-search/1684-566bcd48c/)): Bound per-shard content in FT.SEARCH fan-out  (#1684): 3 of 3 test(s) reached the change
+- [valkey-io/valkey-search#1853](https://github.com/valkey-io/valkey-search/pull/1853) ([tests](tests/valkey-search/1853-b0abdca3c/)): fix(ci): build memtier_benchmark from a pinned, checksummed source release (#1853): declined: The change modifies only the devcontainer Dockerfile and the README: it swaps the memtier-benchmark APT package for a pinned, checksummed source build and updates the setup instructions. No valkey-search module code, command handling, indexing, replication or persistence path changes, so n
+- [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765) ([tests](tests/valkey-search/1765-a123db510/)): Document and check the read-phase lifetime of TermIterator (#1765): declined: The change adds only documentation comments and ABSL_SHARED_LOCKS_REQUIRED compile-time thread-safety annotations to header/function declarations, plus a unit-test fix that acquires the lock those annotations require. Annotations are static-analysis attributes that generate no code; no run
+- [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808) ([tests](tests/valkey-search/1808-389e48102/)): Fix rax padding for the 16-byte node header (#1808): 2 of 4 test(s) reached the change
+- [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814) ([tests](tests/valkey-search/1814-a26f0801f/)): fix(info): restore deprecated vector_externing INFO fields, always 0 (#1814): 2 of 2 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1128 of 1787 tested (63%)
+- Merges whose tests reached the change: 1130 of 1789 tested (63%)
 - Changed-line coverage: median 100% of 1213 merge(s) measured, 71 under 50%
-- Recall: 312 parents flagged of 464 fix merges
-- Claude: $93.77 in the last 24 hours, $414.17 in the last 7 days, $12769.79 in all
+- Recall: 314 parents flagged of 466 fix merges
+- Claude: $110.52 in the last 24 hours, $430.92 in the last 7 days, $12786.54 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -137,10 +140,6 @@ Updated 2026-12-18T08:11+00:00.
 
 ## Retries
 
-- [valkey-io/valkey-search#1853](https://github.com/valkey-io/valkey-search/pull/1853): miss 3 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey-search#1765](https://github.com/valkey-io/valkey-search/pull/1765): miss 3 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey-search#1808](https://github.com/valkey-io/valkey-search/pull/1808): miss 2 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
-- [valkey-io/valkey-search#1814](https://github.com/valkey-io/valkey-search/pull/1814): miss 2 of 10, next try after 2026-12-18T04:50:06+00:00, `valkey-io` requires everyone in the organization to enable two-factor authentication with any of the following methods: Authenticator app, GitHub Mobile, Security Keys, and Passkeys. Only secure 2FA 
 - [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
 
 ## Given up
