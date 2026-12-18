@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-18T16:17+00:00.
+Updated 2026-12-18T16:38+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-18T16:17+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-18T15:53:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50327592129): 0 merge(s) tested, 0 without a code change.
+[2026-12-18T16:38:38+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50337480946): 0 merge(s) tested, 0 without a code change.
 
-- model `persistence` for [valkey-io/valkey#5811](https://github.com/valkey-io/valkey/pull/5811): no model change: Rule checked: model.tla's restart action `Crash` (the model of loadDataFromDisk + loadAppendOnlyFiles + aofOpenIfNeededOnServerStart), and the three invariants that read it (ManifestFilesExist, AofIsPrefix, AckedRestored). Crash says: with appendonly yes, a restart reopens the manif
 
 ### valkey-io/valkey-bloom
 
