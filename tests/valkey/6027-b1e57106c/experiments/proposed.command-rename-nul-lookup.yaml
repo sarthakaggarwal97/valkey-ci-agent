@@ -1,0 +1,62 @@
+extends: [valkey.liveness]
+id: proposed.command-rename-nul-lookup
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    GET is renamed in the config file to a name with an embedded NUL byte ("get" NUL
+    "bf", via the \x00 escape rename-command supports in quoted config arguments).
+    Only that exact 6-byte name may execute GET. On the parent, probe names that share
+    the renamed entry's bucket and hash byte match by strcasecmp (which stops at the
+    NUL) and execute GET too; the fixed build compares full lengths and finds none
+    of them.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: renamed
+  config:
+    compare_with: {$ref: inputs.parent}
+    server_config: {rename-command: 'get "get\x00bf"'}
+    resp: {$ref: inputs.resp}
+    timeout_s: 120
+    commands:
+    - command: [SET, k, v]
+      expect: {equals: OK}
+    - command: [!!binary "Z2V0AGJm", k]
+      expect: {equals: v}
+    - command: [GET, k]
+      expect: {error: "unknown command"}
+    - command:
+      - EVAL
+      - |
+        local found = 0
+        for i = 0, 131071 do
+          local name = 'get\0' .. string.format('%05x', i)
+          local res = server.pcall(name, 'k')
+          if type(res) == 'table' and res.err then
+            if not string.find(res.err, 'nknown command') then found = found + 1 end
+          else
+            found = found + 1
+          end
+        end
+        return found
+      - "0"
+      expect_difference: true
+      expect: {equals: 0}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [renamed.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: renamed}

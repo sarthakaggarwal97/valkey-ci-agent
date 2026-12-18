@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-18T06:03+00:00.
+Updated 2026-12-18T06:07+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2731 | 0 | #12477 (2023-08-14) | 12 | 10.4 |
+| valkey-io/valkey | 2732 | 0 | #12477 (2023-08-14) | 13 | 10.6 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 1.0 |
 | valkey-io/valkey-search | 746 | 4 | f8106e72e984 (2024-11-27) | 2 | 1.4 |
@@ -13,8 +13,9 @@ Updated 2026-12-18T06:03+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-18T05:00:05+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50228659901): 0 merge(s) tested, 0 without a code change.
+[2026-12-18T06:07:19+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50232702730): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#6027](https://github.com/valkey-io/valkey/pull/6027) ([tests](tests/valkey/6027-b1e57106c/)): Compare command names by their full length in the command tables (#6027): 3 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +35,10 @@ Updated 2026-12-18T06:03+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1127 of 1786 tested (63%)
-- Changed-line coverage: median 100% of 1212 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1128 of 1787 tested (63%)
+- Changed-line coverage: median 100% of 1213 merge(s) measured, 71 under 50%
 - Recall: 312 parents flagged of 464 fix merges
-- Claude: $87.10 in the last 24 hours, $407.21 in the last 7 days, $12762.84 in all
+- Claude: $94.05 in the last 24 hours, $414.17 in the last 7 days, $12769.79 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

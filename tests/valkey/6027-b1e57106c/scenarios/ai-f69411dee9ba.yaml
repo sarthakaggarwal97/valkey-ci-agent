@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 285207e3dba0..b1e57106c64b.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f69411dee9ba
+seed: 6027
+experiment:
+  id: proposed.command-name-nul-lookup
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

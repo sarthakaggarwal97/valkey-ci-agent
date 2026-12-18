@@ -1,0 +1,35 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "b1e57106c64b40abe7c3195d0e0393a9b2438edf",
+  "parent": "285207e3dba0c8f4391276b556c222bb0df3e1d4",
+  "pr": 6027,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Compare command names by their full length in the command tables (#6027)",
+  "date": "2026-12-17",
+  "unstable": "b1e57106c64b40abe7c3195d0e0393a9b2438edf",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 8,
+    "executed": 8,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 6.9531,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-aac67e58417e",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'renamed' returned ERROR: expectations both builds violate alike, so they are not about the change: 1 (<binary> k), 2 (GET k) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}
