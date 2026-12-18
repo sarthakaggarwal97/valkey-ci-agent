@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-18T06:07+00:00.
+Updated 2026-12-18T06:08+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-18T06:07+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-18T06:07:19+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50232702730): 1 merge(s) tested, 0 without a code change.
+[2026-12-18T06:08:37+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50237433258): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6027](https://github.com/valkey-io/valkey/pull/6027) ([tests](tests/valkey/6027-b1e57106c/)): Compare command names by their full length in the command tables (#6027): 3 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
