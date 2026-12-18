@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from datetime import timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -26,9 +28,12 @@ try:
     from scripts.test_failure_detector.manage_issues import (
         CLOSED_ISSUE_LOOKBACK,
         SEEN_AGAIN_MARKER,
+        fixed_since,
         process_failures,
     )
     from scripts.test_failure_detector.parse_failures import JobReference, UniqueFailure
+    from tests.git_helpers import commit, git
+    from tests.test_issue_dedup import _mock_gh, _mock_issue
 
     _SKIP_REASON = None
 except ImportError as _exc:
@@ -174,6 +179,7 @@ class TestProcessFailures:
             ("updated", "https://x/issues/2"),
             ("skipped-duplicate", "https://x/issues/3"),
             ("skipped-recently-closed", "https://x/issues/4"),
+            ("skipped-already-fixed", "4b41ec7fd6e6 Fix the test"),
         ]
 
         failures = [
@@ -181,11 +187,12 @@ class TestProcessFailures:
             _make_failure(test_name="b"),
             _make_failure(test_name="c"),
             _make_failure(test_name="d"),
+            _make_failure(test_name="e"),
         ]
         result = process_failures(MagicMock(), "valkey-io/valkey", failures)
 
         assert result == {
-            "created": 1, "updated": 1, "skipped": 1, "skipped_closed": 1, "errors": 0,
+            "created": 1, "updated": 1, "skipped": 1, "skipped_closed": 1, "skipped_fixed": 1, "errors": 0,
         }
 
     @patch("scripts.test_failure_detector.manage_issues.IssueDedupPublisher")
@@ -207,7 +214,7 @@ class TestProcessFailures:
         result = process_failures(MagicMock(), "valkey-io/valkey", failures)
 
         assert result == {
-            "created": 1, "updated": 1, "skipped": 0, "skipped_closed": 0, "errors": 1,
+            "created": 1, "updated": 1, "skipped": 0, "skipped_closed": 0, "skipped_fixed": 0, "errors": 1,
         }
         # All three were attempted despite the middle one raising.
         assert publisher.upsert.call_count == 3
@@ -228,7 +235,7 @@ class TestProcessFailures:
         )
 
         assert result == {
-            "created": 1, "updated": 0, "skipped": 0, "skipped_closed": 0, "errors": 1,
+            "created": 1, "updated": 0, "skipped": 0, "skipped_closed": 0, "skipped_fixed": 0, "errors": 1,
         }
 
     @patch("scripts.test_failure_detector.manage_issues.IssueDedupPublisher")
@@ -364,7 +371,312 @@ class TestRecurrenceNoteOnTheOpenFix:
 
         result = process_failures(SimpleNamespace(get_repo=down), "o/r", [_make_failure()], run_id=1)
 
-        assert result == {"created": 0, "updated": 1, "skipped": 0, "skipped_closed": 0, "errors": 0}
+        assert result == {
+            "created": 0, "updated": 1, "skipped": 0, "skipped_closed": 0, "skipped_fixed": 0, "errors": 0,
+        }
+
+
+# Two errors of valkey's tests/integration/logging.tcl. Issues 4227, 4289, 4358
+# and 4435 were four of its tests failing with the first, a symbolizer that
+# timed out, and were closed by hand as one; issue 4436 was the second, a
+# signal mask misread on 32-bit, which a different change fixed.
+_LOGGING = "tests/integration/logging.tcl"
+_SYMBOLIZER = (
+    "Expected '0' to be between to '1' and '999' (context: type proc line 29 cmd "
+    "{assert_range [count_log_message 0 \"#. 0x\"] 1 999} proc ::check_log_backtrace_for_debug level 2)"
+)
+_SIGNAL_MASK = (
+    "Expected '0' to be equal to '5' (context: type proc line 25 cmd "
+    "{assert_equal [count_log_message 0 \"bio_\"] 5} proc ::check_log_backtrace_for_debug level 2)"
+)
+
+
+def _filed(number: int, failure: UniqueFailure) -> MagicMock:
+    """The open issue the detector filed for ``failure``, which keeps what an edit writes."""
+    marker = f"<!-- {MARKER_NAMESPACE}:{fingerprint_for(failure)} -->"
+    issue = _mock_issue(number, body=_build_body(failure, marker, occurrences=1), title=title_for(failure))
+
+    def edit(body: str, title: str) -> None:
+        issue.body, issue.title = body, title
+
+    issue.edit.side_effect = edit
+    return issue
+
+
+def _detect(
+    open_issues: list, failures: list[UniqueFailure], *, run_id: int = 1, tested_sha: str = "", branch: str = "",
+) -> tuple[list, dict[str, int]]:
+    """Process ``failures`` of one run against ``open_issues``: the issues created, and the counts."""
+    gh, repo = _mock_gh(open_issues=open_issues)
+    created: list = []
+
+    def create_issue(title: str, body: str, labels: list[str]) -> MagicMock:
+        issue = _mock_issue(100 + len(open_issues), body=body, title=title)
+        issue.edit.side_effect = lambda body, title: setattr(issue, "body", body)
+        created.append(issue)
+        open_issues.append(issue)
+        return issue
+
+    repo.create_issue.side_effect = create_issue
+    with patch("scripts.test_failure_detector.manage_issues.note_recurrence"):
+        result = process_failures(gh, "o/r", failures, run_id=run_id, tested_sha=tested_sha, branch=branch)
+    return created, result
+
+
+class TestOneIssueForOneCause:
+    """One fault fails several tests of a file: they are one issue, not one each."""
+
+    def test_another_test_failing_with_an_open_issues_error_is_added_to_that_issue(self) -> None:
+        first = _make_failure("Stacktraces generated on SIGALRM", _LOGGING, _SYMBOLIZER)
+        issue = _filed(4289, first)
+        second = _make_failure(
+            "Crash report generated on DEBUG SEGFAULT", _LOGGING, _SYMBOLIZER,
+            jobs=[("test-alpine-32bit", "integration", "https://example.com/job/2")],
+        )
+
+        created, result = _detect([issue], [second])
+
+        assert created == [] and result["updated"] == 1 and result["created"] == 0
+        # It stays the issue of the test it was opened for, and says which test failed this time.
+        assert issue.title == title_for(first)
+        assert fingerprint_for(second) not in issue.body
+        assert "`test-ubuntu-latest`, `test-alpine-32bit`" in issue.body
+        comment = issue.create_comment.call_args.kwargs["body"]
+        assert comment.startswith(f"`Crash report generated on DEBUG SEGFAULT` in `{_LOGGING}` failed with the same error on ")
+        assert "[CI link](https://example.com/job/2)" in comment
+
+    def test_errors_that_differ_only_in_what_varies_between_runs_are_one_cause(self) -> None:
+        # Not runtest's output: any test framework's error is compared the same way.
+        issue = _filed(7, _make_failure(
+            "test_export_trace", "tests/test_trace.py",
+            "TimeoutError: symbolizer (pid 4312) gave no answer in 500 ms, buffer at 0x7f3a2c001000, "
+            "session 9f8e7d6c5b4a39281706",
+        ))
+        again = _make_failure(
+            "test_export_profile", "tests/test_trace.py",
+            "TimeoutError: symbolizer (pid 911) gave no answer in 502 ms, buffer at 0x7f11aa000000, "
+            "session 0a1b2c3d4e5f60718293",
+        )
+
+        created, result = _detect([issue], [again])
+
+        assert created == [] and result["updated"] == 1
+        assert "New error stack trace" not in issue.create_comment.call_args.kwargs["body"]
+
+    def test_a_fault_the_open_issue_was_not_opened_for_gets_its_own_issue(self) -> None:
+        """The run of 2026-08-15: the test of an issue opened for the symbolizer
+        failed with the signal-mask error, and so did a test with no issue.
+        The first is noted on its own issue, as before; the second is a new
+        fault and is filed, not folded into an issue about something else."""
+        own = _make_failure("Stacktraces generated on SIGALRM", _LOGGING, _SYMBOLIZER)
+        issue = _filed(4289, own)
+        own_again = _make_failure("Stacktraces generated on SIGALRM", _LOGGING, _SIGNAL_MASK)
+        other = _make_failure("Crash report generated on SIGABRT", _LOGGING, _SIGNAL_MASK)
+
+        created, result = _detect([issue], [own_again, other])
+
+        assert result["updated"] == 1 and result["created"] == 1
+        assert [new.title for new in created] == [title_for(other)]
+        assert issue.create_comment.call_count == 1
+        assert "**New error stack trace**" in issue.create_comment.call_args.kwargs["body"]
+
+    def test_two_tests_failing_for_different_reasons_are_two_issues(self) -> None:
+        created, result = _detect([], [
+            _make_failure("Crash report generated on SIGABRT", _LOGGING, _SIGNAL_MASK),
+            _make_failure("Generate stacktrace on assertion", _LOGGING, _SYMBOLIZER),
+        ])
+
+        assert result["created"] == 2 and len(created) == 2
+
+    def test_the_same_error_in_another_test_file_gets_its_own_issue(self) -> None:
+        # valkey's issues 3979 and 5553: a helper's message, in two files, five months apart.
+        issue = _filed(3979, _make_failure(
+            "Connect multiple replicas at the same time", "tests/integration/replication.tcl",
+            "replica offset didn't match in time",
+        ))
+        elsewhere = _make_failure(
+            "Replica aborts streaming when the primary link breaks mid-stream",
+            "tests/integration/dual-channel-replication.tcl", "replica offset didn't match in time",
+        )
+
+        created, result = _detect([issue], [elsewhere])
+
+        assert result["created"] == 1 and result["updated"] == 0
+        issue.create_comment.assert_not_called()
+
+    @pytest.mark.parametrize("first_error, second_error", [
+        # What a job log gives when it has no error text: the line that names the test.
+        (
+            "[err]: PSYNC2: Set #1 to replicate from #4 in tests/integration/psync2.tcl",
+            "[err]: PSYNC2: Set #3 to replicate from #0 in tests/integration/psync2.tcl",
+        ),
+        ("", ""),
+    ])
+    def test_an_error_that_says_nothing_of_the_cause_joins_no_issue(self, first_error, second_error) -> None:
+        file = "tests/integration/psync2.tcl"
+        issue = _filed(7, _make_failure("PSYNC2: Set #1 to replicate from #4", file, first_error))
+        other = _make_failure("PSYNC2: Set #3 to replicate from #0", file, second_error)
+
+        created, result = _detect([issue], [other])
+
+        assert result["created"] == 1 and result["updated"] == 0
+
+    def test_two_new_tests_with_one_cause_open_one_issue_and_a_second_look_at_the_run_adds_nothing(self) -> None:
+        # valkey's issues 4435 and 4436, filed two seconds apart from one run.
+        first = _make_failure("Server is able to generate a stack trace on selected systems", _LOGGING, _SIGNAL_MASK)
+        second = _make_failure("Crash report generated on SIGABRT", _LOGGING, _SIGNAL_MASK)
+        open_issues: list = []
+
+        created, result = _detect(open_issues, [first, second], run_id=31852700671)
+
+        assert result["created"] == 1 and result["updated"] == 1
+        assert [new.title for new in created] == [title_for(first)]
+        assert "`Crash report generated on SIGABRT`" in created[0].create_comment.call_args.kwargs["body"]
+
+        created_again, result = _detect(open_issues, [first, second], run_id=31852700671)
+
+        assert created_again == [] and result["skipped"] == 2 and result["updated"] == 0
+        assert created[0].create_comment.call_count == 1
+
+
+_RDB = "tests/integration/rdb.tcl"
+_TTL = _make_failure(
+    "TTL expiration during forkless bgsave", _RDB,
+    "Expected '1' to be equal to '0' (context: type eval line 56 cmd {assert_equal [r exists before_${i}] 0} proc ::test)",
+) if _SKIP_REASON is None else None
+
+
+def _target(tmp_path: Path, default_branch: str = "unstable") -> tuple[Path, str]:
+    """The repository the detector watches, and the commit its failing run tested."""
+    upstream = tmp_path / "upstream"
+    upstream.mkdir()
+    git(upstream, "init", "-q", "-b", default_branch)
+    git(upstream, "config", "user.name", "T")
+    git(upstream, "config", "user.email", "t@example.com")
+    commit(upstream, "src/debug.c", "v1\n", "Add the crash report")
+    return upstream, commit(upstream, _RDB, "test v1\n", "Add forkless bgsave (#4300)")
+
+
+def _cloned_from(upstream: Path, calls: list | None = None):
+    """Stands in for the clone from GitHub: the same checkout, made from ``upstream``."""
+    def clone(_repo: str, dest: Path, sha: str | None = None) -> bool:
+        if calls is not None:
+            calls.append(sha)
+        git(dest.parent, "clone", "-q", str(upstream), str(dest))
+        git(dest, "checkout", "-q", "--detach", str(sha))
+        return True
+
+    return clone
+
+
+def _checkout(tmp_path: Path, upstream: Path, tested: str) -> str:
+    dest = tmp_path / "clone"
+    _cloned_from(upstream)("o/r", dest, tested)
+    return str(dest)
+
+
+class TestAFailureFixedSinceTheRunIsNotFiled:
+    """A run tests one commit; by the time it is read the branch may hold the fix."""
+
+    def test_a_fix_to_the_tests_file_merged_after_the_tested_commit_holds_the_issue(self, tmp_path, caplog) -> None:
+        """valkey's issue 4786: filed on 2026-09-27 from a run of the commit
+        of 2026-09-24, two days after pull request 4673 had deflaked the test."""
+        upstream, tested = _target(tmp_path)
+        fix = commit(
+            upstream, _RDB, "test v2\n", "Deflake the TTL-expiration and eviction tests for forkless bgsave (#4673)",
+        )
+
+        with patch("scripts.test_failure_detector.manage_issues.shallow_clone_at_sha", _cloned_from(upstream)), \
+                caplog.at_level(logging.INFO):
+            created, result = _detect([], [_TTL], tested_sha=tested, branch="unstable")
+
+        assert created == [] and result["created"] == 0 and result["skipped_fixed"] == 1
+        said = f"Skipped {_TTL.display_name} (fixed since the run by {fix[:12]} Deflake the TTL-expiration"
+        assert any(said in record.getMessage() for record in caplog.records)
+
+    def test_a_fix_elsewhere_that_names_the_test_holds_the_issue(self, tmp_path) -> None:
+        # Not valkey's layout: the fix is to the code, and its message says which test it is for.
+        upstream, tested = _target(tmp_path)
+        commit(
+            upstream, "exporter/handle.py", "fixed\n",
+            "Close the export handle before the reader starts\n\n"
+            "`test_export_survives_a_restart` read a file that was still being written.",
+        )
+        failure = _make_failure("test_export_survives_a_restart", "tests/test_export.py", "AssertionError: 3 != 4")
+
+        assert fixed_since(_checkout(tmp_path, upstream, tested), failure).endswith(
+            "Close the export handle before the reader starts"
+        )
+
+    @pytest.mark.parametrize("path, message", [
+        # A change to the test's file that fixes nothing: it adds tests, as pull request 4941 did to rdb.tcl.
+        (_RDB, "Skip post-snapshot keys when expediting for MOVE and COPY in forkless BGSAVE (#4941)"),
+        # A fix to something else.
+        ("tests/unit/slowlog.tcl", "Fix flaky EXEC command log tests (#4423)"),
+        # A fix that says nothing of the test: pull request 4415 fixed issue 4436's test from src/debug.c.
+        ("src/debug.c", "Fix signal mask parsing on 32-bit systems (#4415)"),
+    ])
+    def test_a_later_commit_that_does_not_say_it_fixes_the_test_holds_nothing(self, tmp_path, path, message) -> None:
+        upstream, tested = _target(tmp_path)
+        commit(upstream, path, "changed\n", message)
+
+        with patch("scripts.test_failure_detector.manage_issues.shallow_clone_at_sha", _cloned_from(upstream)):
+            created, result = _detect([], [_TTL], tested_sha=tested, branch="unstable")
+
+        assert len(created) == 1 and result["created"] == 1 and result["skipped_fixed"] == 0
+
+    def test_a_fix_the_run_already_tested_holds_nothing(self, tmp_path) -> None:
+        upstream, _ = _target(tmp_path)
+        tested = commit(upstream, _RDB, "test v2\n", "Deflake the TTL-expiration tests (#4673)")
+
+        assert fixed_since(_checkout(tmp_path, upstream, tested), _TTL) == ""
+
+    def test_an_open_issue_is_updated_without_looking_for_a_fix(self, tmp_path) -> None:
+        upstream, tested = _target(tmp_path)
+        commit(upstream, _RDB, "test v2\n", "Deflake the TTL-expiration tests (#4673)")
+        issue = _filed(4611, _TTL)
+        cloned: list = []
+
+        with patch("scripts.test_failure_detector.manage_issues.shallow_clone_at_sha", _cloned_from(upstream, cloned)):
+            created, result = _detect([issue], [_TTL], tested_sha=tested, branch="unstable")
+
+        assert created == [] and result["updated"] == 1 and cloned == []
+
+    def test_the_history_is_cloned_once_for_all_the_new_issues_of_a_run(self, tmp_path) -> None:
+        upstream, tested = _target(tmp_path)
+        cloned: list = []
+        failures = [_TTL, _make_failure("Crash report generated on SIGABRT", _LOGGING, _SIGNAL_MASK)]
+
+        with patch("scripts.test_failure_detector.manage_issues.shallow_clone_at_sha", _cloned_from(upstream, cloned)):
+            created, result = _detect([], failures, tested_sha=tested, branch="unstable")
+
+        assert result["created"] == 2 and cloned == [tested]
+
+    def test_a_history_that_cannot_be_cloned_files_the_issue(self, tmp_path) -> None:
+        _, tested = _target(tmp_path)
+
+        with patch("scripts.test_failure_detector.manage_issues.shallow_clone_at_sha", return_value=False):
+            created, result = _detect([], [_TTL], tested_sha=tested, branch="unstable")
+
+        assert len(created) == 1 and result["skipped_fixed"] == 0 and result["errors"] == 0
+
+    def test_a_run_of_another_branch_is_not_held_by_what_the_default_branch_gained(self, tmp_path) -> None:
+        # A fix on unstable is no fix on 9.0 until it is backported.
+        upstream, tested = _target(tmp_path)
+        git(upstream, "branch", "9.0")
+        commit(upstream, _RDB, "test v2\n", "Deflake the TTL-expiration tests (#4673)")
+
+        with patch("scripts.test_failure_detector.manage_issues.shallow_clone_at_sha", _cloned_from(upstream)):
+            created, result = _detect([], [_TTL], tested_sha=tested, branch="9.0")
+
+        assert len(created) == 1 and result["skipped_fixed"] == 0
+
+    @patch("scripts.test_failure_detector.manage_issues.shallow_clone_at_sha")
+    def test_no_tested_commit_means_no_search(self, clone) -> None:
+        created, result = _detect([], [_TTL])
+
+        assert len(created) == 1
+        clone.assert_not_called()
 
 
 class TestRecurrenceCommentNewlyFailing:

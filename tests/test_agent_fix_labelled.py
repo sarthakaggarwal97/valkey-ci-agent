@@ -17,6 +17,7 @@ from scripts.agent_fix.models import (
     FixPlan,
     FixResult,
     FrontDoor,
+    OpenFix,
     ResultKind,
     TargetKind,
     ThreadReply,
@@ -251,6 +252,27 @@ def test_a_committers_labelling_is_planned_on_the_default_branchs_tip(monkeypatc
     assert issue.comments[4:] == [] and issue.removed == []
 
 
+def test_the_plan_carries_the_open_pull_requests_that_change_what_the_issue_names(monkeypatch):
+    """valkey 6058 made part of a person's open pull request again: the job that makes the change has no token to
+    look with, so the plan looks for it."""
+    shown = (OpenFix(number=5778, title="Fix MIGRATE", diff="+x\n", where="`migrateCommand` in `src/cluster.c`"),)
+    asked = []
+    monkeypatch.setattr(labelled, "find_named_changes", lambda _gh, task: asked.append(task.request) or shown)
+
+    plan = _plan(_issue(comments=[_comment("committer", "The reply should be 0.")]), monkeypatch)
+
+    assert plan.task.open_fixes == shown
+    # By the text the session will read: the issue, and what committers said on it.
+    assert [(request.body, request.comments) for request in asked] == [
+        ("It says before.", ("committer: The reply should be 0.",)),
+    ]
+    # A request that is turned down is not looked up, and nor is a replay: the fix it is compared with may be open.
+    _plan(_issue(assignees=("alice",)), monkeypatch)
+    commit = "c" * 40
+    replayed = _plan(_issue(state="closed", labels=(), events=[]), monkeypatch, request={"replay": commit})
+    assert replayed.task.open_fixes == () and len(asked) == 1
+
+
 def test_a_crash_report_is_planned_as_one(monkeypatch):
     plan = _plan(_issue(title="[CRASH] SIGSEGV in dictFind"), monkeypatch)
 
@@ -350,6 +372,7 @@ def test_what_the_agent_writes_about_a_published_report_links_no_issue_of_a_priv
         root_cause="Report #12 names the same frame #3.", reasoning="Checks the sign, as #12 says.",
         validation="Ran it 3 times.", criteria=("Rejects a negative epoch (#12)",), questions=("Is #12 the same?",),
         replies=(ThreadReply("T1", True, "As #12 says."),), patch="diff --git a/x b/x\n+#12\n",
+        instead="Make the change #12 asks for.",
         # Code assembles the checks, but the review line quotes the reviewer session's words.
         verification="Ran `./runtest --single unit/x`: passed.\nReview: fixes the frame which the issue assigns to #12.",
     )
@@ -359,6 +382,7 @@ def test_what_the_agent_writes_about_a_published_report_links_no_issue_of_a_priv
     assert "#12" not in " ".join([
         unlinked.title, unlinked.summary, unlinked.root_cause, unlinked.reasoning, unlinked.validation,
         unlinked.verification, *unlinked.criteria, *unlinked.questions, *(reply.reply for reply in unlinked.replies),
+        unlinked.instead,
     ])
     assert unlinked.summary == "Rejects it; see #\u200b12." and unlinked.root_cause == "Report #\u200b12 names the same frame #\u200b3."
     assert unlinked.replies == (ThreadReply("T1", True, "As #\u200b12 says."),)
