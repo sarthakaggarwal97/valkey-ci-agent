@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-18T09:10+00:00.
+Updated 2026-12-18T09:13+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2732 | 1 | #12477 (2023-08-14) | 12 | 10.6 |
+| valkey-io/valkey | 2732 | 0 | #12477 (2023-08-14) | 12 | 10.6 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 1.0 |
 | valkey-io/valkey-search | 750 | 0 | f8106e72e984 (2024-11-27) | 6 | 2.0 |
@@ -13,9 +13,9 @@ Updated 2026-12-18T09:10+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-18T07:31:50+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50241629958): 1 merge(s) tested, 0 without a code change.
+[2026-12-18T09:13:31+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50248872060): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): to retry, Claude Code failed (rc=1): timeout after 600s
+- [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146) ([tests](tests/valkey/2146-73696bf6e/)): Incorporate Redis CVE for CVE-2025-27151 (#2146): 0 of 1 test(s) reached the change, coverage 33%
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +34,10 @@ Updated 2026-12-18T09:10+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1130 of 1789 tested (63%)
-- Changed-line coverage: median 100% of 1213 merge(s) measured, 71 under 50%
+- Merges whose tests reached the change: 1130 of 1790 tested (63%)
+- Changed-line coverage: median 100% of 1214 merge(s) measured, 72 under 50%
 - Recall: 314 parents flagged of 466 fix merges
-- Claude: $110.52 in the last 24 hours, $430.92 in the last 7 days, $12786.54 in all
+- Claude: $132.84 in the last 24 hours, $453.23 in the last 7 days, $12808.86 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -136,7 +136,7 @@ Updated 2026-12-18T09:10+00:00.
 
 ## Retries
 
-- [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
+None.
 
 ## Given up
 

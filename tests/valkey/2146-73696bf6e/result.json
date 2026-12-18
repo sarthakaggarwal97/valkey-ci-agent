@@ -1,0 +1,38 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "73696bf6e2cf754acc3ec24eaf9ca6b879bfc5d7",
+  "parent": "4aaaf88337e14365ff56dcc75131af20d150ae93",
+  "pr": 2146,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Incorporate Redis CVE for CVE-2025-27151 (#2146)",
+  "date": "2025-05-28",
+  "unstable": "b1e57106c64b40abe7c3195d0e0393a9b2438edf",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 1,
+  "proven": 0,
+  "hunted": 1,
+  "dropped": 1,
+  "recall": false,
+  "coverage": {
+    "lines": 3,
+    "executed": 1,
+    "percent": 33,
+    "uncovered": [
+      "src/valkey-check-aof.c:561",
+      "src/valkey-check-aof.c:562"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 32.6719,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-ecc2b57eef2a",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'check-aof' returned ERROR: expectations both builds violate alike, so they are not abo [\u2026]  (valkey-check-aof {{ 'a' * 4300 }}) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}

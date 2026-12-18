@@ -1,0 +1,28 @@
+extends: [valkey.liveness]
+id: proposed.check-aof-pathmax-overflow
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-aof rejects a filepath longer than PATH_MAX instead of
+    overflowing its fixed temp_filepath stack buffer (CVE-2025-27151)
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: check-aof
+  config:
+    compare_with: {$ref: inputs.parent}
+    ignore: ['^\d+:[A-Z] .*\n']
+    runs:
+    - {tool: valkey-check-aof, args: ["missing.aof"], expect: {exit: {equals: 1},
+        stdout: {contains: "Cannot open file"}}}
+    - {tool: valkey-check-aof, args: ["{{ 'a' * 4300 }}"], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "exceeds PATH_MAX"}}}
+    timeout_s: 30
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-aof}
