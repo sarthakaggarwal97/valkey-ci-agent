@@ -136,11 +136,12 @@ MAX_REFUSALS = 5
 # A proposal whose answer ran past the output token maximum answers the same way again (valkey #2146: three
 # runs, each cut off the same, $52 in all), so the merge is done with its error at once, never retried.
 OVERFLOW = "output token maximum"
-# When the proposal prompt learnt to bound the answer itself (valkey #2146 again, on the upgraded model: a
-# PATH_MAX check drew scenarios full of literal >4096-char paths, cut off at the maximum the same way once
-# more): a merge given up on an overflow before it gets one more walk, by the cap's date; one that overflows
-# the capped prompt too is done at once with a later ``at`` and stays done.
-ANSWER_CAP_SINCE = "2026-12-18T03:00:00+00:00"
+# When a proposal whose answer overflowed learnt to answer smaller in the same session (valkey #2146 once
+# more: the prompt that bounds the answer itself, ANSWER_CAP, still drew an oversized one — a PATH_MAX check
+# invites scenarios full of literal >4096-char paths — and the merge was given up with everything Claude read
+# lost): a merge given up on an overflow before the recovery gets one more walk, by its date; one whose
+# smaller answer overflows too is done at once with a later ``at`` and stays done.
+OVERFLOW_RECOVERS_SINCE = "2026-12-18T06:00:00+00:00"
 # Seeds each test runs with on unstable: its own and the next ones.
 HUNT_SEEDS = 3
 RUN_TIMEOUT_S = 900
@@ -251,6 +252,12 @@ PREFLIGHT_FAILED = "spec check fails on the fuzzer's own register bundle"
 TIME_UP_PROMPT = ("Your time is up. Stop reading and answer now with what you have: the one JSON object the first "
                   "message asks for, or its \"reason\" alone if you found no test worth writing.")
 TIME_UP_TIMEOUT_S = 600
+# What Claude is told when its answer ran past the API's output token maximum, in the same session: everything
+# it read is kept, and the answer it already wrote once says what it meant to test (valkey #2146: three walks'
+# answers cut off the same way, $52 in all, and a fourth on the capped prompt).
+OVERFLOW_PROMPT = ("Your answer ran past the API's output token maximum and was cut off. Answer again, smaller: "
+                   "the one JSON object the first message asks for, with fewer scenarios and every literal value "
+                   "at its shortest, or its \"reason\" alone if no test fits the maximum.")
 # A model job's time-up: its answer is blocks, not JSON (valkey #5811: the persistence update read for an
 # hour, timed out, and everything it read was lost).
 MODEL_TIME_UP_PROMPT = ("Your time is up. Stop reading and answer now with what you have: the blocks the first "
@@ -490,10 +497,10 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         if OVERFLOW in reason:
             # Claude's answer ran past the output token maximum the same way on every try (valkey #2146,
             # $52 in all), so the merge was done with its error at once and nothing of it was judged. The
-            # model upgrade's one more walk overflowed the same way, so the prompt now bounds the answer
-            # itself: one more walk on the capped prompt, by the cap's date; one that overflows it too is
-            # done at once with a later ``at`` and stays done.
-            return str(entry.get("at") or "") < ANSWER_CAP_SINCE
+            # capped prompt's one more walk overflowed the same way, so an overflown answer is now asked
+            # again, smaller, in the same session: one more walk each, by the recovery's date; one whose
+            # smaller answer overflows too is done at once with a later ``at`` and stays done.
+            return str(entry.get("at") or "") < OVERFLOW_RECOVERS_SINCE
         explained = UNSTARTED in reason or bool(module_file and f"left no {module_file}" in reason)
         return explained and "gave_up" not in entry
 
@@ -1492,6 +1499,14 @@ def run(merge: dict[str, Any], *, gh: Any, token: str, publisher: Any, fuzzer_re
         if session:
             logger.warning("Claude ran out of time; asking it to answer with what it has")
             answer = agent(TIME_UP_PROMPT, workdir, resume=session)
+            cost[0] += claude_cost(answer.stdout)
+        # An answer cut off at the API's output token maximum overflows the same way on a retry of the whole
+        # prompt (valkey #2146, even on the prompt that bounds the answer): asked again in the same session,
+        # smaller, what it read is kept too.
+        session = session_id(answer.stdout) if answer.returncode != 0 and OVERFLOW in answer.stdout else None
+        if session:
+            logger.warning("Claude's answer overflowed the output token maximum; asking for a smaller one")
+            answer = agent(OVERFLOW_PROMPT, workdir, resume=session)
             cost[0] += claude_cost(answer.stdout)
         return answer
 

@@ -361,20 +361,20 @@ def test_a_merge_given_up_on_a_proposal_timeout_before_the_model_upgrade_gets_on
     assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 
-def test_a_merge_given_up_on_an_output_overflow_before_the_answer_cap_gets_one_more_walk(json_repo):
+def test_a_merge_given_up_on_an_output_overflow_before_the_recovery_gets_one_more_walk(json_repo):
     # valkey #2146: every run's answer was cut off at the output token maximum the same way, so the merge was
-    # done with its error at once and nothing of it was judged — the model upgrade's one more walk too. The
-    # proposal prompt bounds the answer itself since: a merge given up on the overflow before the cap is
-    # walked once more, by its date; one given up since overflows the capped prompt too and stays done.
+    # done with its error at once and nothing of it was judged — the capped prompt's one more walk too. An
+    # overflown answer is asked again smaller in the same session since: a merge given up on the overflow
+    # before the recovery is walked once more, by its date; one whose smaller answer overflows too stays done.
     reason = ("Claude Code failed (rc=1): API Error: Claude's response exceeded the 64000 output token "
               "maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.")
     shas = _shas(json_repo)
     state = initial_state(JSON)
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
     state["done"][shas[1]] = {"repo": JSON, "pr": 4, "outcome": "error", "gave_up": True,
-                              "at": "2026-12-18T00:44:02+00:00", "reason": reason}
+                              "at": "2026-12-18T03:56:29+00:00", "reason": reason}
     state["done"][shas[2]] = {"repo": JSON, "pr": 3, "outcome": "error", "gave_up": True,
-                              "at": "2026-12-18T04:00:00+00:00", "reason": reason}
+                              "at": "2026-12-18T07:00:00+00:00", "reason": reason}
     assert _jobs(plan(json_repo, JSON, state, 5, UNSTABLE, now=NOW)) == [4]
 
 
@@ -1448,6 +1448,35 @@ def test_claude_cut_off_by_its_timeout_answers_in_the_same_session(monkeypatch, 
     result, _ = _walk_merge(monkeypatch, tmp_path, fuzz, (test,), runner=runner)
     assert prompts[:2] == ["propose", walk.TIME_UP_PROMPT]
     assert result["cost_usd"] >= 0.5
+
+
+def test_claude_cut_off_at_the_output_token_maximum_answers_smaller_in_the_same_session(monkeypatch, tmp_path):
+    # valkey #2146: the answer ran past the API's output token maximum on every walk, even on the prompt that
+    # bounds the answer, and everything Claude read was lost each time.
+    test = _scenario("seed: 10\nexperiment: {id: proposed.lset}\ndeployment: {mode: standalone}\n")
+    prompts = []
+
+    def runner(prompt, workdir):
+        prompts.append(prompt)
+        cut = len(prompts) == 1
+        stream = [json.dumps({"type": "system", "subtype": "init", "session_id": "s-1"})]
+        if cut:
+            stream.append(json.dumps({"type": "result", "subtype": "error",
+                                      "result": "API Error: Claude's response exceeded the 64000 output token "
+                                                "maximum.", "total_cost_usd": 0.25}))
+        else:
+            stream.append(json.dumps({"type": "result", "total_cost_usd": 0.5}))
+        return AgentRunResult(profile="fuzzer_proposal_readonly", stdout="\n".join(stream),
+                              stderr="", returncode=int(cut), prompt_sha256="",
+                              cwd="", allowed_tools="", model="", started_at="", finished_at="")
+
+    def fuzz(fuzzer_bin, doc, seed, *, candidate, compare, core, experiment_dir, run_dir):
+        return {"status": "PASS", "reason": None, "reached": True, "parent_exited": False,
+                "reached_commands": set(), "found": {}}
+
+    result, _ = _walk_merge(monkeypatch, tmp_path, fuzz, (test,), runner=runner)
+    assert prompts[:2] == ["propose", walk.OVERFLOW_PROMPT]
+    assert result["cost_usd"] >= 0.75
 
 
 def test_a_decline_without_claudes_reason_says_why_nothing_validated(monkeypatch, tmp_path):
