@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-18T09:13+00:00.
+Updated 2026-12-18T09:14+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2732 | 0 | #12477 (2023-08-14) | 12 | 10.6 |
+| valkey-io/valkey | 2733 | 0 | #12477 (2023-08-14) | 13 | 10.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 1.0 |
 | valkey-io/valkey-search | 750 | 0 | f8106e72e984 (2024-11-27) | 6 | 2.0 |
@@ -13,9 +13,8 @@ Updated 2026-12-18T09:13+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-18T09:13:31+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50248872060): 1 merge(s) tested, 0 without a code change.
+[2026-12-18T09:14:42+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50264099342): 0 merge(s) tested, 1 without a code change.
 
-- [valkey-io/valkey#2146](https://github.com/valkey-io/valkey/pull/2146) ([tests](tests/valkey/2146-73696bf6e/)): Incorporate Redis CVE for CVE-2025-27151 (#2146): 0 of 1 test(s) reached the change, coverage 33%
 
 ### valkey-io/valkey-bloom
 
