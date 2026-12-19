@@ -37,6 +37,7 @@ from typing import Any
 from scripts.agent_fix.comment import render_ci_sweep_fix, render_result
 from scripts.agent_fix.github_runs import (
     FailedJob,
+    failed_jobs_for_run,
     most_actionable_failure,
     newest_runs_for_head,
     workflow_file,
@@ -333,6 +334,34 @@ def _release_run_failure(
         return None
 
 
+def _named_target(gh: Any, repo_entry: RepoEntry, target_branch: str, request: dict[str, Any]) -> FollowupTarget | None:
+    """Fork rehearsal only, do not merge: the failed job ``request`` names, on the stand-in branch's sweep PR.
+
+    The rehearsal fixes a job that failed once upstream, which no run of the
+    fork's would fail again. Its run and job are read by their ids
+    (:mod:`scripts.common.rehearsal` reads from upstream what the fork does
+    not have), and the fix is made where a follow-up makes it: on the open
+    pull request from the stand-in's sweep branch.
+    """
+    if not request.get("run_id"):
+        return None
+    pr = find_existing_pr(gh, repo_entry.repo, repo_entry.effective_push_repo, f"{_BRANCH_PREFIX}/{target_branch}")
+    if pr is None:
+        raise ValueError(f"no open pull request from {_BRANCH_PREFIX}/{target_branch} into {target_branch}")
+    run = retry_github_call(
+        lambda: gh.get_repo(repo_entry.repo).get_workflow_run(int(request["run_id"])),
+        retries=2, description=f"get run {request['run_id']}",
+    )
+    failed = failed_jobs_for_run(gh, repo_entry.repo, int(run.id), run_attempt=int(getattr(run, "run_attempt", 1) or 1))
+    job = next((job for job in failed if job.id == int(request["job_id"])), None)
+    if job is None:
+        raise ValueError(f"job {request['job_id']} is not a failed job of run {run.id}")
+    return FollowupTarget(
+        pr=pr, run=run, head_sha=str(pr.head.sha), head_branch=str(pr.head.ref), job=job,
+        release_run=str(getattr(run, "event", "") or "") == "schedule",
+    )
+
+
 def plan_request(
     gh: Any,
     _artifact_client: Any,
@@ -345,7 +374,8 @@ def plan_request(
     """The fix plan for one failure on ``request``'s branch (``{"repo", "branch"}``), or why there is none."""
     repo_entry, _branch_entry = load_registry(registry).get_branch(str(request["repo"]), str(request["branch"]))
     target_branch = str(request["branch"])
-    target, reason = find_followup_target(
+    named = _named_target(gh, repo_entry, target_branch, request)  # Fork rehearsal only, do not merge
+    target, reason = (named, "actionable") if named else find_followup_target(
         gh,
         repo_entry=repo_entry,
         target_branch=target_branch,
@@ -374,7 +404,8 @@ def plan_request(
     if target.release_run:
         # The job as the scheduled workflow names it, which is how it is
         # resolved and replayed on this pull request's head.
-        job_name = release_job_name(selected_job.name, target_branch)
+        # Fork rehearsal only, do not merge: a stand-in `t5/<run>/<release>` is named for its release branch last.
+        job_name = release_job_name(selected_job.name, target_branch.rsplit("/", 1)[-1])
         described = (
             f"the failure in job `{job_name}` of the scheduled run of release branch `{target_branch}`, "
             "which this pull request is into. That run tested the release branch, not this pull "
