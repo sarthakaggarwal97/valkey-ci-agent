@@ -1,0 +1,19 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 35efcb488253..6a3f40e843f4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-faa745ddd5fe
+seed: 202
+experiment:
+  id: proposed.repl-throttle-stalled-replica
+  inputs:
+    pause_s: 6
+    settle_s: 20
+    mutation_rate: 1500
+    value_size: 8192
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7100
+  server_config:
+    repl-throttling-enabled: 'yes'
+    repl-backlog-size: 1mb
+    client-output-buffer-limit: replica 0 64kb 5

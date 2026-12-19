@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 35efcb488253..6a3f40e843f4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-c3bdb12925fa
+seed: 101
+experiment:
+  id: proposed.repl-throttle-target-rollback
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

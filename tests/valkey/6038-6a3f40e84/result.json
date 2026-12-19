@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "6a3f40e843f4374a7d165c2a8dd1fb75590f04d1",
+  "parent": "35efcb488253b368ceaf429950f23895ad3f8a37",
+  "pr": 6038,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "rollback #5338, throttling using backlog size (#6038)",
+  "date": "2026-12-18",
+  "unstable": "6a3f40e843f4374a7d165c2a8dd1fb75590f04d1",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 1,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 5.269,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "the merge adds no line to a C file under src/"
+}

@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-19T01:50+00:00.
+Updated 2026-12-19T02:16+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2733 | 0 | #12477 (2023-08-14) | 7 | 8.9 |
+| valkey-io/valkey | 2734 | 0 | #12477 (2023-08-14) | 8 | 9.0 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 1.0 |
 | valkey-io/valkey-search | 751 | 0 | f8106e72e984 (2024-11-27) | 6 | 1.7 |
@@ -13,8 +13,9 @@ Updated 2026-12-19T01:50+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-18T21:49:42+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50395326488): 0 merge(s) tested, 0 without a code change.
+[2026-12-19T02:16:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50425114235): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#6038](https://github.com/valkey-io/valkey/pull/6038) ([tests](tests/valkey/6038-6a3f40e84/)): rollback #5338, throttling using backlog size (#6038): 1 of 3 test(s) reached the change
 
 ### valkey-io/valkey-bloom
 
@@ -34,10 +35,10 @@ Updated 2026-12-19T01:50+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1131 of 1791 tested (63%)
+- Merges whose tests reached the change: 1132 of 1792 tested (63%)
 - Changed-line coverage: median 100% of 1214 merge(s) measured, 72 under 50%
 - Recall: 314 parents flagged of 466 fix merges
-- Claude: $97.90 in the last 24 hours, $361.94 in the last 7 days, $12817.33 in all
+- Claude: $103.17 in the last 24 hours, $367.21 in the last 7 days, $12822.60 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
