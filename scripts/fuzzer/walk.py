@@ -349,18 +349,24 @@ _BUG_RE = re.compile(r"\b(fix|bug|crash|leak|race|deadlock|overflow|corrupt|inco
 _HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)")
 
 
-def _git(repo_dir: Path, *args: str) -> str:
+def _git_tried(argv: list[str], what: str, reset: Callable[[], None] | None = None) -> str:
     # Tried GIT_TRIES times: a plan's diff on a blobless clone fetches the blobs over the network, and one
     # such fetch failing ended the whole run (plan, run 50400427809; the state branch's fetch too, run
     # 50381569853). The error carries git's own message: "exit status 128" alone said nothing of either.
+    # ``reset`` runs before each try: a clone that failed partway leaves its destination behind.
     for attempt in range(1, GIT_TRIES + 1):
-        done = subprocess.run(["git", "-C", str(repo_dir), *args], capture_output=True, text=True)
+        if reset is not None:
+            reset()
+        done = subprocess.run(argv, capture_output=True, text=True)
         if done.returncode == 0:
             return done.stdout
         if attempt < GIT_TRIES:
             time.sleep(GIT_RETRY_WAIT_S)
-    raise RuntimeError(f"git {args[0]} in {repo_dir} failed (exit {done.returncode}): "
-                       f"{done.stderr.strip()[:300]}")
+    raise RuntimeError(f"git {what} failed (exit {done.returncode}): {done.stderr.strip()[:300]}")
+
+
+def _git(repo_dir: Path, *args: str) -> str:
+    return _git_tried(["git", "-C", str(repo_dir), *args], f"{args[0]} in {repo_dir}")
 
 
 def _name(repo: str) -> str:
@@ -737,15 +743,22 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
 
 def clone(repo: str, dest: Path) -> Path:
     """A clone of ``repo``'s default branch with its whole history, without the files' contents."""
-    subprocess.run(["git", "clone", "-q", "--filter=blob:none", "--single-branch", "--branch", _branch(repo),
-                    f"https://github.com/{repo}.git", str(dest)], check=True, capture_output=True, text=True)
+    # Tried like _git's commands: the clone and ls-remote below open every plan, so one network blip here
+    # still ended the whole run with a bare CalledProcessError. A clone that failed partway leaves its
+    # destination behind, which the next try would refuse: reset clears it.
+    def reset() -> None:
+        if dest.exists():
+            shutil.rmtree(dest)
+
+    _git_tried(["git", "clone", "-q", "--filter=blob:none", "--single-branch", "--branch", _branch(repo),
+                f"https://github.com/{repo}.git", str(dest)], f"clone of {repo}", reset=reset)
     return dest
 
 
 def remote_head(repo: str) -> str:
     """The commit ``repo``'s default branch points at."""
-    out = subprocess.run(["git", "ls-remote", "--exit-code", f"https://github.com/{repo}.git",
-                          f"refs/heads/{_branch(repo)}"], check=True, capture_output=True, text=True).stdout
+    out = _git_tried(["git", "ls-remote", "--exit-code", f"https://github.com/{repo}.git",
+                      f"refs/heads/{_branch(repo)}"], f"ls-remote of {repo}")
     return out.split()[0]
 
 

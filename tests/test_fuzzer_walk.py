@@ -734,6 +734,34 @@ def test_a_git_command_that_fails_is_tried_again_and_raises_with_gits_message(tm
         walk._git(repo, "log", "--format=%s")
 
 
+def test_a_clone_that_fails_is_tried_again_over_its_leftovers(tmp_path, monkeypatch):
+    # clone() and remote_head() open every plan over the network, so one blip there still ended the whole
+    # run with a bare CalledProcessError; a clone that failed partway also leaves its destination behind,
+    # which a plain retry would refuse with "already exists".
+    monkeypatch.setattr(walk, "GIT_RETRY_WAIT_S", 0)
+    dest = tmp_path / "clones" / "valkey-json"
+    (dest / "partial").mkdir(parents=True)
+    tries = []
+
+    def fake_run(argv, capture_output, text):
+        tries.append(list(argv))
+        assert not dest.exists() or not (dest / "partial").exists()
+        if len(tries) == 1:
+            return SimpleNamespace(returncode=128, stdout="", stderr="fatal: early EOF")
+        dest.mkdir(parents=True, exist_ok=True)
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(walk.subprocess, "run", fake_run)
+    assert walk.clone(JSON, dest) == dest
+    assert len(tries) == 2 and all(argv[:2] == ["git", "clone"] for argv in tries)
+
+    monkeypatch.setattr(walk, "GIT_TRIES", 1)
+    monkeypatch.setattr(walk.subprocess, "run",
+                        lambda *a, **k: SimpleNamespace(returncode=128, stdout="", stderr="fatal: early EOF"))
+    with pytest.raises(RuntimeError, match=r"git ls-remote of valkey-io/valkey-json failed \(exit 128\)"):
+        walk.remote_head(JSON)
+
+
 def test_a_pointer_off_the_history_stops_the_plan(json_repo):
     state = initial_state(JSON)
     state["pointer"] = {"head": "0" * 40, "cursor": _shas(json_repo)[0], "end": _shas(json_repo)[-1]}
