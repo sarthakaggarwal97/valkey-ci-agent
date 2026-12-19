@@ -1,0 +1,83 @@
+extends: [valkey.liveness]
+id: proposed.search-popdouble-expr-parse
+deployment:
+  modes: [standalone]
+metadata:
+  description: Numeric literals in FT.AGGREGATE APPLY/FILTER and FT.CREATE FILTER
+    expressions through the rewritten Scanner::PopDouble, replies compared against
+    the parent module build
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: popdouble
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [HSET, "doc:1", n, 5, t, hello], expect: {equals: 2}}
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, n, NUMERIC,
+        t, TAG], expect: {equals: OK}}
+    - {command: [FT.INFO, idx], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "1+1", AS, r], expect: {contains: "2"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "( -2.5e+3)", AS, r], expect: {contains: "-2500"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, " 1 +\t2 + 3 ", AS, r], expect: {
+        contains: "6"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, ".5+.5", AS, r], expect: {contains: "1"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "9007199254740993", AS, r], expect: {
+        contains: "9007199254740992"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "0x1p+3+2", AS, r], expect: {contains: "10"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "-0x1p3", AS, r], expect: {contains: "-8"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "0x.8p1+0.5", AS, r], expect: {contains: "1.5"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "1e400", AS, r], expect: {contains: inf}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "-1e400", AS, r], expect: {contains: "-inf"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "1e-400+2", AS, r], expect: {contains: "2"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "-nan", AS, r], expect: {contains: nan}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "@n <= 5.0e0 && @n >= +5", AS, r],
+      expect: {contains: "1"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1",
+        AS, r], expect: {exists: true}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "7_", AS, r], expect: {error: "Extra\
+          \ characters"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "1e", AS, r], expect: {error: "Extra\
+          \ characters"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "0x", AS, r], expect: {error: "Extra\
+          \ characters"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "0xg", AS, r], expect: {error: "Extra\
+          \ characters"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "0x+1", AS, r], expect: {error: "Extra\
+          \ characters"}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "+-5", AS, r], expect: {error: true}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "--5", AS, r], expect: {error: true}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "+ 5", AS, r], expect: {error: true}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "5+", AS, r], expect: {error: true}}
+    - {command: [FT.AGGREGATE, idx, "*", APPLY, "", AS, r], expect: {error: true}}
+    - {command: [FT.AGGREGATE, idx, "*", FILTER, "@n == 0x5"], expect: {exists: true}}
+    - {command: [FT.AGGREGATE, idx, "*", FILTER, "@n > 1e1"], expect: {equals: [0]}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "doc:", FILTER, "@n >= 0x1p2",
+        SCHEMA, n, NUMERIC], expect: {equals: OK}}
+    - {command: [FT.INFO, idx2], wait_s: 30, compare: skip, expect: {contains: ready}}
+    - {command: [FT.AGGREGATE, idx2, "*", APPLY, "@n * 0x10", AS, d], expect: {contains: "80"}}
+    - {command: [FT.CREATE, idx3, ON, HASH, PREFIX, 1, "doc:", FILTER, "7_", SCHEMA,
+        n, NUMERIC], expect: {error: true}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [popdouble.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: popdouble}

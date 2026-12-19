@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "4310f758a7f0bfd88e9a79e5767f1785a6e62a08",
+  "parent": "3bc95d30ebe808d2d0d48f2feeb3dec10f54a3c5",
+  "pr": 1812,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Scanner::PopDouble: copy only the numeric token before strtod (#1812)",
+  "date": "2026-12-18",
+  "unstable": "6a3f40e843f4374a7d165c2a8dd1fb75590f04d1",
+  "module_head": "4310f758a7f0bfd88e9a79e5767f1785a6e62a08",
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 0,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 1.2138,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "not measured for modules yet"
+}
