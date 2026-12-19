@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-18T23:42+00:00.
+Updated 2026-12-19T00:13+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2733 | 0 | #12477 (2023-08-14) | 7 | 10.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 1 | 1.0 |
-| valkey-io/valkey-search | 750 | 0 | f8106e72e984 (2024-11-27) | 5 | 1.9 |
+| valkey-io/valkey-search | 751 | 0 | f8106e72e984 (2024-11-27) | 6 | 2.0 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-18T23:42+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-18T21:17:57+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50387391427): 0 merge(s) tested, 0 without a code change.
+[2026-12-19T00:13:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50395288269): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1826](https://github.com/valkey-io/valkey-search/pull/1826) ([tests](tests/valkey-search/1826-3bc95d30e/)): Use a larger cron migration batch under memory pressure (#1826): 3 of 3 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1130 of 1790 tested (63%)
+- Merges whose tests reached the change: 1131 of 1791 tested (63%)
 - Changed-line coverage: median 100% of 1214 merge(s) measured, 72 under 50%
 - Recall: 314 parents flagged of 466 fix merges
-- Claude: $96.31 in the last 24 hours, $385.99 in the last 7 days, $12815.74 in all
+- Claude: $97.90 in the last 24 hours, $387.58 in the last 7 days, $12817.33 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

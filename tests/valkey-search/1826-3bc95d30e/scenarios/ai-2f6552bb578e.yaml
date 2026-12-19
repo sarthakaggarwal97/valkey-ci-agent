@@ -1,0 +1,17 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 566bcd48c288..3bc95d30ebe8.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-2f6552bb578e
+seed: 1827
+experiment:
+  id: proposed.search-huge-map-pressure-drain
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    pressure_batch: 1048576
+    normal_batch: 1
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100
