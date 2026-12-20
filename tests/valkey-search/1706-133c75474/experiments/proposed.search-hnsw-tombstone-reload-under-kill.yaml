@@ -1,0 +1,94 @@
+extends: [valkey.base]
+id: proposed.search-hnsw-tombstone-reload-under-kill
+deployment:
+  modes: [standalone]
+metadata:
+  description: Kill and restart the primary after two HNSW indexes hold the same tombstones
+    and an AOF rewrite embedded them; the restart reloads both indexes through the
+    shared-tombstone path, which must serve searches and drop cleanly under live writes
+inputs:
+  properties:
+    signal: {type: string, enum: [SIGKILL, SIGTERM], default: SIGKILL}
+components:
+- use: valkey.capability.build-probe
+  id: build
+  config:
+    commands: [FT._LIST]
+    deployment_config: [loadmodule]
+- use: valkey.action.commands
+  id: load
+  config:
+    timeout_s: 180
+    commands:
+    - {command: [FT.CREATE, idx_a, ON, HASH, PREFIX, "1", "doc:", SCHEMA, vec, VECTOR,
+        HNSW, "6", TYPE, FLOAT32, DIM, "2", DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx_b, ON, HASH, PREFIX, "1", "doc:", SCHEMA, vec, VECTOR,
+        HNSW, "6", TYPE, FLOAT32, DIM, "2", DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [HSET, "doc:0", vec, vec_doc0], expect: {equals: 1}}
+    - {command: [HSET, "doc:1", vec, vec_doc1], expect: {equals: 1}}
+    - {command: [HSET, "doc:2", vec, vec_doc2], expect: {equals: 1}}
+    - {command: [HSET, "doc:3", vec, vec_doc3], expect: {equals: 1}}
+    - {command: [HSET, "doc:4", vec, vec_doc4], expect: {equals: 1}}
+    - {command: [HSET, "doc:5", vec, vec_doc5], expect: {equals: 1}}
+    - {command: [HSET, "doc:6", vec, vec_doc6], expect: {equals: 1}}
+    - {command: [HSET, "doc:7", vec, vec_doc7], expect: {equals: 1}}
+    - {command: [HSET, "doc:8", vec, vec_doc8], expect: {equals: 1}}
+    - {command: [HSET, "doc:9", vec, vec_doc9], expect: {equals: 1}}
+    - {command: [EVAL, 'local r=redis.call("FT.INFO",ARGV[1]) for i=1,#r do if r[i]=="num_docs"
+          then return r[i+1] end end return -1', "0", idx_a], wait_s: 60, expect: {
+        equals: 10}}
+    - {command: [EVAL, 'local r=redis.call("FT.INFO",ARGV[1]) for i=1,#r do if r[i]=="num_docs"
+          then return r[i+1] end end return -1', "0", idx_b], wait_s: 60, expect: {
+        equals: 10}}
+    - {command: [DEL, "doc:0", "doc:1", "doc:2", "doc:3", "doc:4"], expect: {equals: 5}}
+    - {command: [EVAL, 'local r=redis.call("FT.INFO",ARGV[1]) for i=1,#r do if r[i]=="num_docs"
+          then return r[i+1] end end return -1', "0", idx_a], wait_s: 60, expect: {
+        equals: 5}}
+    - {command: [EVAL, 'local r=redis.call("FT.INFO",ARGV[1]) for i=1,#r do if r[i]=="num_docs"
+          then return r[i+1] end end return -1', "0", idx_b], wait_s: 60, expect: {
+        equals: 5}}
+    - {command: [BGREWRITEAOF], expect: {error: false}}
+    - {command: [EVAL, 'local p=redis.call("INFO","persistence") if string.match(p,"aof_rewrite_in_progress:0")
+          and string.match(p,"aof_rewrite_scheduled:0") then return 0 end return 1',
+        "0"], wait_s: 60, expect: {equals: 0}}
+- use: valkey.action.sleep
+  id: loaded
+  depends_on: [load, kill-primary]
+  config: {seconds: 1}
+- use: valkey.fault.process-signal
+  id: kill-primary
+  config:
+    when_event: loaded.completed
+    instance: primary
+    signal: {$ref: inputs.signal}
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [loaded]
+  config: {seconds: 5}
+- use: valkey.action.commands
+  id: verify
+  depends_on: [settle]
+  config:
+    timeout_s: 180
+    commands:
+    - {command: [EVAL, 'local r=redis.call("FT.INFO",ARGV[1]) for i=1,#r do if r[i]=="num_docs"
+          then return r[i+1] end end return -1', "0", idx_a], wait_s: 90, expect: {
+        equals: 5}}
+    - {command: [EVAL, 'local r=redis.call("FT.INFO",ARGV[1]) for i=1,#r do if r[i]=="num_docs"
+          then return r[i+1] end end return -1', "0", idx_b], wait_s: 90, expect: {
+        equals: 5}}
+    - {command: [FT.SEARCH, idx_a, '*=>[KNN 5 @vec $q]', PARAMS, "2", q, vec_doc7,
+        NOCONTENT, DIALECT, "2"], expect: {contains: "doc:7"}}
+    - {command: [FT.SEARCH, idx_b, '*=>[KNN 5 @vec $q]', PARAMS, "2", q, vec_doc7,
+        NOCONTENT, DIALECT, "2"], expect: {contains: "doc:7"}}
+    - {command: [FT.DROPINDEX, idx_a], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx_b, '*=>[KNN 5 @vec $q]', PARAMS, "2", q, vec_doc7,
+        NOCONTENT, DIALECT, "2"], expect: {contains: "doc:7"}}
+    - {command: [FT.DROPINDEX, idx_b], expect: {equals: OK}}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [loaded.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-primary}

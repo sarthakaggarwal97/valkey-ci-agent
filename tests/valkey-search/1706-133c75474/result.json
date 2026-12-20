@@ -1,0 +1,41 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "133c7547405c843a3548151a2bfe824377493b56",
+  "parent": "4310f758a7f0bfd88e9a79e5767f1785a6e62a08",
+  "pr": 1706,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Share HNSW tombstones across indexes on RDB load (#1706)",
+  "date": "2026-12-19",
+  "unstable": "6a3f40e843f4374a7d165c2a8dd1fb75590f04d1",
+  "module_head": "133c7547405c843a3548151a2bfe824377493b56",
+  "outcome": "tested",
+  "proposed": 5,
+  "proven": 3,
+  "hunted": 5,
+  "dropped": 0,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 2.0828,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-20a8c10b65ae",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'reload' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] rn r[i+1] end end return -1 0 idx_b) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-8f64c96be3c6",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'reload' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] rn r[i+1] end end return -1 0 idx_b) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-9cbb1a2c4ad3",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'reload' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] rn r[i+1] end end return -1 0 idx_b) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
+}

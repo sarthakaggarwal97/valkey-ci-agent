@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-20T06:12+00:00.
+Updated 2026-12-20T06:15+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2734 | 0 | #12477 (2023-08-14) | 0 | 8.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
-| valkey-io/valkey-search | 752 | 0 | f8106e72e984 (2024-11-27) | 0 | 1.9 |
+| valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 1 | 2.0 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-20T06:12+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-19T23:29:10+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50553822100): 0 merge(s) tested, 0 without a code change.
+[2026-12-20T06:15:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50556702682): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1706](https://github.com/valkey-io/valkey-search/pull/1706) ([tests](tests/valkey-search/1706-133c75474/)): Share HNSW tombstones across indexes on RDB load (#1706): 3 of 5 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1132 of 1793 tested (63%)
+- Merges whose tests reached the change: 1133 of 1794 tested (63%)
 - Changed-line coverage: median 100% of 1214 merge(s) measured, 72 under 50%
 - Recall: 314 parents flagged of 466 fix merges
-- Claude: $0.00 in the last 24 hours, $357.12 in the last 7 days, $12823.81 in all
+- Claude: $2.08 in the last 24 hours, $359.20 in the last 7 days, $12825.89 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
