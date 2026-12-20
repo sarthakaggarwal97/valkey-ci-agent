@@ -1084,6 +1084,9 @@ def with_checks(text: str, *, test_module: bool = False) -> str:
         return None
 
     root = yaml.compose(text, Loader=yaml.SafeLoader)
+    if root is None:
+        # A comment-only or empty experiment holds no document node: serializing None is an EmitterError.
+        return text
     components = child(root, "components")
     for component in components.value if isinstance(components, yaml.SequenceNode) else []:
         use, config = child(component, "use"), child(component, "config")

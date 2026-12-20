@@ -2378,6 +2378,11 @@ def test_checks_leave_every_scalar_as_written():
     assert "bf.bloom-use-random-seed, no]" in out and "false" not in out
 
 
+def test_checks_leave_an_empty_experiment_as_written():
+    # A comment-only experiment composes to no node, and serializing None is an EmitterError.
+    assert walk.with_checks("# nothing yet\n") == "# nothing yet\n"
+
+
 def test_a_panic_the_change_adds_is_intended_not_filed():
     # valkey-io/valkey#5155 panics on purpose when ValkeyModule_Calloc's nmemb * size overflows.
     diff = ('+    if (nmemb && size > SIZE_MAX / nmemb)\n'
