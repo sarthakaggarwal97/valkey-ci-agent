@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "fabd20c02d333031f161bc408d4586286d93a1f7",
+  "parent": "6a3f40e843f4374a7d165c2a8dd1fb75590f04d1",
+  "pr": 5579,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Count every consumer group in the stream lazyfree effort (#5579)",
+  "date": "2026-12-21",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 3,
+    "executed": 3,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 6.9262,
+  "findings": [],
+  "recorded": []
+}

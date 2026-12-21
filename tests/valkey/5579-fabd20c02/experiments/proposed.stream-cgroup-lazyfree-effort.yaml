@@ -1,0 +1,305 @@
+extends: [valkey.liveness]
+id: proposed.stream-cgroup-lazyfree-effort
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    The stream lazyfree effort now counts every consumer group, its PEL and its consumers.
+    A large PEL hidden in a non-first group, or many consumers with an empty PEL,
+    must push UNLINK/DEL/expiry over the async threshold (lazyfreed_objects becomes
+    1); a PEL only in the first group must no longer be multiplied across empty groups
+    (the stream frees synchronously).
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: lazyfree
+  config:
+    compare_with: {$ref: inputs.parent}
+    server_config: {lazyfree-lazy-user-del: "yes", lazyfree-lazy-expire: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, RESETSTAT], expect: {equals: OK}}
+    - {command: [XGROUP, CREATE, sA, a, "$", MKSTREAM], expect: {equals: OK}}
+    - {command: [XGROUP, CREATE, sA, b, "$"], expect: {equals: OK}}
+    - {command: [XGROUP, CREATE, sA, c, "$"], expect: {equals: OK}}
+    - {command: [XADD, sA, 1-1, f, v]}
+    - {command: [XADD, sA, 2-1, f, v]}
+    - {command: [XADD, sA, 3-1, f, v]}
+    - {command: [XADD, sA, 4-1, f, v]}
+    - {command: [XADD, sA, 5-1, f, v]}
+    - {command: [XADD, sA, 6-1, f, v]}
+    - {command: [XADD, sA, 7-1, f, v]}
+    - {command: [XADD, sA, 8-1, f, v]}
+    - {command: [XADD, sA, 9-1, f, v]}
+    - {command: [XADD, sA, 10-1, f, v]}
+    - {command: [XADD, sA, 11-1, f, v]}
+    - {command: [XADD, sA, 12-1, f, v]}
+    - {command: [XADD, sA, 13-1, f, v]}
+    - {command: [XADD, sA, 14-1, f, v]}
+    - {command: [XADD, sA, 15-1, f, v]}
+    - {command: [XADD, sA, 16-1, f, v]}
+    - {command: [XADD, sA, 17-1, f, v]}
+    - {command: [XADD, sA, 18-1, f, v]}
+    - {command: [XADD, sA, 19-1, f, v]}
+    - {command: [XADD, sA, 20-1, f, v]}
+    - {command: [XADD, sA, 21-1, f, v]}
+    - {command: [XADD, sA, 22-1, f, v]}
+    - {command: [XADD, sA, 23-1, f, v]}
+    - {command: [XADD, sA, 24-1, f, v]}
+    - {command: [XADD, sA, 25-1, f, v]}
+    - {command: [XADD, sA, 26-1, f, v]}
+    - {command: [XADD, sA, 27-1, f, v]}
+    - {command: [XADD, sA, 28-1, f, v]}
+    - {command: [XADD, sA, 29-1, f, v]}
+    - {command: [XADD, sA, 30-1, f, v]}
+    - {command: [XADD, sA, 31-1, f, v]}
+    - {command: [XADD, sA, 32-1, f, v]}
+    - {command: [XADD, sA, 33-1, f, v]}
+    - {command: [XADD, sA, 34-1, f, v]}
+    - {command: [XADD, sA, 35-1, f, v]}
+    - {command: [XADD, sA, 36-1, f, v]}
+    - {command: [XADD, sA, 37-1, f, v]}
+    - {command: [XADD, sA, 38-1, f, v]}
+    - {command: [XADD, sA, 39-1, f, v]}
+    - {command: [XADD, sA, 40-1, f, v]}
+    - {command: [XADD, sA, 41-1, f, v]}
+    - {command: [XADD, sA, 42-1, f, v]}
+    - {command: [XADD, sA, 43-1, f, v]}
+    - {command: [XADD, sA, 44-1, f, v]}
+    - {command: [XADD, sA, 45-1, f, v]}
+    - {command: [XADD, sA, 46-1, f, v]}
+    - {command: [XADD, sA, 47-1, f, v]}
+    - {command: [XADD, sA, 48-1, f, v]}
+    - {command: [XADD, sA, 49-1, f, v]}
+    - {command: [XADD, sA, 50-1, f, v]}
+    - {command: [XADD, sA, 51-1, f, v]}
+    - {command: [XADD, sA, 52-1, f, v]}
+    - {command: [XADD, sA, 53-1, f, v]}
+    - {command: [XADD, sA, 54-1, f, v]}
+    - {command: [XADD, sA, 55-1, f, v]}
+    - {command: [XADD, sA, 56-1, f, v]}
+    - {command: [XADD, sA, 57-1, f, v]}
+    - {command: [XADD, sA, 58-1, f, v]}
+    - {command: [XADD, sA, 59-1, f, v]}
+    - {command: [XADD, sA, 60-1, f, v]}
+    - {command: [XADD, sA, 61-1, f, v]}
+    - {command: [XADD, sA, 62-1, f, v]}
+    - {command: [XADD, sA, 63-1, f, v]}
+    - {command: [XADD, sA, 64-1, f, v]}
+    - {command: [XADD, sA, 65-1, f, v]}
+    - {command: [XADD, sA, 66-1, f, v]}
+    - {command: [XADD, sA, 67-1, f, v]}
+    - {command: [XADD, sA, 68-1, f, v]}
+    - {command: [XADD, sA, 69-1, f, v]}
+    - {command: [XADD, sA, 70-1, f, v]}
+    - {command: [XREADGROUP, GROUP, b, cons, COUNT, 70, STREAMS, sA, ">"]}
+    - {command: [XTRIM, sA, MAXLEN, 0], expect: {equals: 70}}
+    - {command: [XPENDING, sA, b]}
+    - {command: [UNLINK, sA], expect: {equals: 1}}
+    - {command: [INFO, memory], wait_s: 5, expect_difference: true, expect: {contains: "lazyfreed_objects:1"}}
+    - {command: [CONFIG, RESETSTAT], expect: {equals: OK}}
+    - {command: [XGROUP, CREATE, sB, a, "$", MKSTREAM], expect: {equals: OK}}
+    - {command: [XGROUP, CREATE, sB, b, "$"], expect: {equals: OK}}
+    - {command: [XGROUP, CREATE, sB, c, "$"], expect: {equals: OK}}
+    - {command: [XADD, sB, 1-1, f, v]}
+    - {command: [XADD, sB, 2-1, f, v]}
+    - {command: [XADD, sB, 3-1, f, v]}
+    - {command: [XADD, sB, 4-1, f, v]}
+    - {command: [XADD, sB, 5-1, f, v]}
+    - {command: [XADD, sB, 6-1, f, v]}
+    - {command: [XADD, sB, 7-1, f, v]}
+    - {command: [XADD, sB, 8-1, f, v]}
+    - {command: [XADD, sB, 9-1, f, v]}
+    - {command: [XADD, sB, 10-1, f, v]}
+    - {command: [XADD, sB, 11-1, f, v]}
+    - {command: [XADD, sB, 12-1, f, v]}
+    - {command: [XADD, sB, 13-1, f, v]}
+    - {command: [XADD, sB, 14-1, f, v]}
+    - {command: [XADD, sB, 15-1, f, v]}
+    - {command: [XADD, sB, 16-1, f, v]}
+    - {command: [XADD, sB, 17-1, f, v]}
+    - {command: [XADD, sB, 18-1, f, v]}
+    - {command: [XADD, sB, 19-1, f, v]}
+    - {command: [XADD, sB, 20-1, f, v]}
+    - {command: [XADD, sB, 21-1, f, v]}
+    - {command: [XADD, sB, 22-1, f, v]}
+    - {command: [XADD, sB, 23-1, f, v]}
+    - {command: [XADD, sB, 24-1, f, v]}
+    - {command: [XADD, sB, 25-1, f, v]}
+    - {command: [XADD, sB, 26-1, f, v]}
+    - {command: [XADD, sB, 27-1, f, v]}
+    - {command: [XADD, sB, 28-1, f, v]}
+    - {command: [XADD, sB, 29-1, f, v]}
+    - {command: [XADD, sB, 30-1, f, v]}
+    - {command: [XREADGROUP, GROUP, a, cons, COUNT, 30, STREAMS, sB, ">"]}
+    - {command: [XTRIM, sB, MAXLEN, 0], expect: {equals: 30}}
+    - {command: [UNLINK, sB], expect: {equals: 1}}
+    - {command: [DEBUG, SLEEP, "0.5"], expect: {equals: OK}}
+    - {command: [INFO, memory], expect_difference: true, expect: {contains: "lazyfreed_objects:0"}}
+    - {command: [CONFIG, RESETSTAT], expect: {equals: OK}}
+    - {command: [XGROUP, CREATE, sC, g, "$", MKSTREAM], expect: {equals: OK}}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c1]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c2]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c3]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c4]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c5]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c6]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c7]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c8]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c9]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c10]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c11]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c12]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c13]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c14]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c15]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c16]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c17]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c18]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c19]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c20]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c21]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c22]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c23]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c24]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c25]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c26]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c27]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c28]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c29]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c30]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c31]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c32]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c33]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c34]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c35]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c36]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c37]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c38]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c39]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c40]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c41]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c42]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c43]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c44]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c45]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c46]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c47]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c48]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c49]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c50]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c51]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c52]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c53]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c54]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c55]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c56]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c57]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c58]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c59]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c60]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c61]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c62]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c63]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c64]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c65]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c66]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c67]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c68]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c69]}
+    - {command: [XGROUP, CREATECONSUMER, sC, g, c70]}
+    - {command: [DEL, sC], expect: {equals: 1}}
+    - {command: [INFO, memory], wait_s: 5, expect_difference: true, expect: {contains: "lazyfreed_objects:1"}}
+    - {command: [CONFIG, RESETSTAT], expect: {equals: OK}}
+    - {command: [XGROUP, CREATE, sD, g, "$", MKSTREAM], expect: {equals: OK}}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d1]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d2]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d3]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d4]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d5]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d6]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d7]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d8]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d9]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d10]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d11]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d12]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d13]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d14]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d15]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d16]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d17]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d18]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d19]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d20]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d21]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d22]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d23]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d24]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d25]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d26]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d27]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d28]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d29]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d30]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d31]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d32]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d33]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d34]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d35]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d36]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d37]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d38]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d39]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d40]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d41]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d42]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d43]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d44]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d45]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d46]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d47]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d48]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d49]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d50]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d51]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d52]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d53]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d54]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d55]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d56]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d57]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d58]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d59]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d60]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d61]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d62]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d63]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d64]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d65]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d66]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d67]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d68]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d69]}
+    - {command: [XGROUP, CREATECONSUMER, sD, g, d70]}
+    - {command: [PEXPIRE, sD, 1], expect: {equals: 1}}
+    - {command: [INFO, memory], wait_s: 5, expect_difference: true, expect: {contains: "lazyfreed_objects:1"}}
+    - {command: [EXISTS, sD], expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [lazyfree.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: lazyfree}

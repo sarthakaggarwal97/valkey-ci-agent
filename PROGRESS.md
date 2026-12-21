@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-21T11:02+00:00.
+Updated 2026-12-21T11:15+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2734 | 0 | #12477 (2023-08-14) | 0 | 4.9 |
+| valkey-io/valkey | 2735 | 0 | #12477 (2023-08-14) | 1 | 5.0 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
 | valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.0 |
@@ -13,8 +13,9 @@ Updated 2026-12-21T11:02+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-21T10:11:00+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50777294298): 0 merge(s) tested, 0 without a code change.
+[2026-12-21T11:15:50+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50782621504): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5579](https://github.com/valkey-io/valkey/pull/5579) ([tests](tests/valkey/5579-fabd20c02/)): Count every consumer group in the stream lazyfree effort (#5579): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-21T11:02+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1133 of 1794 tested (63%)
-- Changed-line coverage: median 100% of 1214 merge(s) measured, 72 under 50%
+- Merges whose tests reached the change: 1134 of 1795 tested (63%)
+- Changed-line coverage: median 100% of 1215 merge(s) measured, 72 under 50%
 - Recall: 314 parents flagged of 466 fix merges
-- Claude: $0.00 in the last 24 hours, $260.69 in the last 7 days, $12825.89 in all
+- Claude: $6.93 in the last 24 hours, $267.61 in the last 7 days, $12832.82 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
