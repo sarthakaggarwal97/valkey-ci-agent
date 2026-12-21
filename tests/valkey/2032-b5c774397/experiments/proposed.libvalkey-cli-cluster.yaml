@@ -1,0 +1,39 @@
+extends: [valkey.liveness]
+id: proposed.libvalkey-cli-cluster
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli cluster mode, --cluster check/info/call and -c routing,
+    parsing cluster replies through libvalkey
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: cli-cluster
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    cluster: true
+    runs:
+    - {tool: valkey-cli, args: [--cluster, check, "127.0.0.1:$port"], expect: {exit: {
+          equals: 0}, stdout: {contains: "[OK] All 16384 slots covered"}}}
+    - {tool: valkey-cli, args: [--cluster, info, "127.0.0.1:$port"], expect: {exit: {
+          equals: 0}}}
+    - {tool: valkey-cli, args: [--cluster, call, "127.0.0.1:$port", PING], expect: {
+        exit: {equals: 0}, stdout: {contains: "PONG"}}}
+    - {tool: valkey-cli, args: [-c, -p, $port, SET, foo, bar], expect: {exit: {equals: 0},
+        stdout: {contains: "OK"}}}
+    - {tool: valkey-cli, args: [-c, -p, $port, GET, foo], expect: {exit: {equals: 0},
+        stdout: {contains: "bar"}}}
+    - {tool: valkey-cli, args: [-p, $port, CLUSTER, KEYSLOT, foo], expect: {exit: {
+          equals: 0}, stdout: {contains: "12182"}}}
+    - {tool: valkey-cli, args: [-p, $port, CLUSTER, MYID], expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-3, -c, -p, $port, GET, foo], expect: {exit: {equals: 0},
+        stdout: {contains: "bar"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-cluster}

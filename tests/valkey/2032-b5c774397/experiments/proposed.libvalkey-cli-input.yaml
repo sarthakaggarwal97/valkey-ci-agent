@@ -1,0 +1,44 @@
+extends: [valkey.liveness]
+id: proposed.libvalkey-cli-input
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli argument and stdin parsing (REPL splitargs, -x, --pipe,
+    --eval, --quoted-input) now built on src/sds.c instead of hiredis sds
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: cli-input
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    files:
+      script.lua: "return {KEYS[1],ARGV[1],2}"
+    runs:
+    - {tool: valkey-cli, args: [-p, $port], stdin: "SET greet \"hello world\"\nGET\
+        \ greet\nSET esc \"\\x41\\x00\\x42\"\nSTRLEN esc\nECHO \"unterminated\n",
+      expect: {stdout: {contains: "hello world"}}}
+    - {tool: valkey-cli, args: [-p, $port, --no-raw, GET, esc], expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-p, $port, -x, SET, xkey], stdin: "payload read from\
+        \ stdin for -x mode, kept byte for byte\n", expect: {exit: {equals: 0}, stdout: {
+          contains: "OK"}}}
+    - {tool: valkey-cli, args: [-p, $port, STRLEN, xkey], expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-p, $port, --pipe], stdin: "PING\r\n*3\r\n$3\r\nSET\r\
+        \n$2\r\nk1\r\n$2\r\nv1\r\nGET k1\r\n", expect: {exit: {equals: 0}, stdout: {
+          contains: "errors: 0, replies: 3"}}}
+    - {tool: valkey-cli, args: [-p, $port, GET, k1], expect: {exit: {equals: 0}, stdout: {
+          contains: "v1"}}}
+    - {tool: valkey-cli, args: [-p, $port, --eval, script.lua, mykey, ",", argval],
+      expect: {exit: {equals: 0}, stdout: {contains: "argval"}}}
+    - {tool: valkey-cli, args: [-p, $port, --quoted-input, SET, '"q\x00key"', '"vol"'],
+      expect: {exit: {equals: 0}, stdout: {contains: "OK"}}}
+    - {tool: valkey-cli, args: [-p, $port, --quoted-input, GET, '"q\x00key"'], expect: {
+        exit: {equals: 0}, stdout: {contains: "vol"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-input}

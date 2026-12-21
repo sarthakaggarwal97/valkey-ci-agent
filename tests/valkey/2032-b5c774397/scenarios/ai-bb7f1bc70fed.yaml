@@ -1,10 +1,13 @@
 # Proposed by valkey-ci-agent for valkey-io/valkey c79b5293d18f..b5c7743971df.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-c36a4c0d95f4
-seed: 202
+scenario_id: ai-bb7f1bc70fed
+seed: 2
 experiment:
-  id: proposed.tools-libvalkey-cluster
-  inputs: {}
+  id: proposed.libvalkey-cli-input
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
 deployment:
   mode: standalone
+  replicas_per_primary: 0
   base_port: 7100

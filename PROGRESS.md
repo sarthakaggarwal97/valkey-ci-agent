@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-21T20:06+00:00.
+Updated 2026-12-21T20:20+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,8 +13,9 @@ Updated 2026-12-21T20:06+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-21T19:24:05+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50879608470): 0 merge(s) tested, 0 without a code change.
+[2026-12-21T20:20:07+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50885504633): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2032](https://github.com/valkey-io/valkey/pull/2032) ([tests](tests/valkey/2032-b5c774397/)): Replace dependency `hiredis` with `libvalkey` (#2032): 0 of 4 test(s) reached the change, coverage not measured (the diff was cut short before any changed C file under src/)
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-21T20:06+00:00.
 - Merges whose tests reached the change: 1134 of 1793 tested (63%)
 - Changed-line coverage: median 100% of 1215 merge(s) measured, 72 under 50%
 - Recall: 313 parents flagged of 464 fix merges
-- Claude: $145.26 in the last 24 hours, $400.96 in the last 7 days, $12817.21 in all
+- Claude: $146.03 in the last 24 hours, $401.74 in the last 7 days, $12817.99 in all
 - Issues filed: 91
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
