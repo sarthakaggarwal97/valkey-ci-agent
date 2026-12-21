@@ -119,3 +119,6 @@ def test_a_small_number_after_a_hash_sign_is_a_count_unless_the_task_is_about_it
     assert counts_unlinked(text) == text.replace("#1 ", "#\u200b1 ").replace("#5,", "#\u200b5,").replace("#12", "#\u200b12")
     # Three digits and more may be an issue the agent means, and are left as they are.
     assert counts_unlinked("See #100 and #99.") == "See #100 and #\u200b99."
+    # A format's flag and a colour are not counts, and a count unlinked once stays as it is.
+    assert counts_unlinked("printf(\"%#04x\") in #1a2b3c") == "printf(\"%#04x\") in #1a2b3c"
+    assert counts_unlinked(counts_unlinked("node #1")) == "node #\u200b1"

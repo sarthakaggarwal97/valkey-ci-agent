@@ -258,6 +258,13 @@ def test_the_agents_notes_keep_only_what_the_body_does_not_already_say():
     ran = "With the fix, `make && ./runtest --single unit/acl --loops 40` passed 40 loop(s).\n" + review
     lines = candidate_context(_candidate(validation="Nothing was run by me.", verification=ran), include_reasoning=True)
     assert "<details><summary>The agent's own notes, written before the bot ran the checks above</summary>" in lines
+    for verification, written_before in (
+        ("With the patch, `make && ./runtest --single unit/acl --loops 1` passed.", True),
+        # A review that counts the log's failures ran nothing.
+        ("Review: the log shows that the test failed 2 of 3 runs before `make` passed.", False),
+    ):
+        lines = candidate_context(_candidate(validation="Nothing was run by me.", verification=verification), include_reasoning=True)
+        assert ("<details><summary>The agent's own notes</summary>" in lines) is not written_before, verification
     assert "In Sentinel mode, SENTINEL HELP" not in "\n".join(lines)
     all_said = candidate_context(_candidate(validation="Ran the focused payload test.", verification=review),
                                  include_reasoning=True)
@@ -325,11 +332,12 @@ def test_a_sweep_pr_is_told_in_a_line_and_the_ci_sweep_pr_is_told_why() -> None:
     assert render_result(result(ResultKind.PUSHED)) == f"Pushed a fix for {job} to #61: {'b' * 40}."
     assert render_result(result(ResultKind.REFUSED, "It is fixed in #61")) == f"No fix for {job}. It is fixed in #61."
     # Rounds that ended with no fix say what they found, and fold what the last one was told: it is for the author.
+    rounds = ("No candidate passed its test and review in 3 rounds. Last: A reviewer rejected the patch: it "
+              "raises the bound.\n\nYour previous session's diagnosis was kept.")
+    found = "The defrag cycle starts late under lttng"
     gave_up = FixResult(
-        kind=ResultKind.REFUSED, task=task,
-        summary="No candidate passed its test and review in 3 rounds. Last: A reviewer rejected the patch: it "
-                "raises the bound.\n\nYour previous session's diagnosis was kept.",
-        candidate=FixCandidate(action=CandidateAction.REFUSE, root_cause="The defrag cycle starts late under lttng"),
+        kind=ResultKind.REFUSED, task=task, summary=rounds,
+        candidate=FixCandidate(action=CandidateAction.REFUSE, summary=rounds, root_cause=found),
     )
     lines = render_result(gave_up).splitlines()
     assert lines[:5] == [
@@ -338,6 +346,13 @@ def test_a_sweep_pr_is_told_in_a_line_and_the_ci_sweep_pr_is_told_why() -> None:
         "**Last round:** A reviewer rejected the patch.",
     ]
     assert "<details><summary>What the last round was told</summary>" in lines and "</details>" in lines
+    # Not the cause of the release branch's own patch, when it is the default branch's rounds that found none.
+    held = replace(gave_up, candidate=FixCandidate(action=CandidateAction.PATCH, summary="s", root_cause=found))
+    assert "What the last attempt found" not in render_result(held)
+    # On a pull request that is not a sweep's it is said once, and as that: no check or review took the patch.
+    plain = render_result(replace(gave_up, task=replace(task, target=replace(task.target, fix_branch=""))))
+    assert "**What the last attempt found:** The defrag cycle starts late under lttng." in plain
+    assert "**Root cause:**" not in plain
     suggested = FixResult(kind=ResultKind.SUGGESTED, summary="", task=task, pr_number=4726)
     assert render_result(suggested) == f"#4726 fixes {job}. Backport it to `unstable`."
     # One the agent read as why the default branch does not fail, where nothing ran, is said as that.

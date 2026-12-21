@@ -191,6 +191,7 @@ def unlinked_candidate(candidate: FixCandidate, unlink: Callable[[str], str] = u
         questions=tuple(unlink(item) for item in candidate.questions),
         replies=tuple(replace(reply, reply=unlink(reply.reply)) for reply in candidate.replies),
         instead=unlink(candidate.instead), unaffected=unlink(candidate.unaffected),
+        failing_check=unlink(candidate.failing_check),
         needs_upstream=unlink(candidate.needs_upstream), upstream_refusal=unlink(candidate.upstream_refusal),
         upstream=made and replace(
             made, title=unlink(made.title), summary=unlink(made.summary), root_cause=unlink(made.root_cause),

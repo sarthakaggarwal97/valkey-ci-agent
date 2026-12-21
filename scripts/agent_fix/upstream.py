@@ -185,6 +185,9 @@ _HUNK_RE = re.compile(r"@@ [^@]* @@ ?(.*)")
 _FUNCTION_RE = re.compile(r"([A-Za-z_]\w*)\s*\(")
 # A function's first line as Valkey writes one, from column 0: its name is the place of the lines under it.
 _DEFINITION_RE = re.compile(r"[A-Za-z_][\w \t*]*[ \t*]([A-Za-z_]\w*)\(")
+_C_SOURCE = (".c", ".h", ".cc", ".cpp", ".hpp")
+# A statement that reads like one when it starts in column 0.
+_NOT_A_FUNCTION = frozenset({"if", "for", "while", "switch", "return", "sizeof"})
 
 
 def changed_places(patch: str) -> set[tuple[str, str]]:
@@ -211,10 +214,12 @@ def changed_places(patch: str) -> set[tuple[str, str]]:
             function = _FUNCTION_RE.search(heading.group(1))
             place = function.group(1) if function else heading.group(1).strip()
             continue
-        starts = _DEFINITION_RE.match(line[1:])
-        if starts is not None and not line.rstrip().endswith(";"):
+        text = line[1:]
+        starts = _DEFINITION_RE.match(text) if path.endswith(_C_SOURCE) and ";" not in text else None
+        if starts is not None and starts.group(1) not in _NOT_A_FUNCTION:
             place = starts.group(1)
-        if line.startswith(("+", "-")):
+        # A blank line or a comment changes no behaviour, and one above a function is not in the one before it.
+        if line.startswith(("+", "-")) and text.strip() and not text.strip().startswith(("//", "/*", "*")):
             places.add((path, place))
     return places
 

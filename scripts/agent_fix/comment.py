@@ -42,11 +42,7 @@ def render_result(result: FixResult) -> str:
             return f"Pushed a fix for {job} to #{result.pr_number}: {result.commit_sha}."
         if result.kind is ResultKind.REFUSED:
             # Rounds that ended with no fix: what they found, and what the last one was told, folded.
-            lines = refusal_lines(f"No fix for {job}.", result.summary)
-            found = result.candidate.root_cause if result.candidate is not None and len(lines) > 2 else ""
-            if found:
-                lines[2:2] = [f"**What the last attempt found:** {sentence(prose(found, 1_000))}", ""]
-            return "\n".join(lines).rstrip()
+            return "\n".join(refusal_lines(f"No fix for {job}.", result.summary, _found(result.candidate))).rstrip()
         if result.kind is ResultKind.SUGGESTED and result.pr_number and read_not_run(result):
             return (
                 f"`{upstream}` does not have the failure of {job} since #{result.pr_number}, which `{base}` lacks. "
@@ -86,7 +82,7 @@ def render_result(result: FixResult) -> str:
         return "\n".join(body)
 
     if result.kind is ResultKind.REFUSED:
-        body = refusal_lines(f"No fix for {job}.", result.summary)
+        body = refusal_lines(f"No fix for {job}.", result.summary, _found(result.candidate))
         body += _context(result, include_reasoning=False)
         return "\n".join(body).rstrip()
 
@@ -214,7 +210,7 @@ def render_change(result: FixResult) -> str:
     if candidate is None or candidate.action is not CandidateAction.REFUSE:
         # A change was prepared and not published: the summary says why.
         return sentence(result.summary)
-    body = refusal_lines(f"No change was {'pushed' if request.pr_number else 'prepared'}.", result.summary)
+    body = refusal_lines(f"No change was {'pushed' if request.pr_number else 'prepared'}.", result.summary, _found(candidate))
     if candidate.questions:
         body += ["A committer has to answer these first:", "", *(f"- {prose(q, 500)}" for q in candidate.questions), ""]
     body += candidate_criteria(candidate) + candidate_context(candidate, include_reasoning=False)
@@ -236,7 +232,17 @@ _LAST = " Last: "
 _OUTPUT = "\n\nIts output:\n"
 
 
-def refusal_lines(opening: str, summary: str) -> list[str]:
+def _found(candidate: FixCandidate | None) -> str:
+    """The cause the last patch of rounds that ended with no fix was written for (``engine._fix_loop``)."""
+    return candidate.root_cause if candidate is not None and _gave_up(candidate) else ""
+
+
+def _gave_up(candidate: FixCandidate) -> bool:
+    """Whether ``candidate`` is the engine's refusal after its rounds, and not an agent's own."""
+    return candidate.action is CandidateAction.REFUSE and _LAST in candidate.summary
+
+
+def refusal_lines(opening: str, summary: str, found: str = "") -> list[str]:
     """Why there is no change: short, up top, and what the last round was told folded below it.
 
     Fork trial issues 643 and 572 got the reviewer's whole text and the
@@ -244,7 +250,9 @@ def refusal_lines(opening: str, summary: str) -> list[str]:
     ``_LAST``) and the last round's first sentence stay in view; the rest of
     that round's feedback and the end of its output go in a collapsed
     block, capped, with the run whose ``agent-fix-result`` artifact holds
-    every word of it.
+    every word of it. ``found`` is the cause the last patch was written
+    for: no check or review took the patch, so it is given as that and not
+    as the root cause.
     """
     reason, _, last = summary.partition(_LAST)
     lines = [f"{opening} {sentence(reason)}", ""]
@@ -252,6 +260,8 @@ def refusal_lines(opening: str, summary: str) -> list[str]:
     paragraphs = [part for part in told.split("\n\n") if part.strip()]
     if not paragraphs:
         return lines
+    if found:
+        lines += [f"**What the last attempt found:** {sentence(prose(found, 1_000))}", ""]
     first = re.split(r"(?<=[.!?])\s|:\s", paragraphs[0].strip(), maxsplit=1)[0]
     lines += [f"**Last round:** {sentence(prose(first, 300))}", ""]
     folded = [prose(part, _MAX_TOLD_CHARS) for part in paragraphs]
@@ -323,8 +333,8 @@ def opening(candidate: FixCandidate) -> list[str]:
     return [line for paragraph in candidate.summary.split("\n\n") for line in (prose(paragraph, 2_000), "")]
 
 
-# A check of the bot's that ran a command: "passed 40 loop(s)", "failed 3 of 3 runs".
-_RAN_RE = re.compile(r"\b(?:passed|failed) \d+ (?:of \d+ )?(?:loop|run)")
+# A check of the bot's that ran a command, which it names in backticks: "`...` passed 40 loop(s)", "`...` failed 3 of 3 runs".
+_RAN_RE = re.compile(r"` (?:passed|failed)\b")
 
 
 def candidate_context(
@@ -334,7 +344,7 @@ def candidate_context(
     lines: list[str] = []
     if include_failing_check and candidate.failing_check:
         lines += [f"**What failed:** {prose(candidate.failing_check, 300)}", ""]
-    if candidate.root_cause:
+    if candidate.root_cause and not _gave_up(candidate):
         cause = prose(candidate.root_cause, 2_000)
         if candidate.failure_type is FailureType.FLAKY:
             cause = f"{sentence(cause)} The failure is flaky."
@@ -354,7 +364,8 @@ def candidate_context(
             # The session builds and runs nothing, and its notes say so: beside checks that passed, they
             # read as if those had not run.
             "<details><summary>The agent's own notes, written before the bot ran the checks above</summary>"
-            if _RAN_RE.search(candidate.verification) else
+            if any(_RAN_RE.search(line) for line in candidate.verification.splitlines() if not line.startswith(_REVIEW))
+            else
             "<details><summary>The agent's own notes</summary>",
             "",
             notes,

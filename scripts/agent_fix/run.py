@@ -43,7 +43,7 @@ import logging
 import os
 import re
 import shutil
-from dataclasses import asdict, replace
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Callable
 
@@ -329,10 +329,14 @@ def job_for(gh: Any, task: FixTask) -> JobSpec | None:
 def _referred(task: FixTask) -> frozenset[int]:
     """The issues and pull requests a CI fix's ``task`` is about: its own, and each ``#N`` its reviewers wrote.
 
-    What a reviewer wrote with a hash sign is a reference the answer may
-    repeat. The job's log is not read: its numbers count things.
+    What a reviewer whose word the bot takes wrote with a hash sign is a
+    reference the answer may repeat. Nothing else of the pull request is
+    read, nor the job's log: their numbers may count things.
     """
-    asked = json.dumps(asdict(task.revision), default=str) if task.revision is not None else ""
+    asked = "\n".join(
+        comment.body for thread in (task.revision.threads if task.revision is not None else ())
+        for comment in thread.comments if comment.authorized
+    )
     return frozenset({
         *(int(number) for number in re.findall(r"#(\d+)", asked)),
         task.failure.pr_number, task.failure.issue_number, *(found.number for found in task.open_fixes),

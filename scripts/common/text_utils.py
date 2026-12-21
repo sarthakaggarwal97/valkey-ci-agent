@@ -85,7 +85,7 @@ def unlinked(text: str) -> str:
 
 
 # ``#1`` to ``#99`` on its own: in a log, the first node or the ninety-ninth client far more often than an issue.
-_COUNT_RE = re.compile(r"(?<![\w/#&])#(?=(\d{1,2})(?!\d))")
+_COUNT_RE = re.compile(r"(?<![\w/#&%])#(?=(\d{1,2})(?!\w))")
 
 
 def counts_unlinked(text: str, referred: frozenset[int] = frozenset()) -> str:

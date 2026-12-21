@@ -778,6 +778,12 @@ def test_a_change_is_placed_in_the_function_its_lines_are_in_not_the_one_git_nam
     declared = hunk.replace("getKeysResult *result) {\n-", "getKeysResult *result);\n-")
     assert upstream.changed_places(_patch(("src/db.c", declared))) == {("src/db.c", "georadiusGetKeys")}
     assert upstream.changed_places(_patch(("src/cluster.c", _MIGRATE))) == {("src/cluster.c", "migrateCommand")}
+    # A comment or a blank line added above a function is not a change to the one before it, and changes no place.
+    commented = hunk.replace(" int xreadGetKeys(", "+/* Keys of every stream named. */\n+\n int xreadGetKeys(")
+    assert upstream.changed_places(_patch(("src/db.c", commented))) == {("src/db.c", "xreadGetKeys")}
+    # Only C reads this way: prose with a parenthesis in a document starts no function.
+    words = "@@ -1,3 +1,4 @@ Keys\n The keys of a command (see below) are read by\n+its key specs.\n"
+    assert upstream.changed_places(_patch(("docs/keys.md", words))) == {("docs/keys.md", "Keys")}
 
 
 def test_an_open_pull_request_that_changes_the_same_function_is_found_whoever_wrote_it() -> None:
