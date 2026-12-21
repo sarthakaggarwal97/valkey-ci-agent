@@ -1144,6 +1144,9 @@ def _fix_loop(
     # What the review said when it last rejected a diagnosis, in any round: a
     # refusal after that found no cause that held up, whatever came between.
     rejected = ""
+    # The cause the last patch was written for, while no review has rejected it: what rounds that end with no
+    # fix still found.
+    found = ""
     # What the failing test's loops do without the fix, run once for every
     # round. Not for a revision, whose patch is a change to the fix and not
     # the fix, nor for a labelled issue's change, whose test was seen to fail
@@ -1186,7 +1189,9 @@ def _fix_loop(
             raise RuntimeError(f"The agent failed in round {attempt}: {exc}. Last: {last}") from exc
         candidate = outcome.candidate
         if outcome.feedback:
-            feedback = last = outcome.feedback
+            feedback = outcome.feedback
+            # Without the line on what the tree holds, which is for the next session alone.
+            last, found = feedback.partition("\n\n")[0], candidate.root_cause or found
             undiagnosed = False
             if outcome.reworded and reworded < MAX_REWORDINGS:
                 reworded += 1
@@ -1280,6 +1285,7 @@ def _fix_loop(
                 restore(repo_dir)
         if failed:
             last, undiagnosed = failed, restart
+            found = "" if restart else candidate.root_cause or found
             if restart:
                 rejected = failed
             if restart:
@@ -1297,7 +1303,7 @@ def _fix_loop(
     return _refusal(
         (_UNDIAGNOSED if undiagnosed else f"No candidate passed its test and review in {MAX_ROUNDS} rounds.")
         + f" Last: {last}",
-        verification="\n".join(established),
+        verification="\n".join(established), root_cause="" if undiagnosed else found,
     )
 
 
@@ -2414,8 +2420,8 @@ def _excerpt(output: str) -> str:
     return f"{head}\n[... output trimmed ...]\n{tail}"
 
 
-def _refusal(summary: str, verification: str = "") -> FixCandidate:
-    return FixCandidate(action=CandidateAction.REFUSE, summary=summary, verification=verification)
+def _refusal(summary: str, verification: str = "", root_cause: str = "") -> FixCandidate:
+    return FixCandidate(action=CandidateAction.REFUSE, summary=summary, verification=verification, root_cause=root_cause)
 
 
 class _Rejected(Exception):

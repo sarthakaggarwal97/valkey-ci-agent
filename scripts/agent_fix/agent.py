@@ -468,7 +468,8 @@ and the code establish and what they do not, and do not claim to have run
 anything."""
 
 _VERIFIED_BY_CODE = """Code verifies a candidate with its own command (above),
-and only that counts: do not claim to have run anything.
+and only that counts: do not claim to have run anything, and do not write
+that you ran nothing either, which reads as if nothing was run at all.
 The CI job log is your evidence of what fails and why. When the failing test
 cannot run alone, code runs its own block of the file, then the whole file:
 never change a test so that it can run alone or under a particular selection."""

@@ -41,7 +41,12 @@ def render_result(result: FixResult) -> str:
         if result.kind is ResultKind.PUSHED:
             return f"Pushed a fix for {job} to #{result.pr_number}: {result.commit_sha}."
         if result.kind is ResultKind.REFUSED:
-            return f"No fix for {job}. {sentence(result.summary)}"
+            # Rounds that ended with no fix: what they found, and what the last one was told, folded.
+            lines = refusal_lines(f"No fix for {job}.", result.summary)
+            found = result.candidate.root_cause if result.candidate is not None and len(lines) > 2 else ""
+            if found:
+                lines[2:2] = [f"**What the last attempt found:** {sentence(prose(found, 1_000))}", ""]
+            return "\n".join(lines).rstrip()
         if result.kind is ResultKind.SUGGESTED and result.pr_number and read_not_run(result):
             return (
                 f"`{upstream}` does not have the failure of {job} since #{result.pr_number}, which `{base}` lacks. "
@@ -318,6 +323,10 @@ def opening(candidate: FixCandidate) -> list[str]:
     return [line for paragraph in candidate.summary.split("\n\n") for line in (prose(paragraph, 2_000), "")]
 
 
+# A check of the bot's that ran a command: "passed 40 loop(s)", "failed 3 of 3 runs".
+_RAN_RE = re.compile(r"\b(?:passed|failed) \d+ (?:of \d+ )?(?:loop|run)")
+
+
 def candidate_context(
     candidate: FixCandidate, *, include_reasoning: bool, include_failing_check: bool = False,
 ) -> list[str]:
@@ -342,6 +351,10 @@ def candidate_context(
     notes = own_notes(candidate.validation, " ".join([candidate.root_cause, candidate.reasoning, candidate.verification]))
     if notes:
         lines += [
+            # The session builds and runs nothing, and its notes say so: beside checks that passed, they
+            # read as if those had not run.
+            "<details><summary>The agent's own notes, written before the bot ran the checks above</summary>"
+            if _RAN_RE.search(candidate.verification) else
             "<details><summary>The agent's own notes</summary>",
             "",
             notes,
@@ -412,7 +425,8 @@ _REVIEW = "Review: "
 _CODE_RE = re.compile(r"`([^`\n]+)`")
 # A shell word: runs of plain characters and quoted strings, as one token.
 _SHELL_WORD_RE = re.compile(r"""(?:[^\s'"]+|'[^']*'|"[^"]*")+""")
-_LOOPS = "--loops"
+# How many times a command repeats its tests: runtest's option, gtest-parallel's and the unit-test binary's.
+_LOOPS_RE = re.compile(r"(?:--loops |--repeat=|--gtest_repeat=)(\d+)")
 
 
 def _units(command: str) -> list[str]:
@@ -424,12 +438,45 @@ def _units(command: str) -> list[str]:
     if "".join("".join(words).split()) != "".join(command.split()):
         return []
     units: list[str] = []
-    for word in words:
-        if units and units[-1].startswith("-") and " " not in units[-1] and not word.startswith("-") and word != "&&":
+    for word in (part for word in words for part in _grouping_apart(word)):
+        if (
+            units and units[-1].startswith("-") and " " not in units[-1] and not word.startswith("-")
+            and word not in _GROUPING
+        ):
             units[-1] += f" {word}"
         else:
             units.append(word)
     return units
+
+
+# The words of a command that group its parts, and are no option's value.
+_GROUPING = frozenset({"&&", "||", ";", "(", ")", "{", "}"})
+
+
+def _joined(units: list[str]) -> str:
+    """``units`` as a command again: a space between them, but none inside a parenthesis or before a ``;``."""
+    text = ""
+    for unit in units:
+        text += unit if not text or text.endswith("(") or unit in (")", ";") else f" {unit}"
+    return text
+
+
+def _grouping_apart(word: str) -> list[str]:
+    """``word`` with what groups commands, not words, taken off it: the ``(`` before ``(cd``, a closing ``)`` or ``;``.
+
+    Left on, a test's name ends in the parenthesis that closes the whole
+    command, and a build's last word differs from the same word elsewhere by
+    its ``;``: neither is then shared, and the shared part does not run as
+    printed. A parenthesis the word itself opens and closes, as ``$(nproc)``
+    does, stays.
+    """
+    before: list[str] = []
+    after: list[str] = []
+    while len(word) > 1 and word[0] == "(" and word.count("(") > word.count(")"):
+        before, word = [*before, "("], word[1:]
+    while len(word) > 1 and (word[-1] == ";" or (word[-1] == ")" and word.count(")") > word.count("("))):
+        after, word = [word[-1], *after], word[:-1]
+    return [*before, word, *after]
 
 
 def _check_table(commands: list[tuple[str, str]]) -> list[str]:
@@ -446,13 +493,14 @@ def _check_table(commands: list[tuple[str, str]]) -> list[str]:
     for (text, command), row in zip(commands, rows):
         left, own, loops = list(shared), [], ""
         for unit in row or [command]:
-            if unit.startswith(f"{_LOOPS} "):
-                loops = unit.split()[1]
+            repeats = _LOOPS_RE.fullmatch(unit)
+            if repeats is not None:
+                loops = repeats.group(1)
             elif unit in left:
                 left.remove(unit)
             else:
                 own.append(unit)
-        cells.append((undefused(" ".join(own)), loops, _result(text, command)))
+        cells.append((undefused(_joined(own)), loops, _result(text, command)))
     same = bool(shared) and not any(own for own, _, _ in cells)
     lines: list[str] = []
     if shared:
@@ -460,7 +508,7 @@ def _check_table(commands: list[tuple[str, str]]) -> list[str]:
             "Every check ran this command:" if same else
             "Every command is this shared part plus the words in its Command column:",
             "",
-            *_fenced(undefused(" ".join(unit for unit in shared if not unit.startswith(_LOOPS))), lang="sh").splitlines(),
+            *_fenced(undefused(_joined([unit for unit in shared if not _LOOPS_RE.fullmatch(unit)])), lang="sh").splitlines(),
             "",
         ]
     if same:

@@ -690,6 +690,8 @@ def test_a_patch_sent_back_only_for_how_it_is_written_does_not_spend_a_round(tmp
     values = _value_agent(*["right"] * 5)
     refused = _prepare(tmp_path / "again", monkeypatch, guessing(values, iter([True] * 5)))
     assert refused.summary.startswith("No candidate passed its test and review in 3 rounds. Last: Your root cause")
+    # Without the line on what the tree holds, which is for the next session and not for a maintainer.
+    assert "working tree" not in refused.summary and "working tree" in values.feedback[-1]
     assert len(values.feedback) == 5
 
 
@@ -722,6 +724,8 @@ def test_rounds_that_end_on_a_rejected_diagnosis_say_the_cause_was_not_establish
     sent_back = _prepare(tmp_path / "again", monkeypatch, _value_agent("right", "right", "right"),
                          review=lambda *a, **k: (False, "skips the assertion"))
     assert sent_back.summary.startswith("No candidate passed its test and review in 3 rounds. Last: ")
+    # What the last patch was written for is kept for the report; a diagnosis the review rejected is not.
+    assert sent_back.root_cause == "stale value" and candidate.root_cause == ""
 
 
 def test_a_suggestion_is_reviewed_but_its_code_is_never_run(tmp_path, monkeypatch):
