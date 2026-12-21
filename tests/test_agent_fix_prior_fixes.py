@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import subprocess
 from pathlib import Path
 
@@ -423,7 +424,7 @@ void clusterCron(void) {
 """
 
 
-def test_a_change_to_a_function_the_diagnosis_names_or_to_one_it_calls_is_found_in_its_history(tmp_path):
+def test_a_change_to_a_function_the_diagnosis_names_or_to_one_it_calls_is_found_in_its_history(tmp_path, caplog):
     """valkey 5806: 8.0's diagnosis named clusterBumpConfigEpochWithoutConsensus, and unstable's fix was in the
     clusterGetMaxEpoch it calls, in a commit whose message names no test: no search by the test found it."""
     upstream, clone, _ = _clone_like_the_engine(tmp_path)
@@ -456,6 +457,10 @@ def test_a_change_to_a_function_the_diagnosis_names_or_to_one_it_calls_is_found_
     _refresh(clone, "origin/unstable")
     assert function_changes(str(clone), ("origin/9.0",), diagnosis) == ()
     assert function_changes(str(clone), ("origin/9.0",), "The epoch is not bumped.") == ()
+    # Nor one that names a helper of the tests: no C function is found, which is not a search that failed.
+    with caplog.at_level(logging.INFO):
+        assert function_changes(str(clone), ("origin/9.0",), "wait_for_cluster_state never sees ok.") == ()
+    assert "Could not look up" not in caplog.text
     assert function_changes(str(tmp_path), ("origin/9.0",), diagnosis) == ()
     # A search out of time stops with what it has.
     assert function_changes(str(clone), ("origin/9.0",), diagnosis, seconds=0) == ()

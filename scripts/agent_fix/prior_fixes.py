@@ -442,9 +442,16 @@ def _functions_named(repo_dir: str, text: str) -> list[tuple[str, str, int, int,
     if not names:
         return []
     pattern = r"^[A-Za-z_][[:alnum:]_[:space:]*]*[[:space:]*](" + "|".join(names) + r")\("
+    try:
+        defined = git_output(repo_dir, "grep", "-n", "-E", "-e", pattern, "--", "src")
+    except subprocess.CalledProcessError as exc:
+        # git grep exits 1 when nothing matches: the text names a Tcl proc, say, and no C function.
+        if exc.returncode != 1:
+            raise
+        return []
     files = dict.fromkeys(
         line.split(":", 1)[0]
-        for line in git_output(repo_dir, "grep", "-n", "-E", "-e", pattern, "--", "src").splitlines()
+        for line in defined.splitlines()
         if line.split(":", 1)[0].endswith(".c") and not line.rstrip().endswith(";")
     )
     bodies = {path: _function_bodies(Path(repo_dir, path).read_text(encoding="utf-8", errors="replace")) for path in files}
