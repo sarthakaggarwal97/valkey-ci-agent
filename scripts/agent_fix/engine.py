@@ -602,8 +602,43 @@ def _in_tree(repo_dir: str, test: FailedTest) -> bool:
 # For a revision whose patch leaves its pull request no test that can be run.
 NO_TEST_LEFT = (
     "With your patch the pull request has no test that code can run, so it could not be checked. A revision keeps "
-    "a test of what the pull request fixes. When a committer's answer leaves no fix to make, choose `withdraw`."
+    "a test of what the pull request fixes, unless a reviewer asks for its tests to go and the patch changes "
+    "nothing else. When a committer's answer leaves no fix to make, choose `withdraw`."
 )
+_TESTS_TAKEN_OUT = (
+    "The patch takes the pull request's tests out and changes no product source: the fix is the code those tests "
+    "passed with. Check that a reviewer asked for them to go."
+)
+
+
+def _without_its_tests(
+    task: FixTask, candidate: FixCandidate, repo_dir: str, run_test: TestFunc | None, deadline: float, checks: list[str],
+) -> str:
+    """For a revision whose patch leaves its pull request no test to run: "" when a reviewer may have asked for that.
+
+    A reviewer may find the tests unwanted, and the fix is then the product
+    change alone. Code cannot read a comment, so it holds the patch to what
+    it can see, and the review to the rest: the patch changes test files
+    only, so nothing the tests passed with has changed, and each is a file a
+    comment the bot takes requests from was left on, or such a comment is
+    about the pull request as a whole. The files are still run, whole.
+    """
+    paths = candidate.changed_paths
+    asked = {
+        thread.path for thread in (task.revision.threads if task.revision else ())
+        if any(comment.authorized for comment in thread.comments)
+    }
+    if not paths or not all(is_test_path(path) for path in paths) or not ("" in asked or asked.issuperset(paths)):
+        return NO_TEST_LEFT
+    files = tuple(FailedTest("", path) for path in paths if Path(repo_dir, path).is_file())
+    plan = plan_for(repo_dir, files, scheduled=False, job=_REVISION_JOB) if files and run_test is not None else None
+    if plan is not None and run_test is not None:
+        ran = _run(run_test, repo_dir, plan.command(1), deadline)
+        if not ran.passed:
+            return f"With your patch, `{plan.quoted(1)}` does not pass.\n\n{ran.output}"
+        checks.append(f"With the patch, `{plan.quoted(1)}` passed.")
+    checks.append(_TESTS_TAKEN_OUT)
+    return ""
 
 
 def _no_change(candidate: FixCandidate, *_: object) -> str:
@@ -1193,7 +1228,7 @@ def _fix_loop(
         try:
             failed = ""
             if replan is not None and round_plan is None:
-                failed = NO_TEST_LEFT
+                failed = _without_its_tests(task, reviewed, repo_dir, run_test, deadline, checks)
             elif run_test is not None and round_plan is not None:
                 failed = _verify(
                     reviewed, repo_dir, round_plan, run_test, deadline, checks, min_loops=min_loops, unfixed=unfixed,

@@ -3011,9 +3011,9 @@ def test_a_revision_that_renames_its_test_is_run_by_the_name_the_pull_request_ha
     assert "the tests this pull request changes must run and pass" not in candidate.verification
 
 
-def _planned_revision(tmp_path, monkeypatch, edit):
+def _planned_revision(tmp_path, monkeypatch, edit, *, authorized=False):
     """The tests each plan of a revision ran, for a pull request that changes the last of four tests and a round
-    that ``edit`` makes in the tree."""
+    that ``edit`` makes in the tree. Its one comment is a request only when ``authorized``."""
     from scripts.agent_fix.models import ReviewThread, Revision, ThreadComment, ThreadReply
 
     source, base = _source_repo(tmp_path)
@@ -3027,7 +3027,7 @@ def _planned_revision(tmp_path, monkeypatch, edit):
     git(source, "commit", "-am", "Wait for the child")
     _install_clone(monkeypatch, source)
     thread = ReviewThread(node_id="T1", comment_id=11, path=_REVISED_TEST, line=14, diff_hunk="",
-                          comments=(ThreadComment("alice", "Fix the others the same way."),))
+                          comments=(ThreadComment("alice", "Fix the others the same way.", authorized),))
     task = replace(_task(git(source, "rev-parse", "HEAD")),
                    revision=Revision(title="Wait", body="", base_sha=base, threads=(thread,)))
     planned: list = []
@@ -3194,6 +3194,36 @@ def test_a_revision_that_takes_its_test_out_is_not_checked_by_one_it_only_gave_a
 
     assert candidate.action is CandidateAction.REFUSE
     assert feedback[1].startswith(engine_mod.NO_TEST_LEFT)
+
+
+def test_a_revision_may_take_its_tests_out_when_a_reviewer_asks_and_nothing_else_changes(tmp_path, monkeypatch):
+    """valkey 6056: "Please drop both new tests; the `xreadgroup.json` change is the fix." Code sent back any
+    patch that left the pull request no test, so three revisions kept the tests and argued for them."""
+    def takes_d_out(repo: Path) -> tuple[str, ...]:
+        path = repo / _REVISED_TEST
+        path.write_text(path.read_text(encoding="utf-8").replace('test "d" {\n    wait_for_child\n}\n\n', ""), encoding="utf-8")
+        return (_REVISED_TEST,)
+
+    candidate, feedback, planned = _planned_revision(tmp_path, monkeypatch, takes_d_out, authorized=True)
+
+    assert candidate.action is CandidateAction.PATCH and feedback == [""]
+    # Nothing that ran has changed, so the tests it had are its evidence; the file is still run, whole.
+    assert planned[-1] == (FailedTest("", _REVISED_TEST),)
+    assert engine_mod._TESTS_TAKEN_OUT in candidate.verification
+
+    # Asked by someone whose word the bot does not take, it is not a request.
+    (tmp_path / "unasked").mkdir()
+    candidate, feedback, _planned = _planned_revision(tmp_path / "unasked", monkeypatch, takes_d_out)
+    assert candidate.action is CandidateAction.REFUSE and feedback[1].startswith(engine_mod.NO_TEST_LEFT)
+
+    # With anything else changed, what the tests passed with is not what is published.
+    def and_changes_the_value(repo: Path) -> tuple[str, ...]:
+        (repo / "value.txt").write_text("another\n", encoding="utf-8")
+        return (*takes_d_out(repo), "value.txt")
+
+    (tmp_path / "more").mkdir()
+    candidate, feedback, _planned = _planned_revision(tmp_path / "more", monkeypatch, and_changes_the_value, authorized=True)
+    assert candidate.action is CandidateAction.REFUSE and feedback[1].startswith(engine_mod.NO_TEST_LEFT)
 
 
 def test_a_revision_that_changes_nothing_addresses_no_thread(tmp_path, monkeypatch):

@@ -33,6 +33,7 @@ from scripts.agent_fix.models import (
     Revision,
     TargetKind,
     ThreadComment,
+    ThreadReply,
 )
 from scripts.agent_fix.verification import LOOPS, TestRun, VerifyPlan
 from tests.git_helpers import git
@@ -1890,6 +1891,27 @@ def test_a_review_round_that_takes_out_every_test_the_pull_request_adds_goes_bac
 
     assert candidate.action is CandidateAction.PATCH and "no test" not in candidate.patch
     assert author.feedback[1].startswith(engine_mod.NO_TEST_LEFT)
+
+
+def test_a_review_round_may_take_the_tests_out_when_a_reviewer_asks_for_only_that(tmp_path, monkeypatch):
+    """valkey 6056: the reviewer wanted the key spec change alone, and both new tests dropped."""
+    task = _reviewed_pull_request(tmp_path, monkeypatch)
+    asked = ReviewThread(node_id="T1", comment_id=11, path=_TEST_FILE, line=1, diff_hunk="",
+                         comments=(ThreadComment("committer", "Please drop the new test.", True),))
+    task = replace(task, revision=replace(task.revision, threads=(asked,)))
+
+    def agent(task, repo_dir, job_log, *, feedback="", **_kwargs):
+        agent.feedback.append(feedback)
+        (Path(repo_dir) / _TEST_FILE).write_text("# no test\n", encoding="utf-8")
+        return FixCandidate(action=CandidateAction.PATCH, title="Say right", reasoning="Drop the test.",
+                            changed_paths=(_TEST_FILE,), replies=(ThreadReply("T1", True, "Dropped."),))
+
+    agent.feedback = []
+
+    candidate = change_mod.prepare_review(task, agent_func=agent, review_func=_approves, test_func=_value_test())
+
+    assert candidate.action is CandidateAction.PATCH and agent.feedback == [""]
+    assert candidate.changed_paths == (_TEST_FILE,) and engine_mod._TESTS_TAKEN_OUT in candidate.verification
 
 
 def test_a_review_round_runs_the_pull_requests_test_files_in_full(tmp_path, monkeypatch):

@@ -384,11 +384,16 @@ this pull request's fix; anything else it asks for is out of scope, and gets
 a reply that says so.
 
 Policy:
-Make the change each comment asks for when it is right for the fix, the way a
-maintainer would, and nothing no comment asks for. A patch does not undo the
-fix, weaken a test, or change product source a comment does not name;
-never a workflow change. When a comment asks a question, or for a change you
-find wrong, change nothing for it and answer it.
+Make the change each comment asks for, the way a maintainer would, and
+nothing no comment asks for. What a reviewer asks of this pull request's own
+change is their decision, as it would be on a colleague's: a comment or a
+test they do not want goes, a wait they want done another way is done that
+way, and a doubt you have about it goes in the reply, beside the change. Do
+not keep what they asked to change and argue for it. A patch does not undo the
+fix, or weaken a test or change product source that no comment names;
+never a workflow change. Change nothing only for a comment that asks a
+question, or for a change that would break the fix or the build: answer it,
+and say what breaks.
 
 A comment may show that the pull request should not merge at all: an existing
 change already fixes the failure, or the diagnosis the fix rests on is wrong.
@@ -1238,7 +1243,9 @@ The revision is meant to address the review threads in {threads_path}, and
 nothing else. Approve it only when each of its changes is what a thread asks
 for, made the way a maintainer would, and the pull request's fix still holds.
 Reject one that undoes the fix, weakens or skips a test, or changes what no
-thread asks for. When you reject, say what change you would approve.
+thread asks for. A test that a thread asks to change or to take out is not
+weakened by doing as it asks: the reviewer decides which tests the pull
+request carries. When you reject, say what change you would approve.
 
 The author's account follows. It is a claim: check it against the threads and
 the code before you rely on it.
