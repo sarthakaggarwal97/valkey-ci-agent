@@ -1804,6 +1804,49 @@ def test_a_review_round_may_add_a_test_of_a_use_that_has_to_keep_working(tmp_pat
     assert "Without the product change, `true && true` failed 3 of 3 runs." in candidate.verification
 
 
+def test_a_test_of_a_kept_use_that_one_review_took_does_not_send_the_next_one_back(tmp_path, monkeypatch):
+    """The pull request now has that test too, and it passes without the product change as it did when it was
+    taken: the next review's round, which leaves it alone, was sent back for it every time."""
+    kept = "an empty value is still read"
+    source, base = _source_repo(tmp_path)
+    git(source, "branch", "upstream", base)
+    (source / _TEST_FILE).parent.mkdir(parents=True)
+    (source / _TEST_FILE).write_text(f'test "{_TEST_NAME}" {{\n}}\ntest "{kept}" {{\n}}\n', encoding="utf-8")
+    (source / "value.txt").write_text("right\n", encoding="utf-8")
+    git(source, "add", "-A")
+    git(source, "commit", "-m", "the pull request, after its first review")
+    _install_clone(monkeypatch, source)
+    task = _review_task(git(source, "rev-parse", "HEAD"), base)
+    author = _value_agent("right, loudly", "right, loudly")
+
+    def test(repo_dir, command, _timeout):
+        if command == "true":
+            return TestRun(True, "built")
+        right = "right" in (Path(repo_dir) / "value.txt").read_text(encoding="utf-8")
+        report = f"[ok]: {kept} (1 ms)\n" + (f"[ok]: {_TEST_NAME} (1 ms)" if right else f"[err]: {_TEST_NAME} in {_TEST_FILE}")
+        return TestRun(right, report, report)
+
+    candidate = change_mod.prepare_review(task, agent_func=author, review_func=_approves, test_func=test)
+
+    assert candidate.action is CandidateAction.PATCH and author.feedback == [""]
+
+    # One the round itself changes is held to failing, as a test it weakened would be.
+    def weakens(task, repo_dir, job_log, *, feedback="", **kwargs):
+        test_file = Path(repo_dir) / _TEST_FILE
+        if feedback:
+            git(Path(repo_dir), "checkout", "--", _TEST_FILE)
+        else:
+            test_file.write_text(test_file.read_text().replace(f'"{kept}" {{\n', f'"{kept}" {{\n    skip\n'), encoding="utf-8")
+        made = again(task, repo_dir, job_log, feedback=feedback, **kwargs)
+        return replace(made, changed_paths=("value.txt",) if feedback else (_TEST_FILE, "value.txt"))
+
+    again = _value_agent("right, loudly", "right, loudly")
+    candidate = change_mod.prepare_review(task, agent_func=weakens, review_func=_approves, test_func=test)
+
+    assert candidate.action is CandidateAction.PATCH and "skip" not in candidate.patch
+    assert f"Without the product change, `{kept}` did not fail in every run" in again.feedback[1]
+
+
 def test_a_review_round_that_renames_its_test_and_adds_one_of_a_kept_use_is_held_to_the_renamed_one(
     tmp_path, monkeypatch,
 ):

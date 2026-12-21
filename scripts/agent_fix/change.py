@@ -54,6 +54,7 @@ from scripts.agent_fix.engine import (
     AgentFunc,
     ReviewFunc,
     TestFunc,
+    _changed_since_head,
     _changes_test,
     _digest,
     _earlier_diagnosis,
@@ -290,11 +291,14 @@ def prepare_review(
             # committer wants kept, passes either way; where a round replaced them all, one of its tests has to.
             kept = tuple(test for test in tests if _in_tree(repo_dir, test))
             failing = plan if kept == tests else plan_for(repo_dir, kept, scheduled=False) if kept else None
+            # One the round leaves as the pull request has it passes or fails without the change as it did
+            # before the round: a test of a kept use that an earlier review took does not send this one back.
+            settled = tuple(test for test in kept if not _changed_since_head(repo_dir, test))
             # The pull request's test files are run in full too, as the test a labelled issue's change was made from is.
             test_files = tuple(dict.fromkeys(test.file for test in now))
             return _fails_without(
                 repo_dir, failing or round_plan, stopping_at_crash, deadline, found, run_with=run_test,
-                every=failing is not None,
+                every=failing is not None, settled=settled,
             ) or _change_checks(
                 candidate, repo_dir, now, test_files, found,
                 run_test=run_test, deadline=deadline, job=None, sanitized=sanitized,
@@ -707,7 +711,7 @@ def _asserts_on_the_log(patch: str) -> bool:
 
 def _fails_without(
     repo_dir: str, plan: VerifyPlan, run_test: TestFunc, deadline: float, checks: list[str], *, run_with: TestFunc,
-    every: bool = True,
+    every: bool = True, settled: tuple[FailedTest, ...] = (),
 ) -> str:
     """Whether the pull request's tests still fail once its product change is taken out; feedback when not.
 
@@ -717,6 +721,8 @@ def _fails_without(
     back after them. ``run_test`` runs the code without it, ``run_with`` the
     code with it, where the command the tests failed by has to pass too.
     Each of ``plan``'s tests has to fail, or with ``every`` false one of them.
+    One of ``settled``, the tests the round left as the pull request has
+    them, may pass while another fails: it did before the round too.
     """
     base = branch_point(repo_dir)
     paths = tuple(
@@ -735,7 +741,9 @@ def _fails_without(
             f"`{plan.quoted(1)}`. A test has to fail every run without the change it comes with."
         )
     passing = _passing(plan, runs)
-    if passing and (every or len(passing) == len(plan.tests)):
+    if len(passing) < len(plan.tests):
+        passing = [test for test in passing if every and test not in settled]
+    if passing:
         return (
             "Without the product change, " + ", ".join(f"`{test.name}`" for test in passing)
             + f" did not fail in every run of `{plan.quoted(1)}`. A test has to fail every run without the "
