@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Update ACL SETUSER command help message (#1899)",
   "date": "2025-04-01",
-  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -22,8 +22,45 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 0.7419,
+  "cost_usd": 0.2452,
   "findings": [],
-  "recorded": [],
+  "recorded": [
+    {
+      "scenario": "ai-2adf88c10eea",
+      "build": "unstable",
+      "seed": 1,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-2adf88c10eea",
+      "build": "unstable",
+      "seed": 2,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-2adf88c10eea",
+      "build": "unstable",
+      "seed": 3,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-796c6003a11c",
+      "build": "unstable",
+      "seed": 2,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-796c6003a11c",
+      "build": "unstable",
+      "seed": 3,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-796c6003a11c",
+      "build": "unstable",
+      "seed": 4,
+      "reason": "unexplained-difference"
+    }
+  ],
   "coverage_reason": "gcov counts none of the changed lines as code"
 }

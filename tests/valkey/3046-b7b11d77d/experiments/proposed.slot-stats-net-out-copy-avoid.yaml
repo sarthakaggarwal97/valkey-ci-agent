@@ -1,0 +1,53 @@
+extends: [valkey.liveness]
+id: proposed.slot-stats-net-out-copy-avoid
+deployment:
+  modes: [standalone]
+metadata:
+  description: CLUSTER SLOT-STATS network-bytes-out counted once, not twice, for copy-avoided
+    bulk replies
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    io_threads: {type: integer, enum: [1, 2, 8], default: 1}
+components:
+- use: valkey.action.commands
+  id: slotstats
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    server_config:
+      cluster-slot-stats-enabled: "yes"
+      io-threads: {$ref: inputs.io_threads}
+      min-string-size-avoid-copy-reply: 1
+      min-string-size-avoid-copy-reply-threaded: 1
+    commands:
+    - {command: [SETRANGE, foo, 1023, A], expect: {equals: 1024}}
+    - {command: [GET, foo], expect: {exists: true}}
+    - {command: [MGET, foo, foo], expect: {exists: true}}
+    - {command: [MGET, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo,
+        foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo,
+        foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo,
+        foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo,
+        foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo, foo], expect: {
+        exists: true}}
+    - {command: [SET, "bar{foo}", shortvalue], expect: {equals: OK}}
+    - {command: [GET, "bar{foo}"], expect: {equals: shortvalue}}
+    - {command: [CLUSTER, SLOT-STATS, SLOTSRANGE, 12182, 12182], expect_difference: true,
+      expect: {contains: "75446"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [slotstats.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: slotstats}

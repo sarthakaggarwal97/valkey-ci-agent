@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey c79b5293d18f..b5c7743971df.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-c36a4c0d95f4
+seed: 202
+experiment:
+  id: proposed.tools-libvalkey-cluster
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7100

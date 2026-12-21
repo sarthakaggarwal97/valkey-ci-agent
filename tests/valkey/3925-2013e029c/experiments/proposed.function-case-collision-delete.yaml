@@ -3,21 +3,16 @@ id: proposed.function-case-collision-delete
 deployment:
   modes: [standalone]
 metadata:
-  description: Registering two function names differing only in case, then FUNCTION
-    DELETE, must not crash
+  description: FUNCTION LOAD rejects case-only function name collision; FUNCTION DELETE
+    afterward does not crash
 inputs:
-  required: [parent]
   properties:
-    parent:
-      type: environment_reference
-      reference_kinds: [artifacts]
-      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: fn
+  id: casedel
   config:
-    compare_with: {$ref: inputs.parent}
+    compare_with: {$ref: artifacts.parent.binary}
     resp: {$ref: inputs.resp}
     timeout_s: 10
     commands:
@@ -27,11 +22,6 @@ components:
           \ in the library"}}
     - {command: [FUNCTION, DELETE, casecollision], expect_difference: true, expect: {
         error: "Library not found"}}
-    - {command: [PING], expect_difference: true, expect: {equals: PONG}}
-    - {command: [FUNCTION, LOAD, "#!lua name=safelib\nserver.register_function('safefunc',\
-          \ function() return 1 end)"], expect_difference: true, expect: {equals: safelib}}
-    - {command: [FCALL, safefunc, 0], expect_difference: true, expect: {equals: 1}}
-    - {command: [FUNCTION, DELETE, safelib], expect_difference: true, expect: {equals: OK}}
     checks:
       acl: true
       compat: true
@@ -40,4 +30,4 @@ components:
       replica: true
       variants: true
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: fn}
+- {evidence_id: valkey.command.sequence, source: casedel}

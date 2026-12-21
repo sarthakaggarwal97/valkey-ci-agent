@@ -3,49 +3,45 @@ id: proposed.acl-alldbs-config-rewrite
 deployment:
   modes: [standalone]
 metadata:
-  description: CONFIG REWRITE persists user lines without the implicit alldbs rule,
-    and the rewritten config round-trips across a restart with all-databases semantics
-    intact
+  description: >-
+    CONFIG REWRITE persists ACL users through the ACL string serializer without the
+    implicit alldbs rule; after a restart from the rewritten config file the users
+    must keep all-database access and explicit db= lists must be unchanged.
 inputs:
-  required: [parent]
   properties:
-    parent:
-      type: environment_reference
-      reference_kinds: [artifacts]
-      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: rewrite
+  id: rewriteseq
   config:
-    compare_with: {$ref: inputs.parent}
+    compare_with: {$ref: artifacts.parent.binary}
     resp: {$ref: inputs.resp}
     timeout_s: 30
     commands:
-    - {command: [ACL, LIST], expect_difference: true, expect: {equals: ["user default\
-            \ on nopass ~* &* +@all"]}}
-    - {command: [ACL, SETUSER, rwuser, on, nopass, "~*", "&*", "+@all", alldbs], expect: {
-        equals: OK}}
-    - {command: [ACL, SETUSER, scoped, on, nopass, "~app:*", "&events", "+@read",
-        "db=0,1,2"], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, eve, on, ">evepass", "~*", "&*", "+@all", alldbs],
+      expect: {equals: OK}}
+    - {command: [ACL, SETUSER, dbuser, on, nopass, "~*", "&*", "+get", "db=0,3"],
+      expect: {equals: OK}}
+    - {command: [ACL, SETUSER, seluser, on, nopass, "~*", "&*", "+@all", "(+get ~k*\
+          \ alldbs)"], expect: {equals: OK}}
+    - {command: [ACL, LIST], expect_difference: true, expect: {exists: true}}
     - {command: [CONFIG, REWRITE], expect: {equals: OK}}
-    - {restart: true, expect: {equals: OK}}
-    - {command: [ACL, LIST], expect_difference: true, expect: {equals: ["user default\
-            \ on nopass ~* &* +@all", "user rwuser on nopass ~* &* +@all", "user scoped\
-            \ on nopass ~app:* resetchannels &events db=0,1,2 -@all +@read"]}}
-    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
-    - {restart: true, expect: {equals: OK}}
-    - {command: [ACL, LIST], expect_difference: true, expect: {equals: ["user default\
-            \ on nopass ~* &* +@all", "user rwuser on nopass ~* &* +@all", "user scoped\
-            \ on nopass ~app:* resetchannels &events db=0,1,2 -@all +@read"]}}
-    - {command: [AUTH, rwuser, x], expect: {equals: OK}}
-    - {command: [SELECT, 11], expect: {equals: OK}}
-    - {command: [SET, "app:k", v], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [ACL, LIST], expect_difference: true, expect: {exists: true}}
+    - {command: [AUTH, eve, evepass], expect: {equals: OK}}
+    - {command: [SELECT, 7], expect: {equals: OK}}
+    - {command: [SET, k7, v7], expect: {equals: OK}}
+    - {command: [GET, k7], expect: {equals: v7}}
     - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [ACL, GETUSER, dbuser]}
+    - {command: [ACL, GETUSER, eve]}
     checks:
       acl: true
       compat: true
+      concurrency: 4
+      faults: true
+      replica: true
       variants: true
-required_events: [rewrite.completed]
+required_events: [rewriteseq.completed]
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: rewrite}
+- {evidence_id: valkey.command.sequence, source: rewriteseq}

@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Introduce Valkey release stage indication (#1724)",
   "date": "2025-02-13",
-  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -22,7 +22,7 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.0408,
+  "cost_usd": 0.66,
   "findings": [],
   "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"

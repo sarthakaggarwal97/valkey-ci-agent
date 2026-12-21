@@ -1,0 +1,9 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 761fba2e9de2..a087cc1132cb.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-99cb0dd5cf09
+seed: 1
+experiment:
+  id: proposed.psync-null-backlog-log
+deployment:
+  mode: standalone
+  base_port: 7000

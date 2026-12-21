@@ -1,0 +1,63 @@
+extends: [valkey.liveness]
+id: proposed.forkless-resync-list-reads
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Kill and restart a replica so the primary serves a forkless full resync
+    while LRANGE/LINDEX run on compressed quicklists; the replica must converge and
+    no acknowledged write be lost
+inputs:
+  properties:
+    signal: {type: string, enum: [SIGKILL, SIGTERM], default: SIGKILL}
+components:
+- use: valkey.workload.key-value
+  id: writes
+  config:
+    stable_keys: 500
+    mutable_keys: 300
+    rate: 2000
+    value_size: 64
+    list_keys: 8
+    list_length: 30000
+    list_element_size: 120
+    list_read_batch: 20
+    mix: {set: 0.35, del: 0.05, get: 0.1, lrange: 0.3, lindex: 0.2}
+- use: valkey.action.wait-event
+  id: seeded
+  depends_on: [writes]
+  config: {event: writes.seeded, timeout_s: 300}
+- use: valkey.action.sleep
+  id: warm
+  depends_on: [seeded]
+  config: {seconds: 1}
+- use: valkey.fault.process-signal
+  id: kill-replica
+  config:
+    when_event: warm.completed
+    instance: replica
+    signal: {$ref: inputs.signal}
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: run-under-sync
+  depends_on: [warm, kill-replica]
+  config: {seconds: 5}
+- use: valkey.action.poll
+  id: links-up
+  depends_on: [run-under-sync]
+  config:
+    instances: replicas
+    section: replication
+    field: master_link_status
+    predicate: {equals: up}
+    timeout_s: 120
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+- use: valkey.oracle.deployment-state
+  id: deployment-state
+  config: {validation: {stabilization_wait: 1, validation_timeout: 60}}
+required_events: [warm.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-replica}
+- {evidence_id: valkey.data.ledger-verified, source: data}

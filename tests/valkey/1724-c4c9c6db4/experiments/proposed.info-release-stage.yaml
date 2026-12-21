@@ -1,0 +1,37 @@
+extends: [valkey.liveness]
+id: proposed.info-release-stage
+deployment:
+  modes: [standalone]
+metadata:
+  description: INFO server reports valkey_release_stage and no longer reports valkey_version_full
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: info
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [INFO, server], compare: skip}
+    - {command: [EVAL, "local i = redis.call('INFO','server'); return string.match(i,\
+          \ 'valkey_release_stage:%S+') or string.match(i, 'valkey_version_full:%S+')\
+          \ or 'neither'", 0], expect_difference: true, expect: {equals: "valkey_release_stage:dev"}}
+    - {command: [EVAL, "local i = redis.call('INFO','server'); if string.match(i,\
+          \ 'valkey_version_full:') then return 'version_full_present' else return\
+          \ 'version_full_absent' end", 0], expect_difference: true, expect: {equals: version_full_absent}}
+    - {command: [EVAL, "local i = redis.call('INFO','everything'); local n = 0; for\
+          \ _ in string.gmatch(i, 'valkey_release_stage:') do n = n + 1 end; return\
+          \ n", 0], expect_difference: true, expect: {equals: 1}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [info.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: info}

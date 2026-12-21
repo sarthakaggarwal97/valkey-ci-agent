@@ -1,0 +1,57 @@
+extends: [valkey.liveness]
+id: proposed.debug-htstats-avg-chain-precision
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    DEBUG HTSTATS <dbid> FULL and DEBUG HTSTATS-KEY <key> FULL print the avg chain
+    length field with six decimal digits (%f) instead of two (%.02f). Tables are kept
+    at <=7 entries so no bucket chains form and the whole verbatim reply is deterministic
+    despite the per-process hash seed. Non-full output, the empty-table message and
+    error paths must be unchanged.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: htstats
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      hash-max-listpack-entries: 2
+      zset-max-listpack-entries: 2
+    resp: {$ref: inputs.resp}
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 15
+    commands:
+    - {command: [DEBUG, HTSTATS, 0, FULL], expect: {exists: true}}
+    - {command: [DEBUG, HTSTATS, 99], expect: {error: "Out of range database"}}
+    - {command: [SET, k1, v], expect: {equals: OK}}
+    - {command: [SET, k2, v], expect: {equals: OK}}
+    - {command: [SET, k3, v], expect: {equals: OK}}
+    - {command: [SET, k4, v], expect: {equals: OK}}
+    - {command: [SET, k5, v], expect: {equals: OK}}
+    - {command: [SET, k6, v], expect: {equals: OK}}
+    - {command: [EXPIRE, k1, 1000], expect: {equals: 1}}
+    - {command: [EXPIRE, k2, 1000], expect: {equals: 1}}
+    - {command: [DEBUG, HTSTATS, 0], expect: {contains: "number of entries"}}
+    - {command: [DEBUG, HTSTATS, 0, FULL], expect_difference: true, expect: {contains: "avg\
+          \ chain length: 0.000000"}}
+    - {command: [HSET, h, f1, v, f2, v, f3, v], expect: {equals: 3}}
+    - {command: [DEBUG, HTSTATS-KEY, h], expect: {contains: "number of entries: 3"}}
+    - {command: [DEBUG, HTSTATS-KEY, h, FULL], expect_difference: true, expect: {
+        contains: "avg chain length: 0.000000"}}
+    - {command: [ZADD, z, 1, a, 2, b, 3, c], expect: {equals: 3}}
+    - {command: [DEBUG, HTSTATS-KEY, z, FULL], expect_difference: true, expect: {
+        contains: "avg chain length: 0.000000"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [htstats.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: htstats}

@@ -1,0 +1,96 @@
+extends: [valkey.liveness]
+id: proposed.bitcount-neon-popcount
+deployment:
+  modes: [standalone]
+metadata:
+  description: BITCOUNT replies at every NEON popcount boundary (16/64-byte blocks,
+    scalar tail, unaligned range starts, BIT edge masks, large buffers) compared against
+    the parent build with hand-computed expected counts
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: bitcount
+  config:
+    compare_with: {$ref: inputs.parent}
+    server_config: {appendonly: "no"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [SET, s, aaaaaaaaaaaaaaaa], expect: {equals: OK}}
+    - {command: [BITCOUNT, s], expect: {equals: 48}}
+    - {command: [APPEND, s, aaaaaaaaaaaaaaaa], expect: {equals: 32}}
+    - {command: [BITCOUNT, s], expect: {equals: 96}}
+    - {command: [APPEND, s, aaaaaaaaaaaaaaaa], expect: {equals: 48}}
+    - {command: [APPEND, s, aaaaaaaaaaaaaaaa], expect: {equals: 64}}
+    - {command: [BITCOUNT, s], expect: {equals: 192}}
+    - {command: [APPEND, s, aaaaaaaaaaaaaaaa], expect: {equals: 80}}
+    - {command: [BITCOUNT, s], expect: {equals: 240}}
+    - {command: [APPEND, s, aaaaaaaaaaaaaaaa], expect: {equals: 96}}
+    - {command: [APPEND, s, aaaaaaaaaaaaaaaa], expect: {equals: 112}}
+    - {command: [APPEND, s, aaaaaaaaaaaaaaaa], expect: {equals: 128}}
+    - {command: [BITCOUNT, s], expect: {equals: 384}}
+    - {command: [APPEND, s, a], expect: {equals: 129}}
+    - {command: [BITCOUNT, s], expect: {equals: 387}}
+    - {command: [BITCOUNT, s, 0, 14], expect: {equals: 45}}
+    - {command: [BITCOUNT, s, 0, 15], expect: {equals: 48}}
+    - {command: [BITCOUNT, s, 0, 16], expect: {equals: 51}}
+    - {command: [BITCOUNT, s, 0, 30], expect: {equals: 93}}
+    - {command: [BITCOUNT, s, 0, 62], expect: {equals: 189}}
+    - {command: [BITCOUNT, s, 0, 63], expect: {equals: 192}}
+    - {command: [BITCOUNT, s, 0, 64], expect: {equals: 195}}
+    - {command: [BITCOUNT, s, 0, 126], expect: {equals: 381}}
+    - {command: [BITCOUNT, s, 1, 127], expect: {equals: 381}}
+    - {command: [BITCOUNT, s, 3, 70], expect: {equals: 204}}
+    - {command: [BITCOUNT, s, 5, 20], expect: {equals: 48}}
+    - {command: [BITCOUNT, s, 7, 7], expect: {equals: 3}}
+    - {command: [BITCOUNT, s, -30, -1], expect: {equals: 90}}
+    - {command: [BITCOUNT, s, 100, 100000], expect: {equals: 87}}
+    - {command: [BITCOUNT, s, 0, 1023, BIT], expect: {equals: 384}}
+    - {command: [BITCOUNT, s, 5, 900, BIT], expect: {equals: 336}}
+    - {command: [BITCOUNT, s, 900, 5, BIT], expect: {equals: 0}}
+    - {command: [BITCOUNT, s, 64, 63], expect: {equals: 0}}
+    - {command: [SET, f, !!binary "////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////"],
+      expect: {equals: OK}}
+    - {command: [STRLEN, f], expect: {equals: 129}}
+    - {command: [BITCOUNT, f], expect: {equals: 1032}}
+    - {command: [BITCOUNT, f, 2, 126], expect: {equals: 1000}}
+    - {command: [BITCOUNT, f, 2, 1030, BIT], expect: {equals: 1029}}
+    - {command: [SETBIT, big, 1048575, 1], expect: {equals: 0}}
+    - {command: [STRLEN, big], expect: {equals: 131072}}
+    - {command: [BITCOUNT, big], expect: {equals: 1}}
+    - {command: [SETRANGE, big, 0, aaaaaaaaaaaaaaaa], expect: {equals: 131072}}
+    - {command: [BITCOUNT, big], expect: {equals: 49}}
+    - {command: [BITCOUNT, big, 1, 131070], expect: {equals: 45}}
+    - {command: [BITCOUNT, big, -1, -1], expect: {equals: 1}}
+    - {command: [BITCOUNT, big, 0, 1048575, BIT], expect: {equals: 49}}
+    - {command: [BITCOUNT, big, 2, 1048570, BIT], expect: {equals: 47}}
+    - {command: [SETBIT, big2, 67108863, 1], expect: {equals: 0}}
+    - {command: [BITCOUNT, big2], expect: {equals: 1}}
+    - {command: [SETRANGE, big2, 4194304, aaaaaaaaaaaaaaaa], expect: {equals: 8388608}}
+    - {command: [BITCOUNT, big2], expect: {equals: 49}}
+    - {command: [BITCOUNT, big2, 4194303, 4194320], expect: {equals: 48}}
+    - {command: [SET, e, ""], expect: {equals: OK}}
+    - {command: [BITCOUNT, e], expect: {equals: 0}}
+    - {command: [BITCOUNT, nosuch], expect: {equals: 0}}
+    - {command: [BITCOUNT, nosuch, 0, -1], expect: {equals: 0}}
+    - {command: [SET, n, 12345678901234567], expect: {equals: OK}}
+    - {command: [BITCOUNT, n], expect: {equals: 61}}
+    - {command: [RPUSH, l, x], expect: {equals: 1}}
+    - {command: [BITCOUNT, l], expect: {error: "WRONGTYPE"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [bitcount.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: bitcount}

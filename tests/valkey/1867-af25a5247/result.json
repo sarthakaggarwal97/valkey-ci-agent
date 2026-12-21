@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Optimize BITCOUNT using ARM NEON SIMD (#1867)",
   "date": "2025-05-11",
-  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -22,8 +22,21 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 2.9814,
+  "cost_usd": 2.8397,
   "findings": [],
-  "recorded": [],
+  "recorded": [
+    {
+      "scenario": "ai-cc26350c3f62",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'bitcount' returned ERROR: expectations both builds violate alike, so they are not abou [\u2026] f 2 126), 37 (BITCOUNT f 2 1030 BIT) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-288bc22cc4b6",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'bitcount' returned ERROR: expectations both builds violate alike, so they are not abou [\u2026] f 2 126), 37 (BITCOUNT f 2 1030 BIT) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ],
   "coverage_reason": "gcov counts none of the changed lines as code"
 }

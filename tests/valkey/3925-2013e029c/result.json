@@ -6,12 +6,12 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix server crash on FUNCTION DELETE after case-only function name collision (#3925)",
   "date": "2026-06-08",
-  "unstable": "b72ba78bf2a949655531e973d587b07e94a77969",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 2,
-  "proven": 2,
-  "hunted": 2,
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
   "dropped": 0,
   "recall": true,
   "coverage": {
@@ -22,12 +22,12 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.1928,
+  "cost_usd": 2.674,
   "findings": [
     {
       "rule": "crash",
       "detail": "crash: functions.c:332 'ret == DICT_OK' is not true",
-      "scenario": "ai-ac77c3a31493",
+      "scenario": "ai-01c6125d4df2",
       "seed": 1,
       "builds": {
         "parent": true,
@@ -41,8 +41,22 @@
     {
       "rule": "crash",
       "detail": "crash: functions.c:332 'ret == DICT_OK' is not true",
-      "scenario": "ai-086ab3abe018",
+      "scenario": "ai-9a8ad23c3389",
       "seed": 2,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #3925",
+      "fingerprint": "f2e7527eb27730492836",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: functions.c:332 'ret == DICT_OK' is not true",
+      "scenario": "ai-523828490d84",
+      "seed": 3,
       "builds": {
         "parent": true,
         "merge": false,

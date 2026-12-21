@@ -1,0 +1,82 @@
+extends: [valkey.liveness]
+id: proposed.defrag-dbswap-leftover
+deployment:
+  modes: [standalone]
+metadata:
+  description: Active defrag over large collections while SWAPDB and FLUSHALL ASYNC
+    swap the kvstore mid-scan, so a stage aborts with defrag_later non-empty and the
+    cycle then terminates normally
+components:
+- use: valkey.action.commands
+  id: storm
+  config:
+    timeout_s: 60
+    commands:
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    - {command: [RPUSH, biglist, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11],
+      expect: {equals: 12}}
+    - {command: [HSET, bighash, f0, 0, f1, 1, f2, 2, f3, 3, f4, 4, f5, 5, f6, 6, f7,
+        7, f8, 8, f9, 9, f10, 10, f11, 11], expect: {equals: 12}}
+    - {command: [SADD, bigset, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11],
+      expect: {equals: 12}}
+    - {command: [ZADD, bigzset, 0, a0, 1, a1, 2, a2, 3, a3, 4, a4, 5, a5, 6, a6, 7,
+        a7, 8, a8, 9, a9, 10, a10, 11, a11], expect: {equals: 12}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [SWAPDB, 0, 1], expect: {equals: OK}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [RPUSH, biglist, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11],
+      expect: {equals: 12}}
+    - {command: [HSET, bighash, f0, 0, f1, 1, f2, 2, f3, 3, f4, 4, f5, 5, f6, 6, f7,
+        7, f8, 8, f9, 9, f10, 10, f11, 11], expect: {equals: 12}}
+    - {command: [SADD, bigset, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11],
+      expect: {equals: 12}}
+    - {command: [ZADD, bigzset, 0, a0, 1, a1, 2, a2, 3, a3, 4, a4, 5, a5, 6, a6, 7,
+        a7, 8, a8, 9, a9, 10, a10, 11, a11], expect: {equals: 12}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [RPUSH, biglist, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11],
+      expect: {equals: 12}}
+    - {command: [HSET, bighash, f0, 0, f1, 1, f2, 2, f3, 3, f4, 4, f5, 5, f6, 6, f7,
+        7, f8, 8, f9, 9, f10, 10, f11, 11], expect: {equals: 12}}
+    - {command: [SADD, bigset, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11],
+      expect: {equals: 12}}
+    - {command: [ZADD, bigzset, 0, a0, 1, a1, 2, a2, 3, a3, 4, a4, 5, a5, 6, a6, 7,
+        a7, 8, a8, 9, a9, 10, a10, 11, a11], expect: {equals: 12}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [RPUSH, biglist, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11],
+      expect: {equals: 12}}
+    - {command: [HSET, bighash, f0, 0, f1, 1, f2, 2, f3, 3, f4, 4, f5, 5, f6, 6, f7,
+        7, f8, 8, f9, 9, f10, 10, f11, 11], expect: {equals: 12}}
+    - {command: [SADD, bigset, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11],
+      expect: {equals: 12}}
+    - {command: [ZADD, bigzset, 0, a0, 1, a1, 2, a2, 3, a3, 4, a4, 5, a5, 6, a6, 7,
+        a7, 8, a8, 9, a9, 10, a10, 11, a11], expect: {equals: 12}}
+    - {command: [FLUSHALL, ASYNC], expect: {equals: OK}}
+    - {command: [RPUSH, biglist, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11],
+      expect: {equals: 12}}
+    - {command: [HSET, bighash, f0, 0, f1, 1, f2, 2, f3, 3, f4, 4, f5, 5, f6, 6, f7,
+        7, f8, 8, f9, 9, f10, 10, f11, 11], expect: {equals: 12}}
+    - {command: [SADD, bigset, m0, m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11],
+      expect: {equals: 12}}
+    - {command: [ZADD, bigzset, 0, a0, 1, a1, 2, a2, 3, a3, 4, a4, 5, a5, 6, a6, 7,
+        a7, 8, a8, 9, a9, 10, a10, 11, a11], expect: {equals: 12}}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [storm]
+  config: {seconds: 4}
+required_events: [storm.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: storm}

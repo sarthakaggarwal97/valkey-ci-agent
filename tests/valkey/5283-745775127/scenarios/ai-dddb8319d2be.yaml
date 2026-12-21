@@ -1,0 +1,19 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 130b36084a27..745775127af6.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-dddb8319d2be
+seed: 52833
+experiment:
+  id: proposed.forkless-save-list-reads
+  inputs:
+    list_keys: 4
+    list_length: 100000
+    list_read_batch: 50
+    rate: 3000
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    forkless-infrastructure-enabled: 'yes'
+    forkless-policy: prefer-forkless
+    list-compress-depth: 3

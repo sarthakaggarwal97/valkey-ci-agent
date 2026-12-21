@@ -1,0 +1,24 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey aea3eadab53a..221ff441d92a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-9adc9086ec6a
+seed: 1779002
+experiment:
+  id: proposed.defrag-dbswap-leftover
+  inputs: {}
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100
+  server_config:
+    activedefrag: true
+    active-defrag-ignore-bytes: 1
+    active-defrag-threshold-lower: 0
+    active-defrag-cycle-min: 50
+    active-defrag-cycle-max: 75
+    active-defrag-cycle-us: 25000
+    active-defrag-max-scan-fields: 8
+    hash-max-listpack-entries: 0
+    set-max-listpack-entries: 0
+    set-max-intset-entries: 0
+    zset-max-listpack-entries: 0
+    list-max-listpack-size: 1

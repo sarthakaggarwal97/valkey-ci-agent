@@ -1,0 +1,22 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-latency-over-3s
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-benchmark records a request latency above 3 seconds exactly
+    instead of clamping it to the old 3-second histogram cap, in both the CSV and
+    the full percentile report
+components:
+- use: valkey.action.tools
+  id: bench
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 60
+    runs:
+    - {tool: valkey-benchmark, args: [-p, $port, -n, 1, -c, 1, --csv, DEBUG, SLEEP,
+        4], expect_difference: true, expect: {exit: {equals: 0}, stdout: {contains: '"40'}}}
+    - {tool: valkey-benchmark, args: [-p, $port, -n, 1, -c, 1, DEBUG, SLEEP, 4], expect_difference: true,
+      expect: {exit: {equals: 0}, stdout: {contains: '<= 40'}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench}

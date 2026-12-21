@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b7f1a6c7d9ce..b7b11d77d621.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8fdf0865156c
+seed: 202
+experiment:
+  id: proposed.slot-stats-net-out-copy-avoid
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 3
+    io_threads: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

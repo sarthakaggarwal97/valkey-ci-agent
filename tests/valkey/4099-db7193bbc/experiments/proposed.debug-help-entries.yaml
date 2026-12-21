@@ -1,0 +1,39 @@
+extends: [valkey.liveness]
+id: proposed.debug-help-entries
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    DEBUG HELP lists the SET-DISABLE-DENY-SCRIPTS entry and the corrected DELAY-RDB-CLIENT-FREE-SECONDS
+    spelling; the parent build lacks both. The documented subcommands themselves behave
+    the same on both builds.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: debughelp
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {enable-debug-command: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: "SET-DISABLE-DENY-SCRIPTS"}}
+    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: "DELAY-RDB-CLIENT-FREE-SECONDS"}}
+    - {command: [DEBUG, SET-DISABLE-DENY-SCRIPTS, 1], expect: {equals: OK}}
+    - {command: [EVAL, "return server.call('debug','set-disable-deny-scripts','1')",
+        0], expect: {equals: OK}}
+    - {command: [DEBUG, SET-DISABLE-DENY-SCRIPTS, 0], expect: {equals: OK}}
+    - {command: [DEBUG, DELAY-RDB-CLIENT-FREE-SECONDS, 0], expect: {equals: OK}}
+    - {command: [DEBUG, delay-rdb-client-free-seconds, 3], expect: {equals: OK}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [debughelp.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: debughelp}

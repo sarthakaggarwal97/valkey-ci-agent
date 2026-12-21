@@ -1,0 +1,33 @@
+extends: [valkey.liveness]
+id: proposed.function-case-collision-replace
+deployment:
+  modes: [standalone]
+metadata:
+  description: FUNCTION LOAD REPLACE over a library built from a case-only collision
+    does not crash
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: caserep
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [FUNCTION, LOAD, "#!lua name=casecollision\nserver.register_function('myfunc',\
+          \ function() return 1 end)\nserver.register_function('MYFUNC', function()\
+          \ return 2 end)"], expect_difference: true, expect: {error: "already exists\
+          \ in the library"}}
+    - {command: [FUNCTION, LOAD, REPLACE, "#!lua name=casecollision\nserver.register_function('safefunc',\
+          \ function() return 1 end)"], expect_difference: true, expect: {equals: casecollision}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: caserep}

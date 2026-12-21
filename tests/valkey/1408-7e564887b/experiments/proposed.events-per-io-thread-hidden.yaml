@@ -3,39 +3,40 @@ id: proposed.events-per-io-thread-hidden
 deployment:
   modes: [standalone]
 metadata:
-  description: events-per-io-thread is hidden from glob-pattern CONFIG GET but still
-    readable by exact name, settable at startup and at runtime, and persisted by CONFIG
-    REWRITE across a restart
+  description: events-per-io-thread is hidden from CONFIG GET glob patterns but still
+    reachable by exact name, settable, rewritten and reloaded
 inputs:
+  required: [parent]
   properties:
-    resp: {type: integer, enum: [2, 3], default: 2}
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
 components:
 - use: valkey.action.commands
-  id: hidden-config
+  id: cfg2
   config:
-    compare_with: {$ref: artifacts.parent.binary}
-    server_config: {events-per-io-thread: 3}
-    resp: {$ref: inputs.resp}
-    timeout_s: 30
+    compare_with: {$ref: inputs.parent}
+    resp: 2
     commands:
     - {command: [CONFIG, GET, events-per-io-thread], expect: {equals: [events-per-io-thread,
-          "3"]}}
-    - {command: [CONFIG, GET, "events-per*"], expect_difference: true, expect: {exists: true}}
-    - {command: [CONFIG, GET, "events-per-io-threa?"], expect_difference: true, expect: {
-        exists: true}}
-    - {command: [CONFIG, GET, "events-per-io-thread[a-z]*"], expect_difference: true,
-      expect: {exists: true}}
-    - {command: [CONFIG, GET, events-per-io-thread, "events-per*"], expect: {equals: [
-          events-per-io-thread, "3"]}}
-    - {command: [CONFIG, SET, events-per-io-thread, 7], expect: {equals: OK}}
+          "2"]}}
+    - {command: [CONFIG, GET, "events-per-io-*"], expect_difference: true, expect: {
+        equals: []}}
+    - {command: [CONFIG, GET, "*io-thread*"], expect_difference: true, expect: {equals: [
+          io-threads, "1"]}}
+    - {command: [CONFIG, GET, events-per-io-thread, "io-thread*"], compare: unordered-pairs,
+      expect: {contains: events-per-io-thread}}
+    - {command: [CONFIG, SET, events-per-io-thread, 4], expect: {equals: OK}}
     - {command: [CONFIG, GET, events-per-io-thread], expect: {equals: [events-per-io-thread,
-          "7"]}}
+          "4"]}}
+    - {command: [CONFIG, GET, "events-per-io-thread*"], expect_difference: true, expect: {
+        equals: []}}
     - {command: [CONFIG, REWRITE], expect: {equals: OK}}
     - {restart: true, expect: {equals: OK}}
     - {command: [CONFIG, GET, events-per-io-thread], expect: {equals: [events-per-io-thread,
-          "7"]}}
-    - {command: [CONFIG, GET, "events-per-io-*"], expect_difference: true, expect: {
-        exists: true}}
+          "4"]}}
+    - {command: [CONFIG, GET, "*"], expect_difference: true, expect: {contains: io-threads}}
     checks:
       acl: true
       compat: true
@@ -43,6 +44,27 @@ components:
       faults: true
       replica: true
       variants: true
-required_events: [hidden-config.completed]
+- use: valkey.action.commands
+  id: cfg3
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: 3
+    commands:
+    - {command: [CONFIG, GET, events-per-io-thread], expect: {equals: {events-per-io-thread: "2"}}}
+    - {command: [CONFIG, GET, "events-per-io-*"], expect_difference: true, expect: {
+        equals: {}}}
+    - {command: [CONFIG, GET, "*io-thread*"], expect_difference: true, expect: {equals: {
+          io-threads: "1"}}}
+    - {command: [CONFIG, SET, events-per-io-thread, 4], expect: {equals: OK}}
+    - {command: [CONFIG, GET, events-per-io-thread], expect: {equals: {events-per-io-thread: "4"}}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [cfg2.completed, cfg3.completed]
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: hidden-config}
+- {evidence_id: valkey.command.sequence, source: cfg2}
+- {evidence_id: valkey.command.sequence, source: cfg3}

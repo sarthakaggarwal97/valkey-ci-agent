@@ -1,0 +1,49 @@
+extends: [valkey.liveness]
+id: proposed.forkless-save-list-reads
+deployment:
+  modes: [standalone]
+metadata:
+  description: Forkless BGSAVE while LRANGE/LINDEX hammer LZF-compressed quicklists;
+    after the change these reads no longer block against the background iterator,
+    so the RDB must still be a consistent cut, no write lost, no crash
+inputs:
+  properties:
+    list_keys: {type: integer, minimum: 1, maximum: 64, default: 8}
+    list_length: {type: integer, minimum: 100, maximum: 200000, default: 30000}
+    list_read_batch: {type: integer, minimum: 1, maximum: 100, default: 20}
+    rate: {type: number, minimum: 1, maximum: 20000, default: 2000}
+components:
+- use: valkey.workload.key-value
+  id: writes
+  config:
+    stable_keys: 500
+    mutable_keys: 300
+    rate: {$ref: inputs.rate}
+    value_size: 64
+    list_keys: {$ref: inputs.list_keys}
+    list_length: {$ref: inputs.list_length}
+    list_element_size: 120
+    list_read_batch: {$ref: inputs.list_read_batch}
+    mix: {set: 0.35, del: 0.05, get: 0.1, lrange: 0.3, lindex: 0.2}
+- use: valkey.action.wait-event
+  id: seeded
+  depends_on: [writes]
+  config: {event: writes.seeded, timeout_s: 300}
+- use: valkey.action.bgsave
+  id: snapshot
+  depends_on: [seeded]
+  config: {expect: ok, timeout_s: 180, capture_rdb: true}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [snapshot]
+  config: {seconds: 2}
+- use: valkey.oracle.rdb-snapshot
+  id: rdb
+  config: {bgsave: snapshot, workload: writes}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes}
+required_events: [snapshot.save-completed]
+required_evidence:
+- {evidence_id: valkey.rdb.reload-verified, source: rdb}
+- {evidence_id: valkey.data.ledger-verified, source: data}

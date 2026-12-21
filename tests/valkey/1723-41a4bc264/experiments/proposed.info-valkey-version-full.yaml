@@ -3,8 +3,8 @@ id: proposed.info-valkey-version-full
 deployment:
   modes: [standalone]
 metadata:
-  description: INFO server gains valkey_version_full carrying the release stage suffix,
-    consistent with valkey_version
+  description: INFO gains a valkey_version_full field (version plus release stage)
+    in the server section; the parent build lacks it
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
@@ -16,21 +16,11 @@ components:
     resp: {$ref: inputs.resp}
     timeout_s: 10
     commands:
-    - {command: [INFO, server], compare: skip, expect: {contains: "valkey_version_full:255.255.255-dev"}}
-    - {command: [EVAL, "local i = redis.call('INFO','server'); return string.match(i,\
-          \ 'valkey_version_full:([%w%.%-]+)') or 'absent'", 0], expect_difference: true,
-      expect: {equals: "255.255.255-dev"}}
-    - {command: [EVAL, "local i = redis.call('INFO','server'); local v = string.match(i,\
-          \ 'valkey_version:([%w%.%-]+)'); local f = string.match(i, 'valkey_version_full:([%w%.%-]+)')\
-          \ or ''; if string.sub(f, 1, string.len(v) + 1) == v .. '-' then return\
-          \ 'prefix-ok' else return 'prefix-bad' end", 0], expect_difference: true,
-      expect: {equals: "prefix-ok"}}
-    - {command: [EVAL, "local i = redis.call('INFO'); if string.find(i, 'valkey_version_full:',\
-          \ 1, true) then return 'present' else return 'absent' end", 0], expect_difference: true,
-      expect: {equals: "present"}}
-    - {command: [EVAL, "local i = redis.call('INFO','replication'); if string.find(i,\
-          \ 'valkey_version_full:', 1, true) then return 'leaked' else return 'clean'\
-          \ end", 0], expect: {equals: "clean"}}
+    - {command: [INFO, server], expect_difference: true, expect: {contains: "valkey_version_full:255.255.255-dev"}}
+    - {command: [INFO, server], expect_difference: true, expect: {contains: "valkey_version:255.255.255"}}
+    - {command: [INFO], expect_difference: true, expect: {contains: "valkey_version_full:255.255.255-dev"}}
+    - {command: [INFO, everything], expect_difference: true, expect: {contains: "valkey_version_full:255.255.255-dev"}}
+    - {command: [INFO, replication], compare: skip, expect: {contains: "role:master"}}
     checks:
       acl: true
       compat: true

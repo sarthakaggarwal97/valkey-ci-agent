@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 719268e847e7..f3bdf50db381.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-c3bfa777285f
+seed: 7202
+experiment:
+  id: proposed.acl-alldbs-config-rewrite
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

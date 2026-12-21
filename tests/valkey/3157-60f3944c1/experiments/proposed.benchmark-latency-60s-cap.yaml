@@ -1,0 +1,19 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-latency-60s-cap
+deployment:
+  modes: [standalone]
+metadata:
+  description: a request latency above the new 60-second cap is clamped to 60 seconds
+    and still recorded, not silently dropped by the histogram
+components:
+- use: valkey.action.tools
+  id: bench-cap
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 120
+    runs:
+    - {tool: valkey-benchmark, args: [-p, $port, -n, 1, -c, 1, --csv, DEBUG, SLEEP,
+        61], expect_difference: true, expect: {exit: {equals: 0}, stdout: {contains: '"600'}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench-cap}

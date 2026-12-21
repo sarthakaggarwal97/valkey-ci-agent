@@ -3,40 +3,44 @@ id: proposed.io-threads-clamp-removed
 deployment:
   modes: [standalone]
 metadata:
-  description: io-threads 64, which the parent silently clamped to 16, now spawns
-    64 IO threads; traffic offloaded to them answers correctly
+  description: io-threads above 16 is no longer silently clamped; the server runs
+    the configured thread count and serves offloaded traffic correctly
 inputs:
+  required: [parent]
   properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
   id: iothreads
   config:
-    compare_with: {$ref: artifacts.parent.binary}
-    server_config: {io-threads: 64, events-per-io-thread: 0}
+    compare_with: {$ref: inputs.parent}
+    server_config: {io-threads: 128, events-per-io-thread: 0}
     resp: {$ref: inputs.resp}
-    timeout_s: 60
+    timeout_s: 30
     commands:
-    - {command: [CONFIG, GET, io-threads], expect_difference: true, expect: {contains: "64"}}
-    - {command: [DEBUG, POPULATE, 100000], expect: {equals: OK}}
-    - {command: [DBSIZE], expect: {equals: 100000}}
-    - {command: [GET, "key:777"], connection: c1, expect: {equals: "value:777"}}
-    - {command: [GET, "key:99999"], connection: c2, expect: {equals: "value:99999"}}
-    - {command: [SETRANGE, big, 1000000, x], connection: c3, expect: {equals: 1000001}}
-    - {command: [STRLEN, big], expect: {equals: 1000001}}
-    - {command: [GETRANGE, big, 1000000, 1000000], connection: c1, expect: {equals: x}}
-    - {command: [MSET, k1, v1, k2, v2, k3, v3, k4, v4, k5, v5, k6, v6, k7, v7, k8,
-        v8], expect: {equals: OK}}
-    - {command: [MGET, k1, k2, k3, k4, k5, k6, k7, k8], connection: c2, expect: {
-        equals: [v1, v2, v3, v4, v5, v6, v7, v8]}}
+    - {command: [CONFIG, GET, io-threads], expect_difference: true, expect: {contains: "128"}}
+    - {command: [CONFIG, SET, io-threads, "64"], expect: {error: true}}
+    - {command: [SET, k, hello], expect: {equals: OK}}
+    - {command: [SET, empty, ""], expect: {equals: OK}}
+    - {command: [GET, empty], expect: {equals: ""}}
+    - {command: [APPEND, k, " world"], expect: {equals: 11}}
+    - {command: [GET, k], expect: {equals: "hello world"}}
+    - {command: [RPUSH, l, x, x, x, x, x, x, x, x], expect: {equals: 8}}
+    - {command: [LRANGE, l, 0, -1], expect: {equals: [x, x, x, x, x, x, x, x]}}
+    - {command: [EXEC], expect: {error: true}}
     - {command: [MULTI], expect: {equals: OK}}
-    - {command: [SET, m1, a], expect: {equals: QUEUED}}
     - {command: [INCR, ctr], expect: {equals: QUEUED}}
-    - {command: [EXEC], expect: {equals: [OK, 1]}}
-    - {command: [GET, m1], connection: c3, expect: {equals: a}}
-    - {command: [SET, "", empty-key-value], expect: {equals: OK}}
-    - {command: [GET, ""], connection: c1, expect: {equals: empty-key-value}}
-    - {command: [WAIT, 0, 0], expect: {equals: 0}}
+    - {command: [INCRBY, ctr, 2147483647], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect: {equals: [1, 2147483648]}}
+    - {connection: sub, command: [SUBSCRIBE, ch], expect: {equals: [subscribe, ch,
+          1]}}
+    - {command: [PUBLISH, ch, msg], expect: {equals: 1}}
+    - {connection: sub, read: true, expect: {equals: [message, ch, msg]}}
+    - {command: [DBSIZE], expect: {equals: 4}}
     checks:
       acl: true
       compat: true

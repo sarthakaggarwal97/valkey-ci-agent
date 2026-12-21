@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Increase the IO_THREADS_MAX_NUM. (#1220)",
   "date": "2024-10-27",
-  "unstable": "9abbfd2557a492e325a164a93122f9626abc0b1d",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 4,
@@ -22,8 +22,21 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 4.3314,
+  "cost_usd": 3.8597,
   "findings": [],
-  "recorded": [],
+  "recorded": [
+    {
+      "scenario": "ai-f63592ccedd2",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'iothreads' returned ERROR: expectations both builds violate alike, so they are not about the change: 16 (read on connection sub) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-49b277339518",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'iothreads' returned ERROR: expectations both builds violate alike, so they are not about the change: 16 (read on connection sub) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ],
   "coverage_reason": "gcov counts none of the changed lines as code"
 }

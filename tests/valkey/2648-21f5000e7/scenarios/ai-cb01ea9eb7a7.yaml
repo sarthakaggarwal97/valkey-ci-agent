@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey ead3dc6f290a..21f5000e7361.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-cb01ea9eb7a7
+seed: 1
+experiment:
+  id: proposed.commandlog-memory-config
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

@@ -1,0 +1,27 @@
+extends: [valkey.liveness]
+id: proposed.psync-null-backlog-log
+deployment:
+  modes: [standalone]
+metadata:
+  description: PSYNC whose replid matches replid2 on a primary with no backlog must
+    not crash while logging the failed partial resync
+components:
+- use: valkey.action.commands
+  id: psync
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    timeout_s: 10
+    commands:
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [PSYNC, "0000000000000000000000000000000000000000", "-1"], connection: repl,
+      expect_difference: true, expect: {exists: false}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [psync.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: psync}

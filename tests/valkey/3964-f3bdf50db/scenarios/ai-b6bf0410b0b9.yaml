@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 719268e847e7..f3bdf50db381.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b6bf0410b0b9
+seed: 7303
+experiment:
+  id: proposed.acl-alldbs-aclfile-roundtrip
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

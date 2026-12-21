@@ -1,0 +1,60 @@
+extends: [valkey.liveness]
+id: proposed.acl-alldbs-aclfile-roundtrip
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    ACL LIST and ACL SAVE omit the implicit alldbs rule; the saved aclfile, reloaded
+    via ACL LOAD and across a restart, must still grant all-database access, and explicit
+    db=/resetdbs forms must be unchanged.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: aclseq
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {aclfile: users.acl}
+    files: {users.acl: "user default on nopass ~* &* +@all\n"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [ACL, LIST], expect_difference: true, expect: {exists: true}}
+    - {command: [ACL, SETUSER, eve, on, ">evepass", "~*", "&*", "+@all", alldbs],
+      expect: {equals: OK}}
+    - {command: [ACL, SETUSER, dbuser, on, nopass, "~*", "&*", "+get", "db=0,5"],
+      expect: {equals: OK}}
+    - {command: [ACL, SETUSER, seluser, on, nopass, "~*", "&*", "+@all", "(+get ~k*\
+          \ alldbs)"], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, nodbs, on, nopass, "~*", "&*", "+get", resetdbs], expect: {
+        equals: OK}}
+    - {command: [ACL, LIST], expect_difference: true, expect: {exists: true}}
+    - {command: [ACL, GETUSER, eve]}
+    - {command: [ACL, GETUSER, dbuser]}
+    - {command: [ACL, SAVE], expect: {equals: OK}}
+    - {command: [ACL, LOAD], expect: {equals: OK}}
+    - {command: [AUTH, eve, evepass], expect: {equals: OK}}
+    - {command: [SELECT, 9], expect: {equals: OK}}
+    - {command: [SET, k9, v9], expect: {equals: OK}}
+    - {command: [GET, k9], expect: {equals: v9}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [AUTH, eve, evepass], expect: {equals: OK}}
+    - {command: [SELECT, 11], expect: {equals: OK}}
+    - {command: [SET, k11, v11], expect: {equals: OK}}
+    - {command: [GET, k11], expect: {equals: v11}}
+    - {command: [AUTH, default, x], expect: {equals: OK}}
+    - {command: [ACL, LIST], expect_difference: true, expect: {exists: true}}
+    - {command: [ACL, GETUSER, dbuser]}
+    - {command: [SELECT, 0], expect: {equals: OK}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [aclseq.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: aclseq}

@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b0137ef851a2..2013e029c3c6.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-9a8ad23c3389
+seed: 2
+experiment:
+  id: proposed.function-case-collision-delete
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

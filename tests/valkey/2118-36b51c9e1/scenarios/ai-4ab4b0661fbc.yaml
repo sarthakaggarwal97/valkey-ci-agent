@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 227b11bc6b22..36b51c9e16cd.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-4ab4b0661fbc
+seed: 211802
+experiment:
+  id: proposed.debug-htstats-avg-chain-precision
+  inputs:
+    resp: 3
+    cluster: false
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100
