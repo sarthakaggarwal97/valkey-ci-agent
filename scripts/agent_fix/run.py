@@ -227,7 +227,9 @@ def plan_upstream(gh: Any, plan_dir: Path, outcome_dir: Path, out: Path, result_
     branch's fix (``RELEASE_FILE``) and the branch's tip (``SHA_FILE``), and
     ``mode`` is ``job``, or ``local`` when the job cannot host a fix, which
     is then made on the bot's runner. Otherwise the outcome for publish, the
-    release branch's as it is, is in ``result_dir``.
+    release branch's as it is, is in ``result_dir``. A refusal that says the
+    fix is a product change (``FixCandidate.needs_upstream``) is planned the
+    same way: only the default branch takes such a change.
     """
     fix_plan = load(plan_dir / PLAN_FILE, FixPlan)
     source = outcome_dir / OUTCOME_FILE
@@ -244,10 +246,12 @@ def plan_upstream(gh: Any, plan_dir: Path, outcome_dir: Path, out: Path, result_
     candidate, task = outcome.candidate, fix_plan.task
     branch = task.target.upstream_branch
     tests = (candidate.failing_tests or failed_tests(task, fix_plan.job_log)) if candidate else ()
-    if not (
-        candidate and branch and tests and candidate.action is CandidateAction.PATCH
-        and not candidate.adapts and not candidate.not_run
-    ):
+    # The bot's own patch, or its refusal because the fix is a product change, which only the default branch takes.
+    own = candidate is not None and (
+        candidate.action is CandidateAction.PATCH and not candidate.adapts and not candidate.not_run
+        or candidate.action is CandidateAction.REFUSE and bool(candidate.needs_upstream)
+    )
+    if not (candidate and branch and tests and own):
         save(result_dir / OUTCOME_FILE, outcome)
         return {"mode": ""}
     repo = gh.get_repo(task.failure.repo_full_name)

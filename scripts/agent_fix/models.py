@@ -415,6 +415,10 @@ class FixCandidate:
     # functions the release branch's diagnosis names, that is why
     # (``FixContext.function_changes``).
     unaffected_since: str = ""
+    # For a refusal on a release branch: the product source change the fix
+    # needs, which that branch takes only from a commit merged upstream. The
+    # fix is then tried on the default branch (``run.plan_upstream``).
+    needs_upstream: str = ""
     # A refusal that follows a review rejecting the diagnosis: the agent
     # looked again and made no fix. That is not a finding that the branch
     # needs none.

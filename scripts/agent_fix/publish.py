@@ -144,6 +144,9 @@ def publish_candidate(
     if candidate.action is CandidateAction.REFUSE:
         if task.target.fix_branch and candidate.open_fix:
             return upstream.open_fix_result(task, candidate)
+        if task.target.fix_branch and candidate.backport_commit:
+            # No fix could be made here, and the default branch has one merged: that one is named.
+            return _suggest_backport(gh, task, candidate)
         return FixResult(
             kind=ResultKind.REFUSED,
             summary=candidate.summary or candidate.reasoning or "No safe fix was found.",

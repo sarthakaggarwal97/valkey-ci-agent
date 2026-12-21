@@ -936,6 +936,25 @@ def test_a_release_fix_held_for_a_default_branch_commit_names_that_commits_pull_
     assert result.kind is ResultKind.REFUSED and result.summary == held.upstream_refusal
 
 
+def test_a_refusal_for_which_unstable_has_a_merged_fix_names_its_pull_request_to_backport(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The release branch could take no fix of its own, and unstable's session named the commit that is why it
+    does not fail: a plain refusal said nothing of it."""
+    gh, repo, _sweep = _ci_sweep_gh()
+    repo.get_commit.return_value.get_pulls.return_value = [SimpleNamespace(number=4092, merged_at="2026-07-09")]
+    refused = FixCandidate(
+        action=CandidateAction.REFUSE, summary="The fix is in the server.", agent_refused=True,
+        upstream_refusal="`unstable` does not have the failure since `301b6cde1c2d` ...", backport_commit="b" * 40,
+    )
+
+    result = publish_candidate(gh, _sweep_task(), refused, git_env={})
+
+    assert result.kind is ResultKind.SUGGESTED and result.pr_number == 4092
+    # Not on a pull request that is not a sweep's: there a refusal is a refusal.
+    assert publish_candidate(gh, _task(TargetKind.UPDATE_PR), refused, git_env={}).kind is ResultKind.REFUSED
+
+
 def test_a_sweep_fix_not_run_here_that_adapts_an_upstream_fix_is_that_fix_to_backport(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

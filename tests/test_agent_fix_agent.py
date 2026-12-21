@@ -392,6 +392,12 @@ def test_where_an_upstream_change_comes_first_the_agent_is_told_and_its_claim_is
     # And every commit it lacks, by the files it changes: the fix may be in a file the log does not name.
     assert "### Every upstream commit this branch lacks" in seen["prompt"] and "upstream-commits.md" in seen["prompt"]
     assert "other-release-branches.md" not in seen["prompt"]
+    # A fix that has to be in product source has a field of its own: with it the fix is tried on the default branch.
+    assert "say in `needs_upstream` what the default branch needs" in " ".join(seen["prompt"].split())
+    assert '"needs_upstream": "for a refusal only: the product source change the fix needs' in seen["prompt"]
+    refused = agent_mod._candidate_from_payload({"action": "refuse", "needs_upstream": " Drop it in `clusterProcessPacket`. "})
+    assert refused.needs_upstream == "Drop it in `clusterProcessPacket`."
+    assert agent_mod._candidate_from_payload({"action": "refuse", "needs_upstream": "None"}).needs_upstream == ""
 
     # What the other release branches' pull requests changed in the same files: one failure, one fix.
     sibling = FixContext(upstream_first=True, sibling_changes="# Release branch `9.1`\n")

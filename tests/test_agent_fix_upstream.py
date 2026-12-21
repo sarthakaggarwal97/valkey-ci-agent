@@ -248,6 +248,41 @@ def test_a_change_unstable_has_and_the_release_branch_lacks_holds_the_release_br
     assert _prepare_upstream(repo, patch, _passing).upstream_refusal == ""
 
 
+def test_a_fix_the_release_branch_cannot_take_is_made_on_unstable(tmp_path, monkeypatch, _no_isolation, _adapted) -> None:
+    """valkey 6003: the fix was a server change, which 9.2 takes only from a merged commit. Its refusal ended the
+    run, and nothing was tried on unstable, where the change can be made."""
+    repo, _patch = _repo(tmp_path, "before\n")
+    needs = "clusterProcessPacket in src/cluster_legacy.c has to drop the packet of a node it forgot."
+    refused = dict(action=CandidateAction.REFUSE, agent_refused=True, summary="The fix is in the server.",
+                   needs_upstream=needs, changed_paths=(), verification="")
+
+    candidate = _prepare_upstream(repo, "", _passing, **refused)
+
+    # Unstable's fix is the only one: a patch to publish there, with none for the release branch beside it.
+    assert candidate.action is CandidateAction.PATCH and not candidate.agent_refused and candidate.patch == ""
+    assert candidate.upstream is not None and candidate.upstream.patch == "diff --git a/value.txt b/value.txt\n"
+    shown = _adapted["context"].release_fix
+    assert shown.startswith("No fix was made on `8.0`: it has to change product source")
+    assert f"What it needs here: {needs}" in shown and "```diff" not in shown
+
+    # Where unstable gets no fix either, the refusal stands, with what unstable's session found.
+    _adapted["made"] = FixCandidate(action=CandidateAction.REFUSE, summary="The log shows no cause.", agent_refused=True)
+    still = _prepare_upstream(repo, "", _passing, **refused)
+    assert still.action is CandidateAction.REFUSE and still.upstream is None and still.upstream_refusal == ""
+    assert still.summary == "The fix is in the server. No fix was made on `unstable` either: The log shows no cause."
+
+    # And where unstable has it from a merged commit, that commit is the one to backport.
+    from scripts.agent_fix.prior_fixes import FunctionChange
+
+    change = FunctionChange(sha="301b6cde1c2d737827ce61817633efd5752ae172", date="2026-07-09", subject="Drop it (#4092)",
+                            functions=("clusterProcessPacket",), diff="+    return;")
+    monkeypatch.setattr(engine_mod, "function_changes", lambda *_args: (change,))
+    _adapted["made"] = replace(_adapted["made"], unaffected="It is dropped since #4092.", unaffected_since=change.sha[:12])
+    named = _prepare_upstream(repo, "", _passing, **refused)
+    assert named.action is CandidateAction.REFUSE and named.backport_commit == change.sha
+    assert named.upstream_refusal.endswith("which `8.0` lacks: backport it. It is dropped since #4092.")
+
+
 def test_a_refusal_that_does_not_say_unstable_is_unaffected_holds_the_fix(tmp_path, _no_isolation, _adapted) -> None:
     """Not knowing whether unstable has the fault is not knowing that it does not: nothing goes ahead."""
     repo, patch = _repo(tmp_path, "other\n")
@@ -369,6 +404,13 @@ def test_only_an_open_pull_request_the_agent_was_shown_is_kept(tmp_path) -> None
     assert engine_mod._checked_candidate(task, repo, head, refusal).open_fix == 2283
     assert engine_mod._checked_candidate(task, repo, head, refusal).agent_refused
     assert engine_mod._checked_candidate(task, repo, head, replace(refusal, open_fix=9)).open_fix == 0
+    # Nor is what a refusal says the default branch needs kept where the author was not asked for it.
+    needing = replace(refusal, needs_upstream="Drop the packet in the server.")
+    assert engine_mod._checked_candidate(task, repo, head, needing, upstream_first=True).needs_upstream
+    assert not engine_mod._checked_candidate(task, repo, head, needing).needs_upstream
+    assert not engine_mod._checked_candidate(
+        replace(task, policy=FixPolicy.GENERAL), repo, head, needing, upstream_first=True,
+    ).needs_upstream
 
 
 def _tcl_patch(*added: str, removed: tuple[str, ...] = ()) -> str:
@@ -474,6 +516,18 @@ def test_a_fix_that_passed_upstream_opens_a_pull_request_into_it(monkeypatch) ->
     # Nothing written for the release branch: its diagnosis, its checks, or its patch when unstable's is the same.
     assert "before gossip settles" not in body and "<code>8.0</code>" not in body
     assert body.endswith(f"{SIGN_BEFORE_MERGE}\n\n{assisted_by()}") and "sign-off" not in body
+
+
+def test_a_fix_made_only_on_unstable_shows_no_release_branch_patch(monkeypatch) -> None:
+    gh, _repo = _gh()
+    monkeypatch.setattr(upstream, "push_candidate", lambda *_a, **_k: "d" * 40)
+    create = MagicMock(return_value=SimpleNamespace(number=9, html_url=""))
+    monkeypatch.setattr(upstream, "create_pull_from_push_repo", create)
+
+    result = publish_mod.publish_candidate(gh, _task(), _candidate(patch=""), git_env={})
+
+    assert result.kind is ResultKind.OPENED and result.open_upstream
+    assert "<code>8.0</code>" not in create.call_args.kwargs["body"]
 
 
 def test_the_notes_shown_are_the_ones_written_on_unstable(monkeypatch) -> None:

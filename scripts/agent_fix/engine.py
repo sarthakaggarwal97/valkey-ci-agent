@@ -285,7 +285,11 @@ def prepare_upstream(
     reason a commit here that changed a function the release branch's
     diagnosis names (:func:`function_changes`): then the release branch
     needs that commit (``release.backport_commit``), and its pull request
-    is the fix to backport. A commit the agent names that is not one of
+    is the fix to backport. A ``release`` that is a refusal, because the fix
+    is a product change the release branch cannot take
+    (``FixCandidate.needs_upstream``), becomes a patch when one is made
+    here, with no patch of the release branch's beside it, and stays the
+    refusal it was when none is. A commit the agent names that is not one of
     those holds the fix, as any other refusal does:
     ``release.upstream_refusal`` says why and nothing is published.
     """
@@ -304,17 +308,23 @@ def prepare_upstream(
             deadline=deadline, job=job, changes=changes,
         )
     needs_none = made.agent_refused and made.unaffected and not made.undiagnosed
-    if needs_none and made.unaffected_since:
-        backport = _named_change(made.unaffected_since, changes)
-        if backport is None:
-            # A commit code cannot find is no reason it can check, nor one to name for a backport: a person decides.
-            return replace(release, upstream_refusal=(
-                f"The agent gave `{made.unaffected_since}` as why `{branch}` does not have the failure, but that is "
-                f"not one of the changes found to the functions the diagnosis names, so this fix waits. {made.unaffected}"
-            ))
+    # The release branch could take no fix of its own: what the default branch gets is the only one.
+    refused = release.action is CandidateAction.REFUSE
+    backport = _named_change(made.unaffected_since, changes) if needs_none and made.unaffected_since else None
+    if backport is not None:
         return replace(release, backport_commit=backport.sha, upstream_refusal=(
             f"`{branch}` does not have the failure since `{backport.sha[:12]}` {backport.subject}, which "
-            f"`{task.failure.base_branch}` lacks: backport it in place of this fix. {made.unaffected}"
+            f"`{task.failure.base_branch}` lacks: backport it{'' if refused else ' in place of this fix'}. {made.unaffected}"
+        ))
+    if refused and (made.action is not CandidateAction.PATCH or made.not_run):
+        return replace(release, summary=" ".join(filter(None, (
+            release.summary, f"No fix was made on `{branch}` either: {made.unaffected or made.summary}",
+        ))))
+    if needs_none and made.unaffected_since:
+        # A commit code cannot find is no reason it can check, nor one to name for a backport: a person decides.
+        return replace(release, upstream_refusal=(
+            f"The agent gave `{made.unaffected_since}` as why `{branch}` does not have the failure, but that is "
+            f"not one of the changes found to the functions the diagnosis names, so this fix waits. {made.unaffected}"
         ))
     if needs_none:
         # The agent showed that the default branch needs no fix: the release
@@ -329,6 +339,9 @@ def prepare_upstream(
         return replace(release, upstream_refusal=(
             f"`{branch}` has the failing test, but no fix for it could be made there. {made.summary}"
         ))
+    if refused:
+        # A patch now, and the default branch's: the release branch gets it by backport.
+        release = replace(release, action=CandidateAction.PATCH, agent_refused=False, needs_upstream="")
     return replace(release, upstream=UpstreamRun(
         sha=sha, tests=tests, verification=made.verification, patch=made.patch, changed_paths=made.changed_paths,
         title=made.title or release.title, summary=made.summary, root_cause=made.root_cause,
@@ -364,6 +377,12 @@ def _made_upstream(
         f"Root cause: {candidate.root_cause}" if candidate.root_cause else "",
         f"The fix: {candidate.reasoning}" if candidate.reasoning else "",
         f"```diff\n{candidate.patch}\n```",
+    ) if part) if candidate.action is CandidateAction.PATCH else "\n\n".join(part for part in (
+        f"No fix was made on `{release_branch}`: it has to change product source, which a release branch takes only "
+        "from a commit merged here. What its author found:",
+        f"Root cause: {candidate.root_cause}" if candidate.root_cause else "",
+        candidate.summary,
+        f"What it needs here: {candidate.needs_upstream}",
     ) if part)
     return _fix_loop(
         task, repo_dir, sha, job_log,
@@ -1327,8 +1346,8 @@ _PRODUCT_NEEDS_UPSTREAM = (
     "On a release branch, product source changes only by a commit merged upstream, and the patch "
     "changes {paths} without being one: choose `port`, or set `adapts_commit` to the merged "
     "default-branch commit the patch adapts, which it must mostly be. Without one, fix the test or "
-    "the test harness if that is the correct fix; otherwise choose `refuse` and say what the "
-    "default branch needs."
+    "the test harness if that is the correct fix; otherwise choose `refuse` and say in "
+    "`needs_upstream` what the default branch needs."
 )
 _NOT_RUN = "No command here can run the failing check, so this fix was reviewed, not run."
 # A flaky test passes most runs with no fix at all, so its loops cannot show
@@ -2083,6 +2102,8 @@ def _checked_candidate(
         return replace(
             candidate, patch="", changed_paths=(), port_commit="", adapts="", validation="",
             open_fix=candidate.open_fix if candidate.open_fix in shown else 0, agent_refused=True,
+            # Only where the author was asked for it: a release branch, which takes no product change of its own.
+            needs_upstream=candidate.needs_upstream if upstream_first and task.policy is FixPolicy.BACKPORT else "",
         )
     if not candidate.failing_check:
         # The job is what failed, whatever else the agent left out.

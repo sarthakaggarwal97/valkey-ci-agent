@@ -337,6 +337,18 @@ def test_only_a_run_fix_of_the_bots_own_is_made_for_unstable(workflows, tmp_path
     gh.get_repo.assert_not_called()
 
 
+def test_a_refusal_because_the_fix_is_a_product_change_is_tried_on_unstable(workflows, tmp_path):
+    refused = FixCandidate(
+        action=CandidateAction.REFUSE, summary="The fix is in the server.",
+        needs_upstream="clusterProcessPacket has to drop the packet.", failing_tests=_RELEASE_FIX.failing_tests,
+    )
+
+    outputs = _plan_upstream(tmp_path, _unstable_repo(), refused)
+
+    assert outputs["mode"] == "job" and load(tmp_path / "out" / run.RELEASE_FILE, FixCandidate) == refused
+    assert not (tmp_path / "result" / run.OUTCOME_FILE).exists()
+
+
 def test_a_fix_whose_job_has_no_result_is_left_to_publish(tmp_path):
     save(tmp_path / "plan" / run.PLAN_FILE, _sweep_plan())
 

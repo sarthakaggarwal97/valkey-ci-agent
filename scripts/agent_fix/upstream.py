@@ -467,7 +467,7 @@ def _body(task: FixTask, candidate: FixCandidate) -> str:
         "",
         *candidate_context(made, include_reasoning=True),
     ]
-    if run.patch != candidate.patch:
+    if candidate.patch and run.patch != candidate.patch:
         lines += [f"<details><summary>The fix made on <code>{release}</code></summary>", "",
                   "```diff", candidate.patch.rstrip("\n"), "```", "", "</details>", ""]
     lines += [
