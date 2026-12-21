@@ -335,7 +335,7 @@ def unported_changes(repo_dir: str, paths: tuple[str, ...]) -> str:
 # How many C functions are looked up for one diagnosis, the ones it names and
 # then the ones those call, and how many of the commits that change them are shown.
 _MAX_FUNCTIONS = 12
-_FUNCTION_COMMITS = 5
+FUNCTION_COMMITS = 5
 # A name in a diagnosis that may be a C function's: a capital or an underscore
 # after its first letter, as in ``clusterGetMaxEpoch`` or ``sds_free``, and not
 # an English word.
@@ -364,9 +364,13 @@ class FunctionChange:
 
 
 def function_changes(
-    repo_dir: str, release_refs: tuple[str, ...], text: str,
+    repo_dir: str, release_refs: tuple[str, ...], text: str, *, listed: bool = False,
 ) -> tuple[FunctionChange, ...]:
     """The commits here, and not on the release branch, that change a C function ``text`` names or one it calls.
+
+    ``text`` is prose, a diagnosis, where a name is told from a word by its
+    shape; or with ``listed`` a list of names someone was asked for, where
+    every word is one.
 
     For a release branch's failure that this branch does not have. Its fix
     here is often in the product, by a commit whose message names no test, so
@@ -386,7 +390,7 @@ def function_changes(
             return ()
         released: dict[str, dict[str, tuple[int, int, str]]] = {}
         found: dict[str, tuple[list[str], list[str]]] = {}
-        for name, path, start, end, body in _functions_named(repo_dir, text):
+        for name, path, start, end, body in _functions_named(repo_dir, text, listed):
             left = int(stop - time.monotonic())
             try:
                 if left < 1:
@@ -415,7 +419,7 @@ def function_changes(
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError, UnicodeDecodeError) as exc:
         logger.info("Could not look up the history of the functions the diagnosis names: %s", exc)
         return ()
-    return tuple(sorted(changes, key=lambda change: change.date, reverse=True)[:_FUNCTION_COMMITS])
+    return tuple(sorted(changes, key=lambda change: change.date, reverse=True)[:FUNCTION_COMMITS])
 
 
 def _resolves(repo_dir: str, ref: str) -> bool:
@@ -434,10 +438,10 @@ def _at(repo_dir: str, ref: str, path: str, *, timeout: int) -> str:
         return ""
 
 
-def _functions_named(repo_dir: str, text: str) -> list[tuple[str, str, int, int, str]]:
+def _functions_named(repo_dir: str, text: str, listed: bool = False) -> list[tuple[str, str, int, int, str]]:
     """``(name, file, first line, last line, body)`` of each C function under ``src/`` that ``text`` names, in its
     order, then of each function those call in their own file, up to ``_MAX_FUNCTIONS``."""
-    names = list(dict.fromkeys(_FUNCTION_NAME_RE.findall(text)))
+    names = list(dict.fromkeys(re.findall(r"[A-Za-z_]\w*", text) if listed else _FUNCTION_NAME_RE.findall(text)))
     if not names:
         return []
     pattern = r"^[A-Za-z_][[:alnum:]_[:space:]*]*[[:space:]*](" + "|".join(names) + r")\("

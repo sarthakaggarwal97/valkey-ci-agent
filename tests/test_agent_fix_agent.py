@@ -405,6 +405,8 @@ def test_where_an_upstream_change_comes_first_the_agent_is_told_and_its_claim_is
     named = agent_mod._candidate_from_payload({"action": "patch", "server_functions": " clusterGetMaxEpoch, clusterBumpConfigEpochWithoutConsensus "})
     assert named.server_functions == "clusterGetMaxEpoch, clusterBumpConfigEpochWithoutConsensus"
     assert agent_mod._candidate_from_payload({"action": "patch", "server_functions": "none"}).server_functions == ""
+    listed = agent_mod._candidate_from_payload({"action": "patch", "server_functions": ["clusterGetMaxEpoch", 5, "call"]})
+    assert listed.server_functions == "clusterGetMaxEpoch, call"
 
     # What the other release branches' pull requests changed in the same files: one failure, one fix.
     sibling = FixContext(upstream_first=True, sibling_changes="# Release branch `9.1`\n")

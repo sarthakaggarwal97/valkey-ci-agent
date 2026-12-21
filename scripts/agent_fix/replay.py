@@ -34,6 +34,7 @@ from scripts.agent_fix.engine import (
     RoundOutcome,
     _changed_since_head,
     _establish,
+    _in_tree,
     agent_round,
     changed_text,
     checkout,
@@ -151,7 +152,10 @@ def judge(expect: Expect, outcome: RoundOutcome, repo_dir: str = "") -> tuple[st
         return (f"It chose `{candidate.action.value}`, not `{expect.action}`.",)
     paths, added = candidate.changed_paths, "\n".join(changed_text(candidate.patch, "+"))
     # By their code: a test the patch gave only a comment is not changed.
-    code = [test for test in expect.changes_tests if repo_dir and outcome.applied and _changed_since_head(repo_dir, test)]
+    code = [
+        test for test in expect.changes_tests
+        if repo_dir and outcome.applied and _in_tree(repo_dir, test) and _changed_since_head(repo_dir, test)
+    ]
     named = candidate.unaffected_since
     return (
         *(f"It does not change `{prefix}`." for prefix in expect.touches if not any(p.startswith(prefix) for p in paths)),

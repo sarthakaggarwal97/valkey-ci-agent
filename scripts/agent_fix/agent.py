@@ -1020,7 +1020,7 @@ def _candidate_from_payload(payload: dict[str, Any]) -> FixCandidate:
         # by it, and the fix waits for a person (engine.prepare_upstream).
         unaffected_since=_hash(payload.get("unaffected_since")) or _commit_named(payload.get("unaffected_since")),
         needs_upstream=_given(payload.get("needs_upstream"), 1_000),
-        server_functions=_given(payload.get("server_functions"), 500),
+        server_functions=_given(_as_text(payload.get("server_functions")), 1_000),
         replies=_replies(payload.get("replies")),
         feature=_text(payload.get("kind"), 32).lower() == "feature",
         criteria=_sentences(payload.get("criteria")),
@@ -1126,6 +1126,11 @@ def _given(value: Any, limit: int) -> str:
     """``value`` as text, for a field code acts on when it is not empty: "" for a word that only says it is."""
     text = _text(value, limit)
     return "" if _NO_ANSWER_RE.fullmatch(text) else text
+
+
+def _as_text(value: Any) -> Any:
+    """``value`` as the text it was asked for, when an agent answered with a list of strings."""
+    return ", ".join(item for item in value if isinstance(item, str)) if isinstance(value, list) else value
 
 
 def _commit_named(value: Any) -> str:

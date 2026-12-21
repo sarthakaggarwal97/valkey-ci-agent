@@ -75,6 +75,7 @@ from scripts.agent_fix.models import (
 )
 from scripts.agent_fix.policy import target_capabilities
 from scripts.agent_fix.prior_fixes import (
+    FUNCTION_COMMITS,
     FunctionChange,
     failing_test_history,
     find_prior_fixes,
@@ -298,13 +299,15 @@ def prepare_upstream(
     with checkout(on_branch, repo_dir) as (repo_dir, _head):
         deadline = time.monotonic() + PREPARE_BUDGET_S
         tests = locate_unit_tests(repo_dir, failed_tests(task, job_log)) or release.failing_tests
+        refs = (task.failure.head_sha, f"origin/{task.failure.base_branch}")
         changes = function_changes(
-            repo_dir, (task.failure.head_sha, f"origin/{task.failure.base_branch}"),
-            # The functions the session was asked for too: a diagnosis of a test names them only by chance.
-            "\n".join(filter(None, (
-                release.root_cause, release.reasoning, release.needs_upstream, release.server_functions,
-            ))),
+            repo_dir, refs, "\n".join(filter(None, (release.root_cause, release.reasoning, release.needs_upstream))),
         )
+        # Then by the functions the session was asked for: a diagnosis of a test names them only by chance.
+        # After what the diagnosis found, so that those commits are shown as they were before.
+        seen = {change.sha for change in changes}
+        asked = function_changes(repo_dir, refs, release.server_functions, listed=True) if len(changes) < FUNCTION_COMMITS else ()
+        changes = (*changes, *(change for change in asked if change.sha not in seen))[:FUNCTION_COMMITS]
         made = _made_upstream(
             on_branch, task.failure.base_branch, repo_dir, release, tests, job_log,
             agent_func=agent_func, review=review_func or review_candidate, run_test=test_func or run_test_command,

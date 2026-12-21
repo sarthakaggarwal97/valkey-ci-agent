@@ -424,6 +424,18 @@ void clusterCron(void) {
 """
 
 
+def test_a_list_of_names_is_read_word_by_word_where_prose_tells_a_name_by_its_shape(monkeypatch):
+    """`call` and `sdsfree` are functions, and in a diagnosis they are words: only a list asked for names them."""
+    from scripts.agent_fix import prior_fixes
+
+    searched: list = []
+    monkeypatch.setattr(prior_fixes, "git_output", lambda _repo, *args, **_kw: searched.append(args) or "")
+
+    assert prior_fixes._functions_named("repo", "call, sdsfree") == [] and searched == []
+    assert prior_fixes._functions_named("repo", "call, sdsfree", listed=True) == []
+    assert len(searched) == 1 and "(call|sdsfree)" in searched[0][4]
+
+
 def test_a_change_to_a_function_the_diagnosis_names_or_to_one_it_calls_is_found_in_its_history(tmp_path, caplog, monkeypatch):
     """valkey 5806: 8.0's diagnosis named clusterBumpConfigEpochWithoutConsensus, and unstable's fix was in the
     clusterGetMaxEpoch it calls, in a commit whose message names no test: no search by the test found it."""
@@ -462,12 +474,12 @@ def test_a_change_to_a_function_the_diagnosis_names_or_to_one_it_calls_is_found_
         assert function_changes(str(clone), ("origin/9.0",), "wait_for_cluster_state never sees ok.") == ()
     assert "Could not look up" not in caplog.text
     assert function_changes(str(tmp_path), ("origin/9.0",), diagnosis) == ()
-    # A search out of time stops with what it has.
-    monkeypatch.setattr("scripts.agent_fix.prior_fixes._LOOKUP_S", 0)
-    assert function_changes(str(clone), ("origin/9.0",), diagnosis) == ()
-    monkeypatch.undo()
     # One that took the fix and reverted it has the faulty function again, and lacks the fix.
     git(upstream, "checkout", "-q", "9.0")
     git(upstream, "revert", "--no-edit", "HEAD")
     _refresh(clone, "origin/unstable")
     assert [change.sha for change in function_changes(str(clone), ("origin/9.0",), diagnosis)] == [fix]
+    # A search out of time stops with what it has, here nothing where there is a fix to find.
+    with monkeypatch.context() as patched:
+        patched.setattr("scripts.agent_fix.prior_fixes._LOOKUP_S", 0)
+        assert function_changes(str(clone), ("origin/9.0",), diagnosis) == ()

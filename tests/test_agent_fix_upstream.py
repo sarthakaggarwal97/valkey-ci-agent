@@ -207,7 +207,7 @@ def test_a_change_unstable_has_and_the_release_branch_lacks_holds_the_release_br
         functions=("clusterGetMaxEpoch",), diff="-    return max;\n+    return max_other;",
     )
     asked: list = []
-    monkeypatch.setattr(engine_mod, "function_changes", lambda *args: asked.append(args[1:]) or (change,))
+    monkeypatch.setattr(engine_mod, "function_changes", lambda *args, **how: asked.append((*args[1:], how)) or (change,))
     because = "Since #4092 clusterGetMaxEpoch leaves out the node itself, so a takeover always bumps."
     _adapted["made"] = FixCandidate(
         action=CandidateAction.REFUSE, summary="No fix is needed here.", agent_refused=True,
@@ -216,7 +216,9 @@ def test_a_change_unstable_has_and_the_release_branch_lacks_holds_the_release_br
 
     candidate = _prepare_upstream(repo, patch, _passing, root_cause="The epoch is not bumped.", reasoning="Bump it.")
 
-    assert asked == [((_task().failure.head_sha, "origin/8.0"), "The epoch is not bumped.\nBump it.")]
+    refs = (_task().failure.head_sha, "origin/8.0")
+    # By the diagnosis, then by the functions the session was asked for, of which this one gave none.
+    assert asked == [(refs, "The epoch is not bumped.\nBump it.", {}), (refs, "", {"listed": True})]
     assert "changes `clusterGetMaxEpoch`" in _adapted["context"].function_changes
     assert "+    return max_other;" in _adapted["context"].function_changes
     assert candidate.upstream is None and candidate.upstream_refusal == (
@@ -226,11 +228,21 @@ def test_a_change_unstable_has_and_the_release_branch_lacks_holds_the_release_br
     # The sweep is to wait for its pull request's backport, not to take the same job up again.
     assert candidate.backport_commit == change.sha
 
-    # A diagnosis of the test alone names no function: the ones the session was asked for are searched by too.
+    # A diagnosis of the test alone names no function: the ones the session was asked for are searched by too,
+    # as a list of names, and what they find comes after what the diagnosis found, each commit once.
     asked.clear()
+    other = replace(change, sha="b" * 40, subject="Tick less often (#4100)")
+    found = iter([(change,), (other, change)])
+    monkeypatch.setattr(engine_mod, "function_changes", lambda *args, **how: asked.append((*args[1:], how)) or next(found))
     _prepare_upstream(repo, patch, _passing, root_cause="The replicas hold the highest epochs.", reasoning="",
                       server_functions="clusterBumpConfigEpochWithoutConsensus")
-    assert asked[0][1] == "The replicas hold the highest epochs.\nclusterBumpConfigEpochWithoutConsensus"
+    assert asked == [
+        (refs, "The replicas hold the highest epochs.", {}),
+        (refs, "clusterBumpConfigEpochWithoutConsensus", {"listed": True}),
+    ]
+    shown = _adapted["context"].function_changes
+    assert shown.index(change.sha) < shown.index(other.sha) and shown.count(change.sha) == 1
+    monkeypatch.setattr(engine_mod, "function_changes", lambda *_args, **_how: (change,))
 
     # One digit off: the agent still says 8.0 needs a backport, so 8.0's own fix does not go ahead either.
     _adapted["made"] = replace(_adapted["made"], unaffected_since="301b6cde1c2e")
@@ -288,7 +300,7 @@ def test_a_fix_the_release_branch_cannot_take_is_made_on_unstable(tmp_path, monk
 
     change = FunctionChange(sha="301b6cde1c2d737827ce61817633efd5752ae172", date="2026-07-09", subject="Drop it (#4092)",
                             functions=("clusterProcessPacket",), diff="+    return;")
-    monkeypatch.setattr(engine_mod, "function_changes", lambda *_args: (change,))
+    monkeypatch.setattr(engine_mod, "function_changes", lambda *_args, **_how: (change,))
     _adapted["made"] = replace(_adapted["made"], unaffected="It is dropped since #4092.", unaffected_since=change.sha[:12])
     named = _prepare_upstream(repo, "", _passing, **refused)
     assert named.action is CandidateAction.REFUSE and named.backport_commit == change.sha

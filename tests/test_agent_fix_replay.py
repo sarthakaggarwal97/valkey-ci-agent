@@ -177,6 +177,25 @@ def test_a_case_may_name_the_tests_whose_blocks_the_patch_has_to_change(tmp_path
     # However many tests the patch changes: a plan runs three, and a case may name more.
     assert every.result == "met" and not every.short
 
+    # A test the patch took out, or took out with its file, is not one whose code it changed.
+    def takes_out(whole_file: bool):
+        def agent(task, repo_dir, job_log, feedback="", timeout=0, context=None):
+            made = waits_in(*"abc")(task, repo_dir, job_log)
+            path = Path(repo_dir, _TEST)
+            if whole_file:
+                path.unlink()
+            else:
+                path.write_text(path.read_text(encoding="utf-8").replace("test {d} {\n}\n\n", ""), encoding="utf-8")
+            return made
+
+        return agent
+
+    for whole_file in (False, True):
+        git(repo, "checkout", "--", _TEST)
+        gone = replay_mod.replay(case, "the log", takes_out(whole_file))
+        assert gone.result == "not met", whole_file
+        assert f"It does not change the code of the test `d` in `{_TEST}`." in gone.short
+
 
 def test_a_case_may_name_what_no_file_the_patch_changes_may_still_hold(tmp_path, _clone) -> None:
     """valkey 6071: the review approved taking out three timeout overrides. A comment above them all was met."""
