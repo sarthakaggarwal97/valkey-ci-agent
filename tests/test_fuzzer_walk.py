@@ -573,7 +573,7 @@ def test_a_valkey_merge_tested_before_coverage_was_recorded_gets_one_more_walk(t
     state["done"][shas[0]] = {"repo": walk.VALKEY_REPO, "pr": 3, "outcome": "tested",
                               "at": "2026-11-04T23:33:34+00:00"}
     state["done"][shas[1]] = {"repo": walk.VALKEY_REPO, "pr": 2, "outcome": "tested", "coverage": None,
-                              "at": "2026-12-16T00:00:00+00:00"}
+                              "at": "2026-12-23T00:00:00+00:00"}
     planned = _with_base(shas[-1], lambda: plan(repo, walk.VALKEY_REPO, state, 5, "", now=NOW))
     assert _jobs(planned) == [3]
 
@@ -608,14 +608,14 @@ def test_a_valkey_merge_unmeasured_silently_before_the_null_said_why_gets_one_mo
     state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
     unmeasured = {"repo": walk.VALKEY_REPO, "outcome": "tested", "coverage": None,
                   "at": "2026-11-05T05:58:54+00:00"}
-    state["done"][shas[0]] = {**unmeasured, "pr": 5, "at": "2026-12-16T00:00:00+00:00"}
+    state["done"][shas[0]] = {**unmeasured, "pr": 5, "at": "2026-12-23T00:00:00+00:00"}
     state["done"][shas[1]] = {**unmeasured, "pr": 4}
     # A sub-directory file's silent null (the src/lua notes, valkey #2229) re-walked once in vain: still
     # before the verdict was kept, so it gets the one more walk the kept reason now ends.
     state["done"][shas[2]] = {**unmeasured, "pr": 3, "at": "2026-12-13T14:26:42+00:00"}
     state["done"][shas[3]] = {**unmeasured, "pr": 2}
     state["done"][shas[4]] = {**unmeasured, "pr": 1, "coverage_reason": "gcov: exit 1",
-                              "at": "2026-12-16T00:00:00+00:00"}
+                              "at": "2026-12-23T00:00:00+00:00"}
     planned = _with_base(shas[-1], lambda: plan(repo, walk.VALKEY_REPO, state, 5, "", now=NOW))
     assert _jobs(planned) == [4, 3]
 
@@ -1292,13 +1292,13 @@ def _scenario(text: str) -> dict:
     return doc
 
 
-def _walk_merge(monkeypatch, tmp_path, fuzz, *rounds, merge=None, diff="diff", extras=None, counts=None,
-                build=None, runner=None):
+def _walk_merge(monkeypatch, tmp_path, fuzz, *rounds, merge=None, diff="diff", diff_truncated=False, extras=None,
+                counts=None, build=None, runner=None):
     """walk.run on one merge with fakes: Claude proposes each round's docs (using proposed.lset), the last again when
     asked more often, and ``fuzz`` runs them. ``extras`` collects the extra section of each round's prompt."""
     merge = merge or _merge()
     change = Change(repo=merge["repo"], pr_number=None, title="", base_sha=merge["parent"], head_sha=merge["sha"],
-                    diff=diff)
+                    diff=diff, diff_truncated=diff_truncated)
     asked = [] if extras is None else extras
 
     def propose(change_, *, out_dir, runner, count, extra="", **kw):
@@ -2265,6 +2265,28 @@ def test_a_coverage_of_no_measured_line_says_why(monkeypatch, tmp_path):
                             counts=lambda tree, path: {})
     assert result["coverage"]["percent"] is None
     assert result["coverage_reason"] == walk.COVERAGE_NO_CODE
+
+
+def test_a_diff_cut_short_before_any_changed_c_file_says_so(monkeypatch, tmp_path):
+    # valkey #2032 (1.8 MB, the vendored deps/ churn ahead of src/): the diff was cut at _MAX_DIFF_BYTES before
+    # its first changed C file under src/, so "nothing to measure" was the cut's verdict, not the merge's, and
+    # the state kept a reasonless null forever.
+    test = _scenario("seed: 10\nexperiment: {id: proposed.lset}\ndeployment: {mode: standalone}\n")
+
+    def fuzz(fuzzer_bin, doc, seed, *, candidate, compare, core, experiment_dir, run_dir):
+        return {"status": "PASS", "reason": None, "reached": True, "parent_exited": False,
+                "reached_commands": {("lset", 1)}, "found": {}}
+
+    result, _ = _walk_merge(monkeypatch, tmp_path / "cut", fuzz, (test,),
+                            diff="diff --git a/deps/x.c b/deps/x.c\n@@ -1 +1,2 @@\n+x\n", diff_truncated=True)
+    assert result["coverage"] is None
+    assert result["coverage_reason"] == "the diff was cut short before any changed C file under src/"
+
+    # A whole diff without such a file really has nothing to measure.
+    result, _ = _walk_merge(monkeypatch, tmp_path / "whole", fuzz, (test,),
+                            diff="diff --git a/deps/x.c b/deps/x.c\n@@ -1 +1,2 @@\n+x\n")
+    assert result["coverage"] is None
+    assert result["coverage_reason"] == "the merge adds no line to a C file under src/"
 
 
 def test_a_coverage_build_that_fails_leaves_the_coverage_unknown_and_the_merge_tested(monkeypatch, tmp_path):

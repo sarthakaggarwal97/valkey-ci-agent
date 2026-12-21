@@ -200,9 +200,11 @@ COVERAGE_RECORDED_SINCE = "2026-11-05"
 # COVERAGE_NOT_APPLICABLE until 1cac4e13 kept it as the merge's reason: a measurement that read "no code"
 # was recorded exactly like a merge with nothing to measure, and a gcov misread could hide behind it (46
 # Valkey merges whose diffs add lines to flat C files under src/, among them #4099 and #1723, re-walked on
-# 2026-12-13 only to come back silent again). A timestamp with slack past the fix's record: ``at`` is when
-# the run was recorded, and a job runs the walk it checked out when it started.
-NO_CODE_KEPT_SINCE = "2026-12-15T03:00:00+00:00"
+# 2026-12-13 only to come back silent again). Then a diff cut short at _MAX_DIFF_BYTES before its first
+# changed C file under src/ read as "nothing to measure" (valkey #2032: 1.8 MB, the vendored deps/ churn
+# ahead of src/), the cut's verdict recorded as a reasonless null too. A timestamp with slack past the fix's
+# record: ``at`` is when the run was recorded, and a job runs the walk it checked out when it started.
+NO_CODE_KEPT_SINCE = "2026-12-22T03:00:00+00:00"
 # When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
 # deployment on an experiment without the mode; #5690: a sleep step; #2846: CONFIG SET of a harness-managed
 # option, of which the prompt named only a few; #1265 and #759: a bare or multi-channel UNSUBSCRIBE; #3848:
@@ -1793,6 +1795,11 @@ def _walk(merge: dict[str, Any], result: dict[str, Any], ask: Callable[[str, Pat
     changed = coverage_lines(change.diff) if core else {}
     if not core:
         result["coverage_reason"] = "not measured for modules yet"
+    elif not changed and change.diff_truncated:
+        # A diff cut short at _MAX_DIFF_BYTES can end before its first changed C file under src/ (valkey #2032:
+        # 1.8 MB, the vendored deps/ churn ahead of src/): "nothing to measure" would be the cut's verdict, not
+        # the merge's, and the state kept a reasonless null forever. Said instead, so it shows in PROGRESS.md.
+        result["coverage_reason"] = "the diff was cut short before any changed C file under src/"
     elif not changed:
         result["coverage_reason"] = "the merge adds no line to a C file under src/"
     else:
