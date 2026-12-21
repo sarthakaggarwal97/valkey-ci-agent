@@ -29,6 +29,7 @@ from github import Auth, Github
 from scripts.agent_fix.agent import run_fix_agent
 from scripts.agent_fix.engine import (
     _MIN_HASH_CHARS,
+    COMMENT_STARTS,
     AgentFunc,
     RoundOutcome,
     _establish,
@@ -173,7 +174,7 @@ def _code_only(patch: str) -> str:
     for line in patch.splitlines():
         text = line[1:].strip()
         if line.startswith(("+", "-")) and not line.startswith(("+++", "---")) and (
-            not text or text.startswith(("#", "//", "/*", "*"))
+            not text or text.startswith(COMMENT_STARTS)
         ):
             # An added one stays as a line of the patched file; a removed one was never one.
             if line.startswith("+"):

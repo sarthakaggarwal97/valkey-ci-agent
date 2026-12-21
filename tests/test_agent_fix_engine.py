@@ -3159,6 +3159,20 @@ def test_a_revision_that_folds_its_test_into_the_one_after_it_is_checked_by_that
     assert planned[-1] == (FailedTest("c", _REVISED_TEST),)
 
 
+def test_a_revision_that_takes_its_test_out_is_not_checked_by_one_it_only_gave_a_comment(tmp_path, monkeypatch):
+    """A comment added to the test before it marked that one as changed by the round, and it stood in."""
+    def takes_d_out_and_comments_c(repo: Path) -> tuple[str, ...]:
+        path = repo / _REVISED_TEST
+        text = path.read_text(encoding="utf-8").replace('test "d" {\n    wait_for_child\n}\n\n', "")
+        path.write_text(text.replace('test "c" {\n    after', 'test "c" {\n    # Covers the child too.\n\n    after'), encoding="utf-8")
+        return (_REVISED_TEST,)
+
+    candidate, feedback, _planned = _planned_revision(tmp_path, monkeypatch, takes_d_out_and_comments_c)
+
+    assert candidate.action is CandidateAction.REFUSE
+    assert feedback[1].startswith(engine_mod.NO_TEST_LEFT)
+
+
 def test_a_revision_that_changes_nothing_addresses_no_thread(tmp_path, monkeypatch):
     task = _reviewed_pr(tmp_path, monkeypatch)
 

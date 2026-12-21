@@ -520,6 +520,10 @@ def _pull_request_tests(repo_dir: str, base: str) -> tuple[FailedTest, ...]:
     ))))
 
 
+# How a line that is only a comment starts, in a Tcl test and in a C++ one.
+COMMENT_STARTS = ("#", "//", "/*", "*")
+
+
 def round_tests(repo_dir: str, before: tuple[FailedTest, ...], now: tuple[FailedTest, ...]) -> tuple[FailedTest, ...]:
     """The tests a revision's round is checked by: ``before``, the pull request's own, while the tree has them, then ``now``.
 
@@ -539,9 +543,15 @@ def round_tests(repo_dir: str, before: tuple[FailedTest, ...], now: tuple[Failed
 
 
 def _changed_since_head(repo_dir: str, test: FailedTest) -> bool:
-    """Whether the working tree's own block of ``test`` is not the one the checked-out commit has, if it has one."""
-    def blocks(source: list[str]) -> list[str]:
-        return ["\n".join(source[start - 1:end]) for start, end in named_blocks(source, test.name)]
+    """Whether the working tree's own block of ``test`` is not the one the checked-out commit has, if it has one.
+
+    By its code: a test given only a comment, or a blank line, is the test it was.
+    """
+    def blocks(source: list[str]) -> list[list[str]]:
+        return [
+            [line.strip() for line in source[start - 1:end] if line.strip() and not line.strip().startswith(COMMENT_STARTS)]
+            for start, end in named_blocks(source, test.name)
+        ]
 
     try:
         committed = git_output(repo_dir, "show", f"HEAD:{test.file}")
