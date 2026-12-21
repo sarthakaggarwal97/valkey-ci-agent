@@ -1389,6 +1389,8 @@ def test_the_prompts_render():
     assert "flat reply (SMEMBERS, SUNION, SINTER, SDIFF, HKEYS, KEYS)" in prompt
     assert "INFO, ROLE (a replica still in handshake" in prompt
     assert "valkey-io/valkey#4604" in prompt and "RESP 2 and 3" in prompt
+    # test.callresp3attribute replies twice on a RESP3 connection: walk fuzzer#274, #275 were that desync.
+    assert "test.callresp3*" in prompt and "Keep resp 2 for those" in prompt
     assert "`<node.1.id>`, `<node.1.host>`, `<node.1.port>`" in prompt and "`wait_s: 30`" in prompt
     assert '`raw: "SET k v\\0 EX 100\\r\\n"`' in prompt and "`read: true`" in prompt
     assert "`files: {users.acl:" in prompt and "`restart: true`" in prompt

@@ -928,6 +928,10 @@ For a compared sequence:
 - Arguments and replies are raw bytes; a binary argument is YAML !!binary.
   RESP 2 and 3 both deserve a scenario when the change touches replies: make
   resp an input, as above, and write one scenario per version.
+  A command of Valkey's own test modules whose name says RESP3 (test.callresp3*)
+  checks the module API from a RESP2 client: on a RESP3 connection it replies
+  twice and desynchronises the connection, so the next command reads its stray
+  reply. Keep resp 2 for those.
 - `cluster: true` makes the private servers clusters, node 0 holding all
   16384 slots. `nodes: N` (up to 6) gives each side N nodes: in a cluster
   the others join as empty primaries, without `cluster` they are standalone
