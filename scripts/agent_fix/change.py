@@ -54,7 +54,6 @@ from scripts.agent_fix.engine import (
     AgentFunc,
     ReviewFunc,
     TestFunc,
-    _changed_since_head,
     _changes_test,
     _digest,
     _earlier_diagnosis,
@@ -291,14 +290,11 @@ def prepare_review(
             # committer wants kept, passes either way; where a round replaced them all, one of its tests has to.
             kept = tuple(test for test in tests if _in_tree(repo_dir, test))
             failing = plan if kept == tests else plan_for(repo_dir, kept, scheduled=False) if kept else None
-            # One the round leaves as the pull request has it passes or fails without the change as it did
-            # before the round: a test of a kept use that an earlier review took does not send this one back.
-            settled = tuple(test for test in kept if not _changed_since_head(repo_dir, test))
             # The pull request's test files are run in full too, as the test a labelled issue's change was made from is.
             test_files = tuple(dict.fromkeys(test.file for test in now))
             return _fails_without(
                 repo_dir, failing or round_plan, stopping_at_crash, deadline, found, run_with=run_test,
-                every=failing is not None, settled=settled,
+                every=failing is not None,
             ) or _change_checks(
                 candidate, repo_dir, now, test_files, found,
                 run_test=run_test, deadline=deadline, job=None, sanitized=sanitized,
@@ -709,9 +705,32 @@ def _asserts_on_the_log(patch: str) -> bool:
     return any(sign == "+" and _LOG_ASSERTION_RE.search(line) for _path, sign, line in _changes(patch))
 
 
+def _passed_before(
+    repo_dir: str, plan: VerifyPlan, product: str, run_test: TestFunc, deadline: float, runs: list[TestRun],
+) -> list[FailedTest]:
+    """The tests of ``plan`` that passed without ``product``, the product change, before the round's patch too.
+
+    ``runs`` are the runs without it with the patch on. Where the patch
+    changes no test file, the tests are the ones the pull request has, and
+    those runs say it. Otherwise the patch's own changes to the tests are
+    taken out as well, for runs of the pull request's tests as they were: a
+    line anywhere in them can change what a test does. None, when those runs
+    do not show a test failing.
+    """
+    tests = tuple(
+        path for path in git_paths(repo_dir, "diff", "--no-renames", "--name-only", "-z", "HEAD") if is_test_path(path)
+    )
+    if tests:
+        with _taken_out(repo_dir, product), _taken_out(repo_dir, build_approved_patch(repo_dir, tests, strict=True)):
+            plan, runs = _runs_before(to_the_end(plan, repo_dir), repo_dir, run_test, deadline)
+    if sum(_shows_failure(plan, run) for run in runs) < EVIDENCE_RUNS:
+        return []
+    return _passing(plan, runs)
+
+
 def _fails_without(
     repo_dir: str, plan: VerifyPlan, run_test: TestFunc, deadline: float, checks: list[str], *, run_with: TestFunc,
-    every: bool = True, settled: tuple[FailedTest, ...] = (),
+    every: bool = True,
 ) -> str:
     """Whether the pull request's tests still fail once its product change is taken out; feedback when not.
 
@@ -721,8 +740,9 @@ def _fails_without(
     back after them. ``run_test`` runs the code without it, ``run_with`` the
     code with it, where the command the tests failed by has to pass too.
     Each of ``plan``'s tests has to fail, or with ``every`` false one of them.
-    One of ``settled``, the tests the round left as the pull request has
-    them, may pass while another fails: it did before the round too.
+    One that passed without the change before the round too, while another
+    failed, is a test of a kept use that an earlier review took: the round
+    is not sent back for it (:func:`_passed_before`).
     """
     base = branch_point(repo_dir)
     paths = tuple(
@@ -731,7 +751,8 @@ def _fails_without(
     )
     if not paths:
         return ""
-    with _taken_out(repo_dir, build_approved_patch(repo_dir, paths, strict=True, base=base)):
+    product = build_approved_patch(repo_dir, paths, strict=True, base=base)
+    with _taken_out(repo_dir, product):
         # To the end, as when the tests were first seen failing: each of them has to fail.
         plan, runs = _runs_before(to_the_end(plan, repo_dir), repo_dir, run_test, deadline)
     failed = sum(_shows_failure(plan, run) for run in runs)
@@ -741,8 +762,9 @@ def _fails_without(
             f"`{plan.quoted(1)}`. A test has to fail every run without the change it comes with."
         )
     passing = _passing(plan, runs)
-    if len(passing) < len(plan.tests):
-        passing = [test for test in passing if every and test not in settled]
+    if passing and len(passing) < len(plan.tests):
+        before = _passed_before(repo_dir, plan, product, run_test, deadline, runs) if every else passing
+        passing = [test for test in passing if test not in before]
     if passing:
         return (
             "Without the product change, " + ", ".join(f"`{test.name}`" for test in passing)

@@ -953,6 +953,11 @@ def test_a_refusal_for_which_unstable_has_a_merged_fix_names_its_pull_request_to
     assert result.kind is ResultKind.SUGGESTED and result.pr_number == 4092
     # Not on a pull request that is not a sweep's: there a refusal is a refusal.
     assert publish_candidate(gh, _task(TargetKind.UPDATE_PR), refused, git_env={}).kind is ResultKind.REFUSED
+    # And one that names no merged commit says what the fix needs where it can be made.
+    needing = replace(refused, backport_commit="", needs_upstream="`clusterProcessPacket` has to drop the packet.")
+    assert publish_candidate(gh, _sweep_task(), needing, git_env={}).summary == (
+        "The fix is in the server. It needs a change to the product source: `clusterProcessPacket` has to drop the packet."
+    )
 
 
 def test_a_sweep_fix_not_run_here_that_adapts_an_upstream_fix_is_that_fix_to_backport(

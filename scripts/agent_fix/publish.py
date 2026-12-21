@@ -147,9 +147,11 @@ def publish_candidate(
         if task.target.fix_branch and candidate.backport_commit:
             # No fix could be made here, and the default branch has one merged: that one is named.
             return _suggest_backport(gh, task, candidate)
+        # What the fix needs where it can be made is part of why there is none here.
+        needs = f"It needs a change to the product source: {candidate.needs_upstream}" if candidate.needs_upstream else ""
         return FixResult(
             kind=ResultKind.REFUSED,
-            summary=candidate.summary or candidate.reasoning or "No safe fix was found.",
+            summary=" ".join(filter(None, (candidate.summary or candidate.reasoning or "No safe fix was found.", needs))),
             task=task,
             candidate=candidate,
         )

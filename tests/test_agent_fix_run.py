@@ -328,6 +328,9 @@ def test_a_fix_for_a_test_unstable_lacks_is_published_as_it_is(workflows, tmp_pa
 @pytest.mark.parametrize("candidate", [
     None, replace(_RELEASE_FIX, adapts="c" * 40), replace(_RELEASE_FIX, not_run=True),
     replace(_RELEASE_FIX, action=CandidateAction.PORT), FixCandidate(action=CandidateAction.REFUSE),
+    # A product change is needed, but an open pull request already makes it, or no review took the diagnosis.
+    FixCandidate(action=CandidateAction.REFUSE, needs_upstream="Drop it.", failing_tests=(_SHARD_TEST,), open_fix=2283),
+    FixCandidate(action=CandidateAction.REFUSE, needs_upstream="Drop it.", failing_tests=(_SHARD_TEST,), undiagnosed=True),
 ])
 def test_only_a_run_fix_of_the_bots_own_is_made_for_unstable(workflows, tmp_path, candidate):
     gh = _unstable_repo()

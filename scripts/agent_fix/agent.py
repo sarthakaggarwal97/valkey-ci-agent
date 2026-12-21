@@ -71,8 +71,7 @@ _UPSTREAM_FIRST = (
     "that patch may change tests and the test harness only: product source "
     "changes there only by a port or an adaptation of a merged upstream commit. "
     "If the fix has to be in product source and upstream has none, choose "
-    "`refuse` and say in `needs_upstream` what the default branch needs: the "
-    "fix is then tried there."
+    "`refuse` and say in `needs_upstream` what the default branch needs."
 )
 
 # For a session whose patch opens a pull request: how its summary is written.
@@ -563,7 +562,8 @@ def _context_prompt(context: FixContext, context_dir: Path, allows_port: bool) -
         sections.append(
             "### The fix made on the release branch\n"
             f"{release} holds the fix made for this failure on the release branch where it happened, with "
-            "its diagnosis. It is evidence, not the change to make: a release branch takes only test "
+            "its diagnosis, or why none could be made there. It is evidence, not the change to make: a release "
+            "branch takes only test "
             "changes, and may lack helpers this branch has. Write the fix this branch's maintainers would, "
             "and say in `validation` how it differs from the release branch's, and why. This branch may "
             "name the failing test "
@@ -1016,7 +1016,7 @@ def _candidate_from_payload(payload: dict[str, Any]) -> FixCandidate:
         unaffected=_given(payload.get("unaffected"), 1_000),
         # What names a commit some other way, a pull request's number, say, is kept: code finds no commit
         # by it, and the fix waits for a person (engine.prepare_upstream).
-        unaffected_since=_hash(payload.get("unaffected_since")) or _given(payload.get("unaffected_since"), 200),
+        unaffected_since=_hash(payload.get("unaffected_since")) or _commit_named(payload.get("unaffected_since")),
         needs_upstream=_given(payload.get("needs_upstream"), 1_000),
         replies=_replies(payload.get("replies")),
         feature=_text(payload.get("kind"), 32).lower() == "feature",
@@ -1113,6 +1113,8 @@ def _text(value: Any, limit: int) -> str:
 
 # What an agent writes in a field it was told to leave empty.
 _NO_ANSWER_RE = re.compile(r"(?:none|nothing|n/?a|no|null|nil|empty|-+)\.?", re.IGNORECASE)
+# The same said at more length, where a commit was asked for: "none of them", "not applicable".
+_NO_COMMIT_RE = re.compile(r"\W*(?:none|nothing|n/?a|no|not|null|nil|empty)\b", re.IGNORECASE)
 # A commit's hash as an agent writes it: bare, in backticks, or with its subject after it.
 _HASH_RE = re.compile(r"\b[0-9a-f]{7,40}\b")
 
@@ -1121,6 +1123,12 @@ def _given(value: Any, limit: int) -> str:
     """``value`` as text, for a field code acts on when it is not empty: "" for a word that only says it is."""
     text = _text(value, limit)
     return "" if _NO_ANSWER_RE.fullmatch(text) else text
+
+
+def _commit_named(value: Any) -> str:
+    """What ``value`` gives in place of a commit's hash, or "" when it says there is no commit."""
+    text = _given(value, 200)
+    return "" if _NO_COMMIT_RE.match(text) else text
 
 
 def _hash(value: Any) -> str:

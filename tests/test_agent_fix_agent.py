@@ -349,6 +349,7 @@ def test_on_the_default_branch_the_release_branchs_fix_is_evidence(tmp_path, mon
     for written, named in (
         (f"`{full}`", full), ("301b6cde1c2d Fix CLUSTER BUMPEPOCH getting stuck (#4092)", "301b6cde1c2d"),
         ("none", ""), ("N/A", ""), ("the commit above", "the commit above"), ("#4092", "#4092"),
+        ("None of them", ""), ("No commit explains it", ""), ("not applicable", ""), ("(empty)", ""),
     ):
         found = agent_mod._candidate_from_payload({"action": "refuse", "unaffected": "x", "unaffected_since": written})
         assert found.unaffected_since == named, written

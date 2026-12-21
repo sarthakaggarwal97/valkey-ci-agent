@@ -3196,34 +3196,27 @@ def test_a_revision_that_takes_its_test_out_is_not_checked_by_one_it_only_gave_a
     assert feedback[1].startswith(engine_mod.NO_TEST_LEFT)
 
 
-def test_a_revision_may_take_its_tests_out_when_a_reviewer_asks_and_nothing_else_changes(tmp_path, monkeypatch):
-    """valkey 6056: "Please drop both new tests; the `xreadgroup.json` change is the fix." Code sent back any
-    patch that left the pull request no test, so three revisions kept the tests and argued for them."""
+def test_a_revision_of_a_fix_that_is_its_test_may_not_take_that_test_out_whoever_asks(tmp_path, monkeypatch):
+    """A pull request that changes only tests has its fix in them: with the test gone nothing is left to merge,
+    and the answer to a reviewer who wants that is to withdraw."""
     def takes_d_out(repo: Path) -> tuple[str, ...]:
         path = repo / _REVISED_TEST
         path.write_text(path.read_text(encoding="utf-8").replace('test "d" {\n    wait_for_child\n}\n\n', ""), encoding="utf-8")
         return (_REVISED_TEST,)
 
-    candidate, feedback, planned = _planned_revision(tmp_path, monkeypatch, takes_d_out, authorized=True)
+    candidate, feedback, _planned = _planned_revision(tmp_path, monkeypatch, takes_d_out, authorized=True)
 
-    assert candidate.action is CandidateAction.PATCH and feedback == [""]
-    # Nothing that ran has changed, so the tests it had are its evidence; the file is still run, whole.
-    assert planned[-1] == (FailedTest("", _REVISED_TEST),)
-    assert engine_mod._TESTS_TAKEN_OUT in candidate.verification
-
-    # Asked by someone whose word the bot does not take, it is not a request.
-    (tmp_path / "unasked").mkdir()
-    candidate, feedback, _planned = _planned_revision(tmp_path / "unasked", monkeypatch, takes_d_out)
     assert candidate.action is CandidateAction.REFUSE and feedback[1].startswith(engine_mod.NO_TEST_LEFT)
 
-    # With anything else changed, what the tests passed with is not what is published.
-    def and_changes_the_value(repo: Path) -> tuple[str, ...]:
-        (repo / "value.txt").write_text("another\n", encoding="utf-8")
-        return (*takes_d_out(repo), "value.txt")
 
-    (tmp_path / "more").mkdir()
-    candidate, feedback, _planned = _planned_revision(tmp_path / "more", monkeypatch, and_changes_the_value, authorized=True)
-    assert candidate.action is CandidateAction.REFUSE and feedback[1].startswith(engine_mod.NO_TEST_LEFT)
+def test_a_line_is_only_a_comment_by_the_language_of_its_file():
+    only = engine_mod._only_a_comment
+    assert only("    # waits for the child", "tests/unit/a.tcl") and only("", "tests/unit/a.tcl")
+    assert only("  // waits for the child", "src/unit/test_a.cpp")
+    # A directive is not a comment, and a comment that ends in a backslash takes the next line with it.
+    assert not only("#if 0", "src/unit/test_a.cpp") and not only("#endif", "src/unit/test_a.cpp")
+    assert not only("    # the assert below is off \\", "tests/unit/a.tcl")
+    assert not only("    *value = 0;", "src/unit/test_a.cpp") and not only("    assert_equal 1 1", "tests/unit/a.tcl")
 
 
 def test_a_revision_that_changes_nothing_addresses_no_thread(tmp_path, monkeypatch):

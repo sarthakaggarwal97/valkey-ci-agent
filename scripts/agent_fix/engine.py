@@ -317,9 +317,8 @@ def prepare_upstream(
             f"`{task.failure.base_branch}` lacks: backport it{'' if refused else ' in place of this fix'}. {made.unaffected}"
         ))
     if refused and (made.action is not CandidateAction.PATCH or made.not_run):
-        return replace(release, summary=" ".join(filter(None, (
-            release.summary, f"No fix was made on `{branch}` either: {made.unaffected or made.summary}",
-        ))))
+        why = "the one written could not be run there." if made.action is CandidateAction.PATCH else made.unaffected or made.summary
+        return replace(release, summary=" ".join(filter(None, (release.summary, f"No fix was made on `{branch}` either: {why}"))))
     if needs_none and made.unaffected_since:
         # A commit code cannot find is no reason it can check, nor one to name for a backport: a person decides.
         return replace(release, upstream_refusal=(
@@ -543,8 +542,14 @@ def _pull_request_tests(repo_dir: str, base: str) -> tuple[FailedTest, ...]:
     ))))
 
 
-# How a line that is only a comment starts, in a Tcl test and in a C++ one.
-COMMENT_STARTS = ("#", "//", "/*", "*")
+def _only_a_comment(line: str, path: str) -> bool:
+    """Whether ``line`` of the test file ``path`` is blank or a comment, and nothing a test runs.
+
+    ``#`` opens a comment in Tcl and a directive in C++. A line that ends in
+    a backslash takes the next one with it, so it is not judged alone.
+    """
+    text = line.strip()
+    return not text or (not text.endswith("\\") and text.startswith("#" if path.endswith(".tcl") else "//"))
 
 
 def round_tests(repo_dir: str, before: tuple[FailedTest, ...], now: tuple[FailedTest, ...]) -> tuple[FailedTest, ...]:
@@ -572,7 +577,7 @@ def _changed_since_head(repo_dir: str, test: FailedTest) -> bool:
     """
     def blocks(source: list[str]) -> list[list[str]]:
         return [
-            [line.strip() for line in source[start - 1:end] if line.strip() and not line.strip().startswith(COMMENT_STARTS)]
+            [line.strip() for line in source[start - 1:end] if not _only_a_comment(line, test.file)]
             for start, end in named_blocks(source, test.name)
         ]
 
@@ -602,12 +607,14 @@ def _in_tree(repo_dir: str, test: FailedTest) -> bool:
 # For a revision whose patch leaves its pull request no test that can be run.
 NO_TEST_LEFT = (
     "With your patch the pull request has no test that code can run, so it could not be checked. A revision keeps "
-    "a test of what the pull request fixes, unless a reviewer asks for its tests to go and the patch changes "
-    "nothing else. When a committer's answer leaves no fix to make, choose `withdraw`."
+    "a test of what the pull request fixes. The one exception is a pull request that changes product source, when "
+    "a thread on each test file you change asks for its tests to go: then mark that thread addressed, change "
+    "nothing but those files, and leave each in place. When a committer's answer leaves no fix to make, choose "
+    "`withdraw`."
 )
 _TESTS_TAKEN_OUT = (
-    "The patch takes the pull request's tests out and changes no product source: the fix is the code those tests "
-    "passed with. Check that a reviewer asked for them to go."
+    "The patch takes the pull request's tests out and changes nothing else: its product change is the code those "
+    "tests passed with. Check that the thread the author marked as addressed asks for them to go."
 )
 
 
@@ -618,26 +625,32 @@ def _without_its_tests(
 
     A reviewer may find the tests unwanted, and the fix is then the product
     change alone. Code cannot read a comment, so it holds the patch to what
-    it can see, and the review to the rest: the patch changes test files
-    only, so nothing the tests passed with has changed, and each is a file a
-    comment the bot takes requests from was left on, or such a comment is
-    about the pull request as a whole. The files are still run, whole.
+    it can see, and the review to the rest. The pull request changes product
+    source, or its tests are its fix. The patch changes test files only, so
+    nothing the tests passed with has changed. Each is a file with a thread
+    that holds a comment the bot takes requests from, and that the author
+    says the patch addresses. And each still runs, whole.
     """
     paths = candidate.changed_paths
+    addressed = {reply.node_id for reply in candidate.replies if reply.addressed}
     asked = {
         thread.path for thread in (task.revision.threads if task.revision else ())
-        if any(comment.authorized for comment in thread.comments)
+        if thread.node_id in addressed and any(comment.authorized for comment in thread.comments)
     }
-    if not paths or not all(is_test_path(path) for path in paths) or not ("" in asked or asked.issuperset(paths)):
+    product = any(
+        not is_test_path(path)
+        for path in git_paths(repo_dir, "diff", "--no-renames", "--name-only", "-z", branch_point(repo_dir), "HEAD")
+    )
+    if not (product and paths and all(is_test_path(path) for path in paths) and asked.issuperset(paths)):
         return NO_TEST_LEFT
     files = tuple(FailedTest("", path) for path in paths if Path(repo_dir, path).is_file())
-    plan = plan_for(repo_dir, files, scheduled=False, job=_REVISION_JOB) if files and run_test is not None else None
-    if plan is not None and run_test is not None:
-        ran = _run(run_test, repo_dir, plan.command(1), deadline)
-        if not ran.passed:
-            return f"With your patch, `{plan.quoted(1)}` does not pass.\n\n{ran.output}"
-        checks.append(f"With the patch, `{plan.quoted(1)}` passed.")
-    checks.append(_TESTS_TAKEN_OUT)
+    plan = plan_for(repo_dir, files, scheduled=False, job=_REVISION_JOB) if len(files) == len(paths) else None
+    if plan is None or run_test is None:
+        return NO_TEST_LEFT
+    ran = _run(run_test, repo_dir, plan.command(1), deadline)
+    if not ran.passed:
+        return f"With your patch, `{plan.quoted(1)}` does not pass.\n\n{ran.output}"
+    checks.extend((f"With the patch, `{plan.quoted(1)}` passed.", _TESTS_TAKEN_OUT))
     return ""
 
 

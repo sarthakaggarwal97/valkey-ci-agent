@@ -270,6 +270,12 @@ def test_a_fix_the_release_branch_cannot_take_is_made_on_unstable(tmp_path, monk
     still = _prepare_upstream(repo, "", _passing, **refused)
     assert still.action is CandidateAction.REFUSE and still.upstream is None and still.upstream_refusal == ""
     assert still.summary == "The fix is in the server. No fix was made on `unstable` either: The log shows no cause."
+    unrun = replace(_adapted["made"], action=CandidateAction.PATCH, not_run=True, summary="What is wrong.\n\nThe fix.")
+    _adapted["made"] = unrun
+    assert _prepare_upstream(repo, "", _passing, **refused).summary.endswith(
+        "No fix was made on `unstable` either: the one written could not be run there."
+    )
+    _adapted["made"] = replace(unrun, action=CandidateAction.REFUSE, not_run=False, summary="The log shows no cause.")
 
     # And where unstable has it from a merged commit, that commit is the one to backport.
     from scripts.agent_fix.prior_fixes import FunctionChange
@@ -466,8 +472,17 @@ def test_the_check_is_for_a_patch_written_here_and_not_for_a_revision(tmp_path) 
         test.write("# one\n# two\n# three\n# four\n")
     patch = FixCandidate(action=CandidateAction.PATCH, root_cause="r", reasoning="w")
 
-    with pytest.raises(engine_mod._Rejected, match="adds a comment of 4 lines"):
+    with pytest.raises(engine_mod._Rejected, match="adds a comment of 4 lines") as sent_back:
         engine_mod._checked_candidate(_task(), repo, head, patch)
+    # How it is written, which costs the fix no round; a sleep is what it does, and costs one.
+    assert sent_back.type is engine_mod._Reworded
+    Path(repo, _TEST.file).write_text("test {Replica keeps its shard_id} {\n    after 100\n}\n", encoding="utf-8")
+    with pytest.raises(engine_mod._Rejected, match="adds a fixed sleep") as sent_back:
+        engine_mod._checked_candidate(_task(), repo, head, patch)
+    assert sent_back.type is engine_mod._Rejected
+    git(Path(repo), "checkout", "--", _TEST.file)
+    with Path(repo, _TEST.file).open("a", encoding="utf-8") as test:
+        test.write("# one\n# two\n# three\n# four\n")
     # A committer asked for it: their words decide a revision.
     revision = replace(_task(), revision=Revision(title="", body="", base_sha=head, threads=()))
     assert engine_mod._checked_candidate(revision, repo, head, patch).action is CandidateAction.PATCH
