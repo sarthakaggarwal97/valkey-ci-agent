@@ -888,6 +888,24 @@ def test_a_labelled_issues_change_is_prepared_from_a_test_not_a_log(monkeypatch,
     assert seen == {"task": _label_plan().task, "repo_dir": "/checkout", "job": None}
 
 
+def test_a_ci_fix_is_written_without_a_link_from_a_count_in_the_log(monkeypatch, tmp_path):
+    from scripts.agent_fix.models import UpstreamRun
+
+    save(tmp_path / run.PLAN_FILE, _sweep_plan())
+    made = UpstreamRun(sha=_UNSTABLE, tests=(), verification="Review: node #2 is the one.", summary="Replica #5 lags.")
+    written = replace(_RELEASE_FIX, root_cause="Node #1 lost its epoch, as #5077 and #4092 show.", upstream=made)
+    monkeypatch.setattr(run, "prepare_fix", lambda *_a, **_k: written)
+
+    candidate = run.fix(tmp_path, tmp_path / "out", repo_dir="/checkout").candidate
+
+    # The first node, not issue 1; the sweep's own pull request and an upstream one are what they were.
+    assert candidate.root_cause == "Node #\u200b1 lost its epoch, as #5077 and #4092 show."
+    # What the same agent wrote of the fix for the default branch is read the same way.
+    assert candidate.upstream.summary == "Replica #\u200b5 lags."
+    assert candidate.upstream.verification == "Review: node #\u200b2 is the one."
+    assert candidate.patch == written.patch
+
+
 def test_a_published_reports_change_is_written_without_a_link_to_an_issue_of_a_private_reports_number(monkeypatch, tmp_path):
     plan = _label_plan()
     save(tmp_path / run.PLAN_FILE, replace(plan, task=replace(plan.task, request=replace(plan.task.request, promoted=True))))

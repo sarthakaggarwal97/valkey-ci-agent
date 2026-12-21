@@ -41,8 +41,9 @@ import argparse
 import json
 import logging
 import os
+import re
 import shutil
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, Callable
 
@@ -77,6 +78,7 @@ from scripts.ai.runtime import spent_usd
 from scripts.backport import ci_followup
 from scripts.common.git_auth import GitAuth
 from scripts.common.identity import APP_LOGIN
+from scripts.common.text_utils import counts_unlinked
 from scripts.common.workflow_artifacts import ArtifactClient
 
 logger = logging.getLogger(__name__)
@@ -324,6 +326,19 @@ def job_for(gh: Any, task: FixTask) -> JobSpec | None:
         return None
 
 
+def _referred(task: FixTask) -> frozenset[int]:
+    """The issues and pull requests a CI fix's ``task`` is about: its own, and each ``#N`` its reviewers wrote.
+
+    What a reviewer wrote with a hash sign is a reference the answer may
+    repeat. The job's log is not read: its numbers count things.
+    """
+    asked = json.dumps(asdict(task.revision), default=str) if task.revision is not None else ""
+    return frozenset({
+        *(int(number) for number in re.findall(r"#(\d+)", asked)),
+        task.failure.pr_number, task.failure.issue_number, *(found.number for found in task.open_fixes),
+    })
+
+
 def fix(plan_dir: Path, out: Path, *, repo_dir: str = "") -> FixOutcome:
     """Prepare the planned fix, in the failed job's checkout ``repo_dir`` or a clone.
 
@@ -352,6 +367,10 @@ def fix(plan_dir: Path, out: Path, *, repo_dir: str = "") -> FixOutcome:
         if fix_plan.task.request is not None and fix_plan.task.request.promoted:
             # The issue's ``#12`` is a private report: what the agent wrote about it must not link issue 12.
             candidate = labelled.unlinked_candidate(candidate)
+        if fix_plan.task.request is None:
+            # "Node #1" in a job's log is the first node: published as the agent repeats it, it would link issue 1.
+            referred = _referred(fix_plan.task)
+            candidate = labelled.unlinked_candidate(candidate, lambda text: counts_unlinked(text, referred))
         outcome = FixOutcome(candidate=candidate, started=True)
     except UnexpectedCrash as exc:
         # Ended by a rule, not failed: publish answers the request, and says no more than this.
