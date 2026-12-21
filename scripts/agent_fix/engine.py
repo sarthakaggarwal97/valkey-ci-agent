@@ -300,7 +300,10 @@ def prepare_upstream(
         tests = locate_unit_tests(repo_dir, failed_tests(task, job_log)) or release.failing_tests
         changes = function_changes(
             repo_dir, (task.failure.head_sha, f"origin/{task.failure.base_branch}"),
-            "\n".join((release.root_cause, release.reasoning)),
+            # The functions the session was asked for too: a diagnosis of a test names them only by chance.
+            "\n".join(filter(None, (
+                release.root_cause, release.reasoning, release.needs_upstream, release.server_functions,
+            ))),
         )
         made = _made_upstream(
             on_branch, task.failure.base_branch, repo_dir, release, tests, job_log,

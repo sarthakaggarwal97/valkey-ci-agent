@@ -399,6 +399,12 @@ def test_where_an_upstream_change_comes_first_the_agent_is_told_and_its_claim_is
     refused = agent_mod._candidate_from_payload({"action": "refuse", "needs_upstream": " Drop it in `clusterProcessPacket`. "})
     assert refused.needs_upstream == "Drop it in `clusterProcessPacket`."
     assert agent_mod._candidate_from_payload({"action": "refuse", "needs_upstream": "None"}).needs_upstream == ""
+    # And the functions the failure goes through are asked for by name, whatever the fix changes: a fix in a
+    # test names them in its diagnosis only by chance, and the default branch's history is searched by them.
+    assert '"server_functions": "the C functions under src/ that the failing behaviour goes through' in seen["prompt"]
+    named = agent_mod._candidate_from_payload({"action": "patch", "server_functions": " clusterGetMaxEpoch, clusterBumpConfigEpochWithoutConsensus "})
+    assert named.server_functions == "clusterGetMaxEpoch, clusterBumpConfigEpochWithoutConsensus"
+    assert agent_mod._candidate_from_payload({"action": "patch", "server_functions": "none"}).server_functions == ""
 
     # What the other release branches' pull requests changed in the same files: one failure, one fix.
     sibling = FixContext(upstream_first=True, sibling_changes="# Release branch `9.1`\n")

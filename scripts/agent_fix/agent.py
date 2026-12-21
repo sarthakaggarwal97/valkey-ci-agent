@@ -161,9 +161,11 @@ Finish with only this JSON object:
 # that lets the release branch's fix go alone (engine.prepare_upstream).
 _UNAFFECTED_FIELD = """
   "unaffected": "for a refusal only: what in this branch's code shows it does not have the fault, with the file and function; empty when you could not establish that","""
-# For a release branch's refusal: what sends the fix to the default branch (run.plan_upstream).
-_NEEDS_UPSTREAM_FIELD = """
-  "needs_upstream": "for a refusal only: the product source change the fix needs, which this branch cannot take, with the file and function; otherwise empty","""
+# For a release branch's session: what sends a refusal's fix to the default branch (run.plan_upstream), and
+# what the default branch's history is searched by (engine.prepare_upstream).
+_FOR_UPSTREAM_FIELDS = """
+  "needs_upstream": "for a refusal only: the product source change the fix needs, which this branch cannot take, with the file and function; otherwise empty",
+  "server_functions": "the C functions under src/ that the failing behaviour goes through, by name, whatever the fix changes: the default branch's changes to them are looked up; empty when the failure does not reach the server's code","""
 _UNAFFECTED_SINCE_FIELD = """
   "unaffected_since": "with `unaffected`: the hash of the commit in function-changes.md that is why, when one is; otherwise empty","""
 
@@ -721,7 +723,7 @@ def run_fix_agent(
             opening=f"\n{_OPENING}" if opens_pr else "",
             summary=_OPENING_FIELD if opens_pr else "short result for a maintainer",
             unaffected=(_UNAFFECTED_FIELD + (_UNAFFECTED_SINCE_FIELD if context.function_changes else ""))
-            if context.release_fix else _NEEDS_UPSTREAM_FIELD if context.upstream_first else "",
+            if context.release_fix else _FOR_UPSTREAM_FIELDS if context.upstream_first else "",
         )
         payload = _session_result(profile, prompt, repo_dir, log_dir, timeout)
         candidate = _candidate_from_payload(payload)
@@ -1019,6 +1021,7 @@ def _candidate_from_payload(payload: dict[str, Any]) -> FixCandidate:
         # by it, and the fix waits for a person (engine.prepare_upstream).
         unaffected_since=_hash(payload.get("unaffected_since")) or _commit_named(payload.get("unaffected_since")),
         needs_upstream=_given(payload.get("needs_upstream"), 1_000),
+        server_functions=_given(payload.get("server_functions"), 500),
         replies=_replies(payload.get("replies")),
         feature=_text(payload.get("kind"), 32).lower() == "feature",
         criteria=_sentences(payload.get("criteria")),

@@ -226,6 +226,12 @@ def test_a_change_unstable_has_and_the_release_branch_lacks_holds_the_release_br
     # The sweep is to wait for its pull request's backport, not to take the same job up again.
     assert candidate.backport_commit == change.sha
 
+    # A diagnosis of the test alone names no function: the ones the session was asked for are searched by too.
+    asked.clear()
+    _prepare_upstream(repo, patch, _passing, root_cause="The replicas hold the highest epochs.", reasoning="",
+                      server_functions="clusterBumpConfigEpochWithoutConsensus")
+    assert asked[0][1] == "The replicas hold the highest epochs.\nclusterBumpConfigEpochWithoutConsensus"
+
     # One digit off: the agent still says 8.0 needs a backport, so 8.0's own fix does not go ahead either.
     _adapted["made"] = replace(_adapted["made"], unaffected_since="301b6cde1c2e")
     mistyped = _prepare_upstream(repo, patch, _passing)

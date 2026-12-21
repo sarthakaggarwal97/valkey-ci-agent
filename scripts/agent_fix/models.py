@@ -419,6 +419,11 @@ class FixCandidate:
     # needs, which that branch takes only from a commit merged upstream. The
     # fix is then tried on the default branch (``run.plan_upstream``).
     needs_upstream: str = ""
+    # From a release branch's session: the C functions the failing behaviour
+    # goes through, whatever its fix changes. A fix in a test names none in
+    # its diagnosis, and the default branch's fix is often a change to one
+    # (``engine.prepare_upstream``).
+    server_functions: str = ""
     # A refusal that follows a review rejecting the diagnosis: the agent
     # looked again and made no fix. That is not a finding that the branch
     # needs none.
