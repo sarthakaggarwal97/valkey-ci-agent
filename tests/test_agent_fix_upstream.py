@@ -234,6 +234,12 @@ def test_a_change_unstable_has_and_the_release_branch_lacks_holds_the_release_br
         f"changes found to the functions the diagnosis names, so this fix waits. {because}"
     )
 
+    # Named by its pull request, with no hash: no commit code can find either.
+    _adapted["made"] = replace(_adapted["made"], unaffected_since="#4092")
+    assert _prepare_upstream(repo, patch, _passing).upstream_refusal.startswith(
+        "The agent gave `#4092` as why `unstable` does not have the failure, but that is not one of the changes found"
+    )
+
     # A commit the finding mentions in passing is not the one it gives as why: the release branch's fix goes on.
     _adapted["made"] = replace(
         _adapted["made"], unaffected="Unstable bumps on a tie; 301b6cde1c2d in the list is about something else.",

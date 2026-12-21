@@ -344,10 +344,11 @@ def test_on_the_default_branch_the_release_branchs_fix_is_evidence(tmp_path, mon
     found = agent_mod._candidate_from_payload({"action": "refuse", "unaffected": "x", "unaffected_since": " 301B6CDE1C2D "})
     assert found.unaffected_since == "301b6cde1c2d"
     # The hash as an agent may write it, and a word that says there is none: neither is a commit code cannot find.
+    # What names one with no hash is: it is kept as written, and holds the fix.
     full = "301b6cde1c2d737827ce61817633efd5752ae172"
     for written, named in (
         (f"`{full}`", full), ("301b6cde1c2d Fix CLUSTER BUMPEPOCH getting stuck (#4092)", "301b6cde1c2d"),
-        ("none", ""), ("N/A", ""), ("the commit above", ""),
+        ("none", ""), ("N/A", ""), ("the commit above", "the commit above"), ("#4092", "#4092"),
     ):
         found = agent_mod._candidate_from_payload({"action": "refuse", "unaffected": "x", "unaffected_since": written})
         assert found.unaffected_since == named, written

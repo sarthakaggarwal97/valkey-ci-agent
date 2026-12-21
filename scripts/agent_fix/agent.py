@@ -1005,7 +1005,9 @@ def _candidate_from_payload(payload: dict[str, Any]) -> FixCandidate:
         title=_text(payload.get("title"), 120),
         open_fix=_number(payload.get("open_fix")),
         unaffected=_given(payload.get("unaffected"), 1_000),
-        unaffected_since=_hash(payload.get("unaffected_since")),
+        # What names a commit some other way, a pull request's number, say, is kept: code finds no commit
+        # by it, and the fix waits for a person (engine.prepare_upstream).
+        unaffected_since=_hash(payload.get("unaffected_since")) or _given(payload.get("unaffected_since"), 200),
         replies=_replies(payload.get("replies")),
         feature=_text(payload.get("kind"), 32).lower() == "feature",
         criteria=_sentences(payload.get("criteria")),
