@@ -183,25 +183,39 @@ _MAX_PLACES = 3
 # What git writes after a hunk's line numbers: the line it found above the hunk, a function's first in C.
 _HUNK_RE = re.compile(r"@@ [^@]* @@ ?(.*)")
 _FUNCTION_RE = re.compile(r"([A-Za-z_]\w*)\s*\(")
+# A function's first line as Valkey writes one, from column 0: its name is the place of the lines under it.
+_DEFINITION_RE = re.compile(r"[A-Za-z_][\w \t*]*[ \t*]([A-Za-z_]\w*)\(")
 
 
 def changed_places(patch: str) -> set[tuple[str, str]]:
     """Where ``patch`` changes product source: each file, with the function git names above a hunk of it.
 
     The function is "" where git names nothing above a hunk, as in a file of
-    data: the place is then the file's own lines. Test files are left out:
-    two changes that each add a test to one file do not change the same
-    behaviour.
+    data: the place is then the file's own lines. Git names the function
+    that starts above the hunk's first line, context included, so a hunk
+    whose context reaches back past a function's own first line is named
+    for the one before it: a function that starts inside the hunk, before a
+    changed line, is that line's. Test files are left out: two changes that
+    each add a test to one file do not change the same behaviour.
     """
     # Imported here: the engine imports this module, for the test a fix branch was made for.
     from scripts.agent_fix.engine import _hunk_lines, is_test_path
 
     places = set()
+    place = ""
     for path, line in _hunk_lines(patch):
+        if is_test_path(path):
+            continue
         heading = _HUNK_RE.match(line)
-        if heading is not None and not is_test_path(path):
+        if heading is not None:
             function = _FUNCTION_RE.search(heading.group(1))
-            places.add((path, function.group(1) if function else heading.group(1).strip()))
+            place = function.group(1) if function else heading.group(1).strip()
+            continue
+        starts = _DEFINITION_RE.match(line[1:])
+        if starts is not None and not line.rstrip().endswith(";"):
+            place = starts.group(1)
+        if line.startswith(("+", "-")):
+            places.add((path, place))
     return places
 
 

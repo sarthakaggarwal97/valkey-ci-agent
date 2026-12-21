@@ -758,6 +758,28 @@ def _patch(*files: tuple[str, str]) -> str:
     return "".join(f"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n{hunks}" for path, hunks in files)
 
 
+def test_a_change_is_placed_in_the_function_its_lines_are_in_not_the_one_git_names_above_the_hunk() -> None:
+    """Fork trial, three pull requests: a change to ``xreadGetKeys`` was described as in ``georadiusGetKeys``,
+    the function before it, because the hunk's context starts above ``xreadGetKeys``'s own first line."""
+    hunk = "\n".join([
+        "@@ -2890,9 +2890,10 @@ int georadiusGetKeys(struct serverCommand *cmd, robj **argv, int argc, getKeysResult *result) {",
+        "     return num;",
+        " }",
+        " ",
+        " int xreadGetKeys(struct serverCommand *cmd, robj **argv, int argc, getKeysResult *result) {",
+        "-    int i, num = 0;",
+        "+    int i, num = 0, group = 0;",
+        "     keyReference *keys;",
+        "",
+    ])
+
+    assert upstream.changed_places(_patch(("src/db.c", hunk))) == {("src/db.c", "xreadGetKeys")}
+    # A prototype is not where a function starts, and a hunk inside one function is still that function's.
+    declared = hunk.replace("getKeysResult *result) {\n-", "getKeysResult *result);\n-")
+    assert upstream.changed_places(_patch(("src/db.c", declared))) == {("src/db.c", "georadiusGetKeys")}
+    assert upstream.changed_places(_patch(("src/cluster.c", _MIGRATE))) == {("src/cluster.c", "migrateCommand")}
+
+
 def test_an_open_pull_request_that_changes_the_same_function_is_found_whoever_wrote_it() -> None:
     """valkey 6058 changed ``migrateCommand`` while a person's pull request 5778 for the same command was open."""
     gh, repo = _open_pulls(
