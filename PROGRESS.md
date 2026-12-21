@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-21T19:22+00:00.
+Updated 2026-12-21T19:24+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,15 +13,8 @@ Updated 2026-12-21T19:22+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-21T19:22:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50867003523): 7 merge(s) tested, 0 without a code change.
+[2026-12-21T19:24:05+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50879608470): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5442](https://github.com/valkey-io/valkey/pull/5442) ([tests](tests/valkey/5442-97ff16e9e/)): Move forkless fallback counters to INFO debug (#5442): 3 of 3 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#5461](https://github.com/valkey-io/valkey/pull/5461) ([tests](tests/valkey/5461-1fae4b43d/)): Remove the old RDB version forkless fallback (#5461): 3 of 4 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#5366](https://github.com/valkey-io/valkey/pull/5366) ([tests](tests/valkey/5366-6357e3dc4/)): Fix double mutex unlock when shrinking IO threads (#5366): 0 of 3 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#4857](https://github.com/valkey-io/valkey/pull/4857) ([tests](tests/valkey/4857-cbade2960/)): Fix missing and incorrect options in valkey-cli help (#4857): 1 of 1 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#4502](https://github.com/valkey-io/valkey/pull/4502) ([tests](tests/valkey/4502-2e7b1c892/)): Add tls-groups to control TLS named groups (#4502): 1 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#5347](https://github.com/valkey-io/valkey/pull/5347) ([tests](tests/valkey/5347-0da2be59b/)): Update `CLUSTER HELP` command (#5347): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#5010](https://github.com/valkey-io/valkey/pull/5010) ([tests](tests/valkey/5010-dbae7fc85/)): Fix valkey-benchmark --precision help text (#5010): declined: The change rewrites two lines of valkey-benchmark's --help text for the --precision option; no option parsing, default value, histogram precision handling, or any other runtime behaviour changes. It is documentation-only, equivalent to a comment fix, so there is no risky path to exercise a
 
 ### valkey-io/valkey-bloom
 
