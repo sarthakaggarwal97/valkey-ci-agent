@@ -32,9 +32,9 @@ from scripts.agent_fix.engine import (
     MAX_REWORDINGS,
     AgentFunc,
     RoundOutcome,
+    _changed_since_head,
     _establish,
     agent_round,
-    changed_tests,
     changed_text,
     checkout,
     failed_tests,
@@ -150,7 +150,8 @@ def judge(expect: Expect, outcome: RoundOutcome, repo_dir: str = "") -> tuple[st
     if candidate.action.value != expect.action:
         return (f"It chose `{candidate.action.value}`, not `{expect.action}`.",)
     paths, added = candidate.changed_paths, "\n".join(changed_text(candidate.patch, "+"))
-    code = changed_tests(repo_dir, _code_only(outcome.applied), limit=None) if repo_dir and outcome.applied else ()
+    # By their code: a test the patch gave only a comment is not changed.
+    code = [test for test in expect.changes_tests if repo_dir and outcome.applied and _changed_since_head(repo_dir, test)]
     named = candidate.unaffected_since
     return (
         *(f"It does not change `{prefix}`." for prefix in expect.touches if not any(p.startswith(prefix) for p in paths)),
@@ -166,22 +167,6 @@ def judge(expect: Expect, outcome: RoundOutcome, repo_dir: str = "") -> tuple[st
           if expect.unaffected_since and not (len(named) >= _MIN_HASH_CHARS and expect.unaffected_since.startswith(named))
           else ()),
     )
-
-
-def _code_only(patch: str) -> str:
-    """``patch`` with its blank and comment lines left as they were: a test given only a comment is not changed."""
-    lines = []
-    for line in patch.splitlines():
-        text = line[1:].strip()
-        if line.startswith(("+", "-")) and not line.startswith(("+++", "---")) and (
-            not text or text.startswith(("#", "//", "/*", "*"))
-        ):
-            # An added one stays as a line of the patched file; a removed one was never one.
-            if line.startswith("+"):
-                lines.append(f" {line[1:]}")
-            continue
-        lines.append(line)
-    return "\n".join(lines)
 
 
 def _read(repo_dir: str, path: str) -> str:

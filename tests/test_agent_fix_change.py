@@ -1992,7 +1992,7 @@ def test_a_checkout_that_cannot_tell_the_pull_requests_change_from_the_branch_is
     with pytest.raises(RuntimeError, match="no default branch to take the pull request's change from"):
         change_mod._fails_without(
             str(source), VerifyPlan(build="true", test="true"), lambda *_a: TestRun(True, ""),
-            time.monotonic() + 60, [], run_with=lambda *_a: TestRun(True, ""),
+            time.monotonic() + 60, [], run_with=lambda *_a: TestRun(True, ""), every=True,
         )
 
 

@@ -730,7 +730,7 @@ def _passed_before(
 
 def _fails_without(
     repo_dir: str, plan: VerifyPlan, run_test: TestFunc, deadline: float, checks: list[str], *, run_with: TestFunc,
-    every: bool = True,
+    every: bool,
 ) -> str:
     """Whether the pull request's tests still fail once its product change is taken out; feedback when not.
 

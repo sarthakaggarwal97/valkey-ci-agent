@@ -458,8 +458,6 @@ Finish with only this JSON object, with a reply for every thread:
 
 # What a revision is a fix for.
 _REVISION_CHECK = "the review comments"
-# A revision's own action: the pull request is given up, and nothing is changed.
-_WITHDRAW = "withdraw"
 
 
 _NOT_VERIFIED = """Code owns executable verification: do not claim to have
@@ -777,7 +775,8 @@ def write_revision(
         profile = target_capabilities(task.target.kind).agent_profile
         payload = _session_result(profile, prompt, repo_dir, log_dir, timeout)
     # Giving the pull request up changes nothing, as a refusal does: it is one, with what should happen instead.
-    withdrawn = _text(payload.get("action"), 32).lower() == _WITHDRAW
+    # A revision's own action: the pull request is given up, and nothing is changed.
+    withdrawn = _text(payload.get("action"), 32).lower() == "withdraw"
     if withdrawn:
         payload = {**payload, "action": CandidateAction.REFUSE.value}
     candidate = _candidate_from_payload(payload)

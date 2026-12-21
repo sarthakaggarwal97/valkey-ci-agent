@@ -36,6 +36,7 @@ from scripts.agent_fix.models import (
     TargetKind,
 )
 from scripts.agent_fix.policy import FIX_BRANCH_PREFIX
+from scripts.agent_fix.prior_fixes import _CALL_RE, _DEFINITION_RE
 from scripts.agent_fix.push import PushFailed, PushRefused, commit_message, push_candidate
 from scripts.ai.claude_code import assisted_by
 from scripts.backport.pr_creator import create_pull_from_push_repo
@@ -182,11 +183,8 @@ _MAX_SHARING_A_FILE = 20
 _MAX_PLACES = 3
 # What git writes after a hunk's line numbers: the line it found above the hunk, a function's first in C.
 _HUNK_RE = re.compile(r"@@ [^@]* @@ ?(.*)")
-_FUNCTION_RE = re.compile(r"([A-Za-z_]\w*)\s*\(")
-# A function's first line as Valkey writes one, from column 0: its name is the place of the lines under it.
-_DEFINITION_RE = re.compile(r"[A-Za-z_][\w \t*]*[ \t*]([A-Za-z_]\w*)\(")
 _C_SOURCE = (".c", ".h", ".cc", ".cpp", ".hpp")
-# A statement that reads like one when it starts in column 0.
+# A statement that reads like a function's first line when it starts in column 0.
 _NOT_A_FUNCTION = frozenset({"if", "for", "while", "switch", "return", "sizeof"})
 
 
@@ -211,7 +209,7 @@ def changed_places(patch: str) -> set[tuple[str, str]]:
             continue
         heading = _HUNK_RE.match(line)
         if heading is not None:
-            function = _FUNCTION_RE.search(heading.group(1))
+            function = _CALL_RE.search(heading.group(1))
             place = function.group(1) if function else heading.group(1).strip()
             continue
         text = line[1:]

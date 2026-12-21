@@ -424,7 +424,7 @@ void clusterCron(void) {
 """
 
 
-def test_a_change_to_a_function_the_diagnosis_names_or_to_one_it_calls_is_found_in_its_history(tmp_path, caplog):
+def test_a_change_to_a_function_the_diagnosis_names_or_to_one_it_calls_is_found_in_its_history(tmp_path, caplog, monkeypatch):
     """valkey 5806: 8.0's diagnosis named clusterBumpConfigEpochWithoutConsensus, and unstable's fix was in the
     clusterGetMaxEpoch it calls, in a commit whose message names no test: no search by the test found it."""
     upstream, clone, _ = _clone_like_the_engine(tmp_path)
@@ -463,7 +463,9 @@ def test_a_change_to_a_function_the_diagnosis_names_or_to_one_it_calls_is_found_
     assert "Could not look up" not in caplog.text
     assert function_changes(str(tmp_path), ("origin/9.0",), diagnosis) == ()
     # A search out of time stops with what it has.
-    assert function_changes(str(clone), ("origin/9.0",), diagnosis, seconds=0) == ()
+    monkeypatch.setattr("scripts.agent_fix.prior_fixes._LOOKUP_S", 0)
+    assert function_changes(str(clone), ("origin/9.0",), diagnosis) == ()
+    monkeypatch.undo()
     # One that took the fix and reverted it has the faulty function again, and lacks the fix.
     git(upstream, "checkout", "-q", "9.0")
     git(upstream, "revert", "--no-edit", "HEAD")

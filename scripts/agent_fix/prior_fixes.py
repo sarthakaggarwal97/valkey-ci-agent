@@ -364,7 +364,7 @@ class FunctionChange:
 
 
 def function_changes(
-    repo_dir: str, release_refs: tuple[str, ...], text: str, *, seconds: float = _LOOKUP_S,
+    repo_dir: str, release_refs: tuple[str, ...], text: str,
 ) -> tuple[FunctionChange, ...]:
     """The commits here, and not on the release branch, that change a C function ``text`` names or one it calls.
 
@@ -377,9 +377,9 @@ def function_changes(
     under another hash, or that only fixes typos, is left out. Newest first.
     The release branch is the first of ``release_refs`` the checkout has:
     the commit that failed, say, then the branch. The search stops after
-    ``seconds`` with what it found by then.
+    ``_LOOKUP_S`` with what it found by then.
     """
-    stop = time.monotonic() + seconds
+    stop = time.monotonic() + _LOOKUP_S
     try:
         release_ref = next((ref for ref in release_refs if ref and _resolves(repo_dir, ref)), "")
         if not text or not release_ref:
@@ -388,10 +388,9 @@ def function_changes(
         found: dict[str, tuple[list[str], list[str]]] = {}
         for name, path, start, end, body in _functions_named(repo_dir, text):
             left = int(stop - time.monotonic())
-            if left < 1:
-                logger.info("Stopped looking up the history of the functions the diagnosis names after %d s", seconds)
-                break
             try:
+                if left < 1:
+                    raise subprocess.TimeoutExpired("git", _LOOKUP_S)
                 if path not in released:
                     released[path] = _function_bodies(_at(repo_dir, release_ref, path, timeout=left))
                 if name in released[path] and released[path][name][2] == body:
@@ -401,7 +400,7 @@ def function_changes(
                     f"{release_ref}..HEAD", timeout=left,
                 )
             except subprocess.TimeoutExpired:
-                logger.info("Stopped looking up the history of the functions the diagnosis names after %d s", seconds)
+                logger.info("Stopped looking up the history of the functions the diagnosis names after %d s", _LOOKUP_S)
                 break
             for chunk in history.split("\x00")[1:]:
                 sha, _, diff = chunk.partition("\n")

@@ -45,7 +45,7 @@ import signal
 import subprocess
 import tempfile
 import time
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -364,7 +364,7 @@ def _made_upstream(
     run_test: TestFunc,
     deadline: float,
     job: JobCommands | None,
-    changes: tuple[FunctionChange, ...] = (),
+    changes: tuple[FunctionChange, ...],
 ) -> FixCandidate:
     """The agent's fix for ``task``, the default branch's, shown ``candidate``, the release branch's, and ``changes``."""
     sha = task.failure.head_sha
@@ -692,16 +692,17 @@ def changed_tests(repo_dir: str, patch: str, *, limit: int | None = _MAX_TESTS) 
             source = Path(repo_dir, path).read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
             continue
-        named = len(tests)
-        for text in source:
-            match = _ADDED_TEST_RE.match(f"+{text}")
-            if match:
-                test = FailedTest(match.group(1) or match.group(2), path)
-                if _changes_test(repo_dir, changed, test):
-                    tests.append(test)
-        if len(tests) == named:
-            tests.append(FailedTest("", path))
+        named = [test for test in _literal_tests(source, path) if _changes_test(repo_dir, changed, test)]
+        tests += named or [FailedTest("", path)]
     return tuple(dict.fromkeys(tests))[:limit]
+
+
+def _literal_tests(source: Iterable[str], file: str) -> Iterator[FailedTest]:
+    """Each test that ``source``, the lines of the Tcl file ``file``, gives a literal name."""
+    for line in source:
+        match = _ADDED_TEST_RE.match(f"+{line}")
+        if match:
+            yield FailedTest(match.group(1) or match.group(2), file)
 
 
 def checkout_tests(repo_dir: str) -> Iterator[FailedTest]:
@@ -710,10 +711,7 @@ def checkout_tests(repo_dir: str) -> Iterator[FailedTest]:
     for path in sorted(Path(repo_dir, "tests").rglob("*.tcl")):
         file = path.relative_to(repo_dir).as_posix()
         yield FailedTest("", file)
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            match = _ADDED_TEST_RE.match(f"+{line}")
-            if match:
-                yield FailedTest(match.group(1) or match.group(2), file)
+        yield from _literal_tests(path.read_text(encoding="utf-8", errors="replace").splitlines(), file)
     for path in sorted(Path(repo_dir, "src", "unit").rglob("*.cpp")):
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             match = _ADDED_UNIT_TEST_RE.match(f"+{line}")
@@ -1214,10 +1212,7 @@ def _fix_loop(
                 # Not the plan code made before the agent ran: the patch renamed, replaced or took out a test.
                 checks = [check for check in checks if check != context.verification]
                 checks.append(
-                    "The patch changes the pull request's tests, so code ran the ones it has now: "
-                    + ", ".join(f"`{test.name}` in `{test.file}`" if test.name else f"`{test.file}`"
-                                for test in round_plan.tests)
-                    + "."
+                    f"The patch changes the pull request's tests, so code ran the ones it has now: {_listed(round_plan.tests)}."
                 )
         named = _named_plan(task, repo_dir, candidate, context, job) if run_test is not None else None
         if named is not None:
@@ -1228,8 +1223,7 @@ def _fix_loop(
                 ("On this branch the failing test may have another name, so code ran the ones the author named: "
                  if context.release_fix else
                  "Code could not tell from the log which test failed, so it ran the one the author named: ")
-                + ", ".join(f"`{test.name}` in `{test.file}`" if test.name else f"`{test.file}`" for test in named_tests)
-                + ". Check against the log that it is the test that failed."
+                + f"{_listed(named_tests)}. Check against the log that it is the test that failed."
             )
         if context.upstream_first and candidate.action is CandidateAction.PATCH and not candidate.adapts:
             checks.append(_OWN_FIX)
@@ -1291,7 +1285,6 @@ def _fix_loop(
             found = candidate.root_cause or found
             if restart:
                 rejected = failed
-            if restart:
                 told, tree = _rejected_diagnosis(candidate), _RESET_TREE
             else:
                 told = _earlier_diagnosis(candidate)
@@ -1434,6 +1427,11 @@ _NOTHING_INSTEAD = (
     "You chose `withdraw` but `instead` does not say what should happen in this pull request's place. Name it: "
     "the merged change to backport and the branch that needs it, say. If nothing should, choose `refuse`."
 )
+
+
+def _listed(tests: Iterable[FailedTest]) -> str:
+    """``tests`` as a check names them: each by its name and file, or by its file when it is the whole of it."""
+    return ", ".join(f"`{test.name}` in `{test.file}`" if test.name else f"`{test.file}`" for test in tests)
 
 
 def _earlier_diagnosis(candidate: FixCandidate) -> str:
