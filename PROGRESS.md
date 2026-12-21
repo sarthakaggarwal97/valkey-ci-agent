@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-21T05:57+00:00.
+Updated 2026-12-21T06:20+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2734 | 0 | #12477 (2023-08-14) | 0 | 5.0 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
-| valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 1 | 2.0 |
+| valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.0 |
 
 ## Last runs
 
@@ -28,7 +28,7 @@ Updated 2026-12-21T05:57+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-21T05:49:32+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50738041109): 0 merge(s) tested, 0 without a code change.
+[2026-12-21T06:20:29+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50742000246): 0 merge(s) tested, 0 without a code change.
 
 
 ## Totals
@@ -36,7 +36,7 @@ Updated 2026-12-21T05:57+00:00.
 - Merges whose tests reached the change: 1133 of 1794 tested (63%)
 - Changed-line coverage: median 100% of 1214 merge(s) measured, 72 under 50%
 - Recall: 314 parents flagged of 466 fix merges
-- Claude: $2.08 in the last 24 hours, $266.47 in the last 7 days, $12825.89 in all
+- Claude: $0.00 in the last 24 hours, $266.47 in the last 7 days, $12825.89 in all
 - Issues filed: 90
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
