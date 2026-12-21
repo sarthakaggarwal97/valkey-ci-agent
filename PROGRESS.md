@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-21T16:43+00:00.
+Updated 2026-12-21T17:00+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2735 | 0 | #12477 (2023-08-14) | 1 | 4.9 |
+| valkey-io/valkey | 2735 | 0 | #12477 (2023-08-14) | 1 | 4.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
 | valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.0 |
@@ -28,7 +28,7 @@ Updated 2026-12-21T16:43+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-21T16:29:24+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50846353529): 0 merge(s) tested, 0 without a code change.
+[2026-12-21T17:00:15+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50852416530): 0 merge(s) tested, 0 without a code change.
 
 
 ## Totals
