@@ -193,17 +193,16 @@ COVERAGE_MEASURES_SINCE = "2026-11-12"
 # When the walk began recording each merge's changed-line coverage: a Valkey merge tested before it carries
 # no ``coverage`` at all (valkey #5122 and #5170, the first day's), so it gets one more walk.
 COVERAGE_RECORDED_SINCE = "2026-11-05"
-# When a coverage of no measured line learnt to say why: a Valkey merge tested before it can carry
-# ``coverage: null`` with no reason at all, a measurement that failed silently (the lua engine's
-# uninstrumented link, #5117) recorded exactly like a merge with nothing to measure, which no reason rule
-# sees. A timestamp with slack past the fix's record (833bc674, 03:57): ``at`` is when the run was
-# recorded, and a job runs the walk it checked out when it started.
-COVERAGE_SAYS_WHY_SINCE = "2026-11-10T10:00:00+00:00"
-# When gcov learnt to follow the notes' recorded path for a file compiled from its parent directory (src/lua
-# compiles from src/ as lua/script_lua.o, valkey #2229): before, its preamble-only report read as no
-# executable lines, COVERAGE_NO_CODE's silent null. A merge adding lines to a C file in a sub-directory of
-# src/ tested before it gets one more walk; one with nothing to measure carries a later ``at``.
-GCOV_SUBDIR_SINCE = "2026-12-14T23:00:00+00:00"
+# When the last producer of a reasonless ``coverage: null`` was fixed. A failed measurement learnt to say
+# why on 2026-11-10 (833bc674, the lua engine's uninstrumented link, #5117), and gcov learnt to follow the
+# notes' recorded path for a file compiled from its parent directory on 2026-12-14 (e7057bc0, src/lua
+# compiles from src/ as lua/script_lua.o, valkey #2229) — but gcov's no-code verdict was still filed under
+# COVERAGE_NOT_APPLICABLE until 1cac4e13 kept it as the merge's reason: a measurement that read "no code"
+# was recorded exactly like a merge with nothing to measure, and a gcov misread could hide behind it (46
+# Valkey merges whose diffs add lines to flat C files under src/, among them #4099 and #1723, re-walked on
+# 2026-12-13 only to come back silent again). A timestamp with slack past the fix's record: ``at`` is when
+# the run was recorded, and a job runs the walk it checked out when it started.
+NO_CODE_KEPT_SINCE = "2026-12-15T03:00:00+00:00"
 # When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
 # deployment on an experiment without the mode; #5690: a sleep step; #2846: CONFIG SET of a harness-managed
 # option, of which the prompt named only a few; #1265 and #759: a bare or multi-channel UNSUBSCRIBE; #3848:
@@ -583,39 +582,25 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         return (repo == VALKEY_REPO and entry.get("outcome") == "tested" and "coverage" not in entry
                 and str(entry.get("at") or "") < COVERAGE_RECORDED_SINCE)
 
-    def unmeasured_silently_before_coverage_said_why(sha: str, entry: dict[str, Any]) -> bool:
-        # Tested with ``coverage: null`` and no reason at all, before a failed measurement said why: recorded
-        # exactly like a merge with nothing to measure, so no reason rule sees it and its changed lines sit
-        # unmeasured in the state forever (46 Valkey merges, among them #5118 and redis/redis #12892, whose
-        # diffs add lines to C files under src/). Only a merge with such a file had something to measure: one
-        # more walk each, by the detail's date. A later walk measures it or keeps the failure's reason, and
-        # one with nothing to measure carries a later ``at``, so none is re-queued twice.
+    def unmeasured_silently_before_the_null_said_why(sha: str, entry: dict[str, Any]) -> bool:
+        # Tested with ``coverage: null`` and no reason at all, before every failed measurement said why:
+        # recorded exactly like a merge with nothing to measure, so no reason rule sees it and its changed
+        # lines sit unmeasured in the state forever (46 Valkey merges before the failure said why, among them
+        # #5118 and redis/redis #12892; the src/lua sub-directory notes read as no code, valkey #2229; then
+        # 46 more on gcov's no-code verdict kept as no reason at all, among them #4099 and #1723, re-walked
+        # on 2026-12-13 only to come back silent again). Only a merge whose diff adds lines to a C file under
+        # src/ had something to measure: one more walk each, by the last fix's date. A later walk measures it
+        # or keeps the reason, and one with nothing to measure carries a later ``at``, so none is re-queued
+        # twice.
         if not (repo == VALKEY_REPO and entry.get("outcome") == "tested" and "coverage" in entry
                 and entry.get("coverage") is None and not entry.get("coverage_reason")
-                and str(entry.get("at") or "") < COVERAGE_SAYS_WHY_SINCE):
+                and str(entry.get("at") or "") < NO_CODE_KEPT_SINCE):
             return False
         merge = history[index[sha]]
         rows = (line.split("\t") for line in
                 _git(repo_dir, "diff", "--numstat", merge["parent"], merge["sha"]).splitlines())
         return any(added not in ("0", "-") and path.startswith("src/") and path.endswith(".c")
                    and not path.startswith("src/unit/") for added, _, path in rows)
-
-    def unmeasured_on_the_subdir_notes_bug(sha: str, entry: dict[str, Any]) -> bool:
-        # Tested with ``coverage: null`` and no reason, the changed file a C file in a sub-directory of src/
-        # that src/Makefile compiles from src/ (lua/script_lua.o, valkey #2229): its notes record the source
-        # as "lua/script_lua.c", gcov in src/lua wrote a preamble-only report, and the lines were counted as
-        # non-code — COVERAGE_NO_CODE, kept as no reason at all. One more walk each, by the fix's date; src/unit
-        # is never measured, and the src/modules examples build in their own directory or not at all.
-        if not (repo == VALKEY_REPO and entry.get("outcome") == "tested" and "coverage" in entry
-                and entry.get("coverage") is None and not entry.get("coverage_reason")
-                and str(entry.get("at") or "") < GCOV_SUBDIR_SINCE):
-            return False
-        merge = history[index[sha]]
-        rows = (line.split("\t") for line in
-                _git(repo_dir, "diff", "--numstat", merge["parent"], merge["sha"]).splitlines())
-        return any(added not in ("0", "-") and path.startswith("src/") and path.endswith(".c")
-                   and path.count("/") > 1 and not path.startswith(("src/unit/", "src/modules/"))
-                   for added, _, path in rows)
 
     def skipped_whole_before_the_config_gate(entry: dict[str, Any]) -> bool:
         # "Tested", but every test died at startup on a config the builds predate (valkey #2852, #2753: each
@@ -647,8 +632,7 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
             if ((declined_on_the_validator_bug(entry) or declined_before_the_prompt_rule(entry)
                     or declined_bare_before_the_detail(entry)
                     or unmeasured_before_coverage_was_fixed(entry) or tested_before_coverage_was_recorded(entry)
-                    or unmeasured_silently_before_coverage_said_why(sha, entry)
-                    or unmeasured_on_the_subdir_notes_bug(sha, entry)
+                    or unmeasured_silently_before_the_null_said_why(sha, entry)
                     or skipped_whole_before_the_config_gate(entry)
                     or dropped_whole_before_the_drop_fixes(entry))
                     and sha not in state["failed"]):
