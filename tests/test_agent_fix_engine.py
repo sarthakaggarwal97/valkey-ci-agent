@@ -670,6 +670,29 @@ def test_a_refusal_after_a_rejected_diagnosis_is_the_result_and_says_what_the_re
     assert f"Earlier round: A reviewer rejected the diagnosis: {_UNNEEDED}" in candidate.verification
 
 
+def test_a_patch_sent_back_only_for_how_it_is_written_does_not_spend_a_round(tmp_path, monkeypatch):
+    """A guess given as the cause, like a comment too long, goes back before anything is run or reviewed: two of
+    three rounds went on that, and a fix that needed all three opened nothing."""
+    def guessing(values, guesses):
+        def agent(task, repo_dir, job_log, **kwargs):
+            made = values(task, repo_dir, job_log, **kwargs)
+            return replace(made, root_cause="I think the value is stale") if next(guesses) else made
+        return agent
+
+    values = _value_agent("almost", "almost", "almost", "almost", "right")
+    candidate = _prepare(tmp_path, monkeypatch, guessing(values, iter([True, False, True, False, False])))
+
+    assert candidate.action is CandidateAction.PATCH and "Accepted on round 3 of 3." in candidate.verification
+    assert [feedback.split(".")[0] for feedback in values.feedback[1::2]] == ["Your root cause says `I think`"] * 2
+
+    # Twice only: after that each one is a round, so an author that never rewords it still ends.
+    (tmp_path / "again").mkdir()
+    values = _value_agent(*["right"] * 5)
+    refused = _prepare(tmp_path / "again", monkeypatch, guessing(values, iter([True] * 5)))
+    assert refused.summary.startswith("No candidate passed its test and review in 3 rounds. Last: Your root cause")
+    assert len(values.feedback) == 5
+
+
 def test_a_refusal_after_a_rejected_patch_is_not_one_after_a_rejected_diagnosis(tmp_path, monkeypatch):
     """Only a review that turns down the diagnosis leaves the cause unestablished; one that turns down a patch does not."""
     rounds = iter([None, FixCandidate(action=CandidateAction.REFUSE, summary="This branch never had the fault.")])

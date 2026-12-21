@@ -120,6 +120,14 @@ def test_a_case_is_given_to_the_agent_once_as_a_fix_job_gives_it(_clone) -> None
     result = replay_mod.replay(_case(), "the log", _agent({}, "# one\n# two\n# three\n# four\nwait_for_process_exit $pid\n"))
     assert result.result == "not met" and result.short[0].startswith("Code sent it back: Your patch adds a comment of 4")
 
+    # As in a fix job, where that costs no round: the author is told, and what it then hands back is what is judged.
+    def shortens(task, repo_dir, job_log, *, feedback="", **_kwargs):
+        git(Path(repo_dir), "checkout", "--", _TEST)
+        comment = "# one\n" if feedback else "# one\n# two\n# three\n# four\n"
+        return _agent({}, comment + "wait_for_process_exit $pid\n")(task, repo_dir, job_log, feedback=feedback, **_kwargs)
+
+    assert replay_mod.replay(_case(), "the log", shortens).result == "met"
+
 
 def test_a_case_may_name_the_tests_whose_blocks_the_patch_has_to_change(tmp_path, _clone) -> None:
     """valkey 6067: three patches put the helper in the failing test alone, and a check on its name met them."""

@@ -30,6 +30,7 @@ from scripts.agent_fix.agent import run_fix_agent
 from scripts.agent_fix.engine import (
     _MIN_HASH_CHARS,
     COMMENT_STARTS,
+    MAX_REWORDINGS,
     AgentFunc,
     RoundOutcome,
     _establish,
@@ -199,7 +200,7 @@ def _block(repo_dir: str, test: FailedTest) -> str:
 
 
 def replay(case: Case, job_log: str, agent_func: AgentFunc = run_fix_agent) -> Replayed:
-    """``case``, given to the agent once with ``job_log``, and held to what its review asked for."""
+    """``case``, given to the agent with ``job_log`` for one round, and held to what its review asked for."""
     if not job_log:
         return Replayed(case.name, "expired", open=case.open)
     task = task_for(case)
@@ -212,11 +213,16 @@ def replay(case: Case, job_log: str, agent_func: AgentFunc = run_fix_agent) -> R
             # What a fix job finds in the history of the functions the release branch's diagnosis names.
             diagnosis = case.release_fix.split("```diff", 1)[0]
             changes = function_changes(repo_dir, (f"origin/{case.branch}",), diagnosis) if case.onto else ()
-            outcome = agent_round(
-                task, repo_dir, head, job_log,
-                replace(context, release_fix=case.release_fix, function_changes=render_function_changes(changes)), "",
-                attempt=1, timeout=_SESSION_S, agent_func=agent_func,
-            )
+            shown = replace(context, release_fix=case.release_fix, function_changes=render_function_changes(changes))
+            outcome = agent_round(task, repo_dir, head, job_log, shown, "", attempt=1, timeout=_SESSION_S, agent_func=agent_func)
+            # As in a fix job: what goes back only for how it is written is written again, and no round is spent.
+            for again in range(MAX_REWORDINGS):
+                if not outcome.reworded:
+                    break
+                outcome = agent_round(
+                    task, repo_dir, head, job_log, shown, outcome.feedback,
+                    attempt=again + 2, timeout=_SESSION_S, agent_func=agent_func,
+                )
             # While the patched files are still there to say which test each changed line is in.
             short = judge(case.expect, outcome, repo_dir)
     except Exception as exc:  # noqa: BLE001 - a clone or a session that fails says nothing of the case

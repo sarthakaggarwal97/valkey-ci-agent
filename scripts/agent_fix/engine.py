@@ -127,6 +127,10 @@ logger = logging.getLogger(__name__)
 # A candidate that fails its test or its review goes back to the agent with
 # the result, this many times in all.
 MAX_ROUNDS = 3
+# Besides those, the times a patch goes back only for how it is written: a
+# comment too long, a guess given as the cause. Nothing was run or reviewed,
+# and what is sent back is a line or two to change, so no round is spent.
+MAX_REWORDINGS = 2
 TEST_TIMEOUT_S = 30 * 60
 # The model's AWS session (agent-fix-run.yml's role-duration-seconds). The whole
 # preparation, review included, must end inside it, so rounds stop when the
@@ -1078,7 +1082,9 @@ def _fix_loop(
     # the fix, nor for a labelled issue's change, whose test was seen to fail
     # before it was made.
     unfixed: dict[str, TestRun] | None = {} if task.revision is None and task.request is None else None
-    for attempt in range(1, MAX_ROUNDS + 1):
+    attempt = reworded = 0
+    while attempt - reworded < MAX_ROUNDS:
+        attempt += 1
         remaining = int(deadline - time.monotonic())
         # Running out of time, or an agent crash, says nothing about the
         # failure: it is a failed attempt, which may be retried, not a refusal.
@@ -1115,6 +1121,8 @@ def _fix_loop(
         if outcome.feedback:
             feedback = last = outcome.feedback
             undiagnosed = False
+            if outcome.reworded and reworded < MAX_REWORDINGS:
+                reworded += 1
             logger.info("Agent-fix round %d: %s", attempt, last)
             continue
         if candidate.action is CandidateAction.REFUSE:
@@ -1191,8 +1199,8 @@ def _fix_loop(
                 else:
                     checks.append(f"Review: {reasoning}" if reasoning else f"Review approved the {_noun(candidate)}.")
             if not failed:
-                if attempt > 1:
-                    checks.append(f"Accepted on round {attempt} of {MAX_ROUNDS}.")
+                if attempt - reworded > 1:
+                    checks.append(f"Accepted on round {attempt - reworded} of {MAX_ROUNDS}.")
                 # While the change is still in the tree: a port's cherry-pick
                 # is undone below, and its patch is the one it applied.
                 touches = other_issues_touched(task, reviewed, repo_dir, run_test, deadline, checks, job=job)
@@ -1240,6 +1248,8 @@ class RoundOutcome:
     # Files the patch changes that the agent did not list: published with
     # the rest, and pointed out to the reviewer and in the report.
     undeclared: tuple[str, ...] = ()
+    # ``feedback`` is only about how the patch is written (``MAX_REWORDINGS``).
+    reworded: bool = False
 
 
 def agent_round(
@@ -1272,7 +1282,7 @@ def agent_round(
         )
     except _Rejected as exc:
         tree = _KEPT_TREE if worktree_changed_paths(repo_dir, strict=True) else _RESET_TREE
-        return RoundOutcome(candidate, feedback=f"{exc}\n\n{tree}")
+        return RoundOutcome(candidate, feedback=f"{exc}\n\n{tree}", reworded=isinstance(exc, _Reworded))
     if candidate.action is CandidateAction.REFUSE:
         return RoundOutcome(candidate)
     if candidate.action is CandidateAction.PORT:
@@ -2111,7 +2121,8 @@ def _checked_candidate(
     # A reviewer's own words decide a revision, and a merged commit is not written here.
     sent_back = "" if adapts or task.revision is not None else _test_lint(patch) or _guessed(candidate)
     if sent_back:
-        raise _Rejected(sent_back)
+        # A sleep is what the fix does, and costs its round. How a comment or the cause is written does not.
+        raise (_Rejected if sent_back.startswith(_ADDS_SLEEP) else _Reworded)(sent_back)
     patch_limit = capabilities.patch_limit
     if len(patch) > patch_limit:
         raise _Rejected(
@@ -2138,8 +2149,9 @@ _LONG_COMMENT = (
 )
 # ``after 100`` or ``after $delay`` on its own: with a script after it, it is a timer.
 _SLEEP_RE = re.compile(r"(?:^|[;{\[]\s*)after\s+(?:\d+|\$\{?\w+\}?)\s*(?:$|[;}\]])")
+_ADDS_SLEEP = "Your patch adds a fixed sleep to"
 _FIXED_SLEEP = (
-    "Your patch adds a fixed sleep to `{path}` (`{line}`). A sleep makes a race rarer, not gone: wait for the "
+    _ADDS_SLEEP + " `{path}` (`{line}`). A sleep makes a race rarer, not gone: wait for the "
     "state the test depends on with a `wait_for_*` helper, or hold the moving part still."
 )
 
@@ -2339,3 +2351,7 @@ def _refusal(summary: str, verification: str = "") -> FixCandidate:
 
 class _Rejected(Exception):
     """What the agent handed back cannot be used as it is; it may revise it."""
+
+
+class _Reworded(_Rejected):
+    """Only how the patch or its account is written goes back: what it changes was not looked at yet."""
