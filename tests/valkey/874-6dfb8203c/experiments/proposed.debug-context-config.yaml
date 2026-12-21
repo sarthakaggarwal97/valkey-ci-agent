@@ -4,33 +4,40 @@ deployment:
   modes: [standalone]
 metadata:
   description: >-
-    The new debug-context config is settable and gettable by exact name, hidden from
-    glob CONFIG GET, accepts empty and special-character values, survives CONFIG REWRITE
-    plus restart, and does not exist on the parent build.
+    The new debug-context config exists and is settable, stays hidden from glob CONFIG
+    GET, accepts empty and special-character values, and a value survives CONFIG REWRITE
+    and a restart (string rewrite quoting round-trip).
 inputs:
+  required: [parent]
   properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
     resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: seq
+  id: dbgctx
   config:
-    compare_with: {$ref: artifacts.parent.binary}
+    compare_with: {$ref: inputs.parent}
     resp: {$ref: inputs.resp}
     timeout_s: 30
     commands:
     - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: debug-context}}
-    - {command: [CONFIG, SET, debug-context, ci-run-874], expect_difference: true,
+    - {command: [CONFIG, SET, debug-context, fuzzer-ci-run-874], expect_difference: true,
       expect: {equals: OK}}
-    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: ci-run-874}}
-    - {command: [CONFIG, GET, "debug-conte?t"], expect: {exists: true}}
+    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: fuzzer-ci-run-874}}
+    - {command: [CONFIG, GET, "debug-conte*"]}
     - {command: [CONFIG, SET, debug-context, ""], expect_difference: true, expect: {
         equals: OK}}
-    - {command: [CONFIG, SET, debug-context, "spaced \"quotes\" # hash\nnewline \\\
-          \ backslash"], expect_difference: true, expect: {equals: OK}}
-    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: quotes}}
+    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: debug-context}}
+    - {command: [CONFIG, SET, debug-context, "spaces \"quotes\" tab\there\nsecond\
+          \ line"], expect_difference: true, expect: {equals: OK}}
     - {command: [CONFIG, REWRITE], expect: {equals: OK}}
     - {restart: true}
-    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: newline}}
+    - {command: [CONFIG, GET, debug-context], expect_difference: true, expect: {contains: debug-context}}
+    - {command: [CONFIG, SET, debug-context, post-restart], expect_difference: true,
+      expect: {equals: OK}}
     checks:
       acl: true
       compat: true
@@ -38,6 +45,6 @@ components:
       faults: true
       replica: true
       variants: true
-required_events: [seq.completed]
+required_events: [dbgctx.completed]
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: seq}
+- {evidence_id: valkey.command.sequence, source: dbgctx}

@@ -6,11 +6,11 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Remove `dual-channel-replication` Feature Flag's Protection (#908)",
   "date": "2024-08-27",
-  "unstable": "d5bf376a3e594672473886a37b0921fc7dbec931",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 4,
-  "proven": 2,
+  "proven": 1,
   "hunted": 4,
   "dropped": 0,
   "recall": true,
@@ -22,7 +22,7 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 3.449,
+  "cost_usd": 2.6556,
   "findings": [],
   "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"

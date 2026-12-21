@@ -6,12 +6,12 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Introduce `enable-debug-assert` to enable/disable debug asserts at runtime (#584)",
   "date": "2024-05-31",
-  "unstable": "0608ff74721228fb5ab585acac6a4e827dd990a1",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 3,
-  "proven": 1,
-  "hunted": 3,
+  "proposed": 4,
+  "proven": 3,
+  "hunted": 4,
   "dropped": 0,
   "recall": true,
   "coverage": {
@@ -22,15 +22,23 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 4.0084,
-  "findings": [],
-  "recorded": [
+  "cost_usd": 3.6167,
+  "findings": [
     {
-      "scenario": "ai-0897de3dad54",
-      "build": "merge",
-      "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'dbg' returned ERROR: expectations both builds violate alike, so they are not about the change: 3 (CONFIG GET enable-debug-*), 7 (DEL foo {t}k1 {t}k2)"
+      "rule": "crash",
+      "detail": "crash: db.c:232 'calculateKeySlot(key) == server.current_client->slot' is not true",
+      "scenario": "ai-7f03a397e959",
+      "seed": 584004,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": false
+      },
+      "verdict": "introduced and since fixed",
+      "fingerprint": "49979a14dba799f32598",
+      "issue": null
     }
   ],
+  "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"
 }

@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.sentinel-docs-rename
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    The master->primary rename in command metadata (#675) changes the COMMAND DOCS
+    replies for WAITAOF and SLAVEOF, the only part of the change visible outside sentinel
+    mode. Compare those replies across the two builds, and check the commands themselves
+    still behave identically.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: docs
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [COMMAND, DOCS, WAITAOF], expect_difference: true, expect: {contains: "primary\
+          \ and/or replicas"}}
+    - {command: [COMMAND, DOCS, SLAVEOF], expect_difference: true, expect: {contains: "promotes\
+          \ it to being a primary"}}
+    - {command: [COMMAND, INFO, WAITAOF], expect: {contains: waitaof}}
+    - {command: [COMMAND, INFO, SLAVEOF], expect: {contains: slaveof}}
+    - {command: [SET, k, v], expect: {equals: OK}}
+    - {command: [WAITAOF, 0, 0, 0], expect: {exists: true}}
+    - {command: [SLAVEOF, NO, ONE], expect: {equals: OK}}
+    - {command: [GET, k], expect: {equals: v}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [docs.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: docs}

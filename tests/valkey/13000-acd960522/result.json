@@ -6,7 +6,7 @@
   "pr_repo": "redis/redis",
   "subject": "Fix maxmemory-samples stack overflow crash in evictionPoolPopulate, limit its value to [1,64] (#13000)",
   "date": "2024-01-29",
-  "unstable": "c98c0e2e6c271a24c829d17b2ed94d64c576c33f",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -22,37 +22,8 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 1.525,
-  "findings": [
-    {
-      "rule": "crash",
-      "detail": "crash: exited with status -11",
-      "scenario": "ai-e0eb71c1c8a6",
-      "seed": 1301,
-      "builds": {
-        "parent": true,
-        "merge": false,
-        "unstable": false
-      },
-      "verdict": "fixed by redis/redis#13000",
-      "fingerprint": "f415d05a46524eb65a36",
-      "issue": null
-    },
-    {
-      "rule": "crash",
-      "detail": "crash: exited with status -11",
-      "scenario": "ai-1e55b7e075be",
-      "seed": 1302,
-      "builds": {
-        "parent": true,
-        "merge": false,
-        "unstable": false
-      },
-      "verdict": "fixed by redis/redis#13000",
-      "fingerprint": "f415d05a46524eb65a36",
-      "issue": null
-    }
-  ],
+  "cost_usd": 1.5614,
+  "findings": [],
   "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"
 }

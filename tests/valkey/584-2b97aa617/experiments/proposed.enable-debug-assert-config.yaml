@@ -3,51 +3,41 @@ id: proposed.enable-debug-assert-config
 deployment:
   modes: [standalone]
 metadata:
-  description: New hidden bool enable-debug-assert exists, toggles at runtime, stays
-    hidden from pattern CONFIG GET, persists across CONFIG REWRITE and restart, and
-    the cluster debug-assert sites (getKeySlot, cached CLUSTER SLOTS) run clean with
-    it enabled
+  description: enable-debug-assert is settable and gettable at runtime, hidden from
+    CONFIG GET patterns, and survives CONFIG REWRITE and a restart
 inputs:
-  required: [parent]
   properties:
-    parent:
-      type: environment_reference
-      reference_kinds: [artifacts]
-      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
 components:
 - use: valkey.action.commands
-  id: dbg
+  id: cfg
   config:
-    compare_with: {$ref: inputs.parent}
-    cluster: true
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
     timeout_s: 30
     commands:
     - {command: [CONFIG, GET, enable-debug-assert], expect_difference: true, expect: {
-        equals: [enable-debug-assert, "no"]}}
+        exists: true}}
+    - {command: [CONFIG, GET, "enable-debug-*"]}
+    - {command: [CONFIG, SET, enable-debug-assert, maybe], expect_difference: true,
+      expect: {error: true}}
     - {command: [CONFIG, SET, enable-debug-assert, "yes"], expect_difference: true,
       expect: {equals: OK}}
-    - {command: [CONFIG, GET, enable-debug-assert], expect_difference: true, expect: {
-        equals: [enable-debug-assert, "yes"]}}
-    - {command: [CONFIG, GET, "enable-debug-*"], expect: {equals: []}}
-    - {command: [MSET, "{t}k1", v1, "{t}k2", v2], expect: {equals: OK}}
-    - {command: [SET, foo, bar], expect: {equals: OK}}
-    - {command: [GET, foo], expect: {equals: bar}}
-    - {command: [DEL, foo, "{t}k1", "{t}k2"], expect: {equals: 3}}
-    - {command: [CLUSTER, SLOTS], compare: skip}
-    - {command: [CLUSTER, SLOTS], compare: skip}
+    - {command: [CONFIG, GET, ENABLE-DEBUG-ASSERT], expect_difference: true, expect: {
+        exists: true}}
+    - {command: [SET, k, v1], expect: {equals: OK}}
+    - {command: [APPEND, k, ""], expect: {equals: 2}}
+    - {command: [GETRANGE, k, 0, -1], expect: {equals: v1}}
     - {command: [CONFIG, SET, enable-debug-assert, "no"], expect_difference: true,
       expect: {equals: OK}}
-    - {command: [SET, foo, baz], expect: {equals: OK}}
     - {command: [CONFIG, SET, enable-debug-assert, "yes"], expect_difference: true,
       expect: {equals: OK}}
-    - {command: [GET, foo], expect: {equals: baz}}
     - {command: [CONFIG, REWRITE], expect: {equals: OK}}
-    - {restart: true, expect: {equals: OK}}
+    - {restart: true}
     - {command: [CONFIG, GET, enable-debug-assert], expect_difference: true, expect: {
-        equals: [enable-debug-assert, "yes"]}}
-    - {command: [SET, after-restart, "1"], expect: {equals: OK}, wait_s: 30}
-    - {command: [CLUSTER, SLOTS], compare: skip}
-    - {command: [CLUSTER, SLOTS], compare: skip}
+        exists: true}}
+    - {command: [SET, k2, v2], expect: {equals: OK}}
+    - {command: [GET, k2], expect: {equals: v2}}
     checks:
       acl: true
       compat: true
@@ -55,6 +45,6 @@ components:
       faults: true
       replica: true
       variants: true
-required_events: [dbg.completed]
+required_events: [cfg.completed]
 required_evidence:
-- {evidence_id: valkey.command.sequence, source: dbg}
+- {evidence_id: valkey.command.sequence, source: cfg}

@@ -1,0 +1,41 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b8dd4fbbf7e9..a1ac459ef1f4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-2e3bb96e4ca8
+seed: 9113
+experiment:
+  id: valkey.replication-chaos
+  inputs:
+    mutation_rate: 800
+    value_size: 4096
+    mutable_keys: 400
+    stable_keys: 1000
+    config_changes: 8
+    config_churn_keys:
+      repl-backlog-size:
+      - 1mb
+      - 10mb
+      - 64mb
+    waves:
+    - - op: stall
+        target: replica
+        duration_s: 2.0
+    - - op: kill
+        target: replica
+        delay_s: 0.5
+      - op: restart
+        target: killed
+        delay_s: 1.5
+    - - op: stall
+        target: replica
+        duration_s: 1.5
+      - op: kill
+        target: primary
+        signal: SIGKILL
+        delay_s: 0.5
+    - - op: promote
+        target: replica
+        mode: graceful
+deployment:
+  mode: standalone
+  replicas_per_primary: 3
+  base_port: 7200

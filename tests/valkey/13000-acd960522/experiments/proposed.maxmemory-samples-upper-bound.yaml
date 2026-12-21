@@ -1,0 +1,39 @@
+extends: [valkey.liveness]
+id: proposed.maxmemory-samples-upper-bound
+deployment:
+  modes: [standalone]
+metadata:
+  description: maxmemory-samples is capped at 64; the parent accepts larger values
+    that risk a stack overflow in evictionPoolPopulate
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: samples
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [CONFIG, GET, maxmemory-samples], expect: {contains: "5"}}
+    - {command: [CONFIG, SET, maxmemory-samples, "1"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, maxmemory-samples, "64"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, maxmemory-samples, "65"], expect_difference: true, expect: {
+        error: "between 1 and 64"}}
+    - {command: [CONFIG, GET, maxmemory-samples], expect_difference: true, expect: {
+        contains: "64"}}
+    - {command: [CONFIG, SET, maxmemory-samples, "2147483647"], expect_difference: true,
+      expect: {error: "between 1 and 64"}}
+    - {command: [CONFIG, SET, maxmemory-samples, "0"], expect_difference: true, expect: {
+        error: "between 1 and 64"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [samples.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: samples}

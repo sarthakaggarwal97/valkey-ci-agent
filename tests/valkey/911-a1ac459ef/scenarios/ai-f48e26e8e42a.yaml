@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b8dd4fbbf7e9..a1ac459ef1f4.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f48e26e8e42a
+seed: 9111
+experiment:
+  id: proposed.repl-backlog-default-gap
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

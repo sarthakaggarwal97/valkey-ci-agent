@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Change all the lazyfree configurations to yes by default (#913)",
   "date": "2024-09-02",
-  "unstable": "d5bf376a3e594672473886a37b0921fc7dbec931",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 4,
@@ -22,7 +22,7 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 3.6627,
+  "cost_usd": 3.9,
   "findings": [],
   "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"

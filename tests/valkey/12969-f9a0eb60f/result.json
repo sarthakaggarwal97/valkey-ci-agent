@@ -6,7 +6,7 @@
   "pr_repo": "redis/redis",
   "subject": "update redis-check-rdb types (#12969)",
   "date": "2024-01-23",
-  "unstable": "15de98769d64830f5559fb747434581085424f53",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 1,
@@ -22,14 +22,32 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 2.3799,
+  "cost_usd": 2.7753,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-a4329fd583da",
+      "scenario": "ai-11a86c4ebb6f",
       "build": "merge",
       "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'check-rdb' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (valkey-check-rdb type20.rdb), 1 (valkey-check-rdb type21.rdb), 2 (valkey-check-rdb type19.rdb)"
+      "summary": "runner execution failed during action.run: RunnerError: action 'check-rdb' returned ERROR: expectations both builds violate alike, so they are not abo [\u2026]  (valkey-check-rdb trunc-type21.rdb) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-11a86c4ebb6f",
+      "build": "unstable",
+      "seed": 1,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-11a86c4ebb6f",
+      "build": "unstable",
+      "seed": 2,
+      "reason": "unexplained-difference"
+    },
+    {
+      "scenario": "ai-11a86c4ebb6f",
+      "build": "unstable",
+      "seed": 3,
+      "reason": "unexplained-difference"
     }
   ],
   "coverage_reason": "gcov counts none of the changed lines as code"

@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 948cd8f2c228..05251c55d7c1.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-328c97d5fdce
+seed: 1
+experiment:
+  id: proposed.syslog-ident-default
+  inputs:
+    resp: 2
+    syslog_enabled: 'yes'
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

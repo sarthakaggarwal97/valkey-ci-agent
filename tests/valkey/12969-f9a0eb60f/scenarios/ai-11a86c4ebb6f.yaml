@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 12fd75244358..f9a0eb60f7bd.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-11a86c4ebb6f
+seed: 1
+experiment:
+  id: proposed.check-rdb-stream-type-names
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  base_port: 7000

@@ -1,0 +1,35 @@
+extends: [valkey.liveness]
+id: proposed.help-text-no-redis
+deployment:
+  modes: [standalone]
+metadata:
+  description: COMMAND HELP and DEBUG HELP replies drop the Redis wording; compared
+    across builds
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: help
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {enable-debug-command: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [COMMAND, HELP], expect_difference: true, expect: {contains: "Return\
+          \ details about all commands."}}
+    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: "Return\
+          \ a RESP protocol error"}}
+    - {command: [COMMAND, COUNT], expect: {min: 100}}
+    - {command: [COMMAND, GETKEYS, SET, k, v], expect: {equals: [k]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [help.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: help}

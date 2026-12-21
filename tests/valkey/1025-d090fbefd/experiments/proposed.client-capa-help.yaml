@@ -1,0 +1,40 @@
+extends: [valkey.liveness]
+id: proposed.client-capa-help
+deployment:
+  modes: [standalone]
+metadata:
+  description: CLIENT HELP lists the CAPA subcommand on the fixed build and not the
+    parent; CLIENT CAPA itself is unchanged
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: help
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [CLIENT, HELP], expect_difference: true, expect: {contains: "CAPA\
+          \ <option> [options...]"}}
+    - {command: [CLIENT, CAPA, REDIRECT], expect: {equals: OK}}
+    - {command: [CLIENT, CAPA, redirect, REDIRECT, some-unknown-capa], expect: {equals: OK}}
+    - {command: [CLIENT, CAPA], expect: {error: true}}
+    - {command: [CLIENT, HELP], expect_difference: true, expect: {contains: "CAPA\
+          \ <option> [options...]"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [help.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: help}

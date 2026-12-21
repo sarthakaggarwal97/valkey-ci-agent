@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey f927565d2822..2b97aa61710f.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e1502087b812
+seed: 584003
+experiment:
+  id: proposed.debug-assert-cluster
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7200

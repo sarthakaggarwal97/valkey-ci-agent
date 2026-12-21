@@ -6,7 +6,7 @@
   "pr_repo": "redis/redis",
   "subject": "format cpu config as redis style (#7351)",
   "date": "2023-11-29",
-  "unstable": "9e58c3bea205875758b15fe3b712a0bcd4f97f17",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -22,21 +22,8 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 2.2913,
+  "cost_usd": 1.5834,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-6384f726536f",
-      "build": "merge",
-      "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'cpulist' returned ERROR: expectations both builds violate alike, so they are not about the change: 9 (CONFIG GET bgsave_cpulist)"
-    },
-    {
-      "scenario": "ai-c80128aba98b",
-      "build": "merge",
-      "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'cpulist' returned ERROR: expectations both builds violate alike, so they are not about the change: 9 (CONFIG GET bgsave_cpulist)"
-    }
-  ],
+  "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"
 }

@@ -3,23 +3,28 @@ id: proposed.syslog-ident-default
 deployment:
   modes: [standalone]
 metadata:
-  description: Default syslog-ident changed from redis to valkey; CONFIG GET shows
-    the new default and startup runs openlog with it
+  description: Default syslog-ident is valkey on the change and redis on the parent,
+    surviving CONFIG REWRITE and restart; syslog-enabled exercises openlog with the
+    new ident
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
+    syslog_enabled: {type: string, enum: ["yes", "no"], default: "no"}
 components:
 - use: valkey.action.commands
   id: ident
   config:
     compare_with: {$ref: artifacts.parent.binary}
-    server_config: {syslog-enabled: "yes"}
+    server_config: {syslog-enabled: {$ref: inputs.syslog_enabled}}
     resp: {$ref: inputs.resp}
-    timeout_s: 10
+    timeout_s: 30
     commands:
     - {command: [CONFIG, GET, syslog-ident], expect_difference: true, expect: {contains: valkey}}
-    - {command: [CONFIG, SET, syslog-ident, something-else], expect: {error: true}}
+    - {command: [CONFIG, SET, syslog-ident, other], expect: {error: true}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true}
     - {command: [CONFIG, GET, syslog-ident], expect_difference: true, expect: {contains: valkey}}
+    - {command: [PING], expect: {equals: PONG}}
     checks:
       acl: true
       compat: true

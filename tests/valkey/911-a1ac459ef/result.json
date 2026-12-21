@@ -6,12 +6,12 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Set repl-backlog-size from 1mb to 10mb by default (#911)",
   "date": "2024-08-21",
-  "unstable": "5a4ed2e08464c2b9d7f8fcd0e17918a0597154de",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 4,
+  "proposed": 3,
   "proven": 1,
-  "hunted": 4,
+  "hunted": 3,
   "dropped": 0,
   "recall": true,
   "coverage": {
@@ -22,7 +22,7 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 2.2649,
+  "cost_usd": 3.5157,
   "findings": [],
   "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"

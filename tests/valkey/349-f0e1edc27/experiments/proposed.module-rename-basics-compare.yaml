@@ -1,0 +1,50 @@
+extends: [valkey.liveness]
+id: proposed.module-rename-basics-compare
+deployment:
+  modes: [standalone]
+metadata:
+  description: basics.so built at the change (redismodule->valkeymodule rename) vs
+    at the parent, loaded into private servers of the matching Valkey build, full
+    module test suite and keyspace-notification counters compared for behavior drift
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: basics
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    server_config: {enable-debug-command: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [test.basics], expect: {equals: "ALL TESTS PASSED"}}
+    - {command: [test.callresp3attribute], expect: {equals: OK}}
+    - {command: [test.rmcallautomode]}
+    - {command: [test.getresp], expect: {min: 2, max: 3}}
+    - {command: [test.callreplywithbignumberreply], expect: {equals: "1234567999999999999999999999999999999"}}
+    - {command: [test.string.printf, foo, bar], expect: {equals: "Got 3 args. argv[1]:\
+          \ foo, argv[2]: bar"}}
+    - {command: [test.unlink], expect: {equals: OK}}
+    - {command: [SET, notifkey, v1], expect: {equals: OK}}
+    - {command: [HGET, notifications, notifkey], expect: {equals: "1"}}
+    - {command: [GET, missingkey]}
+    - {command: [HGET, notifications, missingkey], expect: {equals: "1"}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [basics.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: basics}

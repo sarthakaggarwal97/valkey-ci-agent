@@ -6,28 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Connection minor fixes (#953)",
   "date": "2024-08-27",
-  "unstable": "d5bf376a3e594672473886a37b0921fc7dbec931",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
-  "outcome": "tested",
-  "proposed": 3,
+  "outcome": "declined",
+  "proposed": 0,
   "proven": 0,
-  "hunted": 3,
+  "hunted": 0,
   "dropped": 0,
   "recall": false,
-  "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
-    "uncovered": [],
-    "unnoted": [],
-    "rounds": 0
-  },
-  "cost_usd": 5.3,
+  "coverage": null,
+  "cost_usd": 2.2844,
   "findings": [],
   "recorded": [],
-  "coverage_reason": "gcov counts none of the changed lines as code",
-  "recall_round": {
-    "tests": 0,
-    "recall": false
-  }
+  "reason": "The socket.c hunk removes a redundant connIncrRefs/connDecrRefs pair in connSocketAccept: callHandler() already takes a reference and handles deferred close, and no accept handler reachable over plain TCP (clientAcceptHandler uses freeClientAsync, which defers; clusterConnAcceptHandler's connClose branch is unreachable because connSocketAccept sets CONN_STATE_CONNECTED just before calling it) ever closes the connection synchronously, so the hunk is behavior-preserving on every path a scenario can drive \u2014 and the accept path itself is already exercised under the liveness/ASan oracle by every fu"
 }

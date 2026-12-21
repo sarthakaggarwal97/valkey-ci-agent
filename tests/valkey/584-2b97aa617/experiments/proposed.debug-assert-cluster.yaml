@@ -1,0 +1,68 @@
+extends: [valkey.liveness]
+id: proposed.debug-assert-cluster
+deployment:
+  modes: [standalone]
+metadata:
+  description: with enable-debug-assert on, the getKeySlot slot-cache assert and the
+    cached CLUSTER SLOTS verification hold under keyed traffic, MULTI/EXEC, and a
+    slot handoff
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: slots
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    cluster: true
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, SET, enable-debug-assert, "yes"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, SET, enable-debug-assert, "yes"], node: 1, expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [SET, foo, bar], expect: {equals: OK}}
+    - {command: [GET, foo], expect: {equals: bar}}
+    - {command: [SET, "", empty], expect: {equals: OK}}
+    - {command: [GET, ""], expect: {equals: empty}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SET, "{t}a", "1"]}
+    - {command: [INCR, "{t}a"]}
+    - {command: [HSET, "{t}fields", fields, fields]}
+    - {command: [EXEC], expect: {exists: true}}
+    - {command: [HGETALL, "{t}fields"], compare: unordered-pairs}
+    - {command: [RPUSH, "{t}l", a, b, c], expect: {equals: 3}}
+    - {command: [LRANGE, "{t}l", 0, -1], expect: {equals: [a, b, c]}}
+    - {command: [CLUSTER, SLOTS], compare: skip}
+    - {command: [CLUSTER, SLOTS], compare: skip}
+    - {command: [CLUSTER, SLOTS], node: 1, compare: skip}
+    - {command: [CLUSTER, SLOTS], node: 1, compare: skip}
+    - {command: [DEL, ""], expect: {equals: 1}}
+    - {command: [CLUSTER, SETSLOT, "0", IMPORTING, "<node.0.id>"], node: 1, wait_s: 30,
+      expect: {equals: OK}}
+    - {command: [CLUSTER, SETSLOT, "0", MIGRATING, "<node.1.id>"], wait_s: 30, expect: {
+        equals: OK}}
+    - {command: [CLUSTER, SETSLOT, "0", NODE, "<node.1.id>"], node: 1, expect: {equals: OK}}
+    - {command: [CLUSTER, SETSLOT, "0", NODE, "<node.1.id>"], expect: {equals: OK}}
+    - {command: [CLUSTER, SLOTS], compare: skip}
+    - {command: [CLUSTER, SLOTS], compare: skip}
+    - {command: [CLUSTER, SLOTS], node: 1, compare: skip}
+    - {command: [CLUSTER, SLOTS], node: 1, compare: skip}
+    - {command: [SET, foo, baz], expect: {equals: OK}}
+    - {command: [GET, foo], expect: {equals: baz}}
+    - {command: [CONFIG, SET, enable-debug-assert, "no"], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [GET, foo], expect: {equals: baz}}
+    - {command: [PING], node: 1, expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [slots.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: slots}

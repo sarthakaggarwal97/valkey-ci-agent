@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 54c0f743dd69..1ff2a3b6aeca.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-6f96826c7b9f
+seed: 9081
+experiment:
+  id: proposed.dual-channel-config-unprotected
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

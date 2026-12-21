@@ -1,0 +1,9 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 089048d36485..70624ea63d47.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-200705911ebf
+seed: 11
+experiment:
+  id: proposed.lazyfree-default-flip
+deployment:
+  mode: standalone
+  base_port: 7000

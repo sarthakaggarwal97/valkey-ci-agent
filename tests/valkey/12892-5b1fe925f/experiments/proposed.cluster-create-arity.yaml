@@ -1,0 +1,45 @@
+extends: [valkey.liveness]
+id: proposed.cluster-create-arity
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli --cluster create with one address passes arity validation
+    (-2 to -1) and reaches the create logic; zero-address and two-address paths unchanged
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: create-one-node
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    cluster: true
+    runs:
+    - {tool: valkey-cli, args: [--cluster, create, "127.0.0.1:$port"], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "requires at least 3 master nodes"}}}
+    - {tool: valkey-cli, args: [--cluster, create, "127.0.0.1:$port", --cluster-replicas,
+        1], expect_difference: true, expect: {exit: {equals: 1}, stdout: {contains: "At\
+            \ least 6 nodes are required"}}}
+    - {tool: valkey-cli, args: [--cluster, create, no-colon-here], expect_difference: true,
+      expect: {exit: {equals: 1}, stderr: {contains: "Invalid address format"}}}
+    - {tool: valkey-cli, args: [--cluster, create], expect: {exit: {equals: 1}, stderr: {
+          contains: "Wrong number of arguments"}}}
+    - {tool: valkey-cli, args: [--cluster, create, aaa, bbb], expect: {exit: {equals: 1},
+        stderr: {contains: "Invalid address format: aaa"}}}
+- use: valkey.action.tools
+  id: create-non-cluster-node
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    runs:
+    - {tool: valkey-cli, args: [--cluster, create, "127.0.0.1:$port"], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "is not configured as a cluster\
+            \ node"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: create-one-node}
+- {evidence_id: valkey.tool.runs, source: create-non-cluster-node}

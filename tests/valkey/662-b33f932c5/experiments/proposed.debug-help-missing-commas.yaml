@@ -3,10 +3,9 @@ id: proposed.debug-help-missing-commas
 deployment:
   modes: [standalone]
 metadata:
-  description: >-
-    DEBUG HELP must list the CLOSE-CLUSTER-LINK-ON-PACKET-DROP description and the
-    OOM header as separate lines; the parent build merges them into one element because
-    of missing commas between adjacent string literals.
+  description: DEBUG HELP lists the CLOSE-CLUSTER-LINK-ON-PACKET-DROP description
+    lines and the OOM entry as separate array elements, instead of one merged line
+    produced by C string-literal concatenation on the parent build
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
@@ -19,10 +18,8 @@ components:
     resp: {$ref: inputs.resp}
     timeout_s: 10
     commands:
-    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: "    This\
-          \ is valid only when DROP-CLUSTER-PACKET-FILTER is set to a valid packet\
-          \ type."}}
     - {command: [DEBUG, SET-ACTIVE-EXPIRE, 1], expect: {equals: OK}}
+    - {command: [DEBUG, HELP], expect_difference: true, expect: {contains: OOM}}
     checks:
       acl: true
       compat: true

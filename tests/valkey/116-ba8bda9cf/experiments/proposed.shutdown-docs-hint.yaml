@@ -1,0 +1,40 @@
+extends: [valkey.liveness]
+id: proposed.shutdown-docs-hint
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    SHUTDOWN's COMMAND DOCS argument tree now nests [NOSAVE|SAVE] [NOW] [FORCE] in
+    a block that is mutually exclusive with ABORT; the parent build reports the old
+    flat four-argument tree. Only the docs metadata changed, so the DOCS reply must
+    differ while COMMAND INFO stays identical.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: docs
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [COMMAND, DOCS, SHUTDOWN], expect_difference: true, expect: {contains: save-selector-block}}
+    - {command: [COMMAND, DOCS, SHUTDOWN], expect_difference: true, expect: {contains: abort-selector}}
+    - {command: [COMMAND, INFO, SHUTDOWN], expect: {contains: shutdown}}
+    - {command: [COMMAND, COUNT], expect: {min: 100}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [docs.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: docs}

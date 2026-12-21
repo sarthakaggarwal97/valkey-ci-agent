@@ -1,0 +1,37 @@
+extends: [valkey.liveness]
+id: proposed.check-rdb-stream-type-names
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-check-rdb error reports name RDB types 19, 20 and 21 as stream-v2,
+    set-listpack and stream-v3 instead of mislabeling type 19 and printing unknown
+    for 20 and 21
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: check-rdb
+  config:
+    compare_with: {$ref: inputs.parent}
+    files:
+      trunc-type19.rdb: !!binary 'UkVESVMwMDExEwFr'
+      trunc-type20.rdb: !!binary 'UkVESVMwMDExFAFr'
+      trunc-type21.rdb: !!binary 'UkVESVMwMDExFQFr'
+      empty-db2.rdb: !!binary 'UkVESVMwMDA5/gL/AAAAAAAAAAA='
+    ignore: ['^\\d+:[A-Z] .*\\n']
+    runs:
+    - {tool: valkey-check-rdb, args: [empty-db2.rdb], expect: {exit: {equals: 0},
+        stdout: {contains: RDB looks OK}}}
+    - {tool: valkey-check-rdb, args: [trunc-type19.rdb], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "Reading type 19 (stream-v2)"}}}
+    - {tool: valkey-check-rdb, args: [trunc-type20.rdb], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "Reading type 20 (set-listpack)"}}}
+    - {tool: valkey-check-rdb, args: [trunc-type21.rdb], expect_difference: true,
+      expect: {exit: {equals: 1}, stdout: {contains: "Reading type 21 (stream-v3)"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: check-rdb}

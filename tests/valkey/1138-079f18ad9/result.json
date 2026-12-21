@@ -6,12 +6,12 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Add io-threads-do-reads config to deprecated config table to have no effect. (#1138)",
   "date": "2024-10-10",
-  "unstable": "9abbfd2557a492e325a164a93122f9626abc0b1d",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 5,
+  "proposed": 4,
   "proven": 2,
-  "hunted": 5,
+  "hunted": 4,
   "dropped": 0,
   "recall": true,
   "coverage": {
@@ -22,7 +22,7 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 3.6816,
+  "cost_usd": 7.0413,
   "findings": [],
   "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"
