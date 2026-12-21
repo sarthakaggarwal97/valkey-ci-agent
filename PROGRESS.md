@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-21T19:04+00:00.
+Updated 2026-12-21T19:22+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2735 | 0 | #12477 (2023-08-14) | 41 | 10.4 |
+| valkey-io/valkey | 2735 | 0 | #12477 (2023-08-14) | 48 | 11.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
 | valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.0 |
@@ -13,28 +13,15 @@ Updated 2026-12-21T19:04+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-21T18:15:05+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50861177824): 20 merge(s) tested, 0 without a code change.
+[2026-12-21T19:22:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50867003523): 7 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#1138](https://github.com/valkey-io/valkey/pull/1138) ([tests](tests/valkey/1138-079f18ad9/)): Add io-threads-do-reads config to deprecated config table to have no effect. (#1138): 2 of 4 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#1025](https://github.com/valkey-io/valkey/pull/1025) ([tests](tests/valkey/1025-d090fbefd/)): Add the missing help output for new command: client capa redirect (#1025): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#988](https://github.com/valkey-io/valkey/pull/988) ([tests](tests/valkey/988-2d1eca577/)): Add SLOT-STATS under CLUSTER HELP string. (#988): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#913](https://github.com/valkey-io/valkey/pull/913) ([tests](tests/valkey/913-70624ea63/)): Change all the lazyfree configurations to yes by default (#913): 1 of 4 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#908](https://github.com/valkey-io/valkey/pull/908) ([tests](tests/valkey/908-1ff2a3b6a/)): Remove `dual-channel-replication` Feature Flag's Protection (#908): 1 of 4 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#953](https://github.com/valkey-io/valkey/pull/953) ([tests](tests/valkey/953-54c0f743d/)): Connection minor fixes (#953): declined: The socket.c hunk removes a redundant connIncrRefs/connDecrRefs pair in connSocketAccept: callHandler() already takes a reference and handles deferred close, and no accept handler reachable over plain TCP (clientAcceptHandler uses freeClientAsync, which defers; clusterConnAcceptHandler's c
-- [valkey-io/valkey#911](https://github.com/valkey-io/valkey/pull/911) ([tests](tests/valkey/911-a1ac459ef/)): Set repl-backlog-size from 1mb to 10mb by default (#911): 1 of 3 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#874](https://github.com/valkey-io/valkey/pull/874) ([tests](tests/valkey/874-6dfb8203c/)): Add debug-context config (#874): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#700](https://github.com/valkey-io/valkey/pull/700) ([tests](tests/valkey/700-ad5704f80/)): Upstream the availability zone info string from KeyDB (#700): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#675](https://github.com/valkey-io/valkey/pull/675) ([tests](tests/valkey/675-5d2348cee/)): Update json file and sentinelCommand function for Valkey Sentinel  (#675): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#662](https://github.com/valkey-io/valkey/pull/662) ([tests](tests/valkey/662-b33f932c5/)): Add missing commas from debug command (#662): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#584](https://github.com/valkey-io/valkey/pull/584) ([tests](tests/valkey/584-2b97aa617/)): Introduce `enable-debug-assert` to enable/disable debug asserts at runtime (#584): 3 of 4 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code); crash, introduced and since fixed (recorded)
-- [valkey-io/valkey#390](https://github.com/valkey-io/valkey/pull/390) ([tests](tests/valkey/390-05251c55d/)): Change default syslog-ident from redis to valkey (#390): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#349](https://github.com/valkey-io/valkey/pull/349) ([tests](tests/valkey/349-f0e1edc27/)): Updated modules examples and tests to use valkey vs redis (#349): 0 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code); [check, predates #349](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/274); [check, predates #349](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/275)
-- [valkey-io/valkey#216](https://github.com/valkey-io/valkey/pull/216) ([tests](tests/valkey/216-4646d0825/)): Redis in HELP commands (#216): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [valkey-io/valkey#116](https://github.com/valkey-io/valkey/pull/116) ([tests](tests/valkey/116-ba8bda9cf/)): Fix shutdown syntax hint, following intention (#116): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [redis/redis#13000](https://github.com/redis/redis/pull/13000) ([tests](tests/valkey/13000-acd960522/)): Fix maxmemory-samples stack overflow crash in evictionPoolPopulate, limit its value to [1,64] (#13000): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [redis/redis#12969](https://github.com/redis/redis/pull/12969) ([tests](tests/valkey/12969-f9a0eb60f/)): update redis-check-rdb types (#12969): 0 of 1 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [redis/redis#12892](https://github.com/redis/redis/pull/12892) ([tests](tests/valkey/12892-5b1fe925f/)): Adjust redis-cli --cluster create arity from -2 to -1 (#12892): 1 of 1 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
-- [redis/redis#7351](https://github.com/redis/redis/pull/7351) ([tests](tests/valkey/7351-3431b1f15/)): format cpu config as redis style (#7351): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
+- [valkey-io/valkey#5442](https://github.com/valkey-io/valkey/pull/5442) ([tests](tests/valkey/5442-97ff16e9e/)): Move forkless fallback counters to INFO debug (#5442): 3 of 3 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
+- [valkey-io/valkey#5461](https://github.com/valkey-io/valkey/pull/5461) ([tests](tests/valkey/5461-1fae4b43d/)): Remove the old RDB version forkless fallback (#5461): 3 of 4 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
+- [valkey-io/valkey#5366](https://github.com/valkey-io/valkey/pull/5366) ([tests](tests/valkey/5366-6357e3dc4/)): Fix double mutex unlock when shrinking IO threads (#5366): 0 of 3 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
+- [valkey-io/valkey#4857](https://github.com/valkey-io/valkey/pull/4857) ([tests](tests/valkey/4857-cbade2960/)): Fix missing and incorrect options in valkey-cli help (#4857): 1 of 1 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
+- [valkey-io/valkey#4502](https://github.com/valkey-io/valkey/pull/4502) ([tests](tests/valkey/4502-2e7b1c892/)): Add tls-groups to control TLS named groups (#4502): 1 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
+- [valkey-io/valkey#5347](https://github.com/valkey-io/valkey/pull/5347) ([tests](tests/valkey/5347-0da2be59b/)): Update `CLUSTER HELP` command (#5347): 2 of 2 test(s) reached the change, coverage not measured (gcov counts none of the changed lines as code)
+- [valkey-io/valkey#5010](https://github.com/valkey-io/valkey/pull/5010) ([tests](tests/valkey/5010-dbae7fc85/)): Fix valkey-benchmark --precision help text (#5010): declined: The change rewrites two lines of valkey-benchmark's --help text for the --precision option; no option parsing, default value, histogram precision handling, or any other runtime behaviour changes. It is documentation-only, equivalent to a comment fix, so there is no risky path to exercise a
 
 ### valkey-io/valkey-bloom
 
@@ -53,10 +40,10 @@ Updated 2026-12-21T19:04+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1135 of 1794 tested (63%)
+- Merges whose tests reached the change: 1134 of 1793 tested (63%)
 - Changed-line coverage: median 100% of 1215 merge(s) measured, 72 under 50%
-- Recall: 314 parents flagged of 465 fix merges
-- Claude: $122.26 in the last 24 hours, $382.09 in the last 7 days, $12830.70 in all
+- Recall: 313 parents flagged of 464 fix merges
+- Claude: $145.26 in the last 24 hours, $400.96 in the last 7 days, $12817.21 in all
 - Issues filed: 91
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

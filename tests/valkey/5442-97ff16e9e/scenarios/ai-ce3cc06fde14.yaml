@@ -1,11 +1,12 @@
 # Proposed by valkey-ci-agent for valkey-io/valkey 40e00fcaf1b9..97ff16e9ed90.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-c39a6db9f2d8
-seed: 54422
+scenario_id: ai-ce3cc06fde14
+seed: 544202
 experiment:
-  id: proposed.forkless-fallback-counters-info-section
+  id: proposed.forkless-fallback-sync-info-debug
   inputs:
-    resp: 3
+    resp: 2
 deployment:
   mode: standalone
+  replicas_per_primary: 0
   base_port: 7100

@@ -1,12 +1,12 @@
 # Proposed by valkey-ci-agent for valkey-io/valkey 5c8a56e61323..6357e3dc4397.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-45533bca5a94
-seed: 2
+scenario_id: ai-a01576d0a72c
+seed: 53662
 experiment:
-  id: proposed.io-threads-shrink-double-unlock
-  inputs:
-    resp: 3
-    always_active: 'yes'
+  id: proposed.io-threads-shrink-cycle
 deployment:
   mode: standalone
+  replicas_per_primary: 1
   base_port: 7100
+  server_config:
+    io-threads: 6

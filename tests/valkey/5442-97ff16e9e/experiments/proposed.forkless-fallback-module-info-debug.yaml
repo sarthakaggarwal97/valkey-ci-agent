@@ -1,0 +1,50 @@
+extends: [valkey.liveness]
+id: proposed.forkless-fallback-module-info-debug
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    forkless_fallbacks_module moved from INFO stats to INFO debug. A BGSAVE that falls
+    back to fork because a loaded module lacks HANDLE_FORKLESS must count in the Debug
+    section on the change and in Stats (and default INFO) on the parent; CONFIG RESETSTAT
+    must reset it in its new section.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: fallback
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    server_config:
+      forkless-infrastructure-enabled: 'yes'
+      forkless-policy: prefer-forkless
+      save: ''
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [SET, k, v], expect: {equals: OK}}
+    - {command: [BGSAVE], expect: {contains: "Background saving started"}}
+    - {command: [INFO, persistence], compare: skip, wait_s: 15, expect: {contains: "rdb_bgsave_in_progress:0"}}
+    - {command: [EVAL, "return string.match(server.call('INFO','persistence'),'rdb_last_bgsave_type:(%a+)')\
+          \ or 'absent'", 0], expect: {equals: fork}}
+    - {command: [EVAL, "return string.match(server.call('INFO','debug'),'forkless_fallbacks_module:(%d+)')\
+          \ or 'absent'", 0], expect_difference: true, expect: {equals: "1"}}
+    - {command: [EVAL, "return string.match(server.call('INFO','stats'),'forkless_fallbacks_module:(%d+)')\
+          \ or 'absent'", 0], expect_difference: true, expect: {equals: absent}}
+    - {command: [EVAL, "return string.match(server.call('INFO'),'forkless_fallbacks_module:(%d+)')\
+          \ or 'absent'", 0], expect_difference: true, expect: {equals: absent}}
+    - {command: [EVAL, "return string.match(server.call('INFO','everything'),'forkless_fallbacks_module:(%d+)')\
+          \ or 'absent'", 0], expect_difference: true, expect: {equals: absent}}
+    - {command: [CONFIG, RESETSTAT], expect: {equals: OK}}
+    - {command: [EVAL, "return string.match(server.call('INFO','debug'),'forkless_fallbacks_module:(%d+)')\
+          \ or 'absent'", 0], expect_difference: true, expect: {equals: "0"}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [fallback.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: fallback}

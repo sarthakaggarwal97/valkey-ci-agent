@@ -1,0 +1,48 @@
+extends: [valkey.liveness]
+id: proposed.forkless-old-rdbver-unstorable-key
+deployment:
+  modes: [standalone]
+metadata:
+  description: A forkless save at RDB version 80 hits a path-hash key that cannot
+    be represented below 81; the background save must abort cleanly and the primary
+    must serve a later full sync
+components:
+- use: valkey.action.commands
+  id: abortsync
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+      repl-diskless-sync-delay: 0
+    resp: 2
+    timeout_s: 30
+    commands:
+    - {command: [SET, "k:str", hello], expect: {equals: OK}}
+    - {command: [PHSET, "k:ph", "a/b", FIELDS, 1, f, v], expect: {error: false}}
+    - {command: [HSET, "k:hash", f1, v1], expect: {equals: 1}}
+    - {command: [REPLCONF, capa, eof, capa, psync2, capa, inband-repl], connection: repl,
+      expect: {equals: OK}}
+    - {command: [REPLCONF, version, "9.0.0"], connection: repl, expect: {equals: OK}}
+    - {command: [PSYNC, "?", -1], connection: repl, expect_difference: true, expect: {
+        contains: " -1"}}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [INFO, persistence], compare: skip, expect: {contains: "rdb_bgsave_in_progress:0"},
+      wait_s: 20}
+    - {command: [SET, after, 1], expect: {equals: OK}}
+    - {command: [GET, after], expect: {equals: "1"}}
+    - {command: [REPLCONF, capa, eof, capa, psync2, capa, inband-repl], connection: repl2,
+      expect: {equals: OK}}
+    - {command: [REPLCONF, version, "9.2.0"], connection: repl2, expect: {equals: OK}}
+    - {command: [PSYNC, "?", -1], connection: repl2, compare: skip, expect: {contains: "FULLRESYNC"}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [abortsync.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: abortsync}

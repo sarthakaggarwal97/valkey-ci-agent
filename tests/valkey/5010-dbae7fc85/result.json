@@ -6,24 +6,17 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix valkey-benchmark --precision help text (#5010)",
   "date": "2026-12-11",
-  "unstable": "dbae7fc85a81fad5410742d49006a0c60ae199c0",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
-  "outcome": "tested",
-  "proposed": 1,
-  "proven": 1,
-  "hunted": 1,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
   "dropped": 0,
-  "recall": true,
-  "coverage": {
-    "lines": 0,
-    "executed": 0,
-    "percent": null,
-    "uncovered": [],
-    "unnoted": [],
-    "rounds": 0
-  },
-  "cost_usd": 1.3796,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.1617,
   "findings": [],
   "recorded": [],
-  "coverage_reason": "gcov counts none of the changed lines as code"
+  "reason": "The change rewrites two lines of valkey-benchmark's --help text for the --precision option; no option parsing, default value, histogram precision handling, or any other runtime behaviour changes. It is documentation-only, equivalent to a comment fix, so there is no risky path to exercise and no scenario is needed."
 }

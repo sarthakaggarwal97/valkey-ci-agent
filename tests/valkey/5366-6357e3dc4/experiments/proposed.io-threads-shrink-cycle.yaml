@@ -1,0 +1,37 @@
+extends: [valkey.base]
+id: proposed.io-threads-shrink-cycle
+deployment:
+  modes: [standalone, cluster]
+metadata:
+  description: >
+    Repeatedly shrink and grow the IO thread pool with CONFIG SET io-threads on the
+    deployment's primaries while the key-value workload writes. The parent build double-unlocks
+    each stopped thread's mutex when shrinking (fixed by #5366): the liveness oracle
+    catches a crash, hang or sanitizer report, the ledger any lost acknowledged write,
+    and quiet-end a server that never comes to rest.
+components:
+- use: valkey.action.commands
+  id: shrink-cycle
+  depends_on: [writes]
+  config:
+    instances: primaries
+    timeout_s: 15
+    commands:
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [CONFIG, SET, io-threads, 1], expect: {equals: OK}, wait_s: 30}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [CONFIG, SET, io-threads, 6], expect: {equals: OK}, wait_s: 30}
+    - {command: [CONFIG, SET, io-threads, 5], expect: {equals: OK}, wait_s: 30}
+    - {command: [CONFIG, SET, io-threads, 2], expect: {equals: OK}, wait_s: 30}
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [CONFIG, SET, io-threads, 6], expect: {equals: OK}, wait_s: 30}
+    - {command: [CONFIG, SET, io-threads, 1], expect: {equals: OK}, wait_s: 30}
+    - {command: [CONFIG, SET, io-threads, 4], expect: {equals: OK}, wait_s: 30}
+    - {command: [CONFIG, SET, io-threads, 3], expect: {equals: OK}, wait_s: 30}
+    - {command: [CONFIG, SET, io-threads, 1], expect: {equals: OK}, wait_s: 30}
+    - {command: [CONFIG, SET, io-threads, 6], expect: {equals: OK}, wait_s: 30}
+    - {command: [CONFIG, SET, io-threads, 1], expect: {equals: OK}, wait_s: 30}
+    - {command: [PING], expect: {equals: PONG}}
+required_events: [shrink-cycle.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: shrink-cycle}

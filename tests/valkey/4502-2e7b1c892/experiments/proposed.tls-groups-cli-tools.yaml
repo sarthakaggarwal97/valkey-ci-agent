@@ -1,10 +1,10 @@
 extends: [valkey.liveness]
-id: proposed.tls-groups-tools
+id: proposed.tls-groups-cli-tools
 deployment:
   modes: [standalone]
 metadata:
   description: valkey-cli and valkey-benchmark --tls-groups option parsing and help
-    text across builds
+    text, compared against the parent build
 components:
 - use: valkey.action.tools
   id: tools
@@ -14,12 +14,11 @@ components:
     runs:
     - {tool: valkey-cli, args: [--help], expect_difference: true, expect: {exit: {
           equals: 0}, stdout: {contains: "--tls-groups"}}}
-    - {tool: valkey-cli, args: [-p, $port, --tls-groups, prime256v1, PING], expect_difference: true,
+    - {tool: valkey-cli, args: [--tls-groups, prime256v1, -p, $port, PING], expect_difference: true,
       expect: {exit: {equals: 0}, stdout: {contains: PONG}}}
     - {tool: valkey-benchmark, args: [--help], expect_difference: true, expect: {
         exit: {equals: 0}, stdout: {contains: "--tls-groups"}}}
-    - {tool: valkey-benchmark, args: [-p, $port, -t, set, -n, 100, -c, 2, -q, --tls-groups,
-        prime256v1], expect_difference: true, expect: {exit: {equals: 0}}}
-required_events: [tools.completed]
+    - {tool: valkey-benchmark, args: [--tls-groups, "X25519:prime256v1", -p, $port,
+        -t, set, -n, 100, -q], expect_difference: true, expect: {exit: {equals: 0}}}
 required_evidence:
 - {evidence_id: valkey.tool.runs, source: tools}

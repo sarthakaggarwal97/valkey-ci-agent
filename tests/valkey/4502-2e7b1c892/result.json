@@ -6,12 +6,12 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Add tls-groups to control TLS named groups (#4502)",
   "date": "2026-12-07",
-  "unstable": "2e7b1c89266eed7d907f627a77305b99696f4139",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 4,
+  "proposed": 2,
   "proven": 1,
-  "hunted": 4,
+  "hunted": 2,
   "dropped": 0,
   "recall": true,
   "coverage": {
@@ -22,26 +22,14 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 5.4893,
+  "cost_usd": 4.277,
   "findings": [],
   "recorded": [
     {
-      "scenario": "ai-54fe9f7f473e",
+      "scenario": "ai-146141d4127a",
       "build": "merge",
       "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'groups' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] me256v1), 6 (CONFIG SET tls-groups ) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
-    },
-    {
-      "scenario": "ai-7674674720fb",
-      "build": "merge",
-      "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'groups' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] me256v1), 6 (CONFIG SET tls-groups ) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
-    },
-    {
-      "scenario": "ai-977ee4a00f26",
-      "build": "merge",
-      "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'rewrite' returned ERROR: expectations both builds violate alike, so they are not about [\u2026] ps prime256v1 maxmemory 1234567 # x) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+      "summary": "runner execution failed during action.run: RunnerError: action 'seq' returned ERROR: expectations both builds violate alike, so they are not about the [\u2026] -groups ), 9 (CONFIG GET tls-groups) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
     }
   ],
   "coverage_reason": "gcov counts none of the changed lines as code"

@@ -6,7 +6,7 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Update `CLUSTER HELP` command (#5347)",
   "date": "2026-12-10",
-  "unstable": "4faf757dd6b7498d8de4dfc065af65b5b823d5e9",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
   "proposed": 2,
@@ -22,7 +22,7 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 0.559,
+  "cost_usd": 1.02,
   "findings": [],
   "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code"

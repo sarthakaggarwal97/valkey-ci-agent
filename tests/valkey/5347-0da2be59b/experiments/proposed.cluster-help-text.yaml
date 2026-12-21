@@ -3,8 +3,8 @@ id: proposed.cluster-help-text
 deployment:
   modes: [standalone]
 metadata:
-  description: CLUSTER HELP reply carries the updated subcommand help lines (FLUSHSLOT,
-    REPLICATE NO ONE, SETSLOT TIMEOUT, SLOT-STATS forms) and the server stays healthy
+  description: CLUSTER HELP reply gains SLOT-STATS SLOTSRANGE/ORDERBY, FLUSHSLOT,
+    REPLICATE NO ONE, SETSLOT TIMEOUT and CANCELSLOTMIGRATIONS lines
 inputs:
   properties:
     resp: {type: integer, enum: [2, 3], default: 2}
@@ -17,12 +17,16 @@ components:
     resp: {$ref: inputs.resp}
     timeout_s: 10
     commands:
+    - {command: [PING], expect: {equals: PONG}}
     - {command: [CLUSTER, HELP], expect_difference: true, expect: {contains: "FLUSHSLOT\
           \ <slot> [ASYNC|SYNC]"}}
+    - {command: [CLUSTER, HELP], expect_difference: true, expect: {contains: "SLOT-STATS\
+          \ ORDERBY <metric> [LIMIT <limit>] [ASC|DESC]"}}
     - {command: [CLUSTER, HELP], expect_difference: true, expect: {contains: "REPLICATE\
           \ (<node-id>|NO ONE)"}}
-    - {command: [CLUSTER, COUNTKEYSINSLOT, 0], expect: {equals: 0}}
-    - {command: [PING], expect: {equals: PONG}}
+    - {command: [CLUSTER, HELP], expect_difference: true, expect: {contains: "SETSLOT\
+          \ <slot> (IMPORTING <node-id>|MIGRATING <node-id>|STABLE|NODE <node-id>)\
+          \ [TIMEOUT <timeout-milliseconds>]"}}
     checks:
       acl: true
       compat: true

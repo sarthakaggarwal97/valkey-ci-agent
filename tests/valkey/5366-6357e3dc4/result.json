@@ -6,12 +6,12 @@
   "pr_repo": "valkey-io/valkey",
   "subject": "Fix double mutex unlock when shrinking IO threads (#5366)",
   "date": "2026-11-19",
-  "unstable": "6c11c7fb22d207f685ed992d9959cb648e125046",
+  "unstable": "fabd20c02d333031f161bc408d4586286d93a1f7",
   "module_head": null,
   "outcome": "tested",
-  "proposed": 5,
+  "proposed": 3,
   "proven": 0,
-  "hunted": 5,
+  "hunted": 3,
   "dropped": 0,
   "recall": false,
   "coverage": {
@@ -22,19 +22,12 @@
     "unnoted": [],
     "rounds": 0
   },
-  "cost_usd": 13.1991,
+  "cost_usd": 10.3624,
   "findings": [],
-  "recorded": [
-    {
-      "scenario": "ai-45533bca5a94",
-      "build": "merge",
-      "reason": "expect-disputed",
-      "summary": "runner execution failed during action.run: RunnerError: action 'shrink' returned ERROR: expectations both builds violate alike, so they are not about the change: 0 (CONFIG GET io-threads)"
-    }
-  ],
+  "recorded": [],
   "coverage_reason": "gcov counts none of the changed lines as code",
   "recall_round": {
-    "tests": 2,
+    "tests": 0,
     "recall": false
   }
 }

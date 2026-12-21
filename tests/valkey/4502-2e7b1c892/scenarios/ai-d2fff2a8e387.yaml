@@ -1,11 +1,11 @@
 # Proposed by valkey-ci-agent for valkey-io/valkey 6abc88aad8dd..2e7b1c89266e.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-7674674720fb
-seed: 2
+scenario_id: ai-d2fff2a8e387
+seed: 450202
 experiment:
-  id: proposed.tls-groups-config
-  inputs:
-    resp: 3
+  id: proposed.tls-groups-cli-tools
+  inputs: {}
 deployment:
   mode: standalone
+  replicas_per_primary: 0
   base_port: 7100

@@ -1,10 +1,11 @@
-# Proposed by valkey-ci-agent for valkey-io/valkey 4ac26ab9a3ea..dbae7fc85a81.
+# Proposed by valkey-ci-agent for valkey-io/valkey e0f56bca209b..0da2be59b1f0.
 # Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
-scenario_id: ai-ae7ea717264d
+scenario_id: ai-59226513e8b9
 seed: 1
 experiment:
-  id: proposed.benchmark-precision-help
-  inputs: {}
+  id: proposed.cluster-help-text
+  inputs:
+    resp: 2
 deployment:
   mode: standalone
   replicas_per_primary: 0

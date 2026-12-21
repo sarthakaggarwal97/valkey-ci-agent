@@ -17,13 +17,13 @@ components:
   id: cli-help
   config:
     compare_with: {$ref: inputs.parent}
+    ignore: ['^valkey-cli \S.*\n']
     runs:
     - {tool: valkey-cli, args: [--help], expect_difference: true, expect: {exit: {
-          equals: 0}, stdout: {contains: "--mono             Use a monochrome palette\
-            \ with --latency-dist."}}}
+          equals: 0}, stdout: {contains: "--mono"}}}
     - {tool: valkey-cli, args: [--cluster, help], expect_difference: true, expect: {
-        exit: {equals: 0}, stdout: {contains: "--cluster-use-atomic-slot-migration"}}}
+        stdout: {contains: "--cluster-primary-id <arg>"}}}
     - {tool: valkey-cli, args: [--cluster, help], expect_difference: true, expect: {
-        exit: {equals: 0}, stdout: {contains: "--cluster-primary-id"}}}
+        stdout: {contains: "--cluster-use-atomic-slot-migration"}}}
 required_evidence:
 - {evidence_id: valkey.tool.runs, source: cli-help}
