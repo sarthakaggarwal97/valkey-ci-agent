@@ -1,0 +1,30 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "9bf65d1a6a14bcbf0ff0c40514725f1f49a0700e",
+  "parent": "fabd20c02d333031f161bc408d4586286d93a1f7",
+  "pr": 4776,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Prefetch entries in hashtable scan (SCAN, HSCAN, SSCAN, ZSCAN) (#4776)",
+  "date": "2026-12-21",
+  "unstable": "9bf65d1a6a14bcbf0ff0c40514725f1f49a0700e",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 5,
+  "proven": 0,
+  "hunted": 5,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 16,
+    "executed": 15,
+    "percent": 93,
+    "uncovered": [
+      "src/defrag.c:409"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 9.6973,
+  "findings": [],
+  "recorded": []
+}

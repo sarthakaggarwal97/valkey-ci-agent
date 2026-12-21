@@ -1,0 +1,113 @@
+extends: [valkey.liveness]
+id: proposed.scan-prefetch-equivalence
+deployment:
+  modes: [standalone]
+metadata:
+  description: SCAN/HSCAN/SSCAN/ZSCAN replies identical across the prefetching scan
+    rewrite, including boundary cursors, scans during rehash, deletes, and expiry-driven
+    deletes
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: scan
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      enable-debug-command: "yes"
+      hash-max-listpack-entries: 0
+      set-max-listpack-entries: 0
+      set-max-intset-entries: 0
+      zset-max-listpack-entries: 0
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [HSET, h, f1, v1], expect: {equals: 1}}
+    - {command: [HSCAN, h, 0], expect: {equals: ["0", [f1, v1]]}}
+    - {command: [HSCAN, h, 0, NOVALUES], expect: {equals: ["0", [f1]]}}
+    - {command: [HSCAN, h, 9223372036854775807, COUNT, 100], expect: {equals: ["0",
+          [f1, v1]]}}
+    - {command: [HSCAN, h, 18446744073709551615, COUNT, 100], expect: {equals: ["0",
+          [f1, v1]]}}
+    - {command: [SADD, s, m1], expect: {equals: 1}}
+    - {command: [SSCAN, s, 0], expect: {equals: ["0", [m1]]}}
+    - {command: [SSCAN, s, 4294967295, COUNT, 100], expect: {equals: ["0", [m1]]}}
+    - {command: [ZADD, z, 1, m1], expect: {equals: 1}}
+    - {command: [ZSCAN, z, 0], expect: {equals: ["0", [m1, "1"]]}}
+    - {command: [ZSCAN, z, 2147483648, COUNT, 100], expect: {equals: ["0", [m1, "1"]]}}
+    - {command: [HSET, h2, f01, w01, f02, w02, f03, w03, f04, w04, f05, w05, f06,
+        w06, f07, w07, f08, w08, f09, w09, f10, w10, f11, w11, f12, w12, f13, w13,
+        f14, w14, f15, w15, f16, w16, f17, w17, f18, w18, f19, w19, f20, w20], expect: {
+        equals: 20}}
+    - {command: [HSET, h2, f21, w21, f22, w22, f23, w23, f24, w24, f25, w25, f26,
+        w26, f27, w27, f28, w28, f29, w29, f30, w30, f31, w31, f32, w32, f33, w33,
+        f34, w34, f35, w35, f36, w36, f37, w37, f38, w38, f39, w39, f40, w40], expect: {
+        equals: 20}}
+    - {command: [HSCAN, h2, 0, MATCH, f17, COUNT, 1000], expect: {equals: ["0", [
+            f17, w17]]}}
+    - {command: [HSCAN, h2, 0, MATCH, f33, COUNT, 1000, NOVALUES], expect: {equals: [
+          "0", [f33]]}}
+    - {command: [HSCAN, h2, 2147483648, COUNT, 1000], compare: skip, expect: {exists: true}}
+    - {command: [SADD, s2, m01, m02, m03, m04, m05, m06, m07, m08, m09, m10, m11,
+        m12, m13, m14, m15, m16, m17, m18, m19, m20], expect: {equals: 20}}
+    - {command: [SADD, s2, m21, m22, m23, m24, m25, m26, m27, m28, m29, m30, m31,
+        m32, m33, m34, m35, m36, m37, m38, m39, m40], expect: {equals: 20}}
+    - {command: [SSCAN, s2, 0, MATCH, m09, COUNT, 1000], expect: {equals: ["0", [
+            m09]]}}
+    - {command: [SSCAN, s2, 9223372036854775807, COUNT, 1000], compare: skip, expect: {
+        exists: true}}
+    - {command: [ZADD, z2, 1, m01, 2, m02, 3, m03, 4, m04, 5, m05, 6, m06, 7, m07,
+        8, m08, 9, m09, 10, m10, 11, m11, 12, m12, 13, m13, 14, m14, 15, m15, 16,
+        m16, 17, m17, 18, m18, 19, m19, 20, m20], expect: {equals: 20}}
+    - {command: [ZADD, z2, 21, m21, 22, m22, 23, m23, 24, m24, 25, m25, 26, m26, 27,
+        m27, 28, m28, 29, m29, 30, m30, 31, m31, 32, m32, 33, m33, 34, m34, 35, m35,
+        36, m36, 37, m37, 38, m38, 39, m39, 40, m40], expect: {equals: 20}}
+    - {command: [ZSCAN, z2, 0, MATCH, m07, COUNT, 1000], expect: {equals: ["0", [
+            m07, "7"]]}}
+    - {command: [ZSCAN, z2, 0, MATCH, m33, COUNT, 1000], expect: {equals: ["0", [
+            m33, "33"]]}}
+    - {command: [DEBUG, POPULATE, 10000], expect: {equals: OK}}
+    - {command: [SCAN, 0, MATCH, "key:7777", COUNT, 30000], expect: {equals: ["0",
+          ["key:7777"]]}}
+    - {command: [SCAN, 0, MATCH, "key:1", COUNT, 30000], expect: {equals: ["0", [
+            "key:1"]]}}
+    - {command: [SCAN, 0, MATCH, h2, TYPE, hash, COUNT, 30000], expect: {equals: [
+          "0", [h2]]}}
+    - {command: [SCAN, 0, MATCH, nosuchkey, COUNT, 30000], expect: {equals: ["0",
+          []]}}
+    - {command: [SCAN, 9223372036854775807, MATCH, "key:7777", COUNT, 30000], compare: skip,
+      expect: {exists: true}}
+    - {command: [SCAN, 18446744073709551615, MATCH, "key:7777", COUNT, 30000], compare: skip,
+      expect: {exists: true}}
+    - {command: [SCAN, 4294967295, MATCH, "key:7777", COUNT, 30000], compare: skip,
+      expect: {exists: true}}
+    - {command: [SCAN, 2147483648, MATCH, "key:7777", COUNT, 30000], compare: skip,
+      expect: {exists: true}}
+    - {command: [SCAN, notacursor], expect: {error: "invalid cursor"}}
+    - {command: [SET, ek1, v1, PX, 150], expect: {equals: OK}}
+    - {command: [SET, ek2, v2, PX, 150], expect: {equals: OK}}
+    - {command: [SET, ek3, v3, PX, 150], expect: {equals: OK}}
+    - {command: [HDEL, h2, f01, f02, f03, f04, f05, f06, f07, f08, f09, f10, f11,
+        f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26,
+        f27, f28, f29, f30, f31, f32, f33, f34, f35, f36, f37, f38, f39, f40], expect: {
+        equals: 40}}
+    - {command: [HSCAN, h2, 0, COUNT, 1000], expect: {equals: ["0", []]}}
+    - {command: [SREM, s2, m01, m02, m03, m04, m05, m06, m07, m08, m09, m10, m11,
+        m12, m13, m14, m15, m16, m17, m18, m19, m20, m21, m22, m23, m24, m25, m26,
+        m27, m28, m29, m30], expect: {equals: 30}}
+    - {command: [SSCAN, s2, 0, MATCH, m35, COUNT, 1000], expect: {equals: ["0", [
+            m35]]}}
+    - {command: [SCAN, 0, MATCH, "ek*", COUNT, 30000], wait_s: 10, expect: {equals: [
+          "0", []]}}
+    - {command: [DBSIZE], wait_s: 10, expect: {equals: 10005}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [scan.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: scan}

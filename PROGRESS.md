@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-21T22:09+00:00.
+Updated 2026-12-21T22:16+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2735 | 0 | #12477 (2023-08-14) | 48 | 11.0 |
+| valkey-io/valkey | 2736 | 0 | #12477 (2023-08-14) | 49 | 11.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 1.9 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
 | valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.0 |
@@ -13,8 +13,9 @@ Updated 2026-12-21T22:09+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-21T20:53:01+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50896312585): 0 merge(s) tested, 0 without a code change.
+[2026-12-21T22:16:33+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/50902344649): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#4776](https://github.com/valkey-io/valkey/pull/4776) ([tests](tests/valkey/4776-9bf65d1a6/)): Prefetch entries in hashtable scan (SCAN, HSCAN, SSCAN, ZSCAN) (#4776): 0 of 5 test(s) reached the change, coverage 93%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-21T22:09+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1134 of 1793 tested (63%)
-- Changed-line coverage: median 100% of 1215 merge(s) measured, 72 under 50%
+- Merges whose tests reached the change: 1134 of 1794 tested (63%)
+- Changed-line coverage: median 100% of 1216 merge(s) measured, 72 under 50%
 - Recall: 313 parents flagged of 464 fix merges
-- Claude: $146.03 in the last 24 hours, $401.74 in the last 7 days, $12817.99 in all
+- Claude: $155.73 in the last 24 hours, $411.44 in the last 7 days, $12827.68 in all
 - Issues filed: 91
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

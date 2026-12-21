@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey fabd20c02d33..9bf65d1a6a14.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-2b11db8b2f7f
+seed: 102
+experiment:
+  id: proposed.scan-prefetch-equivalence
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100

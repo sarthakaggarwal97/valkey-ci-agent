@@ -1,0 +1,40 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey fabd20c02d33..9bf65d1a6a14.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-81ac0b835336
+seed: 103
+experiment:
+  id: valkey.replication-chaos
+  inputs:
+    mutation_rate: 1500
+    command_rate: 800
+    stable_keys: 5000
+    mutable_keys: 2000
+    waves:
+    - - op: kill
+        target: replica
+        signal: SIGKILL
+      - op: restart
+        target: killed
+        delay_s: 1.5
+    - - op: promote
+        target: replica
+        mode: graceful
+    - - op: kill
+        target: primary
+        signal: SIGKILL
+        delay_s: 0.5
+deployment:
+  mode: standalone
+  replicas_per_primary: 3
+  base_port: 7200
+  server_config:
+    activedefrag: 'yes'
+    active-defrag-ignore-bytes: '1'
+    active-defrag-threshold-lower: '0'
+    active-defrag-cycle-min: '25'
+    active-defrag-cycle-max: '75'
+    hz: '100'
+    hash-max-listpack-entries: '0'
+    set-max-listpack-entries: '0'
+    set-max-intset-entries: '0'
+    zset-max-listpack-entries: '0'
