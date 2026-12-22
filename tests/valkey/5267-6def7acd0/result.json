@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "6def7acd03c0fee825a4e331d8824f41b6dbd290",
+  "parent": "9bf65d1a6a14bcbf0ff0c40514725f1f49a0700e",
+  "pr": 5267,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Keep key and pattern lengths in size_t for hashing and glob matching (#5267)",
+  "date": "2026-12-21",
+  "unstable": "2f51335a6a695df3b57a2691eacfe87945e38941",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 1.1109,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change widens key/pattern length parameters from int to size_t (keyHashSlot, patternHashSlot, crc16, stringmatchlen, prefixmatchlen, ACL checks, scanOptions.patlen). Its only behavioral difference is for keys or glob patterns of 2^31 bytes or more, whose int length wrapped negative on the parent (slot 0 from CLUSTER KEYSLOT, missed KEYS/SCAN MATCH matches). Below 2 GiB the old and new code are bitwise identical, so no compared command whose inputs fit the runner can show a difference, and an expect_difference command with equal replies is an error, not a finding. Reaching the boundary requ"
+}

@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "2f51335a6a695df3b57a2691eacfe87945e38941",
+  "parent": "6def7acd03c0fee825a4e331d8824f41b6dbd290",
+  "pr": 5268,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Reset per-node slot info before generating slot ranges (#5268)",
+  "date": "2026-12-21",
+  "unstable": "2f51335a6a695df3b57a2691eacfe87945e38941",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 0,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 4,
+    "executed": 4,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 2.6293,
+  "findings": [],
+  "recorded": []
+}
