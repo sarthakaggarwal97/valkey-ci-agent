@@ -91,7 +91,11 @@ and `subprocess.run`:
    a commit the bot makes with `-m`, have `valkey-io/<repo>#N`,
    `github.com/valkey-io/<repo>/issues|pull|actions/runs/N` and a bare `#N`
    from 2000 up rewritten as plain words, and `@name` loses its `@`. Markdown
-   code is left as it is.
+   code is left as it is. The fork's own numbers have passed 2000, so from
+   there on a bare `#N` is kept when the fork itself showed N to the process
+   as one of its issues or pull requests (`note_own`: an item the process
+   read, opened or wrote to by its number, or one the fork listed); every
+   other one is still rewritten. Below 2000 nothing changed.
 
 A GraphQL mutation is refused because it names no repository. That turns off,
 on these branches, marking a draft ready for review (upkeep) and a sweep's
