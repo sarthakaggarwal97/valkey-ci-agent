@@ -1,0 +1,28 @@
+Create the del-node test cluster with the default node timeout
+
+The block starts its servers with cluster-node-timeout 1000, and the
+handshake timeout is max(cluster-node-timeout, 1000), so each CLUSTER
+MEET handshake had one second to complete. The job log shows no output
+from any test client between 11:47:09.78 and 11:47:10.82, and all three
+server logs are silent over the same second, which is right after the
+CLUSTER MEET commands at 11:47:09.699. When the servers resumed, 24171
+and 24172 each logged 'Clusterbus handshake timeout 127.0.0.1:34173' and
+24173 logged the same for 34172, so the handshake nodes were deleted.
+24171 and 24173 later found each other through a late MEET packet, but
+24172 logged nothing further and stayed isolated. `valkey-cli --cluster
+create` sends CLUSTER MEET once and then loops in
+clusterManagerWaitForClusterJoin with no exit, so the exec never
+returned and the suite's 20 minute watchdog reported the test as still
+in progress.
+
+The test only needs the short node timeout so that the stopped primary
+is marked as failed quickly; cluster creation does not need it. Starting
+the servers with the default 15000 ms gives the handshake fifteen
+seconds instead of one. Setting cluster-node-timeout to 1000 on the
+three nodes after wait_for_cluster_state ok keeps the failure detection
+and the del-node assertion exactly as they were. This separates the two
+needs rather than raising one shared value, so the wait for the FAIL
+flag does not get slower. No merged upstream commit touches this, and
+the change is confined to the failing test's own block in the test file.
+
+Assisted-by: valkeyrie-ops:claude-fable-5-2

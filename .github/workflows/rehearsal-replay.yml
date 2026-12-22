@@ -1,0 +1,94 @@
+name: Rehearsal Replay
+run-name: '6036 isolated live factory recording'
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  replay:
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent' && github.ref == 'refs/heads/rehearsal/6036-record-65c35e'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: .agent-fix
+          persist-credentials: false
+      - name: Read original job evidence
+        env:
+          LOG_KEY: ${{ secrets.VK6036_REPLAY_LOG_65C35E }}
+        run: |
+          set -euo pipefail
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:LOG_KEY -in .agent-fix/.rehearsal/6036/log.gz.enc | gzip -dc > "$RUNNER_TEMP/original.log"
+          echo "6f1ff22e1cf986ca86216bcf34a30b64818220732a7e323dbc8cb0d268865d93  $RUNNER_TEMP/original.log" | sha256sum -c
+          chmod 600 "$RUNNER_TEMP/original.log"
+      - uses: ./.agent-fix/.github/actions/setup-agent
+        with:
+          path: .agent-fix
+          install-claude: 'true'
+          install-clang-format: 'true'
+      - name: Install original job's pinned libbacktrace
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/libbacktrace"
+          git init -q "$d"
+          git -C "$d" fetch --depth=1 https://github.com/ianlancetaylor/libbacktrace b9e40069c0b47a722286b94eb5231f7f05c08713
+          git -C "$d" checkout -q FETCH_HEAD
+          cd "$d" && ./configure >/dev/null && make -j4 >/dev/null && sudo make install >/dev/null
+      - name: Stage the isolated account
+        run: bash .agent-fix/scripts/agent_fix/job.sh stage
+      - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: rehearsal-replay-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          role-duration-seconds: 18000
+      - name: Prepare, verify and review on unstable
+        env:
+          CI_AGENT_CLAUDE_MODEL: ${{ vars.CI_AGENT_CLAUDE_MODEL }}
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/agent-fix-sandbox-state"
+          export TMPDIR="$(sed -n '3p' "$state")" AGENT_FIX_USER="$(sed -n '5p' "$state")"
+          cd "$RUNNER_TEMP/agent-fix"
+          PYTHONPATH=. python -u .rehearsal/6036/record.py
+      - if: always()
+        name: Clean up isolated account
+        run: |
+          if test -x "$RUNNER_TEMP/agent-fix/scripts/agent_fix/job.sh"; then bash "$RUNNER_TEMP/agent-fix/scripts/agent_fix/job.sh" cleanup; fi
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: factory-decision
+          path: ${{ runner.temp }}/receipt/
+          if-no-files-found: warn
+          retention-days: 14
+  acceptance:
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
+    needs: replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: factory-decision
+          path: receipt
+      - name: Check exact returned patch
+        run: |
+          set -euo pipefail
+          if [[ ! -s receipt/candidate.patch ]]; then echo 'Factory returned no default-branch patch to grade.' | tee "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git init -q valkey
+          git -C valkey fetch -q --depth=1 https://github.com/valkey-io/valkey 4e62a7a4dd4b9e6afe9fb03faebe1f9d9e7d2204
+          git -C valkey checkout -q FETCH_HEAD
+          git -C valkey apply --check ../receipt/candidate.patch
+          git -C valkey apply ../receipt/candidate.patch
+          make -C valkey -j4 valkey-cli valkey-server
+          python3 harness/.rehearsal/6036/cluster_join.py valkey | tee "$GITHUB_STEP_SUMMARY"
