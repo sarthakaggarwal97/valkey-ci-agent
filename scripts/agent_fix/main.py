@@ -36,7 +36,7 @@ from scripts.common.logging_utils import log_outcome
 logger = logging.getLogger(__name__)
 
 # agent-fix.yml's App token covers this repository only.
-_SCOPE = "valkey-io/valkey"
+_SCOPE = "sa97-labs/valkey" if os.environ.get("E2E_BOT_LOGIN") else "valkey-io/valkey"  # Fork rehearsal only
 # Ends the bot's answer to a command on a pull request.
 COMMAND_MARKER = "<!-- valkey-ci-agent:ci-fix-command -->"
 

@@ -1,0 +1,59 @@
+name: Rehearsal Lane
+
+# Fork rehearsal only, do not merge. What a person, not the bot, writes to this
+# branch's lane goes through here (scripts/common/rehearsal_lane.py): the
+# lane's fork is an organisation's, and only the lane's own token, read from
+# its secret in this file alone, can write to it. One operation a run:
+#   probe          how far the token reaches (a branch made, read and deleted)
+#   setup          issues on, branch heads, the default branch, labels
+#   placeholders   empty issues opened and closed, so that numbers start at 100
+#   standin        a release branch's stand-in: two branches and a pull request
+#   issue          the copy of a detector issue
+#   close          closes issues and pull requests; nothing is deleted
+# It writes to the lane's fork only, and posts no text that could link
+# upstream or notify anyone. The file has this name because a workflow is
+# started by a name the default branch already has.
+on:
+  workflow_dispatch:
+    inputs:
+      op:
+        description: "probe, setup, placeholders, standin, issue or close"
+        required: true
+        type: string
+      args:
+        description: "The operation's arguments, as one JSON object"
+        required: false
+        type: string
+        default: "{}"
+
+permissions: {}
+
+jobs:
+  lane:
+    name: "Lane: ${{ inputs.op }}"
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the agent
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Write to the lane
+        shell: bash
+        env:
+          LANE_TOKEN: ${{ secrets.REHEARSAL_PAT_L1 }}
+          LANE_OP: ${{ inputs.op }}
+          LANE_ARGS: ${{ inputs.args }}
+          LANE_OUT: ${{ runner.temp }}/lane-result.json
+        run: python3 scripts/common/rehearsal_lane.py
+      - name: Upload the result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rehearsal-lane-${{ github.run_id }}
+          path: ${{ runner.temp }}/lane-result.json
+          if-no-files-found: warn
+          retention-days: 90
