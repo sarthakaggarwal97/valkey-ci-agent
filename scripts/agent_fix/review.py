@@ -59,7 +59,11 @@ from scripts.release_notes import review as release_review
 logger = logging.getLogger(__name__)
 
 # agent-fix-review.yml's App token covers this repository only.
-_SCOPE = "valkey-io/valkey"
+_SCOPE = "sa97-labs/valkey" if os.environ.get("E2E_BOT_LOGIN") else "valkey-io/valkey"  # Fork rehearsal only
+# Fork rehearsal only, do not merge: one account plays the bot and the reviewer, so
+# the bot's own reply in a thread would read as the reviewer asking again. The
+# harness marks the bot's replies, and a thread ending on one is answered.
+_E2E_REPLY_MARKER = "<!-- fork rehearsal: the bot's own reply -->\n"
 
 # The comment to address is shown whole, up to this; a longer one is taken up cut to it.
 _COMMENT_CHARS = 12_000
@@ -90,7 +94,12 @@ def not_revisable(pr: Any, repo: Any) -> str:
     )
     if not bot_owned or is_backport_branch(branch):
         return "the pull request is not a fix the bot opened"
-    if str(getattr(getattr(pr, "base", None), "ref", "") or "") != repo.default_branch:
+    base = str(getattr(getattr(pr, "base", None), "ref", "") or "")
+    # Fork rehearsal only, do not merge: the trial's Daily runs test ci-trial/*
+    # branches, so the bot's CI-issue fixes are pull requests into them.
+    if os.environ.get("E2E_ACCEPT_DISPATCHED_DAILY") and base.startswith("ci-trial/"):
+        return ""
+    if base != repo.default_branch:
         return f"the pull request is not into {repo.default_branch}"
     return ""
 
@@ -138,7 +147,13 @@ def select_unanswered(
     selected: list[ReviewThread] = []
     for thread in threads:
         last = thread.comments[-1]
-        if thread.resolved or not last.is_human or not last.body.strip() or not authorized(last.author_login):
+        if (
+            thread.resolved
+            or not last.is_human
+            or last.body.startswith(_E2E_REPLY_MARKER.strip())  # Fork rehearsal only, do not merge
+            or not last.body.strip()
+            or not authorized(last.author_login)
+        ):
             continue
         selected.append(ReviewThread(
             node_id=thread.node_id,
@@ -286,7 +301,7 @@ def answer_threads(gh: Any, task: FixTask, result: FixResult) -> None:
             continue
         try:
             retry_github_call(
-                lambda: pr.create_review_comment_reply(thread.comment_id, thread_reply(thread, result)),
+                lambda: pr.create_review_comment_reply(thread.comment_id, _marked(thread_reply(thread, result))),
                 retries=3,
                 description=f"reply to review comment {thread.comment_id}",
             )
@@ -372,6 +387,11 @@ def thread_reply(thread: ReviewThread, result: FixResult) -> str:
         return "No change was made for it."
     # Why is said once, in the pull request's own comment (``comment.render_revision``).
     return "No change was made for this comment. The bot's comment on this pull request says why."
+
+
+def _marked(body: str) -> str:
+    """Fork rehearsal only, do not merge: the bot's own reply carries the marker select_unanswered skips."""
+    return _E2E_REPLY_MARKER + body if os.environ.get("E2E_BOT_LOGIN") else body
 
 
 def _addressing(count: int) -> str:
