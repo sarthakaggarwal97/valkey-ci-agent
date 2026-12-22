@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-22T15:25+00:00.
+Updated 2026-12-22T15:27+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-22T15:25+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-22T15:25:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51093388321): 1 merge(s) tested, 1 without a code change.
+[2026-12-22T15:27:19+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51095457694): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5735](https://github.com/valkey-io/valkey/pull/5735) ([tests](tests/valkey/5735-fc3448ab4/)): Don't report tarball builds as dirty when git is installed (#5735): declined: The change only edits src/mkreleasehdr.sh, the build script that writes release.h (git SHA1 and dirty flag compiled into the binary's version banner). It fixes dirty-flag misreporting for tarball builds and a substring-match bug in the up-to-date check, both effective only at compile time 
 
 ### valkey-io/valkey-bloom
 
