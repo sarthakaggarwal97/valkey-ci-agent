@@ -17,6 +17,8 @@ code, and not in it:
 * **Nothing written names an upstream issue, pull request or person.** The
   title, body and message of every write, and the message of every commit the
   bot makes, have such references rewritten as plain words (:func:`scrub`).
+  A bare number from 2000 up is one, unless the fork showed it to the process
+  as an issue or pull request of its own (:func:`note_own`).
 
 :func:`install` puts them in place where a process starts
 (``scripts/__init__.py``), inside the fork's own Actions runs only.
@@ -60,6 +62,15 @@ _SHORT_RE = re.compile(r"\bvalkey-io/(?P<repo>[\w.-]+)#(?P<number>\d+)")
 # A bare number is the fork's own item while it is below this, and an upstream one the agent read in a
 # commit subject from it on: the fork's highest number is under 1,000, the ones upstream now gets are over 6,000.
 _UPSTREAM_NUMBERS_FROM = 2000
+# The fork's own numbers have since passed that line. From it on a number is still the fork's own item when the
+# fork itself showed it to this process as one: an issue or a pull request the process read, opened or wrote to
+# by its number, or one the fork listed. Those are the run's own items (its issue, its stand-in, the pull request
+# it opens) and the open ones it is shown beside them. Every other number from the line on is upstream's.
+_OWN_PATH_RE = re.compile(rf"^/repos/{re.escape(FORK)}/(?:issues|pulls)(?:/(?P<number>\d+))?(?:/|$)")
+_OWN_URL_RE = re.compile(
+    rb'"url":\s*"https://api\.github\.com/repos/' + re.escape(FORK).encode() + rb'/(?:issues|pulls)/(\d+)"'
+)
+_own_items: set[int] = set()
 _BARE_RE = re.compile(r"(?<![\w&/])#(?P<number>\d+)\b")
 _MENTION_RE = re.compile(r"(?<![\w./@-])@(?=[A-Za-z0-9])")
 # Fenced blocks and inline code: GitHub links nothing inside them, and a patch there must stay a patch.
@@ -85,10 +96,29 @@ def _plain(text: str) -> str:
     text = _SHORT_RE.sub(lambda found: f"upstream {found['repo']} number {found['number']}", text)
     text = _BARE_RE.sub(
         lambda found: f"upstream number {found['number']}"
-        if int(found["number"]) >= _UPSTREAM_NUMBERS_FROM else found.group(0),
+        if int(found["number"]) >= _UPSTREAM_NUMBERS_FROM and int(found["number"]) not in _own_items
+        else found.group(0),
         text,
     )
     return _MENTION_RE.sub("", text)
+
+
+def note_own(url: str, status: int, body: bytes = b"") -> None:
+    """Keep the numbers of the fork's own issues and pull requests that an answer of the fork's shows.
+
+    Only an answer to a request for the fork's issues or pull requests is
+    read, and only one that succeeded: the number in the request, and each
+    item the answer names by its own address under the fork. An upstream
+    pull request the fork answers a commit with is not under the fork, and
+    a run read from upstream is not asked for here.
+    """
+    parts = urlsplit(url)
+    found = _OWN_PATH_RE.match(parts.path)
+    if (parts.hostname or "").lower() != "api.github.com" or found is None or not 200 <= status < 300:
+        return
+    if found["number"]:
+        _own_items.add(int(found["number"]))
+    _own_items.update(int(number) for number in _OWN_URL_RE.findall(body))
 
 
 def scrubbed(payload: Any) -> Any:
@@ -212,6 +242,10 @@ def install() -> None:
                 if options.get(name):
                     options[name] = scrubbed(options[name])
         response = session_request(self, method, url, **options)
+        if _OWN_PATH_RE.match(urlsplit(url).path):
+            # Before the next write is scrubbed: the pull request just opened is named in the comment that follows.
+            is_json = "json" in response.headers.get("Content-Type", "") and not options.get("stream")
+            note_own(url, response.status_code, response.content if is_json else b"")
         other = upstream_url(url) if method == "GET" and response.status_code == 404 else ""
         if other:
             response = session_request(self, method, other, **options)
