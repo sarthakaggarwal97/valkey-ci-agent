@@ -11,7 +11,7 @@ from scripts.common.identity import APP_LOGIN
 
 # The organisation whose issues the bot fixes: a request that names any other
 # repository is refused, whoever started the run.
-ORG = "valkey-io"
+ORG = "sa97-labs-c" if os.environ.get("E2E_BOT_LOGIN") else "valkey-io"  # Fork rehearsal only, do not merge: the owner of the target
 # The team whose active members may command the bot: a ``fix`` or ``address``
 # comment, a review comment the bot answers, a release-notes review.
 AUTH_TEAM = "contributors"
@@ -102,7 +102,7 @@ def target_capabilities(kind: TargetKind) -> TargetCapabilities:
 
 def is_bot_author(author: str) -> bool:
     """Whether ``author`` is the App, whose namespaced PR branches the agent may update."""
-    return author == f"{APP_LOGIN}[bot]"
+    return author == f"{APP_LOGIN}[bot]" or bool(author) and author == os.environ.get("E2E_BOT_LOGIN")  # Fork rehearsal only
 
 
 def is_writable_branch(branch: str) -> bool:
