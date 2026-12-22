@@ -1,0 +1,45 @@
+name: Rehearsal Failed Job
+
+# Fork rehearsal only, do not merge. Fixes one failed job of a release branch
+# the way Backport CI Follow-up does (agent-fix-run.yml, front door
+# follow-up), but the job is the one named here and not one the follow-up
+# finds: a job that failed once in an upstream run, read by its run id and
+# job id with a GET (scripts/common/rehearsal.py). The fix is made on the open
+# pull request from agent/backport/sweep/<branch> into <branch>, a stand-in
+# for the release branch on the fork, and then for the default branch. Every
+# write goes to the fork.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Stand-in release branch on the fork: t5/<case>-<arm><n>/<release>, e.g. t5/6071-t1/9.0"
+        required: true
+        type: string
+      run_id:
+        description: "The run the job failed in (an upstream run's id is read from upstream)"
+        required: true
+        type: string
+      job_id:
+        description: "The failed job's id"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  fix:
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
+    concurrency:
+      group: rehearsal-failed-job-${{ inputs.branch }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/agent-fix-run.yml
+    with:
+      front_door: follow-up
+      # Each value is quoted by toJSON, so nothing typed into it can add a key to the request.
+      request: ${{ format('{{"repo":"sa97-labs/valkey","branch":{0},"run_id":{1},"job_id":{2}}}', toJSON(inputs.branch), toJSON(inputs.run_id), toJSON(inputs.job_id)) }}
+      key: job-${{ inputs.job_id }}
+    secrets: inherit
