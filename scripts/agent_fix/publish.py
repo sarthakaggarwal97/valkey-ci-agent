@@ -18,6 +18,7 @@ The PR's own CI decides; this module never merges.
 from __future__ import annotations
 
 import logging
+import os
 import re
 from dataclasses import fields, is_dataclass, replace
 from typing import Any, Callable, Iterable, Iterator
@@ -418,7 +419,11 @@ def _own_words(repo: Any, number: int) -> tuple[bool, bool]:
 
     def own(found: dict[str, Any], who: str) -> bool:
         return not found["pageInfo"]["hasNextPage"] and all(
-            node[who] is not None and node[who]["__typename"] == "Bot" and node[who]["login"] == APP_LOGIN
+            node[who] is not None and (
+                node[who]["__typename"] == "Bot" and node[who]["login"] == APP_LOGIN
+                # Fork rehearsal only, do not merge: the bot is the PAT's user, a person to GitHub.
+                or node[who]["login"] == os.environ.get("E2E_BOT_LOGIN")
+            )
             for node in found["nodes"]
         )
 
