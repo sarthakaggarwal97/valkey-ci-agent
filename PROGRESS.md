@@ -13,9 +13,8 @@ Updated 2026-12-22T23:24+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-22T23:23:14+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51195557486): 1 merge(s) tested, 0 without a code change.
+[2026-12-22T23:24:54+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51196916144): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6133](https://github.com/valkey-io/valkey/pull/6133) ([tests](tests/valkey/6133-054d28b85/)): Avoid overlapping memory peaks in large-memory unit tests (#6133): declined: The change edits only src/unit/Makefile and src/unit/CMakeLists.txt to pass --workers 1 to gtest-parallel when large-memory unit tests are enabled, serializing them so their memory peaks do not overlap on CI runners. It is a test-infrastructure/CI change with no modification to any server,
 
 ### valkey-io/valkey-bloom
 
