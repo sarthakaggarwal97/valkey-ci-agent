@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-22T15:13+00:00.
+Updated 2026-12-22T15:25+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2739 | 0 | #12477 (2023-08-14) | 51 | 11.4 |
+| valkey-io/valkey | 2741 | 0 | #12477 (2023-08-14) | 53 | 11.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
 | valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 2.0 |
@@ -13,8 +13,9 @@ Updated 2026-12-22T15:13+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-22T14:46:52+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51086310422): 0 merge(s) tested, 0 without a code change.
+[2026-12-22T15:25:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51093388321): 1 merge(s) tested, 1 without a code change.
 
+- [valkey-io/valkey#5735](https://github.com/valkey-io/valkey/pull/5735) ([tests](tests/valkey/5735-fc3448ab4/)): Don't report tarball builds as dirty when git is installed (#5735): declined: The change only edits src/mkreleasehdr.sh, the build script that writes release.h (git SHA1 and dirty flag compiled into the binary's version banner). It fixes dirty-flag misreporting for tarball builds and a substring-match bug in the up-to-date check, both effective only at compile time 
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-22T15:13+00:00.
 - Merges whose tests reached the change: 1134 of 1795 tested (63%)
 - Changed-line coverage: median 100% of 1217 merge(s) measured, 72 under 50%
 - Recall: 313 parents flagged of 464 fix merges
-- Claude: $157.34 in the last 24 hours, $415.55 in the last 7 days, $12836.22 in all
+- Claude: $157.63 in the last 24 hours, $415.83 in the last 7 days, $12836.51 in all
 - Issues filed: 91
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
