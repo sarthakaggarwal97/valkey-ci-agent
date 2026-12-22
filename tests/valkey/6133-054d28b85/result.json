@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "054d28b859beb8769604d15156a652fddd9f13d9",
+  "parent": "7cf021ed3c0f5b0bf2a11e7bc2a4e8fe1651d08e",
+  "pr": 6133,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Avoid overlapping memory peaks in large-memory unit tests (#6133)",
+  "date": "2026-12-23",
+  "unstable": "054d28b859beb8769604d15156a652fddd9f13d9",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2849,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change edits only src/unit/Makefile and src/unit/CMakeLists.txt to pass --workers 1 to gtest-parallel when large-memory unit tests are enabled, serializing them so their memory peaks do not overlap on CI runners. It is a test-infrastructure/CI change with no modification to any server, command, replication, persistence, or tool code path, so no runtime behavior can differ between the builds and no scenario can reach it."
+}
