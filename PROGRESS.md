@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-22T09:32+00:00.
+Updated 2026-12-22T09:33+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-22T09:32+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-22T09:32:27+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51015810186): 1 merge(s) tested, 0 without a code change.
+[2026-12-22T09:33:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51023187153): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6104](https://github.com/valkey-io/valkey/pull/6104) ([tests](tests/valkey/6104-7221fd4fd/)): Clamp freshnodes in clusterSendPing so the send block is not undersized (#6104): declined: The change fixes a cluster-bus heap buffer overflow in clusterSendPing: when a node knows only itself (dictSize==1, so freshnodes = dictSize-2 = -1), the unclamped negative value undersizes the PONG/PING send block by one gossip entry, and the sizeof(clusterMsg) floor only covers ~2096 byt
 
 ### valkey-io/valkey-bloom
 
