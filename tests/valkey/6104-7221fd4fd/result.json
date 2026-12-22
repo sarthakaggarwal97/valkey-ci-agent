@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "7221fd4fd2ad375516c1867db7b9ad17198dc956",
+  "parent": "2f51335a6a695df3b57a2691eacfe87945e38941",
+  "pr": 6104,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Clamp freshnodes in clusterSendPing so the send block is not undersized (#6104)",
+  "date": "2026-12-22",
+  "unstable": "7221fd4fd2ad375516c1867db7b9ad17198dc956",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 4.7979,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change fixes a cluster-bus heap buffer overflow in clusterSendPing: when a node knows only itself (dictSize==1, so freshnodes = dictSize-2 = -1), the unclamped negative value undersizes the PONG/PING send block by one gossip entry, and the sizeof(clusterMsg) floor only covers ~2096 bytes of extensions, so once the node's black list holds roughly 37-40+ FORGOTTEN_NODE extensions (56 bytes each) the extensions written by writePingExtensions overrun the allocation. This is a genuine bug fix (not a refactor), but the triggering state is unreachable by any installed fuzzer component or by a com"
+}
