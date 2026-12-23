@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-23T23:38+00:00.
+Updated 2026-12-23T23:40+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -28,9 +28,8 @@ Updated 2026-12-23T23:38+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-23T23:38:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51447004897): 1 merge(s) tested, 0 without a code change.
+[2026-12-23T23:40:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51465397805): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1833](https://github.com/valkey-io/valkey-search/pull/1833) ([tests](tests/valkey-search/1833-7d2aaf25d/)): fix(expr): evaluate left-associative operator chains in a loop (#1833): declined: This is a crash-hardening refactor with no observable reply difference for any input expressible here. The change makes Dyadic evaluate a left-associative operator chain (+ - * == && || etc. in APPLY/FILTER expressions) in a loop over a flat step list instead of recursing through nested Dy
 
 ## Totals
 
