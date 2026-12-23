@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-23T21:25+00:00.
+Updated 2026-12-23T21:26+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-23T21:25+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-23T21:25:12+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51436680967): 1 merge(s) tested, 0 without a code change.
+[2026-12-23T21:26:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51441711689): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6095](https://github.com/valkey-io/valkey/pull/6095) ([tests](tests/valkey/6095-23212cc2b/)): Support aof-integrity-check with bio-aof-offload-enabled (#6095): 0 of 8 test(s) reached the change, coverage 93%; [crash, introduced by #6095](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/277)
-- model `persistence` for [valkey-io/valkey#6095](https://github.com/valkey-io/valkey/pull/6095): no model change: Rule checked: the `Flush` action and its use through `Flushed` in `StartRewrite` and `StopAof` — the model's abstraction of `flushAppendOnlyFile` (the one scoped function the diff touches): aof_buf is appended to the current incremental file and only then are the writes acknowledged
 
 ### valkey-io/valkey-bloom
 
