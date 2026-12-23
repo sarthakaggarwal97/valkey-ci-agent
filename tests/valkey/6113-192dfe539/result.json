@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "192dfe539f867d567a097deba44e94f8c5d55d70",
+  "parent": "054d28b859beb8769604d15156a652fddd9f13d9",
+  "pr": 6113,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix keys buffer leak in trackingRememberKeys() for pubsub commands (#6113)",
+  "date": "2026-12-23",
+  "unstable": "192dfe539f867d567a097deba44e94f8c5d55d70",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 2,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 10.7571,
+  "findings": [],
+  "recorded": []
+}

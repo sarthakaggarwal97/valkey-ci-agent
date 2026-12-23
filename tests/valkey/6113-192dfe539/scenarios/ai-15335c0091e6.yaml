@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 054d28b859be..192dfe539f86.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-15335c0091e6
+seed: 6114
+experiment:
+  id: proposed.tracking-pubsub-keys-leak
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    cluster: true
+deployment:
+  mode: standalone
+  base_port: 7100

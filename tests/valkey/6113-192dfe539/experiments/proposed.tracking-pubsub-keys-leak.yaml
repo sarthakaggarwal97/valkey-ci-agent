@@ -1,0 +1,55 @@
+extends: [valkey.liveness]
+id: proposed.tracking-pubsub-keys-leak
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    trackingRememberKeys() on the parent leaks the heap-allocated keys buffer (numkeys
+    > 256) of a readonly+pubsub module command; repeated calls drive used_memory past
+    maxmemory so a later SET answers -OOM on the parent only. The change's build of
+    keyspecs.so is loaded on both sides on purpose: the parent's module lacks kspec.pubsubreadonly,
+    and the leak lives in the server, not the module.
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The change's build of tests/modules/keyspecs.so, loaded on both\
+        \ sides, {$ref: artifacts.module.path}"
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: leak
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module}]
+    cluster: {$ref: inputs.cluster}
+    resp: 3
+    timeout_s: 60
+    server_config: {maxmemory: 20mb, maxmemory-policy: noeviction}
+    commands:
+    - command: [CLIENT, TRACKING, ON]
+      expect: {equals: OK}
+    - command: [kspec.pubsubreadonly, "{t}k1", "{t}k2", "{t}k3"]
+      expect: {equals: OK}
+    - command:
+      - EVAL
+      - "local k={} for i=1,300 do k[i]='{t}key'..i end for j=1,15000 do redis.call('kspec.pubsubreadonly',\
+        \ unpack(k)) end return 'done'"
+      - "0"
+      expect: {equals: done}
+    - command: [SET, "{t}probe", v]
+      expect_difference: true
+      expect: {equals: OK}
+    - command: [GET, "{t}probe"]
+      expect_difference: true
+      expect: {equals: v}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [leak.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: leak}

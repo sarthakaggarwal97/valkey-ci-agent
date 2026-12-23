@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-23T03:38+00:00.
+Updated 2026-12-23T03:52+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2743 | 0 | #12477 (2023-08-14) | 5 | 11.7 |
+| valkey-io/valkey | 2744 | 0 | #12477 (2023-08-14) | 6 | 11.9 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
 | valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 1.3 |
@@ -13,8 +13,9 @@ Updated 2026-12-23T03:38+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-23T02:31:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51228708032): 0 merge(s) tested, 0 without a code change.
+[2026-12-23T03:52:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51233631503): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#6113](https://github.com/valkey-io/valkey/pull/6113) ([tests](tests/valkey/6113-192dfe539/)): Fix keys buffer leak in trackingRememberKeys() for pubsub commands (#6113): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-23T03:38+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1134 of 1795 tested (63%)
-- Changed-line coverage: median 100% of 1217 merge(s) measured, 72 under 50%
-- Recall: 313 parents flagged of 464 fix merges
-- Claude: $5.37 in the last 24 hours, $389.65 in the last 7 days, $12836.79 in all
+- Merges whose tests reached the change: 1135 of 1796 tested (63%)
+- Changed-line coverage: median 100% of 1218 merge(s) measured, 72 under 50%
+- Recall: 314 parents flagged of 465 fix merges
+- Claude: $16.12 in the last 24 hours, $400.41 in the last 7 days, $12847.55 in all
 - Issues filed: 91
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
