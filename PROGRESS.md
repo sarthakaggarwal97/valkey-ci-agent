@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-23T15:14+00:00.
+Updated 2026-12-23T15:15+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-23T15:14+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-23T15:14:24+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51347798637): 1 merge(s) tested, 0 without a code change.
+[2026-12-23T15:15:48+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51365992548): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5542](https://github.com/valkey-io/valkey/pull/5542) ([tests](tests/valkey/5542-47c315dff/)): Sync AOF directory before renaming AOF manifest (#5542): 0 of 8 test(s) reached the change, coverage 25%
-- model `persistence` for [valkey-io/valkey#5542](https://github.com/valkey-io/valkey/pull/5542): no model change: Rule checked: the exclusion "Power loss: unfsynced writes, appendfsync, no-appendfsync-on-rewrite, and the directory fsyncs", together with the assumptions "A kill keeps what the process wrote with write(2) (the page cache), and the system call that renames or writes a file complete
 
 ### valkey-io/valkey-bloom
 
