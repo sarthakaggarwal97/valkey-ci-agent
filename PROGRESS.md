@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-23T21:37+00:00.
+Updated 2026-12-23T21:53+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2747 | 0 | #12477 (2023-08-14) | 5 | 11.4 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
-| valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 1.3 |
+| valkey-io/valkey-search | 753 | 1 | f8106e72e984 (2024-11-27) | 0 | 1.3 |
 
 ## Last runs
 
@@ -28,8 +28,9 @@ Updated 2026-12-23T21:37+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-23T18:41:04+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51409335590): 0 merge(s) tested, 0 without a code change.
+[2026-12-23T21:53:41+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51415569643): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1833](https://github.com/valkey-io/valkey-search/pull/1833): to retry, Claude Code failed (rc=1): timeout after 600s
 
 ## Totals
 
@@ -137,7 +138,7 @@ Updated 2026-12-23T21:37+00:00.
 
 ## Retries
 
-None.
+- [valkey-io/valkey-search#1833](https://github.com/valkey-io/valkey-search/pull/1833): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
 
 ## Given up
 
