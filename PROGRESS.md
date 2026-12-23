@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-23T23:31+00:00.
+Updated 2026-12-23T23:38+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2747 | 0 | #12477 (2023-08-14) | 4 | 11.0 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
-| valkey-io/valkey-search | 753 | 1 | f8106e72e984 (2024-11-27) | 0 | 1.3 |
+| valkey-io/valkey-search | 754 | 0 | f8106e72e984 (2024-11-27) | 1 | 1.4 |
 
 ## Last runs
 
@@ -28,16 +28,16 @@ Updated 2026-12-23T23:31+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-23T21:53:41+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51415569643): 1 merge(s) tested, 0 without a code change.
+[2026-12-23T23:38:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51447004897): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1833](https://github.com/valkey-io/valkey-search/pull/1833): to retry, Claude Code failed (rc=1): timeout after 600s
+- [valkey-io/valkey-search#1833](https://github.com/valkey-io/valkey-search/pull/1833) ([tests](tests/valkey-search/1833-7d2aaf25d/)): fix(expr): evaluate left-associative operator chains in a loop (#1833): declined: This is a crash-hardening refactor with no observable reply difference for any input expressible here. The change makes Dyadic evaluate a left-associative operator chain (+ - * == && || etc. in APPLY/FILTER expressions) in a loop over a flat step list instead of recursing through nested Dy
 
 ## Totals
 
 - Merges whose tests reached the change: 1135 of 1798 tested (63%)
 - Changed-line coverage: median 100% of 1220 merge(s) measured, 73 under 50%
 - Recall: 314 parents flagged of 465 fix merges
-- Claude: $45.96 in the last 24 hours, $360.95 in the last 7 days, $12882.75 in all
+- Claude: $49.27 in the last 24 hours, $364.26 in the last 7 days, $12886.06 in all
 - Issues filed: 92
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -138,7 +138,7 @@ Updated 2026-12-23T23:31+00:00.
 
 ## Retries
 
-- [valkey-io/valkey-search#1833](https://github.com/valkey-io/valkey-search/pull/1833): attempt 1 of 3, Claude Code failed (rc=1): timeout after 600s
+None.
 
 ## Given up
 

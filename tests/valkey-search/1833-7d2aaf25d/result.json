@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "7d2aaf25d6bd2ed9c37ab985bc198bd0d53dbf5b",
+  "parent": "133c7547405c843a3548151a2bfe824377493b56",
+  "pr": 1833,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "fix(expr): evaluate left-associative operator chains in a loop (#1833)",
+  "date": "2026-12-23",
+  "unstable": "23212cc2b1d79de9a9ddf832ae823bd75b3c5448",
+  "module_head": "7d2aaf25d6bd2ed9c37ab985bc198bd0d53dbf5b",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 3.3046,
+  "findings": [],
+  "recorded": [],
+  "reason": "This is a crash-hardening refactor with no observable reply difference for any input expressible here. The change makes Dyadic evaluate a left-associative operator chain (+ - * == && || etc. in APPLY/FILTER expressions) in a loop over a flat step list instead of recursing through nested Dyadic nodes. Evaluation order, short-circuiting, missing/error propagation, per-operator function selection (the parent's nested Dyadic reports GetResultType()==kNumber, which the change hard-codes for later steps, so SelectFunc picks the same function), and Dump() output are all byte-for-byte identical betwee"
+}
