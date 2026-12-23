@@ -1,0 +1,22 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 47c315dffa1d..23212cc2b1d7.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-16dc885c8a6b
+seed: 60953
+experiment:
+  id: valkey.aof-durability
+  inputs:
+    appendfsync: always
+    loss_window_s: 0
+    mutation_rate: 150
+    mutable_keys: 200
+    value_size: 65536
+    run_before_crash_s: 4
+    run_after_crash_s: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    bio-aof-offload-enabled: 'yes'
+    aof-integrity-check: 'yes'
+    aof-replication-offset: 'yes'

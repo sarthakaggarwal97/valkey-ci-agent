@@ -1,0 +1,62 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "23212cc2b1d79de9a9ddf832ae823bd75b3c5448",
+  "parent": "47c315dffa1d4dd8a00482c3e1b21d79b4f02ad7",
+  "pr": 6095,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Support aof-integrity-check with bio-aof-offload-enabled (#6095)",
+  "date": "2026-12-23",
+  "unstable": "23212cc2b1d79de9a9ddf832ae823bd75b3c5448",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 8,
+  "proven": 0,
+  "hunted": 8,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 62,
+    "executed": 58,
+    "percent": 93,
+    "uncovered": [
+      "src/aof.c:1710",
+      "src/aof.c:1716",
+      "src/aof.c:2118",
+      "src/aof.c:2126"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 4.7304,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: 16923:M 23 Dec 2026 21:19:06.851 # Can't persist AOF for fsync policy 'always': No space left on device. Exiting...",
+      "scenario": "ai-ac39a4786a63",
+      "seed": 60955,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "introduced by #6095",
+      "fingerprint": "34625ac2f40d2db79ded",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/277"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: 17689:M 23 Dec 2026 21:19:30.623 # Can't persist AOF for fsync policy 'always': No space left on device. Exiting...",
+      "scenario": "ai-2b081dff2401",
+      "seed": 60956,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "introduced by #6095",
+      "fingerprint": "34625ac2f40d2db79ded",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/277"
+    }
+  ],
+  "recorded": []
+}

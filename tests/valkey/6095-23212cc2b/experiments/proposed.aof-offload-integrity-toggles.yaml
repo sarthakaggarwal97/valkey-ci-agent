@@ -1,0 +1,60 @@
+extends: [valkey.liveness]
+id: proposed.aof-offload-integrity-toggles
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    Runtime toggles of bio-aof-offload-enabled and aof-integrity-check interleave
+    offloaded and synchronous integrity blocks, with BGREWRITEAOF and the rewrites
+    the integrity toggles trigger; the checksum chain must reload across two restarts.
+components:
+- use: valkey.action.commands
+  id: toggles
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      appendonly: "yes"
+      appendfsync: always
+      bio-aof-offload-enabled: "yes"
+      aof-integrity-check: "yes"
+      aof-load-truncated: "no"
+    resp: 2
+    timeout_s: 30
+    commands:
+    - {command: [SET, "t:1", offloaded1], expect: {equals: OK}}
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "no"], expect: {equals: OK}}
+    - {command: [SET, "t:2", synced2], expect: {equals: OK}}
+    - {command: [CONFIG, SET, bio-aof-offload-enabled, "yes"], expect: {equals: OK}}
+    - {command: [SET, "t:3", offloaded3], expect: {equals: OK}}
+    - {command: [BGREWRITEAOF], compare: skip, expect: {error: false}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [SET, "t:post", afterrewrite], expect: {equals: OK}}
+    - {command: [CONFIG, SET, aof-integrity-check, "no"], expect: {equals: OK}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_scheduled:0"}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [SET, "t:4", nointegrity4], expect: {equals: OK}}
+    - {command: [CONFIG, SET, aof-integrity-check, "yes"], expect: {equals: OK}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_scheduled:0"}}
+    - {command: [INFO, persistence], wait_s: 60, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [SET, "t:5", integrity5], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [GET, "t:1"], wait_s: 30, expect: {equals: offloaded1}}
+    - {command: [GET, "t:2"], expect: {equals: synced2}}
+    - {command: [GET, "t:3"], expect: {equals: offloaded3}}
+    - {command: [GET, "t:post"], expect: {equals: afterrewrite}}
+    - {command: [GET, "t:4"], expect: {equals: nointegrity4}}
+    - {command: [GET, "t:5"], expect: {equals: integrity5}}
+    - {command: [SET, "t:6", afterreload], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [GET, "t:6"], wait_s: 30, expect: {equals: afterreload}}
+    - {command: [GET, "t:5"], expect: {equals: integrity5}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [toggles.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: toggles}

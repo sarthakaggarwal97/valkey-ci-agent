@@ -1,0 +1,47 @@
+extends: [valkey.liveness]
+id: proposed.aof-offload-integrity-short-write
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    A short offloaded AOF write with integrity makes the server exit, truncate the
+    partial block, and reload a valid checksum chain. The parent skips offload while
+    integrity is active, so its write succeeds and the key persists: a differential.
+inputs:
+  properties:
+    short_bytes: {type: integer, enum: [10, 80], default: 10}
+components:
+- use: valkey.action.commands
+  id: shortwrite
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      appendonly: "yes"
+      appendfsync: always
+      bio-aof-offload-enabled: "yes"
+      aof-integrity-check: "yes"
+      aof-load-truncated: "no"
+    resp: 2
+    timeout_s: 15
+    commands:
+    - {command: [SET, "sw:before", durable], expect: {equals: OK}}
+    - {command: [DEBUG, aof-offload-short-write, {$ref: inputs.short_bytes}], expect: {
+        equals: OK}}
+    - {command: [SET, "sw:partial", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"],
+      expect_difference: true, expect: {exists: false}}
+    - {restart: true}
+    - {command: [GET, "sw:before"], wait_s: 30, expect: {equals: durable}}
+    - {command: [EXISTS, "sw:partial"], expect_difference: true, expect: {equals: 0}}
+    - {command: [SET, "sw:after", ok], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [GET, "sw:after"], wait_s: 30, expect: {equals: ok}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [shortwrite.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: shortwrite}
