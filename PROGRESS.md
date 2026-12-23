@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-23T03:52+00:00.
+Updated 2026-12-23T03:54+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-23T03:52+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-23T03:52:55+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51233631503): 1 merge(s) tested, 0 without a code change.
+[2026-12-23T03:54:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51241735146): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6113](https://github.com/valkey-io/valkey/pull/6113) ([tests](tests/valkey/6113-192dfe539/)): Fix keys buffer leak in trackingRememberKeys() for pubsub commands (#6113): 2 of 2 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
