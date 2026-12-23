@@ -2812,3 +2812,14 @@ def test_deliberate_debug_crash_is_not_a_finding():
         assert walk.deliberate_crash(cause, "scenario", experiment)
         assert not walk.deliberate_crash(cause, "scenario", "- {command: [DEBUG, OBJECT, k]}")  # the test did not ask
     assert not walk.deliberate_crash("crash: crashed by signal: 11 in dictFind", "scenario", experiment)
+
+
+def test_deliberate_aof_short_write_exit_is_not_a_finding():
+    # fuzzer-walk #277: DEBUG AOF-OFFLOAD-SHORT-WRITE fails the next offloaded AOF write; under
+    # appendfsync=always the server exits on purpose with "Can't persist AOF" (aof.c's exit(1)).
+    experiment = "- {command: [DEBUG, aof-offload-short-write, 10], expect: {equals: OK}}"
+    cause = ("crash: 16923:M 23 Dec 2026 21:19:06.851 # Can't persist AOF for fsync policy 'always': "
+             "No space left on device. Exiting...")
+    assert walk.deliberate_crash(cause, "scenario", experiment)
+    assert not walk.deliberate_crash(cause, "scenario", "- {command: [SET, k, v]}")  # the test did not ask
+    assert not walk.deliberate_crash("crash: crashed by signal: 11 in dictFind", "scenario", experiment)

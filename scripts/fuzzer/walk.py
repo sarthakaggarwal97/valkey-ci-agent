@@ -1386,15 +1386,25 @@ def intended_crash(diff: str, cause: str) -> bool:
     return False
 
 
-_DELIBERATE_CRASH_RE = re.compile(r"DEBUG PANIC called|'1 == 2' is not true|crashed by signal: \d+ in debugCommand")
-_DELIBERATE_SUB_RE = re.compile(r"\b(SEGFAULT|PANIC|ASSERT)\b", re.IGNORECASE)
+# Each pair: what the crash the test asks for leaves in the logs, and how the test asks for it.
+_DELIBERATE_CRASHES = [
+    (re.compile(r"DEBUG PANIC called|'1 == 2' is not true|crashed by signal: \d+ in debugCommand"),
+     re.compile(r"\b(SEGFAULT|PANIC|ASSERT)\b", re.IGNORECASE)),
+    # DEBUG AOF-OFFLOAD-SHORT-WRITE fails the next offloaded AOF write as a full disk would; under
+    # appendfsync=always the server then exits on purpose, logging "Can't persist AOF" (aof.c's exit(1),
+    # fuzzer-walk #277). A real AOF persist failure, with no test asking for one, still files.
+    (re.compile(r"Can't persist AOF for fsync"),
+     re.compile(r"\bAOF-OFFLOAD-SHORT-WRITE\b", re.IGNORECASE)),
+]
 
 
 def deliberate_crash(cause: str, *test_texts: str) -> bool:
     """Whether a crash is the one a test asks for: DEBUG SEGFAULT, PANIC or ASSERT in its scenario or experiment
-    kills the server by design, on every build (fuzzer-walk #165-#167). The cause must be what those three leave
-    (their own panic text, the '1 == 2' assert, a signal in debugCommand), so a real crash elsewhere still files."""
-    return bool(_DELIBERATE_CRASH_RE.search(cause)) and any(_DELIBERATE_SUB_RE.search(t) for t in test_texts)
+    kills the server by design, on every build (fuzzer-walk #165-#167), and DEBUG AOF-OFFLOAD-SHORT-WRITE exits
+    it (fuzzer-walk #277). The cause must be what the asked-for crash leaves (their own panic text, the '1 == 2'
+    assert, a signal in debugCommand, the AOF exit's warning), so a real crash elsewhere still files."""
+    return any(crash.search(cause) and any(asked.search(text) for text in test_texts)
+               for crash, asked in _DELIBERATE_CRASHES)
 
 
 def cli_steps(doc: dict[str, Any], experiments: dict[str, str], module: str) -> list[str] | None:
@@ -1770,7 +1780,7 @@ def _walk(merge: dict[str, Any], result: dict[str, Any], ask: Callable[[str, Pat
                     # The change raises this panic on purpose, as valkey#5155's ValkeyModule_Calloc does on overflow.
                     finding["verdict"] = f"intended by {pr}: a panic the change adds"
                 if finding["rule"] == "crash" and deliberate_crash(finding["detail"], text, experiments.get(experiment_file, "")):
-                    finding["verdict"] = "intended by the test: it sends DEBUG SEGFAULT, PANIC or ASSERT"
+                    finding["verdict"] = "intended by the test: it asks DEBUG for this crash or exit"
                 builds = finding["builds"]
                 result["recall"] = result["recall"] or (builds["parent"] and not builds["merge"]
                                                         and finding["rule"] != "regressed-fix")
