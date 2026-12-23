@@ -1,0 +1,116 @@
+extends: [valkey.base]
+id: proposed.aof-manifest-presync-eio
+deployment:
+  modes: [standalone]
+  syscall_faults: {type: boolean, enum: [true]}
+metadata:
+  description: Fail the AOF directory fdatasync that writeAofManifestFile issues before
+    renaming the manifest (EIO); the manifest must not be published, the server stays
+    up on the old manifest, a retried BGREWRITEAOF succeeds, and a SIGKILL restart
+    reloads every acknowledged write
+inputs:
+  properties:
+    mutable_keys: {default: 300}
+    mutation_rate: {default: 200}
+    nth:
+      type: integer
+      minimum: 1
+      maximum: 10
+      default: 1
+      description: which AOF-directory fdatasync fails; 1 is the pre-rename sync of
+        the manifest written in openNewIncrAofForAppend before the rewrite forks,
+        3 the pre-rename sync in backgroundRewriteDoneHandler that publishes the rewritten
+        base
+startup_overlays:
+- overlay_id: aof-always
+  server_config:
+    appendonly: "yes"
+    appendfsync: always
+    auto-aof-rewrite-percentage: "0"
+components:
+- use: valkey.observer.log
+  id: logs
+  config:
+    instances: primary
+    expect:
+    - {evidence_id: valkey.aof.dirsync-failed, pattern: "Fail to fsync AOF directory\
+        \ .* before manifest rename", required: true}
+    forbidden:
+    - {pattern: "Bad file format reading the append only file"}
+    - {pattern: "Unrecoverable error reading the append only file"}
+- use: valkey.fault.syscall
+  id: failsync
+  config:
+    when_event: arm.completed
+    instance: primary
+    calls: [fdatasync]
+    path: appendonlydir
+    nth: {$ref: inputs.nth}
+    action: fail
+    errno: EIO
+- use: valkey.action.sleep
+  id: arm
+  depends_on: [writes, logs, failsync]
+  config: {seconds: 1}
+- use: valkey.action.sleep
+  id: rule-settle
+  depends_on: [arm]
+  config: {seconds: 1}
+- use: valkey.action.commands
+  id: rewrite
+  depends_on: [rule-settle]
+  config:
+    instances: primary
+    judge_replies: false
+    commands:
+    - {command: [BGREWRITEAOF]}
+- use: valkey.action.wait-event
+  id: acted
+  depends_on: [rewrite]
+  config: {event: failsync.injected, timeout_s: 60}
+- use: valkey.action.commands
+  id: rewrite-retry
+  depends_on: [acted]
+  config:
+    instances: primary
+    commands:
+    - {command: [BGREWRITEAOF], expect: {contains: "rewriting"}}
+- use: valkey.action.poll
+  id: rewrite-ok
+  depends_on: [rewrite-retry]
+  config:
+    instances: primary
+    section: persistence
+    field: aof_last_bgrewrite_status
+    predicate: {equals: ok}
+    timeout_s: 60
+- use: valkey.fault.process-signal
+  id: crash
+  config:
+    when_event: pre-crash.completed
+    instance: primary
+    signal: SIGKILL
+    restart: true
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: pre-crash
+  depends_on: [rewrite-ok, crash]
+  config: {seconds: 1}
+- use: valkey.action.wait-event
+  id: recovered
+  depends_on: [pre-crash]
+  config: {event: crash.recovered, timeout_s: 60}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [recovered]
+  config: {seconds: 2}
+- use: valkey.oracle.ledger
+  id: data
+  config:
+    acknowledged: must_survive
+    loss_window_s: 0
+    loss_window_faults: [crash]
+    converge_timeout_s: 60
+required_events: [failsync.injected, crash.recovered]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: failsync}

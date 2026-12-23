@@ -1,0 +1,32 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "47c315dffa1d4dd8a00482c3e1b21d79b4f02ad7",
+  "parent": "af48ac2d99c29c669af23c5b2c1671f3ea6aaa0e",
+  "pr": 5542,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Sync AOF directory before renaming AOF manifest (#5542)",
+  "date": "2026-12-23",
+  "unstable": "47c315dffa1d4dd8a00482c3e1b21d79b4f02ad7",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 8,
+  "proven": 0,
+  "hunted": 8,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 4,
+    "executed": 1,
+    "percent": 25,
+    "uncovered": [
+      "src/aof.c:785",
+      "src/aof.c:788",
+      "src/aof.c:789"
+    ],
+    "unnoted": [],
+    "rounds": 2
+  },
+  "cost_usd": 23.3766,
+  "findings": [],
+  "recorded": []
+}

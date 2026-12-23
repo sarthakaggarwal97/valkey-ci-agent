@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey af48ac2d99c2..47c315dffa1d.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-6dd42d4f22e8
+seed: 1101
+experiment:
+  id: proposed.aof-manifest-rewrite-crash
+  inputs:
+    loss_window_s: 0
+    run_after_crash_s: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000
+  server_config:
+    appendonly: 'yes'
+    appendfsync: always

@@ -1,0 +1,95 @@
+extends: [valkey.base]
+id: proposed.aof-manifest-dirsync-error
+deployment:
+  modes: [standalone]
+  syscall_faults: {type: boolean, enum: [true]}
+metadata:
+  description: Fail the pre-rename AOF directory fsync with an errno; BGREWRITEAOF
+    errors, the manifest stays put, a retry succeeds, and crash recovery loses nothing
+inputs:
+  properties:
+    stable_keys: {default: 0}
+    mutable_keys: {default: 500}
+    mutation_rate: {default: 0}
+    errno: {type: string, default: EIO}
+startup_overlays:
+- overlay_id: aof-always
+  server_config:
+    appendonly: "yes"
+    appendfsync: always
+    auto-aof-rewrite-percentage: "0"
+components:
+- use: valkey.observer.log
+  id: logs
+  config:
+    instances: all
+    expect:
+    - {evidence_id: valkey.aof.dirsync-failed, pattern: "Fail to fsync AOF directory",
+      required: true}
+    forbidden:
+    - {pattern: "Bad file format reading the append only file"}
+    - {pattern: "Unrecoverable error reading the append only file"}
+- use: valkey.fault.syscall
+  id: fail-dirsync
+  config:
+    when_event: rewrite.started
+    instance: primary
+    calls: [fsync, fdatasync]
+    path: "*appendonlydir"
+    nth: 1
+    when: before
+    action: fail
+    errno: {$ref: inputs.errno}
+- use: valkey.action.commands
+  id: rewrite
+  depends_on: [writes, logs, fail-dirsync]
+  config:
+    instances: primary
+    commands:
+    - {command: [BGREWRITEAOF], expect: {error: true}}
+- use: valkey.action.commands
+  id: rewrite-retry
+  depends_on: [rewrite]
+  config:
+    instances: primary
+    commands:
+    - {command: [BGREWRITEAOF]}
+- use: valkey.action.poll
+  id: rewrite-ok
+  depends_on: [rewrite-retry]
+  config:
+    instances: primary
+    section: persistence
+    field: aof_last_bgrewrite_status
+    predicate: {equals: ok}
+    timeout_s: 120
+- use: valkey.action.sleep
+  id: pre-crash
+  depends_on: [rewrite-ok]
+  config: {seconds: 0.5}
+- use: valkey.fault.process-signal
+  id: crash
+  config:
+    when_event: pre-crash.completed
+    instance: primary
+    signal: SIGKILL
+    restart: true
+    restart_mode: immediate
+- use: valkey.action.wait-event
+  id: recovered
+  depends_on: [pre-crash]
+  config: {event: crash.recovered, timeout_s: 60}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [recovered]
+  config: {seconds: 1}
+- use: valkey.oracle.ledger
+  id: data
+  config:
+    acknowledged: must_survive
+    loss_window_s: 0
+    loss_window_faults: [crash]
+    converge_timeout_s: 60
+required_events: [crash.recovered]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: fail-dirsync}

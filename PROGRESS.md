@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-23T15:03+00:00.
+Updated 2026-12-23T15:14+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2745 | 0 | #12477 (2023-08-14) | 6 | 11.4 |
+| valkey-io/valkey | 2746 | 0 | #12477 (2023-08-14) | 7 | 11.6 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
 | valkey-io/valkey-search | 753 | 0 | f8106e72e984 (2024-11-27) | 0 | 1.3 |
@@ -13,8 +13,10 @@ Updated 2026-12-23T15:03+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-23T13:17:36+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51341574993): 0 merge(s) tested, 0 without a code change.
+[2026-12-23T15:14:24+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51347798637): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5542](https://github.com/valkey-io/valkey/pull/5542) ([tests](tests/valkey/5542-47c315dff/)): Sync AOF directory before renaming AOF manifest (#5542): 0 of 8 test(s) reached the change, coverage 25%
+- model `persistence` for [valkey-io/valkey#5542](https://github.com/valkey-io/valkey/pull/5542): no model change: Rule checked: the exclusion "Power loss: unfsynced writes, appendfsync, no-appendfsync-on-rewrite, and the directory fsyncs", together with the assumptions "A kill keeps what the process wrote with write(2) (the page cache), and the system call that renames or writes a file complete
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +35,10 @@ Updated 2026-12-23T15:03+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1135 of 1796 tested (63%)
-- Changed-line coverage: median 100% of 1218 merge(s) measured, 72 under 50%
+- Merges whose tests reached the change: 1135 of 1797 tested (63%)
+- Changed-line coverage: median 100% of 1219 merge(s) measured, 73 under 50%
 - Recall: 314 parents flagged of 465 fix merges
-- Claude: $11.33 in the last 24 hours, $330.36 in the last 7 days, $12847.55 in all
+- Claude: $36.96 in the last 24 hours, $355.99 in the last 7 days, $12873.18 in all
 - Issues filed: 91
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -129,7 +131,7 @@ Updated 2026-12-23T15:03+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 29 asked for, 26 with no model change, 0 rejected, 0 failed; 3 pull request(s)
+- Model updates: 30 asked for, 27 with no model change, 0 rejected, 0 failed; 3 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/273

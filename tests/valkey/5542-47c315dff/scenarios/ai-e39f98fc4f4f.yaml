@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey af48ac2d99c2..47c315dffa1d.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e39f98fc4f4f
+seed: 51421
+experiment:
+  id: proposed.aof-manifest-presync-eio
+  inputs:
+    nth: 1
+    mutable_keys: 300
+    mutation_rate: 200
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7400
+  syscall_faults: true
