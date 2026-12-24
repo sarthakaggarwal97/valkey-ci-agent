@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "d0d87fadfedde88eac14fe7162b81fdab18eddc0",
+  "parent": "7d2aaf25d6bd2ed9c37ab985bc198bd0d53dbf5b",
+  "pr": 1437,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "fix: make Google Benchmark opt-in (#1437)",
+  "date": "2026-12-23",
+  "unstable": "23212cc2b1d79de9a9ddf832ae823bd75b3c5448",
+  "module_head": "d0d87fadfedde88eac14fe7162b81fdab18eddc0",
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.4049,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only touches build tooling: CMakeLists/build.sh gain an opt-in BUILD_BENCHMARKS option, CI workflow and docs are updated, link macros for test binaries are refactored without changing flags that affect the shipped module, and the only C++ edit is in the standalone sharded_atomic_benchmark executable (allocator stubs for Google Benchmark), which is never linked into or loaded with the valkeysearch module. No code path of the loaded module changes, so no reply, data, replication or persistence behaviour differs between the change and its parent, and no scenario can exercise it."
+}
