@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-24T02:31+00:00.
+Updated 2026-12-24T02:32+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2747 | 0 | #12477 (2023-08-14) | 4 | 10.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 1.0 |
-| valkey-io/valkey-search | 755 | 0 | f8106e72e984 (2024-11-27) | 2 | 1.6 |
+| valkey-io/valkey-search | 756 | 0 | f8106e72e984 (2024-11-27) | 3 | 1.7 |
 
 ## Last runs
 
@@ -28,9 +28,8 @@ Updated 2026-12-24T02:31+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-24T02:31:57+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51480128263): 1 merge(s) tested, 0 without a code change.
+[2026-12-24T02:32:48+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/51492283371): 0 merge(s) tested, 1 without a code change.
 
-- [valkey-io/valkey-search#1437](https://github.com/valkey-io/valkey-search/pull/1437) ([tests](tests/valkey-search/1437-d0d87fadf/)): fix: make Google Benchmark opt-in (#1437): declined: The change only touches build tooling: CMakeLists/build.sh gain an opt-in BUILD_BENCHMARKS option, CI workflow and docs are updated, link macros for test binaries are refactored without changing flags that affect the shipped module, and the only C++ edit is in the standalone sharded_atomic
 
 ## Totals
 
