@@ -167,8 +167,8 @@ def _plan_job(gh: Any, artifact_client: Any, planned: FixPlan, out: Path) -> dic
         # No job failed: the pull request's fix is revised on the bot's runner.
         return {"mode": "local"}
     failure = planned.task.failure
-    # A labelled issue has no failed job: its evidence is made in the fix job.
-    job_log = "" if planned.task.request is not None else str(
+    # A labelled issue has no failed job: its evidence is made in the fix job. A front door that read the log has it.
+    job_log = "" if planned.task.request is not None else planned.job_log or str(
         artifact_client.download_job_log(failure.repo_full_name, failure.job_id) or ""
     )
     fix_plan = replace(planned, job_log=job_log)

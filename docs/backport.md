@@ -270,7 +270,10 @@ cherry-pick it: the sweep knows a backport by its pull request, and would take
 it again. It says on the sweep PR, in one line, which pull request to
 backport. A second failure the same pull request fixes is added to that
 comment rather than said again, and the failures it names are left alone
-after that.
+after that. So is a job whose log shows the same failing tests and causes as
+one of them, whatever it is called and whichever run it is in: it is added
+to the comment as failing the same way, and no fix job is started for it,
+unless the pull request was closed without merging since.
 
 Valkey also tests every release branch once a week (`weekly.yml`). When a
 sweep PR's own CI has nothing left to fix, the agent takes that branch's

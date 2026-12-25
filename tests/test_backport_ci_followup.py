@@ -479,16 +479,19 @@ def _target(
     )
 
 
-def _plan(monkeypatch, target, reason="actionable"):
+def _plan(monkeypatch, target, reason="actionable", log="", client=None):
     monkeypatch.setattr(
         ci_followup, "load_registry",
         lambda _path: SimpleNamespace(get_branch=lambda repo, branch: (_entry(), None)),
     )
-    monkeypatch.setattr(ci_followup, "find_followup_target", lambda *_args, **_kwargs: (target, reason))
-    client = MagicMock()
-    client.get_repo.return_value.default_branch = "unstable"
+    if not callable(target):
+        monkeypatch.setattr(ci_followup, "find_followup_target", lambda *_args, **_kwargs: (target, reason))
+    if client is None:
+        client = MagicMock()
+        client.get_repo.return_value.default_branch = "unstable"
+    logs = SimpleNamespace(download_job_log=lambda _repo, job: log(job) if callable(log) else log)
     return ci_followup.plan_request(
-        client, None, {"repo": "valkey-io/valkey", "branch": "9.0"}, bot_login=_BOT,
+        client, logs, {"repo": "valkey-io/valkey", "branch": "9.0"}, bot_login=_BOT,
     )
 
 
@@ -986,6 +989,72 @@ def test_a_backport_the_agent_only_read_as_the_fix_is_suggested_as_a_reading(mon
     comment.edit = lambda body: edits.append(body)
     _suggest(monkeypatch, sweep, "test-alpine", 28, held)
     assert "By the same reading, `test-alpine` does not fail there either." in edits[0]
+
+
+_FAILED_TEST = "!!! WARNING The following tests failed:\n\n*** [err]: PSYNC2 #3899 regression in tests/integration/psync2.tcl\n"
+
+
+def _client(sweep, suggested):
+    """A repository whose pull request 4226 is ``sweep``; any other number is the suggested one, ``suggested``."""
+    client = MagicMock()
+    client.get_repo.return_value.default_branch = "unstable"
+    client.get_repo.return_value.get_pull.side_effect = lambda number: sweep if number == 4226 else suggested
+    return client
+
+
+def test_a_job_that_fails_as_another_did_waits_for_the_backport_that_one_was_told_of(monkeypatch) -> None:
+    """The job's name was all that said a failure had its answer: the same test failing in another job, or in the
+    scheduled run as well as the pull request's own, was read by a session each time, for the same answer."""
+    comments: list = []
+    sweep = _pr(comments=comments)
+    sweep.create_issue_comment = lambda body: comments.append(SimpleNamespace(
+        user=SimpleNamespace(login=_BOT), body=body,
+    ))
+    client = _client(sweep, SimpleNamespace(state="open", merged_at=None))
+    jobs = [FailedJob("test-ubuntu-tls", id=27), FailedJob("test-alpine", id=28), FailedJob("test-fedora", id=29)]
+    # The second job's log shows the same test, behind the timestamps of another runner; the third's, another test.
+    logs = {27: _FAILED_TEST, 28: "2026-12-20T07:52:48.2Z " + _FAILED_TEST.replace("\n*** ", "\n2026-12-20T07:52:48.3Z *** "),
+            29: _FAILED_TEST.replace("PSYNC2", "PSYNC3")}
+
+    def chosen(_gh, **_kwargs):
+        # As the selection does it: the first job the pull request's markers have not retired.
+        handled = ci_followup._handled_failures(sweep, _HEAD, _BOT)
+        job = next(job for job in jobs if ci_followup._job_key(_run(), job.name) not in handled.backport_keys)
+        return replace(_target(sweep, job=job), backports=handled.backports), "actionable"
+
+    monkeypatch.setattr(ci_followup, "find_followup_target", chosen)
+    first = _plan(monkeypatch, chosen, log=logs.__getitem__, client=client)
+    assert first.task.failure.job_name == "test-ubuntu-tls" and first.job_log == _FAILED_TEST
+    ci_followup.report_result(client, first, FixResult(
+        kind=ResultKind.SUGGESTED, summary="s", task=first.task, pr_number=4726,
+        candidate=FixCandidate(action=CandidateAction.PORT, port_commit="c" * 40),
+    ))
+    (comment,) = comments
+    comment.edit = lambda body: setattr(comment, "body", body)
+
+    planned = _plan(monkeypatch, chosen, log=logs.__getitem__, client=client)
+
+    assert planned.task.failure.job_name == "test-fedora"
+    assert len(comments) == 1 and comment.body.count("reason=backport") == 2
+    assert "`test-alpine` fails the same way." in comment.body and "fixes `test-alpine`" not in comment.body
+
+
+def test_a_job_that_fails_as_another_did_is_read_again_once_the_suggested_pull_request_was_turned_down(monkeypatch) -> None:
+    sweep = _pr()
+    target = replace(
+        _target(sweep, job=FailedJob("test-alpine", id=28)), backports={ci_followup._failure_key(_FAILED_TEST): 4726},
+    )
+
+    plan = _plan(monkeypatch, target, log=_FAILED_TEST, client=_client(sweep, SimpleNamespace(state="closed", merged_at=None)))
+
+    assert plan.task.failure.job_name == "test-alpine" and not sweep.posted
+
+
+def test_a_log_that_shows_no_cause_is_no_failure_another_job_can_share() -> None:
+    assert ci_followup._failure_key("make: *** [all] Error 2\n") == ""
+    assert ci_followup._failure_key(_FAILED_TEST) != ci_followup._failure_key(
+        _FAILED_TEST + "*** [err]: Another in tests/unit/other.tcl\n",
+    )
 
 
 def test_a_failure_whose_upstream_fix_was_suggested_waits_for_the_backport(monkeypatch) -> None:

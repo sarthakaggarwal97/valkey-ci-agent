@@ -250,6 +250,21 @@ def _failure_summary(
         # The download answers an expired log with nothing; a real log is never empty.
         logger.warning("The log of job %s is gone (expired)", getattr(job, "id", "?"))
         return None, True
+    return _findings(log), False
+
+
+def causes_in_log(log: str) -> tuple[str, ...]:
+    """What a job's ``log`` shows failing, each as an issue would name it: a test and its file, or a cause.
+
+    Without repeats, in the log's order. Two jobs that print the same ones
+    failed the same way, whatever they are called and whichever workflow ran
+    them.
+    """
+    return tuple(dict.fromkeys(f"[{finding.status}]: {finding.data}" for finding in _findings(log)))
+
+
+def _findings(log: str) -> list[_LogFinding]:
+    """Each failure runtest printed into a job's ``log``."""
     plain = [strip_log_prefix(raw) for raw in log.splitlines()]
     lines: list[_LogFinding] = []
     for index, line in enumerate(plain):
@@ -281,7 +296,7 @@ def _failure_summary(
                     plain[index + 1:index + 1 + _REPLY_SCHEMA_LINES],
                 ),
             ))
-    return lines, False
+    return lines
 
 
 def _gtest_cause(test: str, before: list[str]) -> str:
