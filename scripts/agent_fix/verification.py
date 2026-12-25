@@ -443,6 +443,9 @@ def _unit_test_plan(
     if (Path(repo_dir) / UNIT_TEST_RUNNER).is_file():
         command = " ".join([
             f"(cd src/unit && python3 ../../{UNIT_TEST_RUNNER} ./valkey-unit-gtests",
+            # As ``make test-unit large_memory=1`` runs them: the repeats side by side would not fit in the
+            # memory one of them is sized for.
+            *(["--workers 1"] if "--large-memory" in test_args else []),
             f"--timeout_per_test {_UNIT_TEST_TIMEOUT_S} --repeat={LOOPS} --gtest_filter={shlex.quote(names)}",
             *(["--", *test_args] if test_args else []),
         ]) + ")"

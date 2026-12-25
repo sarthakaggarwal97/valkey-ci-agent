@@ -381,6 +381,26 @@ def test_a_c_unit_test_that_skips_itself_without_large_memory_is_run_with_the_ar
     assert plan_for(checkout, (UNIT_TEST,), scheduled=False) is None
 
 
+def test_a_large_memory_c_unit_test_is_repeated_one_at_a_time(checkout, monkeypatch):
+    """gtest-parallel starts the repeats side by side, in the memory one of them is sized for. Valkey's own
+    ``make test-unit large_memory=1`` gives it one worker."""
+    _gtest_checkout(checkout)
+    (Path(checkout) / UNIT_TEST.file).write_text(
+        "TEST(Crc64Test, Small) {\n    EXPECT_EQ(1, 1);\n}\n\n"
+        'TEST(Crc64Test, TestCrc64) {\n    if (!large_memory) GTEST_SKIP() << "Skipping large memory test";\n}\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(verification_mod, "_memory_gib", lambda: 15.6)
+    one_at_a_time = f"./valkey-unit-gtests --workers 1 --timeout_per_test 300 --repeat={LOOPS} "
+    small = FailedTest("Crc64Test.Small", UNIT_TEST.file)
+
+    assert one_at_a_time in plan_for(checkout, (UNIT_TEST,), scheduled=False).test
+    # Where the job passes the option itself, too: its tests are as large.
+    job = JobCommands(build="make", runtest="./runtest", unittest="make test-unit large_memory=1")
+    assert one_at_a_time in plan_for(checkout, (small,), scheduled=True, job=job).test
+    assert "--workers" not in plan_for(checkout, (small,), scheduled=False).test
+
+
 def test_valgrind_verification_stays_short_even_after_a_deterministic_failure():
     valgrind = VerifyPlan(build="make valgrind", test=f"./runtest --loops {LOOPS}", valgrind=True, tests=(TEST,))
 
