@@ -14,7 +14,7 @@ import pytest
 
 from scripts.agent_fix import engine as engine_mod
 from scripts.agent_fix import upstream as upstream_mod
-from scripts.agent_fix.agent import WRONG_DIAGNOSIS, AgentTimeout
+from scripts.agent_fix.agent import WRONG_DIAGNOSIS, AgentTimeout, WritingSession
 from scripts.agent_fix.ci_job import JobCommands
 from scripts.agent_fix.models import (
     CandidateAction,
@@ -1067,6 +1067,43 @@ def test_a_candidate_the_review_turns_down_is_not_looped(tmp_path, monkeypatch):
     assert candidate.verification.count("Without the fix") == 1
     # The loops that follow a review keep their time through it.
     assert max(timeouts) <= engine_mod.PREPARE_BUDGET_S - engine_mod._LOOP_BUDGET_S
+
+
+def _conversations(tmp_path, monkeypatch, verdicts):
+    """A fix that is sent back until ``verdicts`` run out: the candidate, and for each session the conversation
+    it was given to take up ("" for one that starts) and whether it was sent feedback."""
+    answers, seen = iter(verdicts), []
+    writes = _value_agent(*["right"] * len(verdicts))
+
+    def agent(task, repo_dir, job_log, *, session=None, feedback="", **kwargs):
+        seen.append((session.id, bool(feedback)))
+        session.id = session.id or f"conversation-{len(seen)}"
+        return writes(task, repo_dir, job_log, feedback=feedback, **kwargs)
+
+    candidate = _prepare(
+        tmp_path, monkeypatch, agent, review=lambda *a, **k: next(answers),
+        test=_fails_without_the_fix([], failed=0), log=_LOG_WITH_FAILURE,
+    )
+    return candidate, seen
+
+
+def test_a_fix_that_is_sent_back_is_taken_up_in_the_same_conversation(tmp_path, monkeypatch):
+    """A patch sent back for the length of a comment went to a new session, which read the log, the guide and
+    the code again for a quarter of an hour to shorten it."""
+    candidate, seen = _conversations(tmp_path, monkeypatch, [(False, "the comment narrates the fix"), (True, "fine")])
+
+    assert candidate.action is CandidateAction.PATCH and "Accepted on round 2 of 3." in candidate.verification
+    assert seen == [("", False), ("conversation-1", True)]
+
+
+def test_a_rejected_diagnosis_starts_a_conversation_of_its_own(tmp_path, monkeypatch):
+    """No revision of that patch is the fix, and a session that wrote it would defend it: the next one reads the
+    log again, told what the review found."""
+    wrong = (False, "The log shows another cause.", WRONG_DIAGNOSIS)
+    candidate, seen = _conversations(tmp_path, monkeypatch, [wrong, (True, "fine")])
+
+    assert candidate.action is CandidateAction.PATCH
+    assert seen == [("", False), ("", True)]
 
 
 def test_a_candidate_whose_loops_fail_after_its_approval_goes_back(tmp_path, monkeypatch):
@@ -2858,7 +2895,7 @@ def test_a_run_gets_half_of_what_is_left_so_that_one_that_hangs_leaves_time_to_a
         given.append(until - time.monotonic())
         return "The run did not finish: `make` did not finish in the time left (killed)."
 
-    candidate = engine_mod._written_with_checks(session_run, str(tmp_path), 1200, check)
+    candidate = engine_mod._written_with_checks(session_run, WritingSession("", ""), 1200, check)
 
     assert candidate.action is CandidateAction.REFUSE and 590 < given[0] <= 600
     assert sessions[1]["checked"].startswith("The run did not finish:") and sessions[1]["timeout"] > 1190
