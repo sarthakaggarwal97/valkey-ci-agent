@@ -3408,8 +3408,9 @@ def test_the_run_without_the_fix_goes_to_the_end_of_its_loops(tmp_path):
     assert [value for value, _command in seen] == ["right"] * 3
 
 
-def test_the_run_without_the_fix_takes_the_loops_that_fit_and_leaves_the_review_its_time(tmp_path):
-    """Under valgrind or a sanitizer one loop is slow: fewer loops run, and the count says how many."""
+def test_the_run_without_the_fix_takes_the_loops_that_fit(tmp_path):
+    """Under valgrind or a sanitizer one loop is slow: fewer loops run, and the count says how many. The review
+    has read the fix by then, so none of the time is kept back for it."""
     repo, candidate = _fixed_checkout(tmp_path)
     seen, checks = [], []
 
@@ -3417,17 +3418,17 @@ def test_the_run_without_the_fix_takes_the_loops_that_fit_and_leaves_the_review_
         seen.append((command, timeout))
         return TestRun(True, "", "[ok]: t (1 ms)\n" * 40, seconds=79.0)
 
-    # 30 loops of 79s fit in the 40 minutes left; without the fix, 7 in what is not the review's.
+    # 30 loops of 79s fit in the 40 minutes left, with the fix and then without it.
     assert engine_mod._verify(candidate, repo, _LOOPED, run, time.monotonic() + 2400, checks, unfixed={}) == ""
     command, timeout = seen[-1]
-    assert command == "make && only --loops 7" and timeout <= 2400 - engine_mod._REVIEW_RESERVE_S
+    assert command == "make && only --loops 30" and timeout <= 2400
     assert "passed 30 loop(s)" in checks[0]
-    assert checks[-1].startswith("Without the fix, the same 7 loop(s) did not fail either")
+    assert checks[-1].startswith("Without the fix, the same 30 loop(s) did not fail either")
 
     # With no time for one loop, none is run, and that is said.
     seen.clear(), checks.clear()
-    assert engine_mod._verify(candidate, repo, _LOOPED, run, time.monotonic() + 960, checks, unfixed={}) == ""
-    assert [command for command, _timeout in seen] == ["make", "make && only --loops 1", "make && only --loops 12"]
+    assert engine_mod._verify(candidate, repo, _LOOPED, run, time.monotonic() + 70, checks, unfixed={}) == ""
+    assert [command for command, _timeout in seen] == ["make", "make && only --loops 1"]
     assert checks[-1] == "No time was left to run the same loops without the fix."
 
 
@@ -3638,7 +3639,7 @@ def test_a_fallback_copy_a_killed_run_left_never_reaches_the_patch(tmp_path):
 
 def test_verification_may_use_the_rest_of_the_deadline_not_one_commands_default():
     """Two 40-loop checks died at 1800s with hours of the session left."""
-    assert engine_mod._timeout(time.monotonic() + 3 * 3600) > engine_mod.TEST_TIMEOUT_S
+    assert engine_mod._timeout(time.monotonic() + 3 * 3600) > 2 * 3600
     assert engine_mod._timeout(time.monotonic() - 5) == 60
 
 

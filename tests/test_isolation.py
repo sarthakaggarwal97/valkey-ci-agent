@@ -324,7 +324,7 @@ def test_a_test_command_cannot_read_the_parent_environment_or_change_git(checkou
 def test_nothing_the_command_started_outlives_it(checkout, monkeypatch):
     monkeypatch.setenv(isolation.USER_ENV, _USER)
     marker = checkout / "late"
-    engine.run_test_command(str(checkout), f"(setsid sleep 2; touch {marker}) >/dev/null 2>&1 &")
+    engine.run_test_command(str(checkout), f"(setsid sleep 2; touch {marker}) >/dev/null 2>&1 &", 60)
     time.sleep(3)
     assert not marker.exists()
 
@@ -538,7 +538,7 @@ def test_a_zombie_the_command_left_does_not_count_as_surviving(monkeypatch, list
 def test_the_account_cannot_swap_git_for_one_of_its_own(checkout, monkeypatch):
     monkeypatch.setenv(isolation.USER_ENV, _USER)
     with pytest.raises(OSError, match="replaced"):
-        engine.run_test_command(str(checkout), "mv .git .git.old && cp -r .git.old .git")
+        engine.run_test_command(str(checkout), "mv .git .git.old && cp -r .git.old .git", 60)
 
 
 def test_root_is_reached_by_sudos_full_path(monkeypatch):

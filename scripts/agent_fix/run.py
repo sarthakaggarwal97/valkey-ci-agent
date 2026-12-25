@@ -507,12 +507,6 @@ def main(argv: list[str] | None = None) -> int:
     fix_.add_argument("--plan", required=True, type=Path)
     fix_.add_argument("--out", required=True, type=Path)
     fix_.add_argument("--repo-dir", default="", help="the failed job's own checkout, if it hosts the fix")
-    failed_ = commands.add_parser(
-        "record-failure",
-        help="record a fix-job failure that happened before the fix engine ran",
-    )
-    failed_.add_argument("--out", required=True, type=Path)
-    failed_.add_argument("--error", required=True)
     publish_ = commands.add_parser("publish", help="publish the fix and report it")
     publish_.add_argument("--plan", required=True, type=Path)
     publish_.add_argument("--outcome", required=True, type=Path)
@@ -523,9 +517,6 @@ def main(argv: list[str] | None = None) -> int:
         outcome = fix(args.plan, args.out, repo_dir=args.repo_dir)
         # An attempt the engine ended is no failure: its outcome is saved, and publish answers the request.
         return 0 if outcome.candidate is not None or outcome.ended else 1
-    if args.command == "record-failure":
-        record_failure(args.out, args.error)
-        return 0
 
     token = os.environ.get("TARGET_TOKEN", "")
     if not token:
