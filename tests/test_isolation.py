@@ -308,6 +308,7 @@ def test_a_test_command_cannot_read_the_parent_environment_or_change_git(checkou
         str(checkout),
         f"n=$(tr '\\0' '\\n' < {credentialed} 2>/dev/null | grep -c ghs_secret); echo \"seen=${{n:-0}}\"; "
         "echo \"home=$HOME tmp=$TMPDIR git=$GIT_CONFIG_VALUE_0\"; echo evil > .git/HEAD; echo left > /tmp/agent-fix-isolation-marker; echo ok > made; id -un",
+        60,
     )
     assert "seen=0" in run.output and _USER in run.output
     # What the command is given does arrive: a sudo that drops the
