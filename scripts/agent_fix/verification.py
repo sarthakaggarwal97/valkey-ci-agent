@@ -564,8 +564,8 @@ def _isolated_plan(
     test = f"{{ {generate} && {run(unit)}; }}; agent_fix_status=$?; rm -f {shlex.quote(copy)}; exit $agent_fix_status"
     return VerifyPlan(
         build=_one_line_build(build), test=test, valgrind="--valgrind" in base.split(),
-        notes=(*notes, f"With --only, {source} failed before reaching the test, so the command runs a copy of the "
-                       "test's own top-level block of the file, whole, and not the rest of the file."),
+        notes=(*notes, f"With --only, {source} failed before reaching the test, so the test's command runs a copy "
+                       "of its own top-level block of the file, whole, and not the rest of the file."),
         tests=tuple(replace(test, file=copy) for test in tests),
         fallback=_whole_file_plan(repo_dir, tests, base, options, build, notes),
         attributed=True,
