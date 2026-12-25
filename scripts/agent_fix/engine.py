@@ -2673,7 +2673,8 @@ def _not_passing(plan: VerifyPlan, command: str, loops: int, result: TestRun) ->
     if result.passed:
         return (
             f"With your change, `{command}` passed without running the failing test. "
-            "Do not rename, skip, or tag out the test: fix why it fails.\n\n"
+            "Do not rename, skip, or tag out the test: fix why it fails. When the test cannot apply where it "
+            "failed, refuse, and say which tag it needs and why.\n\n"
             f"Its output:\n{result.output}"
         )
     if plan.failed(result):

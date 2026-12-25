@@ -1643,6 +1643,8 @@ def test_a_fix_that_skips_the_failing_test_is_sent_back(tmp_path, monkeypatch):
 
     assert candidate.action is CandidateAction.PATCH
     assert "passed without running the failing test" in agent.feedback[1]
+    # A skip is right for a test that cannot apply, and code cannot check one: that is a refusal, with the tag.
+    assert "When the test cannot apply where it failed, refuse, and say which tag it needs and why." in agent.feedback[1]
 
 
 def test_a_harness_error_with_the_fix_is_not_reported_as_the_same_failure(tmp_path, monkeypatch):
@@ -1808,14 +1810,34 @@ def test_the_guide_for_a_failed_job_says_where_a_server_defect_is_fixed_and_how_
 
     assert "fix the server and leave the test as its coverage" in guide
     assert "no correct test could pass without it" not in guide
-    assert "a comment says why in one to three lines" in guide
+    assert "Comments follow `DEVELOPMENT_GUIDE.md`" in guide and "one to three lines" not in guide
+    assert "In a Tcl test, code sends back a comment of more than three lines" in guide
     assert "It does not mean leaving the same fault in the tests beside the one that failed" in guide
     # Three fixes put the wait in other files and missed the two tests beside the failing one.
     assert "A test has the same fault when it makes the same assumption the failing one did. Start with its own file." in guide
-    assert "Wait on what a client can see through the server's own commands first" in guide
     assert "replace the approach with one that cannot race" in guide
     assert "A wait with no deadline hangs the suite" in guide and "helper goes beside the helpers it resembles" in guide
     assert "bring a test that reaches it on purpose" in guide
+
+
+def test_the_guide_does_not_forbid_what_the_repositorys_own_guidelines_ask_for():
+    """A session reads both. Where they disagreed it had two instructions, and code and the reviewer held it to
+    the bot's: a log line and a `DEBUG` command only as a last resort, never a larger budget."""
+    guide = " ".join(engine_mod.guide_for("valkey-io/valkey", failed_job=True).split())
+
+    assert "Where a command reports the state (a reply, an `INFO` field), wait on that." in guide
+    assert "Where none does, a log line and the `DEBUG` commands the checklist names are its ordinary tools." in guide
+    assert "for a state no command shows" not in guide
+    assert "A larger budget is the fix for a wait on real state that ran out of time" in guide
+    assert "It is not the fix for a sleep, or for a bound on elapsed time that stands in for a state" in guide
+    assert "Do not tune it" not in guide
+    # Where the bot is stricter than the repository, it says so and why.
+    assert "A skip is for a test that cannot apply, as the checklist says of platform features, never for a race." in guide
+    assert "Do not skip the failing test: code checks a fix by running it." in guide
+    # Its tests are not to depend on their order, so the guide does not say that they may: a name is kept for code.
+    assert "Do not reorder" not in guide and "Leave a test's name as it is: code runs the failing test" in guide
+    assert "`AGENTS.md` lets a task that clearly requires it change vendored code, and a fix the bot writes is not one" in guide
+    assert "maintainers sent the bot's longer ones back" in guide
 
 
 def test_the_guide_ends_with_the_repositorys_own_guidelines_from_its_default_branch(tmp_path, monkeypatch):
