@@ -838,3 +838,8 @@ def test_a_test_the_bot_already_has_a_pull_request_for_gets_no_second_one(monkey
         monkeypatch.setattr(issues_mod, "_failing_jobs", lambda *args, **kwargs: (FailedJob("test-ubuntu-jemalloc", 22),))
         issue.comments.clear()
         assert isinstance(issues_mod.prepare_issue(client, MagicMock(), "o/r", issue_number=7, bot_login=_BOT), FixPlan)
+
+    # Nor does a lookup that fails cost the attempt.
+    monkeypatch.setattr(upstream, "earlier_pull", MagicMock(side_effect=GithubException(502, {"message": "Bad Gateway"})))
+    assert isinstance(issues_mod.prepare_issue(client, MagicMock(), "o/r", issue_number=7, bot_login=_BOT), FixPlan)
+    assert issue.comments == []

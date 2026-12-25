@@ -738,8 +738,13 @@ def _plan_occurrence(
     # The bot's pull request for this test, opened for a release branch that failed it too, is open into this
     # branch: one pull request a test, whichever front door asks. Said once an occurrence, and counted with
     # the sessions' answers (``MAX_ANSWERS``), so that a test that keeps failing does not keep being told.
+    # When it cannot be looked up, the issue is planned as before.
     owner, tests = repo_full_name.split("/", 1)[0], failure.failed_tests
-    earlier = upstream.earlier_pull(repo, owner, tests) if tests else None
+    try:
+        earlier = upstream.earlier_pull(repo, owner, tests) if tests else None
+    except Exception as exc:  # noqa: BLE001 - not a reason to fail the attempt
+        logger.warning("Could not look for the bot's pull request for issue #%s's test: %s", failure.number, exc)
+        earlier = None
     if earlier is not None and str(earlier.state) == "open" and str(earlier.base.ref) == branch:
         summary = f"#{int(earlier.number)}, open on `{branch}`, is the bot's pull request for this test."
         _terminal_comment(
