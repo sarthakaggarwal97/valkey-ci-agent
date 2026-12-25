@@ -409,7 +409,7 @@ def _make_change(
         return change_rejection(
             repo_dir, changed_paths, patch, evidence.patch, evidence.tests,
             decision_approved=_request(task).decision_approved,
-        ) or _unasked_documentation(repo_dir, changed_paths, _request(task))
+        ) or _unasked_documentation(repo_dir, changed_paths, _request(task), evidence.written.feature)
 
     def checks(candidate: FixCandidate, found: list[str]) -> str:
         return _fails_as_it_was(candidate, repo_dir, plan, run_test, deadline) or _change_checks(
@@ -1202,16 +1202,23 @@ def change_rejection(
     return _too_large(patch) or _fixed_sleep(patch) or _clock_wait(patch)
 
 
-def _unasked_documentation(repo_dir: str, changed_paths: tuple[str, ...], request: IssueRequest) -> str:
+def _unasked_documentation(
+    repo_dir: str, changed_paths: tuple[str, ...], request: IssueRequest, feature: bool = False,
+) -> str:
     """Why a labelled issue's change may not edit the documentation it edits, or "".
 
-    Documentation changes where it is wrong, and which page that is, is the
-    issue's to say, by naming the file in its text or in a committer's
-    comment on it. A change made for the server otherwise leaves the pages as
-    they are, however much more precise it could make them. A page the change
-    adds is its own. A revision is not held to this: a committer's review
-    may ask for a page (:func:`prepare_review`).
+    Documentation changes where the change makes it wrong. A ``feature``
+    changes behaviour, and the repository asks for its pages in the same pull
+    request: they are the change's to edit. A bug's fix brings the code to
+    what is documented, so which page is wrong is the issue's to say, by
+    naming the file in its text or in a committer's comment on it. The fix
+    otherwise leaves the pages as they are, however much more precise it
+    could make them. A page the change adds is its own. A revision is not
+    held to this: a committer's review may ask for a page
+    (:func:`prepare_review`).
     """
+    if feature:
+        return ""
     asked = "\n".join((request.title, request.body, *request.comments))
     pages = [
         path for path in changed_paths

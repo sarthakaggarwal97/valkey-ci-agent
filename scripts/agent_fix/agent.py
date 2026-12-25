@@ -201,10 +201,12 @@ Policy:
 Make the smallest coherent change to the source that makes the test pass,
 the change a maintainer would make: remove the cause, not only the symptom
 the test happens to check. Follow the code around it: its naming, its error
-replies, its helpers. Never change CI configuration or code under `deps/`{commands}. Do not weaken a test. Leave documentation the issue
-does not name as it is: it changes only where it is wrong. If the right
-change is larger than a reviewer reads in one sitting, or is not this
-repository's to make, choose `refuse` and say what a person should do.
+replies, its helpers. Never change CI configuration or code under `deps/`{commands}. Do not weaken a test. Documentation changes only
+where the change makes it wrong: for a feature, update the pages that
+document what it changes, in the same change, and for a bug leave
+documentation the issue does not name as it is. If the right change is larger
+than a reviewer reads in one sitting, or is not this repository's to make,
+choose `refuse` and say what a person should do.
 
 Publication:
 {target}

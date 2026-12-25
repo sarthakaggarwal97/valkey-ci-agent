@@ -1448,6 +1448,22 @@ def test_documentation_the_issue_names_is_changed_with_the_fix(tmp_path, monkeyp
     assert candidate.changed_paths == ("docs/commands/client-tracking.md", _TEST_FILE, "value.txt")
 
 
+def test_a_features_change_updates_the_page_that_documents_what_it_changes(tmp_path, monkeypatch):
+    """The repository asks for the documentation of changed behaviour in the same pull request. A bug's fix
+    changes none: the code is brought to what the page says."""
+    source, head_sha = _documented_repo(tmp_path)
+    _install_clone(monkeypatch, source)
+    agent = _documenting_agent("docs/commands/client-tracking.md")
+
+    candidate = change_mod.prepare_change(
+        _issue_task(head_sha), agent_func=agent, review_func=_approves, test_func=_value_test(),
+        evidence_func=_test_writer("assert_equal right [value]", feature=True, criteria=("It says right.",)),
+    )
+
+    assert agent.feedback == [""]
+    assert candidate.changed_paths == ("docs/commands/client-tracking.md", _TEST_FILE, "value.txt")
+
+
 def test_an_outage_or_the_time_running_out_is_a_failed_attempt_not_an_answer(tmp_path, monkeypatch):
     """Neither says anything about the issue: the run fails, and is retried."""
     from scripts.agent_fix.agent import ModelUnavailable
