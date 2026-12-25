@@ -1409,8 +1409,6 @@ def _fix_loop(
                             failed = lacking
                             draft = f"{NOT_PROVEN}: {_not_shown(reviewed)}" if tested else ""
                 if not failed:
-                    # For the run's log: which round it was says nothing to whoever reads the pull request.
-                    logger.info("Agent-fix round %d: accepted, as round %d of %d", attempt, attempt - reworded, MAX_ROUNDS)
                     # While the change is still in the tree: a port's cherry-pick
                     # is undone below, and its patch is the one it applied.
                     touches = other_issues_touched(task, reviewed, repo_dir)
@@ -1450,6 +1448,8 @@ def _fix_loop(
                 feedback = "\n\n".join(part for part in (failed, told, tree) if part)
                 logger.info("Agent-fix round %d: %s", attempt, failed.splitlines()[0])
                 continue
+            # For the run's log: which round it was says nothing to whoever reads the pull request.
+            logger.info("Agent-fix round %d: accepted, as round %d of %d", attempt, attempt - reworded, MAX_ROUNDS)
             return replace(
                 candidate, verification="\n".join(checks), also_touches=touches,
                 not_run=(context.reviewed_only or context.only_built) and named is None,
