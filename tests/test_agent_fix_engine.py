@@ -4221,7 +4221,7 @@ def test_a_revision_has_its_change_run_and_is_taken_up_when_sent_back_as_a_ci_fi
         verdicts=[(False, "The reply names no reason."), (True, "fine")],
     )
 
-    assert candidate.action is CandidateAction.PATCH and "Accepted on round 2 of 3." in candidate.verification
+    assert candidate.action is CandidateAction.PATCH and "Review: fine" in candidate.verification
     asked, answered, sent_back = runs
     assert asked == ("", "", False)
     # The check runs the tests the pull request has with the patch on, as the round does: here the one it renamed.
