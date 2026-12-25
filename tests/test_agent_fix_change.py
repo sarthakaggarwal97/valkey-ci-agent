@@ -263,10 +263,103 @@ def test_a_test_that_passes_on_the_unchanged_code_is_no_evidence(tmp_path, monke
     )
 
     assert candidate.action is CandidateAction.REFUSE and not made
-    assert "No test that fails on the unchanged code was written in 5 attempts" in candidate.summary
+    assert "No test that shows the issue on the unchanged code was written in 5 attempts" in candidate.summary
+    # What the last one showed is in the report: a maintainer reads why there is no change, and the run under it.
+    assert "Last: Your test passes on the unchanged code (`true && true`)" in candidate.summary
+    assert f"\n\nIts output:\noutput\n[ok]: {_TEST_NAME}" in candidate.summary
     assert len(writer.feedback) == 5
     assert "passes on the unchanged code" in writer.feedback[1]
     assert engine_mod._KEPT_TREE in writer.feedback[1]
+
+
+def _gives_the_test_up(times, summary="It reads another database than the one it writes to."):
+    """A session that, given the test to make the change from, answers ``retest`` ``times`` times and then makes
+    the change; ``given`` is the failing run each was handed."""
+    author = _value_agent("right")
+
+    def agent(task, repo_dir, job_log, **kwargs):
+        agent.given.append(job_log)
+        if len(agent.given) <= times:
+            return FixCandidate(action=CandidateAction.REFUSE, retest=True, summary=summary)
+        return author(task, repo_dir, job_log, **kwargs)
+
+    agent.given = []
+    return agent
+
+
+def test_a_test_that_does_not_show_the_issue_goes_back_to_the_session_that_wrote_it(tmp_path, monkeypatch):
+    """A test failed every run on an assertion of its own that was not the issue's, which code cannot see. The
+    session that was to make the change saw it, could not touch the frozen test, and refused: the issue was
+    answered with a request that a person correct a test the bot had written."""
+    taken_up = []
+    honest = _test_writer("assert_equal right [other]", "assert_equal right [value]")
+
+    def writer(task, repo_dir, job_log, *, session, **kwargs):
+        test = Path(repo_dir) / _TEST_FILE
+        taken_up.append({
+            "session": session, "head": git(Path(repo_dir), "rev-parse", "HEAD"),
+            "tree": test.read_text(encoding="utf-8") if test.is_file() else "",
+        })
+        return honest(task, repo_dir, job_log, **kwargs)
+
+    candidate, head_sha = _prepare_change(tmp_path, monkeypatch, test_writer=writer, agent=_gives_the_test_up(1))
+
+    assert candidate.action is CandidateAction.PATCH and not candidate.retest
+    # Its author is taken up in the conversation it wrote the test in, on the commit it started from, with the
+    # test in the tree to correct, what was found wrong with it and what its run printed.
+    first, second = taken_up
+    assert first["session"] is second["session"] and second["head"] == head_sha
+    assert "assert_equal right [other]" in second["tree"]
+    told = honest.feedback[1]
+    assert "found that it does not show the issue: It reads another database than the one it writes to." in told
+    assert f"\n\nIts output:\noutput\n[err]: {_TEST_NAME}" in told and told.endswith(engine_mod._KEPT_TREE)
+    # The change is made from the test that came back, and is published with that one.
+    assert "assert_equal right [value]" in candidate.test_patch
+    assert "+right" in candidate.patch and "[other]" not in candidate.patch
+
+
+def test_a_test_that_never_shows_the_issue_is_reported_with_what_it_showed(tmp_path, monkeypatch):
+    """Sending a test back is one of the attempts at it, and the report of the last is for a maintainer: what the
+    test showed and why that is not the issue, never a request to correct a test nobody else has seen."""
+    writer = _test_writer(*["assert_equal right [other]"] * change_mod.EVIDENCE_ATTEMPTS)
+    agent = _gives_the_test_up(change_mod.EVIDENCE_ATTEMPTS)
+
+    candidate, _head = _prepare_change(tmp_path, monkeypatch, test_writer=writer, agent=agent)
+
+    assert candidate.action is CandidateAction.REFUSE and not candidate.agent_refused and not candidate.retest
+    assert len(writer.feedback) == len(agent.given) == change_mod.EVIDENCE_ATTEMPTS
+    assert candidate.summary.startswith(
+        "No test that shows the issue on the unchanged code was written in 5 attempts, so no change was made. "
+        "Last: The test failed on the unchanged code, and the session that was to make the change from it found "
+        "that it does not show the issue: It reads another database than the one it writes to."
+    )
+    assert f"\n\nIts output:\noutput\n[err]: {_TEST_NAME}" in candidate.summary
+    # A test that does not show the issue is not what the next person starts from.
+    assert not candidate.test_patch
+
+
+def test_the_session_that_writes_the_test_may_have_it_run_on_the_unchanged_code(tmp_path, monkeypatch):
+    """A test was frozen as the evidence the moment it failed three runs: the session that wrote it never saw how
+    it failed, and could not have told that it failed before it reached what the issue reports."""
+    runs = []
+    honest = _test_writer("assert_equal right [value]", "assert_equal right [value]")
+
+    def writer(task, repo_dir, job_log, *, session, checked="", **kwargs):
+        runs.append({"checked": checked, "commits": git(Path(repo_dir), "rev-list", "--count", "HEAD")})
+        session.id = session.id or "s-1"
+        written = honest(task, repo_dir, job_log, **kwargs)
+        return written if checked else FixCandidate(action=CandidateAction.CHECK)
+
+    candidate, head_sha = _prepare_change(tmp_path, monkeypatch, test_writer=writer)
+
+    assert candidate.action is CandidateAction.PATCH
+    asked, answered = runs
+    assert answered["checked"] == (
+        f"Before any change, on `{head_sha[:12]}`, `true && true` failed 3 of 3 runs.\n\n"
+        f"Its output:\noutput\n[err]: {_TEST_NAME} in {_TEST_FILE}"
+    )
+    # A check commits nothing: the test is the evidence once its author answers with it.
+    assert asked["commits"] == answered["commits"]
 
 
 def test_a_test_has_to_fail_every_run_on_its_own_assertion(tmp_path, monkeypatch):

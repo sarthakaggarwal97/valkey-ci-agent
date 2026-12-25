@@ -142,13 +142,24 @@ that then sees the connection go fails on the drop, unless the test asserts on
 the server log itself, as a test about the drop does. When Claude wrote several
 tests, at most three, each of them has to fail, and one command has to run
 them all. A test that does not qualify
-goes back to Claude with the output, up to five times. After that the bot
-reports that it could not show the issue.
+goes back to Claude with the output, up to five times, in the conversation
+that wrote it. While it writes the test, Claude can also ask the bot to run
+it on the unchanged code, and reads in the output what it fails on. After
+five tests that did not qualify the bot reports that it could not show the
+issue, with what the last one was sent back with and the end of its output.
 
 **Claude makes the change.** It gets the failing run's output, the test, and
 the bot's guide for a change, which ends with Valkey's own guidelines. The
 test is frozen: the change may add tests, to the same file too. It may not
 remove a line of what code saw fail, or change anything inside that test.
+
+Code sees that a test fails, not what it fails on: a test can fail every run
+on an assertion of its own that is not the issue's. When the session that
+makes the change finds that the test does not show the issue, it says what
+is wrong with it and changes nothing. The test then goes back to the session
+that wrote it, with that and the output of its failing run, as one of the
+five attempts at the test, and the change is made from the test that comes
+back. Nobody is asked to correct a test the bot wrote.
 
 Claude is also told of the open pull requests, anyone's, that change the code
 the issue is about: a function the issue or a committer's comment names, in a
