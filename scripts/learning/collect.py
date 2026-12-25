@@ -171,7 +171,6 @@ def search_items(gh: Any, since: str) -> list[Any]:
         for kind in ("is:issue", "is:pull-request"):
             results = retry_github_call(
                 lambda: list(gh.search_issues(f"{kind} {query}", sort="updated", order="desc")),
-                retries=3,
                 description=f"search {kind} {query}",
             )
             for issue in results:
@@ -215,7 +214,7 @@ def filed_points(gh: Any, agent_repo: str) -> tuple[tuple[FiledPoint, ...], Lear
     """
     repo = retry_github_call(lambda: gh.get_repo(agent_repo), description=f"get {agent_repo}")
     issues = retry_github_call(
-        lambda: list(repo.get_issues(state="all", creator=APP_BOT_LOGIN)), retries=3, description="list issues",
+        lambda: list(repo.get_issues(state="all", creator=APP_BOT_LOGIN)), description="list issues",
     )
     workflows = {slug(workflow): workflow for workflow in WORKFLOWS}
     points: list[FiledPoint] = []
@@ -231,12 +230,12 @@ def filed_points(gh: Any, agent_repo: str) -> tuple[tuple[FiledPoint, ...], Lear
             continue
         comments = retry_github_call(
             lambda: [str(comment.body or "") for comment in issue.get_comments()],
-            retries=3, description=f"list comments on #{issue.number}",
+            description=f"list comments on #{issue.number}",
         )
         head = ""
         if is_learning_pull and issue.state == "open":
             found = retry_github_call(
-                lambda: repo.get_pull(issue.number), retries=3, description=f"get pull request #{issue.number}",
+                lambda: repo.get_pull(issue.number), description=f"get pull request #{issue.number}",
             )
             if found.head.repo is not None and found.head.repo.full_name == agent_repo \
                     and found.head.ref == LEARNING_BRANCH:

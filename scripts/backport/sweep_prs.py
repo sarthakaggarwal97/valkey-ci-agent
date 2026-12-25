@@ -139,11 +139,7 @@ def _apply_labels(repo: Any, pr: Any, labels: list[str]) -> None:
         _ensure_label_exists(repo, label)
     try:
         logger.info("Applying labels %s to PR #%d", labels, pr.number)
-        retry_github_call(
-            lambda: pr.add_to_labels(*labels),
-            retries=3,
-            description="apply labels to sweep PR",
-        )
+        retry_github_call(lambda: pr.add_to_labels(*labels), description="apply labels to sweep PR")
     except Exception as exc:  # noqa: BLE001 - labeling must not fail the sweep
         logger.warning("Failed to apply labels to PR #%d: %s", pr.number, exc)
 
@@ -151,11 +147,7 @@ def _apply_labels(repo: Any, pr: Any, labels: list[str]) -> None:
 def _ensure_label_exists(repo: Any, label: str) -> None:
     """Create *label* on *repo* if it does not already exist. Best-effort."""
     try:
-        retry_github_call(
-            lambda: repo.get_label(label),
-            retries=3,
-            description=f"check label {label!r}",
-        )
+        retry_github_call(lambda: repo.get_label(label), description=f"check label {label!r}")
         return
     except GithubException as exc:
         if exc.status != 404:
@@ -172,7 +164,6 @@ def _ensure_label_exists(repo: Any, label: str) -> None:
         logger.info("Creating missing label %r", label)
         retry_github_call(
             lambda: repo.create_label(name=label, color=color, description=description),
-            retries=3,
             description=f"create label {label!r}",
         )
     except GithubException as exc:
