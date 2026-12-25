@@ -62,6 +62,7 @@ from scripts.backport import ci_sweep
 from scripts.backport.registry import RepoEntry, load_registry
 from scripts.backport.sweep_git import BRANCH_PREFIX
 from scripts.backport.sweep_prs import find_existing_pr
+from scripts.backport.sweep_reporting import parse_previous_applied
 from scripts.common.github_client import retry_github_call
 from scripts.common.valkey_ci import Source
 from scripts.common.workflow_jobs import job_is_ignored
@@ -358,7 +359,7 @@ def plan_request(
     test failing in another job, or in the scheduled run as well as the pull
     request's own, was read by a session each time and given the same
     answer. It is added to that note (``_suggest_backport``), and the next
-    failure is planned.
+    failure is planned. Not while the answer no longer stands (``_awaited``).
     """
     repo_entry, _branch_entry = load_registry(registry).get_branch(str(request["repo"]), str(request["branch"]))
     target_branch = str(request["branch"])
@@ -381,7 +382,7 @@ def plan_request(
         plan = _plan_target(gh, artifact_client, repo_entry, target_branch, target)
         told = target.backports.get(_failure_key(plan.job_log))
         # A job noted once is planned if it is chosen again: its note did not retire it.
-        if not told or target.job.id in noted or not _awaited(gh, repo_entry.repo, told):
+        if not told or target.job.id in noted or not _awaited(gh, repo_entry.repo, target, told):
             return plan
         noted.add(target.job.id)
         logger.info("%s fails as a job #%s was suggested for did: it waits for that backport", target.job.name, told)
@@ -391,12 +392,17 @@ def plan_request(
         ))
 
 
-def _awaited(gh: Any, repo_full_name: str, number: int) -> bool:
-    """Whether #``number``, which a sweep was told to backport, is still a fix to wait for: open, or merged.
+def _awaited(gh: Any, repo_full_name: str, target: FollowupTarget, number: int) -> bool:
+    """Whether #``number``, which a sweep was told to backport, is still a fix ``target``'s job waits for.
 
-    One closed without merging was turned down, and what it was suggested
-    for is read again. So is one that cannot be read.
+    Not once the sweep carries it and its own CI still fails the same way:
+    that run had the backport. Nor one closed without merging, which was
+    turned down, nor one that cannot be read. What it was suggested for is
+    then read again.
     """
+    carried = parse_previous_applied(str(getattr(target.pr, "body", "") or ""))
+    if not target.release_run and any(applied.source_pr_number == number for applied in carried):
+        return False
     try:
         pull = retry_github_call(
             lambda: gh.get_repo(repo_full_name).get_pull(number), retries=2, description=f"get #{number}",

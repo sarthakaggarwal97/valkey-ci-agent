@@ -1068,6 +1068,15 @@ def test_a_job_that_fails_as_another_did_is_read_again_once_the_suggested_pull_r
 
     assert plan.task.failure.job_name == "test-alpine" and not sweep.posted
 
+    # Nor does it wait once the sweep carries the backport and its own CI still fails the same way. The release
+    # branch's scheduled run did not have the backport: its job waits on.
+    merged = _client(sweep, SimpleNamespace(state="closed", merged_at="2026-12-20"))
+    sweep.body = "## Applied\n\n| Source PR | Title | Detail |\n|---|---|---|\n| #4726 | Fix the test |  |\n"
+    assert _plan(monkeypatch, target, log=_FAILED_TEST, client=merged).task.failure.job_name == "test-alpine"
+    assert not sweep.posted
+    _plan(monkeypatch, replace(target, release_run=True), log=_FAILED_TEST, client=merged)
+    assert len(sweep.posted) == 1 and "reason=backport" in sweep.posted[0]
+
 
 def test_a_log_that_shows_no_cause_is_no_failure_another_job_can_share() -> None:
     assert ci_followup._failure_key("make: *** [all] Error 2\n") == ""
