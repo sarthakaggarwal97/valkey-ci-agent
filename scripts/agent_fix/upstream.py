@@ -43,6 +43,7 @@ from scripts.ai.claude_code import assisted_by
 from scripts.backport.pr_creator import create_pull_from_push_repo
 from scripts.common.github_client import retry_github_call
 from scripts.common.identity import APP_BOT_LOGIN, SIGN_BEFORE_MERGE
+from scripts.common.rehearsal import tagged
 
 logger = logging.getLogger(__name__)
 
@@ -501,7 +502,7 @@ def publish(gh: Any, task: FixTask, candidate: FixCandidate, *, git_env: dict[st
     run = candidate.upstream
     if run is None:
         raise ValueError("only a fix run on the default branch is opened into it")
-    head = branch_for(run.tests)
+    head = tagged(branch_for(run.tests), failure.base_branch)  # Fork rehearsal only, do not merge: one branch a run
     try:
         repo = gh.get_repo(failure.repo_full_name)
         earlier = earlier_pull(repo, target.repo_full_name.split("/", 1)[0], run.tests)
