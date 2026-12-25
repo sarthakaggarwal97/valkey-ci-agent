@@ -687,7 +687,7 @@ def _reviewed_tree(tmp_path):
     return source, task, candidate
 
 
-def _counterexample(verdict, body=None, path="tests/unit/more.tcl", grounds=""):
+def _counterexample(verdict, body=None, path="tests/unit/more.tcl", grounds="", for_maintainers=""):
     from scripts.agent_fix.agent import Review
 
     def reviewer(task, candidate, repo_dir, job_log, *, context, timeout):  # noqa: ARG001
@@ -698,6 +698,7 @@ def _counterexample(verdict, body=None, path="tests/unit/more.tcl", grounds=""):
             target.write_text(f'test "after a restart" {{\n    {body}\n}}\n', encoding="utf-8")
         return Review(
             verdict, "It is wrong after a restart.", (FailedTest("after a restart", path),) if body else (), grounds,
+            for_maintainers,
         )
 
     return reviewer
@@ -770,8 +771,25 @@ def test_a_reviewer_may_only_write_tests(tmp_path):
     assert (source / "value.txt").read_text() == "right\n"
 
 
+def test_what_is_published_of_a_review_is_what_it_wrote_for_the_pull_requests_readers(tmp_path):
+    """Its reasoning says which cases it examined and what it could not run, to the bot: a maintainer is told neither."""
+    said = "HLEN counts an expired field until the save reaches its hash."
+    assert _review(tmp_path, _counterexample("approve", for_maintainers=said))[1] == (True, said)
+    (tmp_path / "nothing").mkdir()
+    assert _review(tmp_path / "nothing", _counterexample("approve"))[1] == (True, "")
+    # A case with no test that fails is a note, in the words written for them where there are some.
+    (tmp_path / "case").mkdir()
+    assert _review(tmp_path / "case", _counterexample("counterexample", for_maintainers=said))[1] == (
+        True, f"A reviewer named a case and no test that fails on the change, so it is a note: {said}",
+    )
+    # A rejection goes back to the author, with the reasoning written for it.
+    (tmp_path / "rejected").mkdir()
+    assert _review(tmp_path / "rejected", _counterexample("reject", grounds="weakens_test", for_maintainers=said))[1] == (
+        False, "It is wrong after a restart.",
+    )
+
+
 def test_without_a_test_a_case_is_a_note_and_a_rejection_stands(tmp_path):
-    assert _review(tmp_path, _counterexample("approve"))[1] == (True, "It is wrong after a restart.")
     (tmp_path / "case").mkdir()
     assert _review(tmp_path / "case", _counterexample("counterexample"))[1] == (
         True, "A reviewer named a case and no test that fails on the change, so it is a note: It is wrong after a restart.",
@@ -859,7 +877,7 @@ def test_a_review_cut_short_by_an_outage_is_run_once_more_on_the_tree_it_was_giv
 
     source, verdict, _ran = _review(tmp_path, reviewer)
 
-    assert verdict == (True, "It is wrong after a restart.")
+    assert verdict == (True, "")
     # What the first session left is gone before the second starts, and the change is still there.
     assert trees == [False, False]
     assert (source / "value.txt").read_text() == "right\n"

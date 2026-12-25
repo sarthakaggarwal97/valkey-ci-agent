@@ -224,21 +224,13 @@ def test_a_unit_test_commands_grouping_is_shared_whole_and_its_repeats_are_its_l
     ]
 
 
-def test_a_review_with_cases_is_a_list_and_its_notes_one_line():
+def test_what_a_review_wrote_for_maintainers_is_one_item_as_it_wrote_it():
+    """It is not taken apart: a number in parentheses in it, a pid or a count, began a numbered list of cases."""
     from scripts.agent_fix.comment import check_items
 
-    items = check_items(
-        "Review: I found no case the change gets wrong. Cases examined: (1) The other half of the pair: granted. "
-        "(2) Other built-ins: unchanged. Notes, not grounds: SENTINEL HELP widens. A maintainer should weigh it."
-    )
+    said = "Review: The primary (73287) became ready ten seconds before the PING, and SENTINEL HELP (1) widens."
 
-    assert items == [
-        "**Review**", "",
-        "I found no case the change gets wrong. Cases examined:", "",
-        "1. The other half of the pair: granted.",
-        "2. Other built-ins: unchanged.", "",
-        "Notes, not grounds: SENTINEL HELP widens. A maintainer should weigh it.",
-    ]
+    assert check_items(said) == [f"- {said}"]
 
 
 def test_the_agents_notes_keep_only_what_the_body_does_not_already_say():

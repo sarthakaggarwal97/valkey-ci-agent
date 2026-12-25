@@ -187,7 +187,12 @@ AgentFunc = Callable[..., FixCandidate]
 
 
 class ReviewFunc(Protocol):
-    """Whether a candidate is approved, and why; with ``WRONG_DIAGNOSIS`` third when its diagnosis is what is rejected."""
+    """Whether a candidate is approved, and what the review says of it; with ``WRONG_DIAGNOSIS`` third when its
+    diagnosis is what is rejected.
+
+    Of a rejection, why, which goes back to the author. Of an approval, what
+    the reviewer wrote for the pull request's readers, which is published.
+    """
 
     def __call__(
         self, candidate: FixCandidate, repo_dir: str, job_log: str, *, context: FixContext, timeout: int,

@@ -584,21 +584,45 @@ def test_a_review_that_ended_on_a_model_api_error_is_run_once_more(tmp_path, mon
     """The candidate has already passed its test: a 503 is no reason to throw the attempt away."""
     from scripts.agent_fix.models import FixCandidate
 
-    sessions = iter([_stream(_UNAVAILABLE), _result({"approved": True, "reasoning": "fine"})])
+    sessions = iter([_stream(_UNAVAILABLE), _result({"approved": True, "reasoning": "fine", "for_maintainers": "It holds."})])
     prompts, slept = [], []
     monkeypatch.setattr(agent_mod, "run_agent", lambda _profile, prompt, **_kw: prompts.append(prompt) or next(sessions))
     monkeypatch.setattr(agent_mod.time, "sleep", slept.append)
     candidate = FixCandidate(action=CandidateAction.PATCH, patch="diff", failing_check="t", root_cause="race")
 
-    approved, reasoning = agent_mod.review_candidate(candidate, str(tmp_path), "log", timeout=600)
+    approved, said = agent_mod.review_candidate(candidate, str(tmp_path), "log", timeout=600)
 
-    assert approved and reasoning == "fine"
+    assert approved and said == "It holds."
     assert len(prompts) == 2 and prompts[0] == prompts[1] and slept == [60]
 
     # Twice is a failed attempt, as any review that judged nothing is.
     monkeypatch.setattr(agent_mod, "run_agent", lambda *_args, **_kwargs: _stream(_UNAVAILABLE))
     with pytest.raises(RuntimeError, match="the review agent failed"):
         agent_mod.review_candidate(candidate, str(tmp_path), "log")
+
+
+@pytest.mark.parametrize("revision", [False, True])
+def test_an_approvals_reasoning_is_the_bots_own_and_what_it_wrote_for_maintainers_is_what_it_says(
+    tmp_path, monkeypatch, revision,
+) -> None:
+    """A review's reasoning names the author, its notes and what the reviewer could not run: a maintainer has none."""
+    from scripts.agent_fix.models import FixCandidate, FixContext
+
+    seen = _capture(monkeypatch, {
+        "approved": True, "reasoning": "I could not run anything here, so this rests on the author's notes.",
+        "for_maintainers": "A stall of about 20 ms can still break the 30 ms bound.",
+    })
+    candidate = FixCandidate(action=CandidateAction.PATCH, patch="diff", failing_check="t", root_cause="race")
+    context = FixContext(revision_diff="diff", revision_threads="[]") if revision else FixContext()
+
+    assert agent_mod.review_candidate(candidate, str(tmp_path), "log", context=context) == (
+        True, "A stall of about 20 ms can still break the 30 ms bound.",
+    )
+    assert '"for_maintainers": "what a maintainer who reads the pull request should know' in seen["prompt"]
+    assert "It is published as you write it when you approve, and your reasoning is not" in seen["prompt"]
+    # A rejection's reasoning is the feedback its author gets, as before.
+    _capture(monkeypatch, {"approved": False, "reasoning": "It skips the assertion.", "for_maintainers": "x"})
+    assert agent_mod.review_candidate(candidate, str(tmp_path), "log", context=context) == (False, "It skips the assertion.")
 
 
 def test_the_review_sees_the_port_verification_and_guide(tmp_path, monkeypatch) -> None:
@@ -972,6 +996,7 @@ def test_a_change_made_again_after_a_conflict_is_shown_the_pull_requests_diff(tm
 def test_the_review_looks_for_a_case_the_change_gets_wrong(tmp_path, monkeypatch) -> None:
     seen = _capture(monkeypatch, {
         "verdict": "counterexample", "reasoning": "It is still nil after a restart.",
+        "for_maintainers": "GET of a key written before a restart may still reply nil.",
         "tests": [{"file": "tests/integration/x.tcl", "name": "after a restart"}],
     })
     candidate = FixCandidate(
@@ -987,6 +1012,7 @@ def test_the_review_looks_for_a_case_the_change_gets_wrong(tmp_path, monkeypatch
 
     assert review == agent_mod.Review(
         "counterexample", "It is still nil after a restart.", (FailedTest("after a restart", "tests/integration/x.tcl"),),
+        for_maintainers="GET of a key written before a restart may still reply nil.",
     )
     # Its case may be a crash nobody reported, so what it writes is kept out of the log, as the test's author's is.
     assert seen["quiet"]
@@ -997,6 +1023,8 @@ def test_the_review_looks_for_a_case_the_change_gets_wrong(tmp_path, monkeypatch
     assert "a test that only checks behaviour\nbefore one shows little" in prompt
     assert "An approval that names no case is not one." in prompt
     assert "A case\nwithout a test of yours that fails does not send the change back" in prompt
+    # What it writes for the pull request's readers is asked for apart from its reasoning, which is not published.
+    assert "it is kept\nas a note, so say it in `for_maintainers`" in prompt and '"for_maintainers": "what a maintainer' in prompt
     assert "Choose `reject` only for what no test of yours can show" in prompt and "not in your style" in prompt
     assert "name which in\n`grounds`: `weakens_test`" in prompt and '"grounds": "weakens_test|symptom_not_cause' in prompt
     # The shared review rules are style, which is no grounds here: they are named as what to say in `reasoning`.
@@ -1292,7 +1320,7 @@ def test_only_an_agent_that_chose_to_give_the_pull_request_up_did(tmp_path, monk
     ({"approved": False, "grounds": "", "reasoning": "It skips the assertion."}, (False, "It skips the assertion.")),
     ({"approved": False, "grounds": "style", "reasoning": "Too long."}, (False, "Too long.")),
     ({"approved": False, "reasoning": "It skips the assertion."}, (False, "It skips the assertion.")),
-    ({"approved": True, "grounds": "diagnosis", "reasoning": "It holds."}, (True, "It holds.")),
+    ({"approved": True, "grounds": "diagnosis", "reasoning": "It holds."}, (True, "")),
 ])
 def test_the_review_says_when_it_rejects_the_diagnosis_and_not_the_patch(tmp_path, monkeypatch, payload, verdict) -> None:
     from scripts.agent_fix.models import FixCandidate, FixContext

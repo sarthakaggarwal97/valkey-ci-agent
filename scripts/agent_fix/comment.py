@@ -497,19 +497,14 @@ def check_items(verification: str) -> list[str]:
     """``verification``'s lines as Markdown.
 
     Two or more checks that ran a command are one table, with the part every
-    command shares stated once above it. A review that examined cases is a
-    numbered list, its notes (which are not grounds) on a line of their own.
-    Every other line is a list item, a single long command in a block of its own.
+    command shares stated once above it. Every other line is a list item, a
+    single long command in a block of its own.
     """
     checks: list[tuple[str, str]] = []
-    review: list[str] = []
     for line in verification.splitlines():
         if not line.strip():
             continue
         text = _plural(prose(line, 5_000))
-        if text.startswith(_REVIEW) and (_CASE_RE.search(text) or _NOTES in text):
-            review = _review_section(text[len(_REVIEW):])
-            continue
         command = next((match for match in _CODE_RE.finditer(text)
                         if len(match.group(1)) > _INLINE_COMMAND_CHARS), None)
         checks.append((text, command.group(1) if command else ""))
@@ -518,7 +513,6 @@ def check_items(verification: str) -> list[str]:
         blocks = [_check_table(commands), [f"- {text}" for text, command in checks if not command]]
     else:
         blocks = [[line for text, command in checks for line in (_check_item(text) if command else [f"- {text}"])]]
-    blocks.append(review)
     items: list[str] = []
     for block in blocks:
         if block:
@@ -640,25 +634,6 @@ def _result(text: str, command: str) -> str:
 
 def _cell(text: str) -> str:
     return text.replace("|", "\\|")
-
-
-_CASE_RE = re.compile(r"\s*\((\d+)\)\s*")
-_NOTES = "Notes, not grounds:"
-
-
-def _review_section(review: str) -> list[str]:
-    """The review's cases as a numbered list, and its notes, which are not grounds, on a line of their own."""
-    grounds, _, notes = review.partition(_NOTES)
-    parts = _CASE_RE.split(grounds)
-    lines = ["**Review**", ""]
-    if parts[0].strip():
-        lines += [parts[0].strip(), ""]
-    cases = [case.strip() for case in parts[2::2] if case.strip()]
-    if cases:
-        lines += [*(f"{index}. {case}" for index, case in enumerate(cases, 1)), ""]
-    if notes.strip():
-        lines += [f"{_NOTES} {notes.strip()}", ""]
-    return lines[:-1]
 
 
 def _check_item(line: str) -> list[str]:
