@@ -150,7 +150,7 @@ def test_the_session_that_makes_a_labelled_issues_change_has_it_run_and_is_taken
         review=lambda *a, **k: next(verdicts),
     )
 
-    assert candidate.action is CandidateAction.PATCH and "Accepted on round 2 of 3." in candidate.verification
+    assert candidate.action is CandidateAction.PATCH and "Review: fine" in candidate.verification
     first, checked, sent_back = runs
     # The session starts once. It is shown what its first change does by the command its test failed by.
     assert (first["conversation"], first["checked"], first["feedback"]) == ("", "", "")
