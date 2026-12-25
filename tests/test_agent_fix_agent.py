@@ -413,12 +413,36 @@ def test_a_patch_that_opens_a_pull_request_is_summarized_in_two_paragraphs(tmp_p
 
     assert opened.summary == "The test reads the replica before it has synced.\n\nThis waits for the sync."
     assert "as two short paragraphs with a blank line between them" in seen["prompt"]
-    assert '"summary": "a patch\'s two opening paragraphs, written as described above; otherwise a short result' in seen["prompt"]
+    assert '"summary": "a patch\'s two opening paragraphs, written as described above; otherwise what is wrong' in seen["prompt"]
 
     # A fix that is pushed or suggested opens nothing: its summary is a line in a comment.
     pushed = agent_mod.run_fix_agent(_task(), str(tmp_path), "log")
     assert pushed.summary == "The test reads the replica before it has synced. This waits for the sync."
-    assert "two short paragraphs" not in seen["prompt"] and '"summary": "short result for a maintainer"' in seen["prompt"]
+    assert "two short paragraphs" not in seen["prompt"]
+    assert '"summary": "what is wrong and what should happen next, for a maintainer' in seen["prompt"]
+
+
+def test_every_session_whose_answer_is_published_is_told_who_reads_it(tmp_path, monkeypatch) -> None:
+    """A session answers the bot, which asked: "No change made", what it withdrew from the working tree, and the
+    name of a field of its answer were posted on issues and pull requests, whose readers have none of them."""
+    seen = _capture(monkeypatch, {"action": "refuse", "summary": "The fix belongs in the vendored library."})
+    task = _revision_task()
+    sessions = (
+        lambda: agent_mod.run_fix_agent(_task(), str(tmp_path), "log"),
+        lambda: agent_mod.write_failing_test(_issue_task(), str(tmp_path)),
+        lambda: agent_mod.write_change(_issue_task(), str(tmp_path), "[err]: the failing run"),
+        lambda: agent_mod.write_revision(task, str(tmp_path), context=FixContext(
+            revision_threads=agent_mod.review_threads_json(task.revision),
+        )),
+    )
+
+    for session in sessions:
+        session()
+        prompt = " ".join(seen["prompt"].split())
+        assert "is published as you write it, on the issue or the pull request, for maintainers who know the" in prompt
+        assert "Say nothing of your own steps, your tools, the working tree, an earlier attempt or this answer's fields" in prompt
+        # A summary that opens no pull request follows the bot's own line on what was done: it does not say it again.
+        assert "It follows a line that says whether a change was made, so do not say that again" in prompt
 
 
 def test_on_the_default_branch_the_release_branchs_fix_is_evidence(tmp_path, monkeypatch) -> None:

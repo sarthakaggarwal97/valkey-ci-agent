@@ -96,7 +96,24 @@ does. Use the present tense with the code as the subject, name the pull
 request that introduced the problem when you know it, and say nothing of how
 the change was made or checked. Write no link in them.
 """
-_OPENING_FIELD = "a patch's two opening paragraphs, written as described above; otherwise a short result for a maintainer"
+# A summary that opens no pull request is posted under a line of the bot's own, which says what was done or that
+# nothing was. Asked for "a short result", a session said that again first: "No fix for the job. No change made."
+_RESULT_FIELD = (
+    "what is wrong and what should happen next, for a maintainer, in a few sentences. It follows a line that says "
+    "whether a change was made, so do not say that again"
+)
+_OPENING_FIELD = f"a patch's two opening paragraphs, written as described above; otherwise {_RESULT_FIELD}"
+
+# For every session whose answer is published: who reads it, and what they do not have. A session answers the bot,
+# which asked, and told a maintainer of its working tree, its tools, its earlier attempts and its answer's fields.
+_READERS = """\
+The prose of your answer is published as you write it, on the issue or the
+pull request, for maintainers who know the repository and nothing of this
+session. Tell them what the code and the log show, what the change does or
+why there is none, and what is left for them to check or decide, in plain
+sentences with no headings and no em dashes. Say nothing of your own steps,
+your tools, the working tree, an earlier attempt or this answer's fields:
+they have none of them."""
 
 _PROMPT = """\
 Fix one exact failed GitHub Actions job in the repository at your current
@@ -146,8 +163,7 @@ Choose exactly one action:
 
 Never commit, push, create a branch, or modify `.git`.
 
-Write the summary, root cause and reasoning as plain sentences for a
-maintainer: no headings, no em dashes.
+{readers}
 {opening}
 Finish with only this JSON object:
 {{
@@ -222,8 +238,7 @@ Choose exactly one action:
 
 Never commit, push, create a branch, or modify `.git`.
 
-Write the summary, root cause and reasoning as plain sentences for a
-maintainer: no headings, no em dashes.
+{readers}
 
 {opening}
 Finish with only this JSON object:
@@ -303,14 +318,13 @@ Choose exactly one action:
 
 Never commit, push, create a branch, or modify `.git`.
 
-Write the summary and root cause as plain sentences for a maintainer: no
-headings, no em dashes.
+{readers}
 
 Finish with only this JSON object:
 {{
   "action": "test|refuse",
   "kind": "bug|feature",
-  "summary": "short result for a maintainer",
+  "summary": "{summary}",
   "root_cause": "what the issue reports, and where in the code it comes from as far as you can tell",
   "criteria": ["for a feature: each acceptance criterion, one sentence, with where the issue or a committer says it"],
   "questions": ["on a refusal for missing information: each question a committer has to answer"],
@@ -464,13 +478,12 @@ Choose exactly one action:
 
 Never commit, push, create a branch, or modify `.git`.
 
-Write the summary, reasoning and replies as plain sentences for a maintainer:
-no headings, no em dashes.
+{readers}
 
 Finish with only this JSON object, with a reply for every thread:
 {{
   "action": "patch|refuse|withdraw",
-  "summary": "short result for a maintainer",
+  "summary": "{summary}",
   "instead": "for a withdraw: what should happen in this pull request's place, in one sentence; otherwise empty",
   "title": "imperative, sentence case, no type prefix such as fix:, no final period, at most 72 characters",
   "opening": "replacement opening paragraphs, or empty",
@@ -808,7 +821,8 @@ def run_fix_agent(
             port_instruction=port_instruction,
             feedback=_FEEDBACK.format(feedback=feedback.strip()) if feedback.strip() else "",
             opening=f"\n{_OPENING}" if opens_pr else "",
-            summary=_OPENING_FIELD if opens_pr else "short result for a maintainer",
+            summary=_OPENING_FIELD if opens_pr else _RESULT_FIELD,
+            readers=_READERS,
             unaffected=(_UNAFFECTED_FIELD + (_UNAFFECTED_SINCE_FIELD if context.function_changes else ""))
             if context.release_fix else _FOR_UPSTREAM_FIELDS if context.upstream_first else "",
         )
@@ -843,6 +857,7 @@ def write_change(
             feedback=_FEEDBACK.format(feedback=feedback.strip()) if feedback.strip() else "",
             opening=_OPENING,
             summary=_OPENING_FIELD,
+            readers=_READERS,
         )
         payload = _session_result("agent_fix_edit", prompt, repo_dir, log_dir, timeout)
         return _with_opening(_candidate_from_payload(payload), payload)
@@ -897,6 +912,8 @@ def _revision_prompt(task: FixTask, revision: Revision, context: FixContext, dir
         context=_context_prompt(context, directory, allows_port=False),
         test_guidance=_NOT_VERIFIED,
         feedback=_FEEDBACK.format(feedback=feedback.strip()) if feedback.strip() else "",
+        summary=_RESULT_FIELD,
+        readers=_READERS,
     )
 
 
@@ -1072,6 +1089,8 @@ def write_failing_test(
             decision=_DECISION_APPROVED if request is not None and request.decision_approved else "",
             context=_context_prompt(context, Path(log_dir), False),
             feedback=_FEEDBACK.format(feedback=feedback.strip()) if feedback.strip() else "",
+            summary=_RESULT_FIELD,
+            readers=_READERS,
         )
         payload = _session_result("agent_fix_edit", prompt, repo_dir, log_dir, timeout, quiet=_may_find_a_crash(request))
     if _text(payload.get("action"), 32).lower() == "test":
