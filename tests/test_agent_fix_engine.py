@@ -2284,7 +2284,7 @@ def test_a_failure_no_test_was_named_for_runs_the_test_the_agent_named(tmp_path,
     assert candidate.action is CandidateAction.PATCH and not candidate.not_run
     assert any("--valgrind" in c and "--only 'Save with bgsave'" in c and "unit/save" in c for c in commands)
     assert "ran the one the author named: `Save with bgsave` in `tests/unit/save.tcl`" in candidate.verification
-    assert "this fix was reviewed, not run" not in candidate.verification
+    assert "reviewed, not run" not in candidate.verification
 
 
 @pytest.mark.parametrize("logged_present", [False, True])
@@ -3328,6 +3328,8 @@ def test_a_job_that_did_not_fail_in_its_setup_gets_no_build_plan(tmp_path, monke
     # No build plan: the fix would be reviewed, not run, and the agent may still decline.
     assert contexts[0].reviewed_only and not contexts[0].verified_by_code
     assert candidate.action is CandidateAction.REFUSE and not candidate.not_run
+    # What the refusal is published with speaks of no fix as made: there is none.
+    assert engine_mod._NOT_RUN in candidate.verification and "this fix" not in candidate.verification
 
 
 def _chain():

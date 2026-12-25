@@ -1784,7 +1784,8 @@ class _NoProof(str):
     that fails without the change does not pass with it: those are a patch
     that does not work, which the same words could begin.
     """
-_NOT_RUN = "No command here can run the failing check, so this fix was reviewed, not run."
+# Said before there is a fix, and of a refusal too: "this fix was reviewed" stood under "No fix for the job".
+_NOT_RUN = "No command here can run the failing check, so a fix for it is reviewed, not run."
 # A flaky test passes most runs with no fix at all, so its loops cannot show
 # that a change to the server is the fix; and review was the only other check.
 _PRODUCT_NEEDS_TEST = (
