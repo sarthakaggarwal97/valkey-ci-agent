@@ -451,8 +451,7 @@ def candidate_context(
     checks = check_items(candidate.verification)
     if checks:
         lines += ["**What the bot checked**", "", *checks, ""]
-    # The reviewer read the agent's notes and wrote its own grounds: what the
-    # notes say that the body does not already say is what is left of them.
+    # What the notes say that the body does not already say is what is left of them.
     notes = own_notes(candidate.validation, " ".join([candidate.root_cause, candidate.reasoning, candidate.verification]))
     if notes:
         lines += [

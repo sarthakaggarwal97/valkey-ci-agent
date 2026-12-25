@@ -1615,7 +1615,7 @@ def review_candidate(
     approved, reasoning = payload.get("approved") is True, _text(payload.get("reasoning"), 2_000)
     if approved:
         # Why it approves stays with the session's record: what it wrote for the pull request's readers is published.
-        return approved, _text(payload.get("for_maintainers"), 1_000)
+        return approved, _given(payload.get("for_maintainers"), 1_000)
     # A revision rests on its reviewers' word, not on a diagnosis: its review is asked for no grounds.
     if not approved and not context.revision_threads and _text(payload.get("grounds"), 32).lower() == WRONG_DIAGNOSIS:
         return approved, reasoning, WRONG_DIAGNOSIS
@@ -1769,7 +1769,7 @@ def find_counterexample(
         raise ValueError("the review returned no verdict")
     grounds = _text(payload.get("grounds"), 32).lower()
     return Review(
-        verdict, reasoning, _failing_tests(payload.get("tests")), grounds, _text(payload.get("for_maintainers"), 1_000),
+        verdict, reasoning, _failing_tests(payload.get("tests")), grounds, _given(payload.get("for_maintainers"), 1_000),
     )
 
 

@@ -647,6 +647,9 @@ def test_an_approvals_reasoning_is_the_bots_own_and_what_it_wrote_for_maintainer
     # A rejection's reasoning is the feedback its author gets, as before.
     _capture(monkeypatch, {"approved": False, "reasoning": "It skips the assertion.", "for_maintainers": "x"})
     assert agent_mod.review_candidate(candidate, str(tmp_path), "log", context=context) == (False, "It skips the assertion.")
+    # A word that only says there is nothing to add is nothing to publish.
+    _capture(monkeypatch, {"approved": True, "reasoning": "It holds.", "for_maintainers": "None."})
+    assert agent_mod.review_candidate(candidate, str(tmp_path), "log", context=context) == (True, "")
 
 
 def test_the_review_sees_the_port_verification_and_guide(tmp_path, monkeypatch) -> None:
