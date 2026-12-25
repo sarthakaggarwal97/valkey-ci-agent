@@ -881,6 +881,65 @@ def test_a_closed_pull_request_for_the_test_turned_the_fix_down(monkeypatch) -> 
     assert result.kind is ResultKind.REFUSED and "closed without merging" in result.summary
 
 
+def _release_fix() -> FixCandidate:
+    """The release branch's fix, before one is made for unstable."""
+    return _candidate(upstream=None, failing_tests=(_TEST,))
+
+
+def test_a_fix_whose_test_has_the_bots_pull_request_is_settled_before_one_is_made_for_unstable(monkeypatch) -> None:
+    """It was found when the fix made for unstable was published: that fix's job, up to two hours, changed nothing."""
+    monkeypatch.setattr(upstream, "_open_detector_issues", lambda _repo: [])
+    release = _release_fix()
+
+    gh, repo = _gh(earlier=(SimpleNamespace(number=9, state="open", merged_at=None),))
+    settled = upstream.settled(gh, _task(), release, (_TEST,))
+    assert settled.action is CandidateAction.REFUSE and settled.open_fix == 9
+    assert repo.get_pulls.call_args.kwargs["head"] == f"valkey-io:{upstream.branch_for((_TEST,))}"
+    # Published as the open fix a session finds: the sweep is told to backport it, and nothing is pushed.
+    result = publish_mod.publish_candidate(gh, _task(), settled, git_env={})
+    assert result.kind is ResultKind.SUGGESTED and result.open_upstream and result.pr_number == 9
+
+    # One that was closed without merging turned the fix down, as it does at publication.
+    gh, _repo = _gh(earlier=(SimpleNamespace(number=9, state="closed", merged_at=None),))
+    settled = upstream.settled(gh, _task(), release, (_TEST,))
+    assert settled.action is CandidateAction.PATCH and "#9" in settled.upstream_refusal
+    result = publish_mod.publish_candidate(gh, _task(), settled, git_env={})
+    assert result.kind is ResultKind.REFUSED and "closed without merging" in result.summary
+
+    # A merged one does not say why the release branch fails, and no pull request at all says nothing.
+    gh, _repo = _gh(earlier=(SimpleNamespace(number=9, state="closed", merged_at="2026-11-01"),))
+    assert upstream.settled(gh, _task(), release, (_TEST,)) is None
+    assert upstream.settled(_gh()[0], _task(), release, (_TEST,)) is None
+
+
+def test_a_fix_whose_tests_issue_an_open_pull_request_closes_is_settled_before_one_is_made_for_unstable(monkeypatch) -> None:
+    gh, repo = _gh()
+    issue = SimpleNamespace(number=2600, failed_tests=(_TEST,))
+    other = SimpleNamespace(number=2601, failed_tests=(FailedTest("Another test", _TEST.file),))
+    monkeypatch.setattr(upstream, "_open_detector_issues", lambda _repo: [(other, other), (issue, issue)])
+    monkeypatch.setattr(upstream, "open_linked_prs", lambda found: {2600: [12, 13, 14], 2601: [15]}[found.number])
+
+    def pull(base="unstable", **fields):
+        return SimpleNamespace(**{"state": "open", "base": SimpleNamespace(ref=base), "draft": False, "mergeable": True, **fields})
+
+    # Not one into another branch, nor a draft: the first that could merge as it is.
+    repo.get_pull.side_effect = {12: pull("9.0"), 13: pull(draft=True), 14: pull(mergeable=None), 15: pull()}.__getitem__
+
+    settled = upstream.settled(gh, _task(), _release_fix(), (_TEST, other.failed_tests[0]))
+
+    assert settled.action is CandidateAction.REFUSE and settled.open_fix == 14
+
+    # The fix is for its first test: an issue of another of them is not this fix's.
+    assert upstream.settled(gh, _task(), _release_fix(), (FailedTest("A third", _TEST.file), _TEST)) is None
+
+
+def test_a_fix_is_made_for_unstable_when_its_pull_requests_cannot_be_read() -> None:
+    gh, repo = _gh()
+    repo.get_pulls.side_effect = RuntimeError("down")
+
+    assert upstream.settled(gh, _task(), _release_fix(), (_TEST,)) is None
+
+
 def test_a_fix_that_failed_upstream_is_refused() -> None:
     result = publish_mod.publish_candidate(
         MagicMock(), _task(), _candidate(upstream=None, upstream_refusal="It fails there."), git_env={},

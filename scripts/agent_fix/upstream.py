@@ -26,6 +26,7 @@ from github.GithubException import GithubException
 from scripts.agent_fix.comment import DETAILS, candidate_context, folded, opening, prose, verdict
 from scripts.agent_fix.issue_state import open_linked_prs
 from scripts.agent_fix.models import (
+    CandidateAction,
     FailedTest,
     FixCandidate,
     FixResult,
@@ -161,9 +162,7 @@ def open_fixes(gh: Any, task: FixTask, tests: tuple[FailedTest, ...]) -> tuple[O
             retries=2, description=f"search open PRs naming {phrase}",
         )))
     repo = gh.get_repo(repo_full_name)
-    for issue, parsed in _open_detector_issues(repo):
-        if any(test in parsed.failed_tests for test in tests):
-            numbers.update(dict.fromkeys(open_linked_prs(issue)))
+    numbers.update(dict.fromkeys(_closing(repo, tests)))
     named = {test.file for test in tests}
     fixes = []
     for number in islice(numbers, _MAX_OPEN_FIXES):
@@ -177,6 +176,14 @@ def open_fixes(gh: Any, task: FixTask, tests: tuple[FailedTest, ...]) -> tuple[O
         diff = "\n".join(f"--- a/{file.filename}\n+++ b/{file.filename}\n{file.patch or ''}" for file in chosen)
         fixes.append(OpenFix(number=number, title=str(pull.title), diff=diff[:_MAX_DIFF_CHARS]))
     return tuple(fixes)
+
+
+def _closing(repo: Any, tests: tuple[FailedTest, ...]) -> list[int]:
+    """The open pull requests that say they close the detector issue of one of ``tests``."""
+    return [
+        number for issue, parsed in _open_detector_issues(repo)
+        if any(test in parsed.failed_tests for test in tests) for number in open_linked_prs(issue)
+    ]
 
 
 # --- the open pull requests that change what a labelled issue's change does ---
@@ -497,11 +504,9 @@ def publish(gh: Any, task: FixTask, candidate: FixCandidate, *, git_env: dict[st
     head = branch_for(run.tests)
     try:
         repo = gh.get_repo(failure.repo_full_name)
-        owner = target.repo_full_name.split("/", 1)[0]
-        for name in (head, _EARLIER_BRANCH_PREFIX + head.removeprefix(BRANCH_PREFIX)):
-            earlier = _pull_from(repo, f"{owner}:{name}")
-            if earlier is not None:
-                return _earlier(task, candidate, earlier)
+        earlier = earlier_pull(repo, target.repo_full_name.split("/", 1)[0], run.tests)
+        if earlier is not None:
+            return _earlier(task, candidate, earlier)
         number, path = open_pull_rewriting(gh, task, branch, on_upstream(candidate).patch, head=head)
         if number:
             # As for the bot's pull request for the same test: the sweep leaves the failure to that one.
@@ -543,6 +548,52 @@ def publish(gh: Any, task: FixTask, candidate: FixCandidate, *, git_env: dict[st
         task=task, candidate=candidate, commit_sha=commit_sha, pr_number=int(pull.number),
         pr_url=str(getattr(pull, "html_url", "") or ""), open_upstream=True,
     )
+
+
+def settled(gh: Any, task: FixTask, candidate: FixCandidate, tests: tuple[FailedTest, ...]) -> FixCandidate | None:
+    """``candidate`` as it is published when its test already has a pull request, or None when it has none.
+
+    What :func:`publish` says of a fix whose test has one does not depend on
+    the fix, so it is known before that fix is made for the default branch,
+    which is then not made. The bot's own pull request for the test, open, is
+    the fix to backport, and so is anyone's that says it closes the test's
+    detector issue and could merge as it is: the candidate becomes the
+    refusal a session makes for one (``FixCandidate.open_fix``). The bot's
+    own that was closed without merging turned the fix down
+    (``FixCandidate.upstream_refusal``). Its merged one says nothing here:
+    the release branch fails with it or for want of it, which only the fix
+    job finds out. When they cannot be read, the fix is made as before.
+    """
+    try:
+        repo = gh.get_repo(task.failure.repo_full_name)
+        earlier = earlier_pull(repo, task.target.repo_full_name.split("/", 1)[0], tests)
+        if earlier is not None and getattr(earlier, "merged_at", None):
+            return None
+        if earlier is not None:
+            result = _earlier(task, candidate, earlier)
+            if result.kind is ResultKind.REFUSED:
+                return replace(candidate, upstream_refusal=result.summary)
+            return replace(candidate, action=CandidateAction.REFUSE, open_fix=result.pr_number)
+        for number in _closing(repo, tests[:1]):
+            pull = retry_github_call(lambda: repo.get_pull(number), retries=2, description=f"get #{number}")
+            if (
+                str(getattr(pull, "state", "") or "") == "open" and str(pull.base.ref) == task.target.upstream_branch
+                and not getattr(pull, "draft", False) and getattr(pull, "mergeable", None) is not False
+            ):
+                return replace(candidate, action=CandidateAction.REFUSE, open_fix=number)
+    except Exception as exc:  # noqa: BLE001 - publication looks again, after the fix is made
+        logger.warning("Could not look for a pull request for %s: %s", tests[0].name or tests[0].file, exc)
+    return None
+
+
+def earlier_pull(repo: Any, owner: str, tests: tuple[FailedTest, ...]) -> Any | None:
+    """The bot's pull request for ``tests``' first test (:func:`branch_for`), whatever its state, or None."""
+    head = branch_for(tests)
+    for name in (head, _EARLIER_BRANCH_PREFIX + head.removeprefix(BRANCH_PREFIX)):
+        pull = _pull_from(repo, f"{owner}:{name}")
+        if pull is not None:
+            return pull
+    return None
 
 
 def _earlier(task: FixTask, candidate: FixCandidate, pull: Any) -> FixResult:
