@@ -11,9 +11,9 @@ from scripts.common.identity import APP_BOT_LOGIN
 
 # The organisation whose issues the bot fixes: a request that names any other
 # repository is refused, whoever started the run.
-ORG = "valkey-io"
+ORG = os.environ.get("E2E_BOT_LOGIN") or "valkey-io"  # Fork rehearsal only, do not merge: the fork owner
 # The one repository the App tokens of agent-fix.yml and agent-fix-review.yml cover.
-SCOPE = "valkey-io/valkey"
+SCOPE = "sarthakaggarwal97/valkey" if os.environ.get("E2E_BOT_LOGIN") else "valkey-io/valkey"  # Fork rehearsal only, do not merge
 # The team whose active members may command the bot: a ``fix`` or ``address``
 # comment, a review comment the bot answers, a release-notes review.
 AUTH_TEAM = "contributors"

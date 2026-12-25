@@ -1,0 +1,177 @@
+name: Rehearsal Replay
+
+# Fork rehearsal only, do not merge. Runs scripts/agent_fix/replay.py on
+# runners: one job a run of a case, each with one fix session (or one review)
+# on the case's real upstream job log, with nothing built, run or published,
+# and one last job that counts them all in a table. The fix job's isolated
+# account is set up the way the fix job on the bot's runner sets it up
+# (scripts/agent_fix/job.sh stage). It reads valkey-io/valkey (the clone and
+# the job logs) and writes nothing anywhere.
+#
+# To compare two branches, start it on each with the same inputs, download
+# each run's artifacts into a directory of its own and give both to
+# `python -m scripts.agent_fix.replay report --runs <one> --against <other>`.
+# A workflow run has at most 256 jobs: six runs of every failure, and six of
+# every reviewed patch, are two runs of this workflow (kind: review for the
+# second, and each class by name, or the cases by name, for the first).
+on:
+  workflow_dispatch:
+    inputs:
+      case:
+        description: "Cases of scripts/agent_fix/replay_cases.json or replay_reviews.json by name, with spaces between (empty = all of them)"
+        required: false
+        type: string
+        default: ""
+      kind:
+        description: "Only the cases of these classes, with spaces between: test server neighbours duplicate wait none review (empty = every class)"
+        required: false
+        type: string
+        default: ""
+      runs:
+        description: "How many times each case is run: six before two branches are compared"
+        required: false
+        type: string
+        default: "1"
+
+permissions: {}
+
+jobs:
+  cases:
+    name: List the cases
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - name: Check out the agent
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up the agent
+        uses: ./.github/actions/setup-agent
+      - name: List one job for each run of each case
+        id: list
+        shell: bash
+        env:
+          CASES: ${{ inputs.case }}
+          KINDS: ${{ inputs.kind }}
+          RUNS: ${{ inputs.runs }}
+        run: |
+          set -euo pipefail
+          [[ "${RUNS}" =~ ^[1-9][0-9]?$ ]] || { echo "::error::runs must be a number from 1 to 99"; exit 1; }
+          args=()
+          for name in ${CASES}; do args+=(--case "${name}"); done
+          for kind in ${KINDS}; do args+=(--kind "${kind}"); done
+          names="$(python -m scripts.agent_fix.replay list "${args[@]}")"
+          matrix="$(python -c 'import json, sys; print(json.dumps([{"case": name, "run": run} for name in json.loads(sys.argv[1]) for run in range(1, int(sys.argv[2]) + 1)]))' "${names}" "${RUNS}")"
+          count="$(python -c 'import json, sys; print(len(json.loads(sys.argv[1])))' "${matrix}")"
+          if (( count == 0 || count > 256 )); then
+            echo "::error::${count} jobs: a run of this workflow takes 1 to 256"
+            exit 1
+          fi
+          echo "matrix=${matrix}" >> "${GITHUB_OUTPUT}"
+
+  replay:
+    name: "Replay ${{ matrix.case }}, run ${{ matrix.run }}"
+    needs: cases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      # The fork has 20 runners, and other work of its owner's runs on them too.
+      max-parallel: 16
+      matrix:
+        include: ${{ fromJSON(needs.cases.outputs.matrix) }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the agent
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: .agent-fix
+          persist-credentials: false
+      - name: Set up the agent
+        uses: ./.agent-fix/.github/actions/setup-agent
+        with:
+          path: .agent-fix
+          install-claude: 'true'
+          install-clang-format: 'true'
+      - name: Stage the isolated account
+        shell: bash
+        run: bash .agent-fix/scripts/agent_fix/job.sh stage
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: rehearsal-replay-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          role-duration-seconds: 10800
+      - name: Replay
+        shell: bash
+        env:
+          CI_AGENT_CLAUDE_MODEL: ${{ vars.CI_AGENT_CLAUDE_MODEL }}
+          PAT: ${{ secrets.REHEARSAL_PAT }}
+          CASE: ${{ matrix.case }}
+        run: |
+          set -euo pipefail
+          # What job.sh run exports for the fix engine, read from the state job.sh stage wrote.
+          state="${RUNNER_TEMP}/agent-fix-sandbox-state"
+          TMPDIR="$(sed -n 3p "${state}")"
+          AGENT_FIX_USER="$(sed -n 5p "${state}")"
+          export TMPDIR AGENT_FIX_USER
+          export CI_AGENT_EVIDENCE_DIR="${RUNNER_TEMP}/agent-fix-out/agent-evidence"
+          mkdir -p "${RUNNER_TEMP}/agent-fix-out"
+          args=(--logs "${RUNNER_TEMP}/replay-logs" --case "${CASE}")
+          cd "${RUNNER_TEMP}/agent-fix"
+          TARGET_TOKEN="${PAT}" python -m scripts.agent_fix.replay logs "${args[@]}"
+          # A case that is not met is a result, counted in the last job, and no failure of this one.
+          python -m scripts.agent_fix.replay run "${args[@]}" --out "${RUNNER_TEMP}/agent-fix-out/replay.json" || true
+          test -s "${RUNNER_TEMP}/agent-fix-out/replay.json"
+      - name: Clean up the isolated account
+        if: always()
+        shell: bash
+        run: |
+          if [[ -x "${RUNNER_TEMP}/agent-fix/scripts/agent_fix/job.sh" ]]; then
+            bash "${RUNNER_TEMP}/agent-fix/scripts/agent_fix/job.sh" cleanup
+          elif [[ -x .agent-fix/scripts/agent_fix/job.sh ]]; then
+            bash .agent-fix/scripts/agent_fix/job.sh cleanup
+          fi
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rehearsal-replay-${{ matrix.case }}-${{ matrix.run }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/agent-fix-out/
+          if-no-files-found: warn
+          retention-days: 90
+
+  report:
+    name: Count the runs
+    needs: replay
+    if: always() && needs.cases.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out the agent
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up the agent
+        uses: ./.github/actions/setup-agent
+      - name: Download every run's results
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          pattern: rehearsal-replay-*
+          path: ${{ runner.temp }}/runs
+      - name: Count them
+        shell: bash
+        run: python -m scripts.agent_fix.replay report --runs "${RUNNER_TEMP}/runs"
