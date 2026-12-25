@@ -409,10 +409,14 @@ def plan_request(
             return plan
         noted.add(target.job.id)
         logger.info("%s fails the tests a job #%s was suggested for did: it waits for that backport", target.job.name, told)
-        report_result(gh, plan, FixResult(
-            kind=ResultKind.SUGGESTED, summary=f"#{told} was suggested for the same failure.", task=plan.task,
-            pr_number=told,
-        ))
+        try:
+            report_result(gh, plan, FixResult(
+                kind=ResultKind.SUGGESTED, summary=f"#{told} was suggested for the same failure.", task=plan.task,
+                pr_number=told,
+            ))
+        except Exception as exc:  # noqa: BLE001 - no plan is saved yet: a session reads the job instead
+            logger.warning("Could not add %s to the note for #%s: %s", target.job.name, told, exc)
+            return plan
 
 
 def _awaited(gh: Any, repo_full_name: str, pr: Any, number: int, *, release_run: bool) -> bool:

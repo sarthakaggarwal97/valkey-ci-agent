@@ -10,6 +10,7 @@ from unittest.mock import MagicMock
 from urllib.error import HTTPError
 
 import pytest
+from github import GithubException
 
 from scripts.agent_fix import github_runs, run
 from scripts.agent_fix.github_runs import FailedJob
@@ -1143,6 +1144,21 @@ def test_a_job_is_added_to_a_note_once_and_to_none_that_is_gone(monkeypatch) -> 
     for _hour in range(2):
         ci_followup.report_result(_client(noted, None), plan, added)
     assert len(edits) == 1 and edits[0].count("reason=shared") == 1 and not noted.posted
+
+
+def test_a_job_whose_note_cannot_be_written_is_read_by_a_session(monkeypatch) -> None:
+    """The note is written before the plan is saved: an error there must not leave the job with no plan."""
+    note = _note(("b" * 40, 127, "test-ubuntu-tls", "backport"), failure=ci_followup._failure_key(_FAILED_TEST))
+
+    def refused(body):
+        raise GithubException(403, {"message": "Resource not accessible by integration"})
+
+    note.edit = refused
+    sweep = _pr(comments=(note,))
+
+    planned, _client_ = _follow_up(monkeypatch, sweep, [FailedJob("test-alpine", id=28)], {28: _FAILED_TEST})
+
+    assert planned.task.failure.job_name == "test-alpine" and not sweep.posted
 
 
 def test_a_log_that_shows_more_than_named_tests_failing_is_no_failure_another_job_can_share() -> None:
