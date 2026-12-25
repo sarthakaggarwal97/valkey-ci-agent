@@ -275,16 +275,7 @@ cherry-pick it: the sweep knows a backport by its pull request, and would take
 it again. It says on the sweep PR, in one line, which pull request to
 backport. A second failure the same pull request fixes is added to that
 comment rather than said again, and the failures it names are left alone
-after that. So is a job whose log shows the same tests failing as one of
-them, whatever it is called and whichever run it is in: it is added to the
-comment as failing the same tests, and no fix job is started for it. This
-holds only for a log in which everything that failed is a test with a name.
-A timeout that names no test, an exception outside a test, or a sanitizer or
-valgrind report reads the same for different failures, so such a job is
-always read by the agent. A job that was only added to the comment is
-planned and read after all once the pull request is no longer awaited: when
-it was closed without merging, or when the sweep carries it and the sweep's
-own CI still fails.
+after that.
 
 Valkey also tests every release branch once a week (`weekly.yml`). When a
 sweep PR's own CI has nothing left to fix, the agent takes that branch's

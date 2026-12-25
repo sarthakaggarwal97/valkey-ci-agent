@@ -299,15 +299,6 @@ def test_a_sweeps_fix_is_planned_for_unstable_after_its_own(front_door, workflow
     assert _plan(tmp_path, front_door.planned)["upstream"] == "true"
 
 
-def test_a_log_its_front_door_read_is_not_downloaded_again(front_door, workflows, tmp_path, monkeypatch):
-    monkeypatch.setattr(run.upstream, "find_open_fixes", lambda *_args: ())
-    front_door.planned = _sweep_plan()
-
-    _plan(tmp_path, front_door.planned)
-
-    assert load(tmp_path / run.PLAN_FILE, FixPlan).job_log == "the log"
-
-
 def _unstable_repo(*, files=(_SHARD_TEST.file,)):
     repo = MagicMock()
     repo.get_branch.return_value.commit.sha = _UNSTABLE

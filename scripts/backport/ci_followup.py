@@ -15,10 +15,7 @@ shares is made there too and opened as a pull request into it, which the
 sweep backports once it merges (:mod:`scripts.agent_fix.upstream`). Any other is
 run on its head and then added to its CI-sweep PR (:mod:`scripts.backport.ci_sweep`),
 so that it is reviewed apart from the backports. A job with a fix there is not
-fixed again. Nor is a job whose log shows the same tests failing as another of
-the sweep's jobs, once the sweep was told which pull request to backport for
-that: the job is added to the same note, and no session reads it while that
-pull request is still awaited.
+fixed again.
 
 The engine owns diagnosis, editing, and publication. The target PR's normal CI
 remains the final verifier. Published fixes and reasoned refusals are
@@ -33,9 +30,9 @@ import hashlib
 import logging
 import re
 from collections import Counter
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from itertools import islice
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from scripts.agent_fix.comment import read_not_run, render_ci_sweep_fix, render_result
 from scripts.agent_fix.github_runs import (
@@ -63,11 +60,9 @@ from scripts.backport import ci_sweep
 from scripts.backport.registry import RepoEntry, load_registry
 from scripts.backport.sweep_git import BRANCH_PREFIX
 from scripts.backport.sweep_prs import find_existing_pr
-from scripts.backport.sweep_reporting import parse_previous_applied
 from scripts.common.github_client import retry_github_call
 from scripts.common.valkey_ci import Source
 from scripts.common.workflow_jobs import job_is_ignored
-from scripts.test_failure_detector.job_failures import failed_tests_alone
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +70,7 @@ _MARKER_RE = re.compile(
     r"<!-- valkey-ci-agent:auto-ci-followup "
     r"head=(?P<head>[0-9a-f]{40}) run=(?P<run>\d+)"
     r"(?: attempt=(?P<attempt>\d+))? job=(?P<job>\d+)"
-    r"(?: key=(?P<key>[0-9a-f]{64}))?(?: failure=(?P<failure>[0-9a-f]{16}))?(?: outcome=(?P<outcome>[a-z]+))?"
+    r"(?: key=(?P<key>[0-9a-f]{64}))?(?: outcome=(?P<outcome>[a-z]+))?"
     r"(?: reason=(?P<reason>[a-z]+))? -->"
 )
 # On a refusal's marker when the fixer itself declined the job, rather than a
@@ -84,12 +79,7 @@ _DECLINED = "declined"
 # On the marker of a failure an upstream pull request fixes, which the sweep
 # PR was told to backport: the job is left alone until it is.
 _BACKPORT = "backport"
-# On the marker of a job added to another job's backport note, because its log shows the same tests
-# failing: no session read it. It is no attempt and no answer, and the job waits only while the note's
-# pull request is awaited (``_awaited``).
-_SHARED = "shared"
 _SUGGESTION = "<!-- valkey-ci-agent:backport-suggestion pr={number} -->"
-_SUGGESTION_RE = re.compile(_SUGGESTION.format(number=r"(?P<number>\d+)"))
 _FIXED_KINDS = frozenset({ResultKind.PUSHED, ResultKind.OPENED})
 _MAX_ATTEMPTS_PER_HEAD = 7
 # An attempt whose fix job failed before the engine started (a runner that
@@ -115,8 +105,6 @@ class FollowupTarget:
     # The failure is the release branch's own, in the scheduled run that
     # tests every release branch, not one of the pull request's CI.
     release_run: bool = False
-    # The failures the pull request was told to backport a fix for (``_HandledFailures.backports``).
-    backports: Mapping[str, int] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -133,10 +121,6 @@ class _HandledFailures:
     backport_keys: frozenset[str] = frozenset()
     # Jobs, by name, with a fix in the open CI-sweep PR.
     fixed_jobs: frozenset[str] = frozenset()
-    # What those jobs' logs showed failing (``_failure_key``), each with the pull request to backport for it.
-    backports: Mapping[str, int] = field(default_factory=dict)
-    # Jobs that were only added to such a note (``_SHARED``), on any head, each with the note's pull request.
-    shared_keys: Mapping[str, int] = field(default_factory=dict)
 
 
 def find_followup_target(
@@ -263,36 +247,25 @@ def followup_for_pr(
     ):
         return None, "current-head-ci-running"
 
-    awaited: dict[tuple[int, bool], bool] = {}
-
-    def waits(run: Any, job: FailedJob, release_run: bool = False) -> bool:
-        """Whether ``job`` was added to a backport note whose pull request is still awaited."""
-        number = handled.shared_keys.get(_job_key(run, job.name), 0)
-        if number and (number, release_run) not in awaited:
-            awaited[number, release_run] = _awaited(gh, repo_entry.repo, pr, number, release_run=release_run)
-        return bool(number) and awaited[number, release_run]
-
     picked = most_actionable_failure(
         gh, repo_entry.repo, current_runs,
         keep=lambda run, job: bool(job.id)
         and job.id not in handled.job_ids
         and _job_key(run, job.name) not in handled.job_keys | handled.backport_keys
         and job.name not in handled.fixed_jobs | left_alone
-        and not job_is_ignored(job.name, repo_entry.ci_followup_ignored_jobs)
-        and not waits(run, job),
+        and not job_is_ignored(job.name, repo_entry.ci_followup_ignored_jobs),
     )
     release_run = False
     if picked is None and is_sweep:
         # The pull request's own CI has nothing left to fix: the release
         # branch's failures are fixed on its sweep PR too.
-        picked = _release_run_failure(gh, repo_entry, target_branch, handled, waits)
+        picked = _release_run_failure(gh, repo_entry, target_branch, handled)
         release_run = picked is not None
     if picked is None:
         return None, "no-unhandled-actionable-failures"
     run, job, _failed = picked
     return FollowupTarget(
         pr=pr, run=run, head_sha=head_sha, head_branch=head_branch, job=job, release_run=release_run,
-        backports=handled.backports,
     ), "actionable"
 
 
@@ -323,13 +296,11 @@ def release_job_name(job_name: str, branch: str) -> str:
 
 def _release_run_failure(
     gh: Any, repo_entry: RepoEntry, target_branch: str, handled: _HandledFailures,
-    waits: Callable[[Any, FailedJob, bool], bool],
 ) -> tuple[Any, FailedJob, list[FailedJob]] | None:
     """One unhandled failure of ``target_branch`` in the newest scheduled run of every release branch.
 
     Only the newest run: one still running says nothing yet, and the one
-    before it tested the branch a week earlier. Not a job ``waits`` says
-    was added to a backport note that is still awaited.
+    before it tested the branch a week earlier.
     """
     workflow = repo_entry.ci_followup_release_workflow
     if not workflow:
@@ -344,7 +315,6 @@ def _release_run_failure(
             and _job_key(run, job.name) not in handled.job_keys | handled.backport_keys
             and name not in handled.fixed_jobs
             and not job_is_ignored(name, repo_entry.ci_followup_ignored_jobs)
-            and not waits(run, job, True)
         )
 
     # The pull request's own CI was followed up already, and had nothing left:
@@ -363,87 +333,31 @@ def _release_run_failure(
 
 def plan_request(
     gh: Any,
-    artifact_client: Any,
+    _artifact_client: Any,
     request: dict[str, Any],
     *,
     bot_login: str,
     registry: str = "repos.yml",
     prior_plans: tuple[FixPlan, ...] = (),
 ) -> FixPlan | dict[str, Any]:
-    """The fix plan for one failure on ``request``'s branch (``{"repo", "branch"}``), or why there is none.
-
-    A job whose log shows the same tests failing as another job of the pull
-    request did, for which it was told which pull request to backport, gets
-    no fix job: the same test failing in another job, or in the scheduled
-    run as well as the pull request's own, was read by a session each time
-    and given the same answer. It is added to that note
-    (``_suggest_backport``), and the next failure is planned. Not once that
-    pull request is no longer awaited (``_awaited``): the job is then
-    planned, and a session reads it.
-    """
+    """The fix plan for one failure on ``request``'s branch (``{"repo", "branch"}``), or why there is none."""
     repo_entry, _branch_entry = load_registry(registry).get_branch(str(request["repo"]), str(request["branch"]))
     target_branch = str(request["branch"])
-    noted: set[int] = set()
-    while True:
-        target, reason = find_followup_target(
-            gh,
-            repo_entry=repo_entry,
-            target_branch=target_branch,
-            bot_login=bot_login,
-            prior_plans=prior_plans,
-        )
-        if target is None:
-            return {
-                "repo": repo_entry.repo,
-                "branch": target_branch,
-                "action": "skipped",
-                "reason": reason,
-            }
-        plan = _plan_target(gh, artifact_client, repo_entry, target_branch, target)
-        told = target.backports.get(_failure_key(plan.job_log))
-        # A job noted once is planned if it is chosen again: its note did not retire it.
-        if (
-            not told or target.job.id in noted
-            or not _awaited(gh, repo_entry.repo, target.pr, told, release_run=target.release_run)
-        ):
-            return plan
-        noted.add(target.job.id)
-        logger.info("%s fails the tests a job #%s was suggested for did: it waits for that backport", target.job.name, told)
-        try:
-            report_result(gh, plan, FixResult(
-                kind=ResultKind.SUGGESTED, summary=f"#{told} was suggested for the same failure.", task=plan.task,
-                pr_number=told,
-            ))
-        except Exception as exc:  # noqa: BLE001 - no plan is saved yet: a session reads the job instead
-            logger.warning("Could not add %s to the note for #%s: %s", target.job.name, told, exc)
-            return plan
+    target, reason = find_followup_target(
+        gh,
+        repo_entry=repo_entry,
+        target_branch=target_branch,
+        bot_login=bot_login,
+        prior_plans=prior_plans,
+    )
+    if target is None:
+        return {
+            "repo": repo_entry.repo,
+            "branch": target_branch,
+            "action": "skipped",
+            "reason": reason,
+        }
 
-
-def _awaited(gh: Any, repo_full_name: str, pr: Any, number: int, *, release_run: bool) -> bool:
-    """Whether #``number``, which the sweep ``pr`` was told to backport, is still a fix a job can wait for.
-
-    Not once the sweep carries it and a job of its own CI still fails: that
-    run had the backport. The release branch's scheduled run (``release_run``)
-    has it only when the sweep merges. Nor one closed without merging, which
-    was turned down, nor one that cannot be read. A job that fails the same
-    tests is then planned and read by a session, and so is one that was
-    added to the note before (``followup_for_pr``).
-    """
-    carried = parse_previous_applied(str(getattr(pr, "body", "") or ""))
-    if not release_run and any(applied.source_pr_number == number for applied in carried):
-        return False
-    try:
-        pull = retry_github_call(lambda: gh.get_repo(repo_full_name).get_pull(number), description=f"get #{number}")
-    except Exception as exc:  # noqa: BLE001 - the job is planned as before
-        logger.warning("Could not read #%s: %s", number, exc)
-        return False
-    return str(getattr(pull, "state", "") or "") == "open" or bool(getattr(pull, "merged_at", None))
-
-
-def _plan_target(
-    gh: Any, artifact_client: Any, repo_entry: RepoEntry, target_branch: str, target: FollowupTarget,
-) -> FixPlan:
-    """The fix plan for ``target``'s job, with the job's log when it could be read."""
     selected_job = target.job
     fix_branch = ci_sweep.fix_branch_for(target.head_branch, target_branch)
     upstream_branch = ""
@@ -500,16 +414,9 @@ def _plan_target(
         # pushed CI fix or an issue's PR has no upstream counterpart to port.
         policy=FixPolicy.BACKPORT if is_backport_branch(target.head_branch) else FixPolicy.GENERAL,
     )
-    # Read here to know the failure by its tests. A log that cannot be read now leaves the plan as it was
-    # before the log was read here: saved first, and its log downloaded where the job is resolved (``run._plan_job``).
-    try:
-        job_log = str(artifact_client.download_job_log(repo_entry.repo, selected_job.id) or "")
-    except Exception as exc:  # noqa: BLE001 - the job is planned without it
-        logger.warning("Could not read the log of %s while planning: %s", selected_job.name, exc)
-        job_log = ""
     return FixPlan(
-        front_door=FrontDoor.FOLLOW_UP, task=task, job_log=job_log,
-        markers=tuple(markers(failure, target.run, (selected_job,), _failure_key(job_log))),
+        front_door=FrontDoor.FOLLOW_UP, task=task,
+        markers=tuple(markers(failure, target.run, (selected_job,))),
     )
 
 
@@ -534,9 +441,7 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
             plan.task.target.fix_branch and result.pr_number
             and (result.kind is ResultKind.SUGGESTED or result.open_upstream)
         )
-        # No session read a job that has no candidate: it was added to the note for the tests it shares.
-        waiting = _SHARED if result.candidate is None else _BACKPORT
-        reason = f" reason={_DECLINED}" if declined else f" reason={waiting}" if backport else ""
+        reason = f" reason={_DECLINED}" if declined else f" reason={_BACKPORT}" if backport else ""
         markers = "\n".join(
             marker.removesuffix(" -->") + f" outcome={result.kind.value}{reason} -->" for marker in plan.markers
         )
@@ -587,10 +492,7 @@ def _suggest_backport(pull: Any, result: FixResult, body: str, markers: str) -> 
     """Say once on the sweep PR which upstream pull request to backport.
 
     A second failure the same pull request fixes is added to that comment,
-    with its marker, rather than said again. So is a job no session read
-    (no ``result.candidate``), whose log shows the tests of one of them
-    failing: once, however often it is planned, and nowhere when the comment
-    is gone.
+    with its marker, rather than said again.
     """
     tag = _SUGGESTION.format(number=result.pr_number)
     comments = retry_github_call(
@@ -601,8 +503,6 @@ def _suggest_backport(pull: Any, result: FixResult, body: str, markers: str) -> 
         if is_bot_author(str(getattr(getattr(comment, "user", None), "login", "") or ""))
         and tag in str(getattr(comment, "body", "") or "")
     ), None)
-    if result.candidate is None and (earlier is None or markers in str(earlier.body)):
-        return
     if earlier is None:
         retry_github_call(
             lambda: pull.create_issue_comment(f"{body}\n\n{tag}\n{markers}"),
@@ -611,10 +511,7 @@ def _suggest_backport(pull: Any, result: FixResult, body: str, markers: str) -> 
         )
         return
     job = result.task.failure.job_name
-    if result.candidate is None:
-        # Its log shows the tests failing that the pull request was suggested for. Not said to be fixed by it.
-        also = f"`{job}` fails the same tests."
-    elif result.same_lines:
+    if result.same_lines:
         # Nobody compared the two: it is not said to fix this job.
         also = (
             f"A fix for `{job}` rewrites lines of `{result.same_lines}` that it rewrites too, so no second pull "
@@ -682,18 +579,12 @@ def _handled_failures(
     of its job: it is counted on its own. A job the fixer declined
     ``_MAX_REFUSALS_PER_JOB`` times on any of the PR's heads is retired on
     this one too. A job whose upstream fix the PR was told to backport waits
-    for that backport. A job that was only added to such a note
-    (``_SHARED``), because its log showed the same tests failing, was read by
-    no session: it is none of the above, on no head, and is returned apart
-    (``shared_keys``) for the selection to leave alone while the note's pull
-    request is awaited.
+    for that backport.
     """
     job_ids: set[int] = set()
     job_keys: set[str] = set()
     reported_job_ids: set[int] = set()
     backport_keys: set[str] = set()
-    backports: dict[str, int] = {}
-    shared_keys: dict[str, int] = {}
     failed_ids: Counter[int] = Counter()
     failed_keys: Counter[str] = Counter()
     refused_keys: Counter[str] = Counter()
@@ -710,12 +601,6 @@ def _handled_failures(
         if author != bot_login:
             continue
         every_head = tuple(_MARKER_RE.finditer(str(getattr(comment, "body", "") or "")))
-        suggested = _SUGGESTION_RE.search(str(getattr(comment, "body", "") or ""))
-        shared_keys.update({
-            match.group("key"): int(suggested.group("number")) for match in every_head
-            if suggested and match.group("key") and match.group("reason") == _SHARED
-        })
-        every_head = tuple(match for match in every_head if match.group("reason") != _SHARED)
         reported_job_ids.update(
             int(match.group("job")) for match in every_head
             if match.group("outcome") != ResultKind.FAILED.value
@@ -728,9 +613,6 @@ def _handled_failures(
             match.group("key") for match in every_head
             if match.group("key") and match.group("reason") == _BACKPORT
         )
-        for match in every_head:
-            if suggested and match.group("failure") and match.group("reason") == _BACKPORT:
-                backports.setdefault(match.group("failure"), int(suggested.group("number")))
         matches = tuple(match for match in every_head if match.group("head") == head_sha)
         if any(match.group("outcome") != ResultKind.REFUSED.value for match in matches):
             attempt_count += 1
@@ -779,8 +661,6 @@ def _handled_failures(
         attempt_count=attempt_count,
         unstarted_count=unstarted_count,
         backport_keys=frozenset(backport_keys),
-        backports=backports,
-        shared_keys=shared_keys,
     )
 
 
@@ -792,31 +672,15 @@ def _job_key(run: Any, job_name: str) -> str:
     ).hexdigest()
 
 
-def _failure_key(job_log: str) -> str:
-    """Identify the tests a job's log shows failing, whichever job it is; "" when they are not all it shows.
-
-    By each test's name and file, all of them
-    (``job_failures.failed_tests_alone``): a job that fails one test more
-    than another did is another failure, and a log that shows anything
-    failing but tests it names has no key, since a timeout or an exception
-    prints one line for many causes. What a test failed on is not part of
-    it: the detector, too, keeps one issue a test, whatever it asserts.
-    """
-    tests = sorted(f"{file}\0{name}" for name, file in failed_tests_alone(job_log))
-    return hashlib.sha256("\0".join(tests).encode()).hexdigest()[:16] if tests else ""
-
-
 def markers(
     failure: Failure,
     run: Any,
     jobs: tuple[FailedJob, ...],
-    failure_key: str = "",
 ) -> list[str]:
     """Render terminal exact/logical markers consumed by ``_handled_failures``."""
-    shown = f" failure={failure_key}" if failure_key else ""
     return [
         f"<!-- valkey-ci-agent:auto-ci-followup head={failure.head_sha} "
         f"run={failure.run_id} attempt={failure.run_attempt} job={job.id} "
-        f"key={_job_key(run, job.name)}{shown} -->"
+        f"key={_job_key(run, job.name)} -->"
         for job in jobs
     ]

@@ -139,10 +139,8 @@ def plan(
         print(json.dumps(planned, indent=2))
         return {"mode": "done", "action": str(planned.get("action") or "")}
     # This artifact is the retry ledger for silent follow-up failures. Save it
-    # before the job is resolved and before any download that can fail the
-    # plan: a front door that read the log to plan by never fails on it, and
-    # a log it could not read is downloaded below. The plan is then replaced
-    # with the bound one, which holds the job log.
+    # before log download/job resolution, then replace it below with the bound
+    # plan that contains the job log.
     save(out / PLAN_FILE, planned)
     try:
         return _plan_job(gh, artifact_client, planned, out)
@@ -170,9 +168,8 @@ def _plan_job(gh: Any, artifact_client: Any, planned: FixPlan, out: Path) -> dic
         # No job failed: the pull request's fix is revised on the bot's runner.
         return {"mode": "local"}
     failure = planned.task.failure
-    # A labelled issue has no failed job: its evidence is made in the fix job. A front door that read the log has
-    # it; where it did not, or could not, the log is downloaded here, and a failure to is a failed attempt.
-    job_log = "" if planned.task.request is not None else planned.job_log or str(
+    # A labelled issue has no failed job: its evidence is made in the fix job.
+    job_log = "" if planned.task.request is not None else str(
         artifact_client.download_job_log(failure.repo_full_name, failure.job_id) or ""
     )
     fix_plan = replace(planned, job_log=job_log)

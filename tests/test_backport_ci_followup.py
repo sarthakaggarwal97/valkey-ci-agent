@@ -7,12 +7,10 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
-from urllib.error import HTTPError
 
 import pytest
-from github import GithubException
 
-from scripts.agent_fix import github_runs, run
+from scripts.agent_fix import github_runs
 from scripts.agent_fix.github_runs import FailedJob
 from scripts.agent_fix.models import (
     CandidateAction,
@@ -458,33 +456,6 @@ def test_refusals_retire_their_jobs_without_spending_the_heads_attempts(monkeypa
     assert reason == "attempt-budget-exhausted"
 
 
-def _note(*jobs: tuple[str, int, str, str], number: int = 4726, failure: str = "1" * 16) -> SimpleNamespace:
-    """A backport note for ``number``: one marker a job, each its head, id, name and reason."""
-    return SimpleNamespace(user=SimpleNamespace(login=_BOT), body="\n".join([
-        f"#{number} fixes `a`.", f"<!-- valkey-ci-agent:backport-suggestion pr={number} -->", *(
-            f"<!-- valkey-ci-agent:auto-ci-followup head={head} run=10 attempt=1 job={job} "
-            f"key={ci_followup._job_key(_run(), name)} failure={failure} outcome=suggested reason={reason} -->"
-            for head, job, name, reason in jobs
-        ),
-    ]))
-
-
-def test_a_job_added_to_a_note_for_the_tests_it_shares_is_no_attempt_and_no_answer() -> None:
-    """No session read it: it spends none of the head's attempts, and nothing retires it but the wait for that
-    backport. A job a session answered with the same pull request is an attempt, and is done with."""
-    earlier = "b" * 40
-    told = (earlier, 1, "test-ubuntu-tls", "backport")
-    added = ci_followup._handled_failures(_pr(comments=(_note(told, (_HEAD, 2, "test-alpine", "shared")),)), _HEAD, _BOT)
-    answered = ci_followup._handled_failures(_pr(comments=(_note(told, (_HEAD, 2, "test-alpine", "backport")),)), _HEAD, _BOT)
-
-    alpine = ci_followup._job_key(_run(), "test-alpine")
-    assert (added.attempt_count, answered.attempt_count) == (0, 1)
-    assert added.shared_keys == {alpine: 4726} and not answered.shared_keys
-    assert not added.job_ids and alpine not in added.backport_keys and 2 not in added.reported_job_ids
-    assert answered.job_ids == {2} and alpine in answered.backport_keys
-    assert added.backports == answered.backports == {"1" * 16: 4726}
-
-
 def test_markers_from_other_authors_are_ignored(monkeypatch) -> None:
     pr = _pr(comments=(_marker(job=3, author="someone-else"),))
     target, reason, _gh_client = _select(monkeypatch, pr=pr)
@@ -508,18 +479,16 @@ def _target(
     )
 
 
-def _plan(monkeypatch, target, reason="actionable", log="", client=None):
+def _plan(monkeypatch, target, reason="actionable"):
     monkeypatch.setattr(
         ci_followup, "load_registry",
         lambda _path: SimpleNamespace(get_branch=lambda repo, branch: (_entry(), None)),
     )
     monkeypatch.setattr(ci_followup, "find_followup_target", lambda *_args, **_kwargs: (target, reason))
-    if client is None:
-        client = MagicMock()
-        client.get_repo.return_value.default_branch = "unstable"
-    logs = SimpleNamespace(download_job_log=lambda _repo, job: log(job) if callable(log) else log)
+    client = MagicMock()
+    client.get_repo.return_value.default_branch = "unstable"
     return ci_followup.plan_request(
-        client, logs, {"repo": "valkey-io/valkey", "branch": "9.0"}, bot_login=_BOT,
+        client, None, {"repo": "valkey-io/valkey", "branch": "9.0"}, bot_login=_BOT,
     )
 
 
@@ -1017,206 +986,6 @@ def test_a_backport_the_agent_only_read_as_the_fix_is_suggested_as_a_reading(mon
     comment.edit = lambda body: edits.append(body)
     _suggest(monkeypatch, sweep, "test-alpine", 28, held)
     assert "By the same reading, `test-alpine` does not fail there either." in edits[0]
-
-
-_FAILED_TEST = "!!! WARNING The following tests failed:\n\n*** [err]: PSYNC2 #3899 regression in tests/integration/psync2.tcl\n"
-_APPLIED = "## Applied\n\n| Source PR | Title | Detail |\n|---|---|---|\n| #4726 | Fix the test |  |\n"
-
-
-def _hang(test: str) -> str:
-    """What runtest prints for a client that hangs in ``test``: its summary names no test."""
-    return (
-        f"### Starting test {test} in tests/integration/{test}.tcl\n[TIMEOUT]: clients state report follows.\n"
-        f"sock55d5 => (IN PROGRESS) {test}\n"
-        "\n!!! WARNING The following tests failed:\n\n*** [TIMEOUT]: clients state report follows.\n"
-    )
-
-
-def _client(sweep, suggested):
-    """A repository whose pull request 4226 is ``sweep``; any other number is the suggested one, ``suggested``."""
-    client = MagicMock()
-    client.get_repo.return_value.default_branch = "unstable"
-    client.get_repo.return_value.get_pull.side_effect = lambda number: sweep if number == 4226 else suggested
-    return client
-
-
-def _follow_up(monkeypatch, sweep, jobs, logs, suggested=None):
-    """Plan the next failure of ``sweep``'s head, where ``jobs`` failed, each with its log in ``logs``.
-
-    With the selection itself, not a stand-in. #4726, the pull request a note is for, is ``suggested``: open
-    unless given.
-    """
-    client = _client(sweep, suggested or SimpleNamespace(state="open", merged_at=None))
-    repo = client.get_repo.return_value
-    repo.get_workflow_runs.return_value = [_run()]
-    repo.get_pulls.return_value = []
-    repo.get_workflow.return_value.get_runs.return_value = []
-    monkeypatch.setattr(ci_followup, "find_existing_pr", lambda *args: None if "ci-sweep" in args[-1] else sweep)
-    monkeypatch.setattr(github_runs, "failed_jobs_for_run", lambda *_args, **_kwargs: list(jobs))
-    monkeypatch.setattr(
-        ci_followup, "load_registry",
-        lambda _path: SimpleNamespace(get_branch=lambda repo, branch: (_entry(), None)),
-    )
-    read = SimpleNamespace(download_job_log=lambda _repo, job: logs[job])
-    planned = ci_followup.plan_request(client, read, {"repo": "valkey-io/valkey", "branch": "9.0"}, bot_login=_BOT)
-    return planned, client
-
-
-def _answered(client, plan) -> None:
-    """A session's answer to ``plan``: #4726, merged upstream, fixes it."""
-    ci_followup.report_result(client, plan, FixResult(
-        kind=ResultKind.SUGGESTED, summary="s", task=plan.task, pr_number=4726,
-        candidate=FixCandidate(action=CandidateAction.PORT, port_commit="c" * 40),
-    ))
-
-
-def test_a_job_that_fails_the_tests_another_did_waits_for_the_backport_that_one_was_told_of(monkeypatch) -> None:
-    """The job's name was all that said a failure had its answer: the same test failing in another job, or in the
-    scheduled run as well as the pull request's own, was read by a session each time, for the same answer."""
-    comments: list = []
-    sweep = _pr(comments=comments)
-    sweep.create_issue_comment = lambda body: comments.append(SimpleNamespace(user=SimpleNamespace(login=_BOT), body=body))
-    jobs = [FailedJob("test-ubuntu-tls", id=27), FailedJob("test-alpine", id=28), FailedJob("test-fedora", id=29)]
-    # The second job's log shows the same test, behind the timestamps of another runner; the third's, another test.
-    logs = {27: _FAILED_TEST, 28: "2026-12-20T07:52:48.2Z " + _FAILED_TEST.replace("\n*** ", "\n2026-12-20T07:52:48.3Z *** "),
-            29: _FAILED_TEST.replace("PSYNC2", "PSYNC3")}
-
-    first, client = _follow_up(monkeypatch, sweep, jobs, logs)
-    assert first.task.failure.job_name == "test-ubuntu-tls" and first.job_log == _FAILED_TEST
-    _answered(client, first)
-    (comment,) = comments
-    comment.edit = lambda body: setattr(comment, "body", body)
-
-    planned, _client_ = _follow_up(monkeypatch, sweep, jobs, logs)
-
-    assert planned.task.failure.job_name == "test-fedora" and len(comments) == 1
-    assert comment.body.count("reason=backport") == 1 and comment.body.count("reason=shared") == 1
-    # Not said to be fixed by it: no session read the job.
-    assert "`test-alpine` fails the same tests." in comment.body and "fixes `test-alpine`" not in comment.body
-    # An hour later nothing has changed: the job that was added waits, and is not added again.
-    noted = comment.body
-    again, _client_ = _follow_up(monkeypatch, sweep, jobs, logs)
-    assert again.task.failure.job_name == "test-fedora" and comment.body == noted
-
-
-def test_a_job_added_to_a_note_is_read_once_that_backport_is_no_longer_awaited(monkeypatch) -> None:
-    """It was retired on every head, like the job the note was written for: a sweep that carried the backport
-    and still failed both jobs had no failure left to act on, and nobody read either."""
-    earlier, failure = "b" * 40, ci_followup._failure_key(_FAILED_TEST)
-    note = _note((earlier, 127, "test-ubuntu-tls", "backport"), (earlier, 128, "test-alpine", "shared"), failure=failure)
-    jobs = [FailedJob("test-ubuntu-tls", id=27), FailedJob("test-alpine", id=28)]
-    logs = {27: _FAILED_TEST, 28: _FAILED_TEST}
-    sweep = _pr(comments=(note,))
-
-    # While #4726 is awaited both wait: the job a session answered, and the one that was added.
-    waiting, _client_ = _follow_up(monkeypatch, sweep, jobs, logs)
-    assert waiting["reason"] == "no-unhandled-actionable-failures"
-
-    # The sweep was rebuilt with #4726 and its own CI still fails: the job no session read is planned, and is
-    # not added to the note again, which has no edit here to take it.
-    sweep.body = _APPLIED
-    merged = SimpleNamespace(state="closed", merged_at="2026-12-20")
-    planned, client = _follow_up(monkeypatch, sweep, jobs, logs, merged)
-    assert planned.task.failure.job_name == "test-alpine" and not sweep.posted
-    # The release branch's scheduled run did not have the backport: a job of it waits on.
-    assert ci_followup._awaited(client, "valkey-io/valkey", sweep, 4726, release_run=True)
-    assert not ci_followup._awaited(client, "valkey-io/valkey", sweep, 4726, release_run=False)
-
-    # A pull request closed without merging was turned down: the job is planned then too.
-    sweep.body = ""
-    planned, _client_ = _follow_up(monkeypatch, sweep, jobs, logs, SimpleNamespace(state="closed", merged_at=None))
-    assert planned.task.failure.job_name == "test-alpine" and not sweep.posted
-
-
-def test_a_job_is_added_to_a_note_once_and_to_none_that_is_gone(monkeypatch) -> None:
-    sweep = _pr()
-    plan = _plan(monkeypatch, _target(sweep, job=FailedJob("test-alpine", id=28)), log=_FAILED_TEST)
-    added = FixResult(kind=ResultKind.SUGGESTED, summary="s", task=plan.task, pr_number=4726)
-    edits: list[str] = []
-    note = _note(("b" * 40, 127, "test-ubuntu-tls", "backport"))
-    note.edit = lambda body: (edits.append(body), setattr(note, "body", body))
-
-    # No note names the pull request any more: nothing is said of a job no session read.
-    ci_followup.report_result(_client(sweep, None), plan, added)
-    assert not sweep.posted
-
-    noted = _pr(comments=(note,))
-    for _hour in range(2):
-        ci_followup.report_result(_client(noted, None), plan, added)
-    assert len(edits) == 1 and edits[0].count("reason=shared") == 1 and not noted.posted
-
-
-def test_a_job_whose_note_cannot_be_written_is_read_by_a_session(monkeypatch) -> None:
-    """The note is written before the plan is saved: an error there must not leave the job with no plan."""
-    note = _note(("b" * 40, 127, "test-ubuntu-tls", "backport"), failure=ci_followup._failure_key(_FAILED_TEST))
-
-    def refused(body):
-        raise GithubException(403, {"message": "Resource not accessible by integration"})
-
-    note.edit = refused
-    sweep = _pr(comments=(note,))
-
-    planned, _client_ = _follow_up(monkeypatch, sweep, [FailedJob("test-alpine", id=28)], {28: _FAILED_TEST})
-
-    assert planned.task.failure.job_name == "test-alpine" and not sweep.posted
-
-
-def test_a_log_that_shows_more_than_named_tests_failing_is_no_failure_another_job_can_share() -> None:
-    """A timeout's summary and an exception outside a test are one line for many causes: two jobs that hung in
-    different tests hashed the same, and the second was added to the first's note with no session."""
-    for log in (
-        "make: *** [all] Error 2\n",
-        _hang("psync2"),
-        _hang("replication-buffer"),
-        "[exception]: Executing test client: I/O error reading reply.\n",
-        "*** [TIMEOUT]: pid:123 in tests/integration/psync2.tcl\n",
-        # A test it names, and a hang besides.
-        _FAILED_TEST + "*** [TIMEOUT]: clients state report follows.\n",
-    ):
-        assert ci_followup._failure_key(log) == "", log
-    assert ci_followup._failure_key(_FAILED_TEST)
-    assert ci_followup._failure_key(_FAILED_TEST) != ci_followup._failure_key(
-        _FAILED_TEST + "*** [err]: Another in tests/unit/other.tcl\n",
-    )
-
-
-def test_a_job_that_hangs_in_another_test_is_read_by_a_session(monkeypatch) -> None:
-    comments: list = []
-    sweep = _pr(comments=comments)
-    sweep.create_issue_comment = lambda body: comments.append(SimpleNamespace(user=SimpleNamespace(login=_BOT), body=body))
-    jobs = [FailedJob("test-ubuntu-tls", id=27), FailedJob("test-alpine", id=28)]
-    logs = {27: _hang("psync2"), 28: _hang("replication-buffer")}
-
-    first, client = _follow_up(monkeypatch, sweep, jobs, logs)
-    _answered(client, first)
-    planned, _client_ = _follow_up(monkeypatch, sweep, jobs, logs)
-
-    # The note has no edit here to take a second job, and names no failure a job could share.
-    (comment,) = comments
-    assert planned.task.failure.job_name == "test-alpine" and "failure=" not in comment.body
-
-
-def test_a_log_that_cannot_be_read_while_planning_still_leaves_the_plan_that_counts_the_attempt(monkeypatch, tmp_path) -> None:
-    """Read by the planner, before the plan was saved, a download that failed left no plan: no failed attempt
-    was counted, and the same job was picked every hour."""
-    def unreadable(_repo, _job):
-        raise HTTPError("https://api.github.com/x", 502, "Bad Gateway", None, None)  # type: ignore[arg-type]
-
-    sweep = _pr()
-    target = _target(sweep, job=FailedJob("test-ubuntu-tls", id=27))
-    planned = _plan(monkeypatch, target, log=lambda _job: unreadable("", _job))
-    (marker,) = planned.markers
-    assert planned.job_log == "" and "failure=" not in marker
-
-    # The plan step as a whole: the plan is saved, and the download that fails where the job is resolved
-    # is a failed attempt, reported as one.
-    client = _client(sweep, None)
-    outputs = run.plan(
-        client, SimpleNamespace(download_job_log=unreadable), FrontDoor.FOLLOW_UP,
-        {"repo": "valkey-io/valkey", "branch": "9.0"}, bot_login=_BOT, out=tmp_path,
-    )
-    assert outputs == {"mode": "done", "action": "failed"} and (tmp_path / run.PLAN_FILE).is_file()
-    assert not sweep.posted
 
 
 def test_a_failure_whose_upstream_fix_was_suggested_waits_for_the_backport(monkeypatch) -> None:
