@@ -513,6 +513,14 @@ cannot run alone, code runs its own block of the file, then the whole file:
 change no test only so that code's command can run it."""
 
 
+# The fields a writing session answers with, by the names its prompt gives them. One of two words is no word of the
+# repository's or of English: in what is published it can only be the answer speaking of itself.
+ANSWER_FIELDS = frozenset(re.findall(r'^ *"(\w+_\w+)":', "\n".join((
+    _PROMPT, _UNAFFECTED_FIELD, _FOR_UPSTREAM_FIELDS, _UNAFFECTED_SINCE_FIELD, _CHANGE_PROMPT, _EVIDENCE_PROMPT,
+    _REVISION_PROMPT,
+)), re.MULTILINE))
+
+
 # The one limit a session was held to and never told: it found the time out by running out of it.
 _TIME = """You have about {minutes} minutes for this session. Answer inside them: a
 session that runs out of time counts as having found no fix."""

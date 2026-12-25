@@ -2666,6 +2666,25 @@ def test_a_link_in_the_summary_that_opens_a_description_goes_back_with_what_else
         assert isinstance(made, FixCandidate) and made.summary == quoted
 
 
+def test_a_patchs_notes_that_name_a_field_of_its_answer_go_back_for_the_wording(tmp_path):
+    """Told to leave a field empty and to say why in its notes, a session wrote the field's name there, and the
+    notes are published under the patch: a pull request's readers never saw the answer."""
+    plain = {"tests/unit/t.tcl": 'test "A" {\n    good\n}\n\n'}
+    account = {"server_behaviour": "The server is right."}
+
+    notes = "The upstream commit could not be identified, so adapts_commit is empty."
+    sent = _handed_back(tmp_path / "notes", plain, validation=notes, **account)
+    assert isinstance(sent, engine_mod._Reworded)
+    assert str(sent).startswith("Your `validation` names `adapts_commit`, a field of this answer.")
+    # In any of what is published, and with whatever else is sent back.
+    both = str(_handed_back(tmp_path / "both", plain, summary="See root_cause.", root_cause="It is probably a race", **account))
+    assert "probably" in both and "Your `summary` names `root_cause`" in both
+    # The same thing said in words is what a maintainer reads; a word the repository uses is no field.
+    said = "No upstream commit was found to adapt, and the failing check is the job's own `check allocator` step."
+    made = _handed_back(tmp_path / "said", plain, validation=said, **account)
+    assert isinstance(made, FixCandidate) and made.validation == said
+
+
 def test_a_patch_that_leaves_the_servers_code_alone_owes_an_account_of_it(tmp_path):
     tests = {"tests/unit/t.tcl": 'test "A" {\n    good\n}\n\n'}
 

@@ -55,6 +55,7 @@ from typing import Callable, Protocol, TypeVar
 
 from scripts.agent_fix import upstream
 from scripts.agent_fix.agent import (
+    ANSWER_FIELDS,
     API_ERROR_PAUSE_S,
     WRONG_DIAGNOSIS,
     AgentTimeout,
@@ -2891,7 +2892,7 @@ def _checked_candidate(
         found = (_linked(candidate, "summary", opens),)
     else:
         found = (_test_lint(patch), _guessed(candidate), _linked(candidate, "summary", opens))
-    sent_back = "\n\n".join(filter(None, found))
+    sent_back = "\n\n".join(filter(None, (*found, _names_a_field(candidate))))
     # A change that leaves the server's code alone says the server is right: its author says why, for the
     # reviewer. Asked of the sessions whose prompt has the field, and not of a commit merged upstream.
     owes_account = not adapts and task.revision is None and task.request is None and not _server_source(product)
@@ -2965,6 +2966,23 @@ def _guessed(candidate: FixCandidate) -> str:
         guess = _GUESS_RE.search(_QUOTED_RE.sub("", getattr(candidate, field)))
         if guess:
             return _GUESSED.format(field=field.replace("_", " "), words=guess.group(0))
+    return ""
+
+
+# What a patch's author writes is published under the patch, for people who never saw the answer it was a field of.
+_FIELD_NAME_RE = re.compile(rf"\b(?:{'|'.join(sorted(ANSWER_FIELDS))})\b")
+_NAMES_A_FIELD = (
+    "Your {field} names `{name}`, a field of this answer. It is published for maintainers, who have no such "
+    "field: say what it holds, or leave it out."
+)
+
+
+def _names_a_field(candidate: FixCandidate) -> str:
+    """Where a text of ``candidate`` that is published names a field of its answer, for its author; "" when none does."""
+    for field in ("summary", "root_cause", "reasoning", "validation"):
+        name = _FIELD_NAME_RE.search(getattr(candidate, field))
+        if name:
+            return _NAMES_A_FIELD.format(field=f"`{field}`", name=name.group(0))
     return ""
 
 
