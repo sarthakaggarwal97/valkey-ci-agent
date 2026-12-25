@@ -1216,8 +1216,6 @@ def _failure_type(value: Any) -> FailureType:
         return FailureType.UNKNOWN
 
 
-# How many named tests are run: one failure, one test, as a rule.
-
 
 def _failing_tests(value: Any) -> tuple[FailedTest, ...]:
     """The tests the agent named as failing, as code would read them from a report; () when malformed."""

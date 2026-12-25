@@ -397,13 +397,6 @@ def fix(plan_dir: Path, out: Path, *, repo_dir: str = "") -> FixOutcome:
     return outcome
 
 
-def record_failure(out: Path, error: str) -> FixOutcome:
-    """Save a failure that happened before the fix engine could write one."""
-    outcome = FixOutcome(error=error)
-    save(out / OUTCOME_FILE, outcome)
-    return outcome
-
-
 def publish_and_report(
     gh: Any,
     plan_dir: Path,

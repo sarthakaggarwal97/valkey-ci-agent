@@ -213,9 +213,14 @@ hangs still leaves time to answer. Whatever the run wrote to the tree is
 taken out again. Claude's process has ended before the command runs, so
 none of the checkout's code runs beside a process that holds the model's
 credentials, and the conversation is kept where the account the tests run
-as cannot reach it. The work on a labelled issue (its change, and a fix to
-its pull request's CI) and a revision for a review
+as cannot reach it. A labelled issue's change and a revision for a review
 are written without checks.
+
+The rounds of a fix to a failed CI job share one conversation. A session
+whose answer is sent back, by one of the bot's rules or by the review, is
+taken up where it ended and told why: a new session read the log, the guide
+and the code again from the start. A diagnosis the review turns down starts
+a conversation of its own, on a clean tree.
 
 In each round, a port is first cherry-picked into the code. If it conflicts,
 Claude can adapt it into a patch instead. The fix is then built, and a build
@@ -290,8 +295,8 @@ reviews the fix with the same conventions and the test results in front of
 it, and has to approve. It reads a fix to a failed CI job once each of its
 tests has run once, before they are looped, and the reviewer of a fix
 written here is told so. The loops' 45 minutes are kept back for them out of
-what is left, as long as that leaves the review 30. A revision and the
-work on a labelled issue are reviewed last, after
+what is left, as long as that leaves the review 30. A revision and a
+labelled issue's change are reviewed last, after
 their loops. It is told to check Claude's diagnosis against the
 log rather than take it as given, and to reject a longer timeout or a looser
 threshold that comes without a reason, and any change made so that a test can

@@ -1549,7 +1549,19 @@ def _written_with_checks(
     that hangs then leaves the session the time to answer with what it has.
     """
     until = time.monotonic() + timeout
-    candidate = session_run(timeout=timeout, session=session)
+    kept = session.id
+    try:
+        candidate = session_run(timeout=timeout, session=session)
+    except (AgentTimeout, ModelUnavailable):
+        raise
+    except RuntimeError as exc:
+        if not kept:
+            raise
+        # The conversation could not be taken up again. The tree is as it left it, and what it was to be told
+        # holds for a session that starts: as every round's did before the rounds shared one.
+        logger.warning("Agent-fix: the session could not be taken up again (%s); starting a new one", exc)
+        session.id = ""
+        candidate = session_run(timeout=max(_LEAST_S, int(until - time.monotonic())), session=session)
     while candidate.action is CandidateAction.CHECK:
         shown = check(time.monotonic() + (until - time.monotonic()) / 2)
         left = int(until - time.monotonic())
@@ -1793,7 +1805,7 @@ def _listed(tests: Iterable[FailedTest]) -> str:
 
 
 def _earlier_diagnosis(candidate: FixCandidate) -> str:
-    """What the last session concluded, for the next one, which starts without its reading."""
+    """What the last answer concluded, for the session that is sent back with it or the one that starts after it."""
     found = [
         f"- {label}: {text}" for label, text in (
             ("Root cause", candidate.root_cause), ("Change", candidate.reasoning), ("Notes", candidate.validation),
@@ -1801,7 +1813,7 @@ def _earlier_diagnosis(candidate: FixCandidate) -> str:
     ]
     if not found:
         return ""
-    return "\n".join(["Your previous session concluded (the result above may show it wrong):", *found])
+    return "\n".join(["The answer that was sent back concluded (the result above may show it wrong):", *found])
 
 
 # What the rounds end on when the last one's diagnosis was rejected: a finding, not a fix that failed.
