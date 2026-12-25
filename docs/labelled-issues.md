@@ -165,7 +165,9 @@ makes the change finds that the test does not show the issue, it says what
 is wrong with it and changes nothing. The test then goes back to the session
 that wrote it, with that and the output of its failing run, as one of the
 five attempts at the test, and the change is made from the test that comes
-back. Nobody is asked to correct a test the bot wrote.
+back. Nobody is asked to correct a test the bot wrote. When that leaves no
+time for a round of the change, the attempt ends as one that ran out of
+time, which is tried again, and not as a refusal.
 
 Claude is also told of the open pull requests, anyone's, that change the code
 the issue is about: a function the issue or a committer's comment names, in a
@@ -246,8 +248,9 @@ by the server crashing. An issue is a crash report by its title, `[CRASH]`,
 as Valkey's template writes it and as the committer who labelled it saw it. A
 crash log in the text does not make it one, or text hidden in an issue could
 switch this rule off. For any other issue, a server that crashes on code the
-bot has not changed may be a vulnerability: while the test is first run, or
-when a reviewer's counterexample crashes with the change taken out as well.
+bot has not changed may be a vulnerability: while the test is first run, in
+a run Claude asks for while the server's code is as it was, or when a
+reviewer's counterexample crashes with the change taken out as well.
 The attempt ends there. The sessions it kept are deleted, and the command and
 its output are not logged. The issue gets one comment in fixed words, that
 the attempt ended without a result and a maintainer should look, and loses
