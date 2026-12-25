@@ -694,11 +694,8 @@ def _evidence_of(
             "and say what memory a test of it needs."
             if memory else
             "No command here can run the test you wrote. Write a Tcl test with a literal name under `tests/unit/` "
-            "or `tests/integration/`, or a C unit test under `src/unit/`" + (
-                ", and name it in `failing_tests`." if commit else
-                ". A check runs the tests your change adds: one you changed is run when your final answer names it "
-                "in `failing_tests`."
-            )
+            "or `tests/integration/`, or a C unit test under `src/unit/`"
+            + (", and name it in `failing_tests`." if commit else ".")
         )
     unrun = sorted({test.file for test in tests} - {test.file for test in plan.tests})
     if unrun:

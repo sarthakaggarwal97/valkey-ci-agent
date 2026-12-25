@@ -435,15 +435,11 @@ def test_a_test_sent_back_late_ends_the_attempt_as_out_of_time(tmp_path, monkeyp
 
 
 def test_a_check_that_runs_nothing_asks_for_nothing_its_answer_cannot_carry(tmp_path):
-    """A session that changed a test the repository has, and added none, asked for a check and was told to name
-    the test in a field of its answer: the answer that asks for a check is that one action and nothing else."""
-    source, _head = _source_repo(tmp_path)
-    (source / _TEST_FILE).parent.mkdir(parents=True)
-    (source / _TEST_FILE).write_text(f'test "{_TEST_NAME}" {{\n    assert_equal before [value]\n}}\n', encoding="utf-8")
-    git(source, "add", "-A")
-    git(source, "commit", "-m", "a test the repository has")
-    head = git(source, "rev-parse", "HEAD")
-    (source / _TEST_FILE).write_text(f'test "{_TEST_NAME}" {{\n    assert_equal right [value]\n}}\n', encoding="utf-8")
+    """A session whose change holds no test that code can run asked for a check and was told to name the test in
+    a field of its answer: the answer that asks for a check is that one action and nothing else."""
+    source, head = _source_repo(tmp_path)
+    (source / "tests" / "unit").mkdir(parents=True)
+    (source / "tests" / "unit" / "helper.tcl").write_text("proc value_is_right {} {\n    return 1\n}\n", encoding="utf-8")
     nothing_runs = lambda *_args: pytest.fail("nothing is run")  # noqa: E731
 
     _evidence, shown = change_mod._evidence_of(
@@ -451,17 +447,14 @@ def test_a_check_that_runs_nothing_asks_for_nothing_its_answer_cannot_carry(tmp_
         deadline=time.monotonic() + 600, job=None, commit=False,
     )
 
-    assert shown.startswith("No command here can run the test you wrote.") and "and name it in `failing_tests`" not in shown
-    assert shown.endswith(
-        "A check runs the tests your change adds: one you changed is run when your final answer names it in `failing_tests`."
-    )
+    assert shown.startswith("No command here can run the test you wrote.") and "failing_tests" not in shown
+    assert shown.endswith("or a C unit test under `src/unit/`.")
     # The final answer has the field, and is asked for it.
     _evidence, problem = change_mod._evidence_of(
         str(source), head, FixCandidate(action=CandidateAction.PATCH), run_test=nothing_runs,
         deadline=time.monotonic() + 600, job=None,
     )
     assert problem.endswith("or a C unit test under `src/unit/`, and name it in `failing_tests`.")
-
 
 def test_a_test_has_to_fail_every_run_on_its_own_assertion(tmp_path, monkeypatch):
     writer = _test_writer("assert_equal right [value]", "assert_equal right [value]", "assert_equal right [value]")
