@@ -99,8 +99,8 @@ the change was made or checked. Write no link in them.
 # A summary that opens no pull request is posted under a line of the bot's own, which says what was done or that
 # nothing was. Asked for "a short result", a session said that again first: "No fix for the job. No change made."
 _RESULT_FIELD = (
-    "what is wrong and what should happen next, for a maintainer, in a few sentences. It follows a line that says "
-    "whether a change was made, so do not say that again"
+    "what is wrong and what the change does, or why there is none and what should happen next, for a maintainer, "
+    "in a few sentences. It follows a line that says whether a change was made, so do not say that again"
 )
 _OPENING_FIELD = f"a patch's two opening paragraphs, written as described above; otherwise {_RESULT_FIELD}"
 

@@ -419,7 +419,7 @@ def test_a_patch_that_opens_a_pull_request_is_summarized_in_two_paragraphs(tmp_p
     pushed = agent_mod.run_fix_agent(_task(), str(tmp_path), "log")
     assert pushed.summary == "The test reads the replica before it has synced. This waits for the sync."
     assert "two short paragraphs" not in seen["prompt"]
-    assert '"summary": "what is wrong and what should happen next, for a maintainer' in seen["prompt"]
+    assert '"summary": "what is wrong and what the change does, or why there is none and what should happen next' in seen["prompt"]
 
 
 def test_every_session_whose_answer_is_published_is_told_who_reads_it(tmp_path, monkeypatch) -> None:
