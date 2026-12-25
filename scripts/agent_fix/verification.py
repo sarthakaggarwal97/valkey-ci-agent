@@ -365,7 +365,7 @@ def plan_for(
         if lacks_memory(repo_dir, tests):
             return None
         options += ["--large-memory"]
-        notes.append("A planned test is tagged large-memory, so it runs with --large-memory, one loop at a time.")
+        notes.append("A test the command runs is tagged large-memory, so it runs with --large-memory, one loop at a time.")
     if "--clients" not in base.split() and (large or any(_runs_solo(repo_dir, test) for test in tests)):
         # Under --loops, runtest runs a run_solo block inline, so with several
         # clients its copies would run side by side: a race of the bot's own
@@ -436,7 +436,7 @@ def _unit_test_plan(
         if lacks_memory(repo_dir, tests):
             return None
         test_args.append("--large-memory")
-        notes.append("A planned test skips itself without large_memory, so it runs with --large-memory.")
+        notes.append("A test the command runs skips itself without large_memory, so it runs with --large-memory.")
     fallback = " ".join([UNIT_TEST_BUILD, *make_vars])
     build = f"{_one_line_build(build)} && {{ test -x {UNIT_TEST_BINARY} || {_one_line_build(fallback)}; }}"
     names = ":".join(test.name for test in tests)
