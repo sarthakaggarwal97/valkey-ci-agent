@@ -77,7 +77,7 @@ from scripts.agent_fix.state import decode, load, save
 from scripts.ai.runtime import spent_usd
 from scripts.backport import ci_followup
 from scripts.common.git_auth import GitAuth
-from scripts.common.identity import APP_LOGIN
+from scripts.common.identity import APP_BOT_LOGIN
 from scripts.common.text_utils import counts_unlinked
 from scripts.common.workflow_artifacts import ArtifactClient
 
@@ -531,7 +531,7 @@ def main(argv: list[str] | None = None) -> int:
     if not token:
         parser.error("TARGET_TOKEN is required")
     gh = Github(auth=Auth.Token(token))
-    bot_login = f"{APP_LOGIN}[bot]"
+    bot_login = APP_BOT_LOGIN
     if args.command == "plan":
         try:
             request = json.loads(args.request)

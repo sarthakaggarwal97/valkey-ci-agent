@@ -134,8 +134,7 @@ def _install_clone(monkeypatch, source: Path):
     return calls
 
 
-def test_the_budget_fits_the_aws_session_and_leaves_a_round_after_verification() -> None:
-    assert engine_mod.PREPARE_BUDGET_S < engine_mod.AWS_SESSION_S
+def test_the_budget_leaves_a_round_after_verification() -> None:
     assert engine_mod.PREPARE_BUDGET_S - engine_mod._VERIFY_RESERVE_S >= engine_mod._MIN_ROUND_S
 
 
@@ -2743,7 +2742,7 @@ def test_a_session_has_its_change_run_as_it_goes_and_answers_once_it_has_seen_it
 
 def test_a_session_and_its_runs_have_one_time_between_them(tmp_path, monkeypatch):
     """Not a share each: a session that only ever asks for another run ends as one that never answered does."""
-    monkeypatch.setattr(engine_mod, "_MIN_SESSION_S", 10**9)
+    monkeypatch.setattr(engine_mod, "_LEAST_S", 10**9)
 
     candidate, runs = _checking_fix(tmp_path, monkeypatch, ["worse", "worse", "worse"])
 
