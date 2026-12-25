@@ -535,8 +535,9 @@ session that runs out of time counts as having found no fix."""
 # For a session that can have its change run (``WritingSession``).
 _CAN_CHECK = """You cannot run anything yourself, but code runs its command (above) for
 you. Answer with only `{"action": "check"}`: code runs it once on the working
-tree as you have left it, and gives you the output as the next message of this
-session. Check a change before you answer `patch`: the result is what tells
+tree as you have left it, then each test your change adds, and gives you the
+output as the next message of this session, whether the run passed or not.
+Check a change before you answer `patch`: the result is what tells
 you whether it does what you think. A check takes as long as the command
 takes."""
 
