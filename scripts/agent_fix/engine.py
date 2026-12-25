@@ -167,14 +167,20 @@ _TEST_OUTPUT_CHARS = 40_000
 # Where the bot's guide for each repository lives.
 _GUIDES_DIR = Path(__file__).resolve().parent / "guides"
 # The repository's own guidelines, given to the agent and the reviewer at the
-# end of the bot's guide. Not CONTRIBUTING.md, which is about process (the
-# DCO, design documents), nor .github/instructions/, which summarizes
-# DEVELOPMENT_GUIDE.md for another review tool.
+# end of the bot's guide. With what its automated review is told to hold a
+# pull request to (.github/instructions/), which asks for some things the
+# other documents do not: a pull request is reviewed by it before a
+# maintainer reads it. Not CONTRIBUTING.md, which is about process (the DCO,
+# design documents, installing the formatter): nothing in it is a session's
+# to do.
 _REPO_DOCS = (
     "AGENTS.md",
     "DEVELOPMENT_GUIDE.md",
     "tests/README.md",
     "src/unit/README.md",
+    ".github/instructions/core-engine.instructions.md",
+    ".github/instructions/integration-tests.instructions.md",
+    ".github/instructions/utils.instructions.md",
 )
 
 AgentFunc = Callable[..., FixCandidate]
@@ -1099,7 +1105,10 @@ def repository_guidelines(repo_dir: str) -> str:
         "\n\n---\n\n# The repository's own guidelines\n\n"
         "As the default branch has them. They are the authority on style and conventions. What the "
         "policy above lets you change still decides what you may change, and a release branch may "
-        "lack a helper or an option they mention: use only what this branch has.\n\n"
+        "lack a helper or an option they mention: use only what this branch has. You cannot run a "
+        "command or push, which they ask of a contributor: code builds, tests and publishes. What "
+        "`.github/instructions/` asks of the code holds here too; what it tells the repository's automated "
+        "review to do on a pull request is not for you.\n\n"
         + "\n".join(sections)
     )
 

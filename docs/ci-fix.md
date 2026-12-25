@@ -128,10 +128,12 @@ conventions: the bot's own guide in `scripts/agent_fix/guides/` (how to tell
 what a failed job is in `valkey-io__valkey.failed-job.md`, then what every
 change follows in `valkey-io__valkey.md`),
 which ends with Valkey's own guidelines (`AGENTS.md`, `DEVELOPMENT_GUIDE.md`,
-`tests/README.md` and `src/unit/README.md`). Those are taken from the default
-branch, so an older release branch gets the current ones and a pull request
-cannot change the rules its fix is judged by. The reviewer reads the same
-file. Claude then does one of three things: ports an existing fix (preferred
+`tests/README.md`, `src/unit/README.md` and what `.github/instructions/` tells
+Valkey's automated review to hold a pull request to). Those are taken from the
+default branch, so an older release branch gets the current ones and a pull
+request cannot change the rules its fix is judged by. They decide style and
+conventions: the bot's guide holds only what the bot adds, and says why where
+it is stricter. The reviewer reads the same file. Claude then does one of three things: ports an existing fix (preferred
 when one fits), writes a small patch, or declines. It is told to aim for the
 fix a maintainer would write. Where the evidence leaves a few possible causes
 and one change is right under each of them, it makes that change and says what

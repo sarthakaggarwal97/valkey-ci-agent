@@ -1848,7 +1848,8 @@ def test_the_guide_ends_with_the_repositorys_own_guidelines_from_its_default_bra
     source, head_sha = _source_repo(tmp_path)
     git(source, "checkout", "-q", "-b", "upstream")
     for path, text in (("AGENTS.md", "Keep changes minimal and easy to backport.\n"),
-                       ("tests/README.md", "the default branch's test readme\n")):
+                       ("tests/README.md", "the default branch's test readme\n"),
+                       (".github/instructions/integration-tests.instructions.md", "Tests should not depend on execution order.\n")):
         (source / path).parent.mkdir(parents=True, exist_ok=True)
         (source / path).write_text(text, encoding="utf-8")
         git(source, "add", path)
@@ -1870,6 +1871,9 @@ def test_the_guide_ends_with_the_repositorys_own_guidelines_from_its_default_bra
     assert guide.startswith("# The bot's policy\n") and "# The repository's own guidelines" in guide
     assert "## The repository's `AGENTS.md`\n\nKeep changes minimal and easy to backport." in guide
     assert "the default branch's test readme" in guide and "the release branch's older readme" not in guide
+    # What its automated review holds a pull request to, which the other documents do not all say.
+    assert "`.github/instructions/integration-tests.instructions.md`\n\nTests should not depend on execution order." in guide
+    assert "what it tells the repository's automated review to do on a pull request is not for you" in guide
     # One the default branch does not have either is left out.
     assert "DEVELOPMENT_GUIDE.md" not in guide
 
