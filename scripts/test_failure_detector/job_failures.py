@@ -32,7 +32,13 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable
 
 from scripts.common.incidents import compute_fingerprint
-from scripts.common.valkey_ci import gtest_failure, gtest_file_of, strip_log_prefix, test_in_file
+from scripts.common.valkey_ci import (
+    FILE_TIMEOUT_TEST_NAME,
+    gtest_failure,
+    gtest_file_of,
+    strip_log_prefix,
+    test_in_file,
+)
 from scripts.common.workflow_artifacts import ArtifactClient
 from scripts.common.workflow_jobs import FAILED_JOB_CONCLUSIONS, job_is_ignored
 from scripts.test_failure_detector.parse_failures import JobReference, UniqueFailure
@@ -186,8 +192,8 @@ def find_unrecorded_failures(
         causes: dict[str, None] = {}  # ordered, without repeats
         for finding in summary:
             status, data = finding.status, finding.data
-            test = test_in_file(data)
-            if test is None or status == "exception" or _LEAK_CHECK_RE.match(data):
+            test = _test_of(finding)
+            if test is None:
                 causes[f"[{status}]: {data}"] = None
                 continue
             failure = tests.setdefault(test, UniqueFailure(
@@ -253,14 +259,28 @@ def _failure_summary(
     return _findings(log), False
 
 
-def causes_in_log(log: str) -> tuple[str, ...]:
-    """What a job's ``log`` shows failing, each as an issue would name it: a test and its file, or a cause.
+def failed_tests_alone(log: str) -> tuple[tuple[str, str], ...]:
+    """The tests a job's ``log`` shows failing, each by name and file, when tests it names are all that failed.
 
-    Without repeats, in the log's order. Two jobs that print the same ones
-    failed the same way, whatever they are called and whichever workflow ran
-    them.
+    Empty when the log shows anything else failing besides, or nothing. A
+    cause that names no test is one line for many failures: runtest prints
+    the same summary for a client that hangs in any test, and the same
+    exception for any server that drops a connection. Two jobs that print it
+    cannot be told to have failed the same way, so neither is known by it.
+    Nor by a test file that timed out without saying in which test.
     """
-    return tuple(dict.fromkeys(f"[{finding.status}]: {finding.data}" for finding in _findings(log)))
+    tests = [_test_of(finding) for finding in _findings(log)]
+    if not all(test is not None and test[0] != FILE_TIMEOUT_TEST_NAME for test in tests):
+        return ()
+    return tuple(dict.fromkeys(test for test in tests if test is not None))
+
+
+def _test_of(finding: _LogFinding) -> tuple[str, str] | None:
+    """The test ``finding`` is the failure of, by name and file, or None for a cause that names none."""
+    test = test_in_file(finding.data)
+    if test is None or finding.status == "exception" or _LEAK_CHECK_RE.match(finding.data):
+        return None
+    return test
 
 
 def _findings(log: str) -> list[_LogFinding]:
