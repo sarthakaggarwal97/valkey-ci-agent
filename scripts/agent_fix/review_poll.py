@@ -142,7 +142,6 @@ def dispatch_review(agent_gh: Any, *, agent_repo: str, ref: str) -> DispatchFn:
         workflow = agent_gh.get_repo(agent_repo).get_workflow(REVIEW_WORKFLOW)
         dispatched = retry_github_call(
             lambda: workflow.create_dispatch(ref, {"repo": repo_full_name, "pr": str(pr_number)}),
-            retries=2,
             description=f"dispatch {REVIEW_WORKFLOW} for {repo_full_name}#{pr_number}",
         )
         if not dispatched:

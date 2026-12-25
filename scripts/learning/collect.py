@@ -213,7 +213,7 @@ def filed_points(gh: Any, agent_repo: str) -> tuple[tuple[FiledPoint, ...], Lear
     kept while it is open and from :data:`~scripts.learning.models.LEARNING_BRANCH`
     here, which is what a new commit may go on.
     """
-    repo = retry_github_call(lambda: gh.get_repo(agent_repo), retries=2, description=f"get {agent_repo}")
+    repo = retry_github_call(lambda: gh.get_repo(agent_repo), description=f"get {agent_repo}")
     issues = retry_github_call(
         lambda: list(repo.get_issues(state="all", creator=APP_BOT_LOGIN)), retries=3, description="list issues",
     )
@@ -307,9 +307,7 @@ def committers(gh: Any) -> Callable[[str, str], bool]:
 
     def is_committer(repo_full_name: str, login: str) -> bool:
         if repo_full_name not in checks:
-            repo = retry_github_call(
-                lambda: gh.get_repo(repo_full_name), retries=2, description=f"get {repo_full_name}",
-            )
+            repo = retry_github_call(lambda: gh.get_repo(repo_full_name), description=f"get {repo_full_name}")
             checks[repo_full_name] = committer_check(repo)
         return checks[repo_full_name](login)
 
