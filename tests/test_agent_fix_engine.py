@@ -4415,7 +4415,8 @@ def test_a_revision_has_its_change_run_and_is_taken_up_when_sent_back_as_a_ci_fi
     asked, answered, sent_back = runs
     assert asked == ("", "", False)
     # The check runs the tests the pull request has with the patch on, as the round does: here the one it renamed.
-    assert answered[0] == "s-1" and answered[1] == "With the fix, `true && run child is reaped` passed 1 loop(s)."
+    # What the run printed follows the line: a session reads there what its test did.
+    assert answered[0] == "s-1" and answered[1].startswith("With the fix, `true && run child is reaped` passed 1 loop(s).")
     assert sent_back == ("s-1", "", True)
 
 
