@@ -1451,6 +1451,12 @@ def _written_with_checks(
     return candidate
 
 
+_NOT_CHECKABLE = (
+    "Code cannot run this change before your answer: it changes a line that ends in a carriage return, which "
+    "the patch code keeps of your change does not carry. Give your final answer, and code verifies it then."
+)
+
+
 def _shown(plan: VerifyPlan, repo_dir: str, run_test: TestFunc, until: float) -> str:
     """What one run of ``plan`` shows of the tree as it is: what a round's feedback would have said of it.
 
@@ -1458,12 +1464,19 @@ def _shown(plan: VerifyPlan, repo_dir: str, run_test: TestFunc, until: float) ->
     final verification uses, from source as it does, and none of its loops.
     What the run wrote to the tree is not the session's change, which the
     session has no tool to take out again: the tree is put back as it was.
+    A change that a patch does not carry whole (a carriage return in a line
+    it changes) could not be put back, so it is not run before the answer.
     """
     before = tree_patch(repo_dir)
+    if before:
+        try:
+            run_git(repo_dir, "apply", "-R", "--check", "--whitespace=nowarn", "-", input=before)
+        except subprocess.CalledProcessError:
+            return _NOT_CHECKABLE
     _from_source(repo_dir, before)
     notes: list[str] = []
     try:
-        failed = _verify_with_plan(_once(plan), repo_dir, run_test, until, notes)
+        failed = _verify_with_plan(plan, repo_dir, run_test, until, notes, once=True)
     except RuntimeError as exc:
         failed = f"The run did not finish: {exc}"
     if tree_patch(repo_dir) != before:
@@ -2342,6 +2355,7 @@ def _verify_with_plan(
     unfixed: dict[str, TestRun] | None = None,
     passed: list[VerifyPlan] | None = None,
     loop_until: float | None = None,
+    once: bool = False,
 ) -> str:
     """The patched code building and its test passing, the way the CI job runs it; feedback when not.
 
@@ -2356,7 +2370,8 @@ def _verify_with_plan(
     ``passed``, the plan that passed is added to it. With ``loop_until``, for
     a test the patch adds, the loops are those that fit before it, and only
     the test's own failure in them sends the patch back: a run of them that
-    the harness or the clock ended says nothing of the test.
+    the harness or the clock ended says nothing of the test. With ``once``,
+    for the session still writing the change, that first run is all.
     """
     built = _run(run_test, repo_dir, plan.build, deadline)
     if not built.passed:
@@ -2376,6 +2391,10 @@ def _verify_with_plan(
         if current.fallback is None:
             return _not_passing(current, current.quoted(1), 1, first)
         current = current.fallback
+    if once:
+        alone = f"`{own[0].quoted(1)}` failed, and " if own is not None and own[0] is not current else ""
+        checks.append(f"With your change, {alone}`{current.quoted(1)}` passed once.")
+        return ""
     if own is not None and current.single_run:
         # A test that needs what the tests before it set up fails alone and passes in its file, and so does a
         # flaky one whose fix does not hold: one pass does not tell them apart, so the file is run again.

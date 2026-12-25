@@ -498,12 +498,12 @@ never change a test so that it can run alone or under a particular selection."""
 
 
 # For a session that can have its change run (``WritingSession``).
-_CAN_CHECK = """You cannot run anything yourself, but code runs its command for you.
-Answer with only `{"action": "check"}`: code runs it once on the working tree
-as you have left it, with the command it will verify your final answer with,
-and gives you the output as the next message of this session. Check a change
-before you answer `patch`: the result is what tells you whether it does what
-you think. A check takes as long as the command takes."""
+_CAN_CHECK = """You cannot run anything yourself, but code runs its command (above) for
+you. Answer with only `{"action": "check"}`: code runs it once on the working
+tree as you have left it, and gives you the output as the next message of this
+session. Check a change before you answer `patch`: the result is what tells
+you whether it does what you think. A check takes as long as the command
+takes."""
 
 # The next message of a session that asked for a check. What code says comes
 # first: the run's output is the checkout's, and could be written to read as

@@ -2609,7 +2609,7 @@ def test_a_session_has_its_change_run_as_it_goes_and_answers_once_it_has_seen_it
     # What a round's feedback would have said of the first, and what the final verification runs of the second.
     assert runs[1]["checked"].startswith("With your change, the failing test still fails within 1 loop(s): `make")
     assert "Its output:\n[err]: A in tests/unit/t.tcl" in runs[1]["checked"]
-    assert "--only A --loops 1" in runs[2]["checked"] and "passed 1 loop(s)." in runs[2]["checked"]
+    assert "--only A --loops 1" in runs[2]["checked"] and runs[2]["checked"].endswith("` passed once.")
     # The time each has left is the session's and its runs' together.
     assert runs[0]["timeout"] >= runs[1]["timeout"] >= runs[2]["timeout"]
     # The loops and the review come after, as for any patch.
@@ -2642,27 +2642,63 @@ def test_a_check_is_offered_only_where_code_has_a_command_to_run(tmp_path, monke
 
 def test_a_check_leaves_the_tree_as_the_session_left_it(tmp_path):
     """The session has no tool to take a file out again: what a run wrote would be in its patch."""
-    repo, candidate = _fixed_checkout(tmp_path)
+    repo, _candidate = _fixed_checkout(tmp_path)
+    (Path(repo) / "added-by-the-session.txt").write_text("a file the fix adds\n", encoding="utf-8")
+    written = engine_mod.tree_patch(repo)
 
     def touching(repo_dir, command, timeout):  # noqa: ARG001
         (Path(repo_dir) / "value.txt").write_text("written by the test\n", encoding="utf-8")
+        (Path(repo_dir) / "added-by-the-session.txt").unlink(missing_ok=True)
         (Path(repo_dir) / "left-by-the-test.txt").write_text("and a file of its own\n", encoding="utf-8")
         return TestRun(True, "", "[ok]: t (1 ms)\n")
 
     shown = engine_mod._shown(_LOOPED, repo, touching, time.monotonic() + 600)
 
-    assert "passed 1 loop(s)" in shown and "tracked files" not in shown
-    assert engine_mod.tree_patch(repo) == candidate.patch and not (Path(repo) / "left-by-the-test.txt").exists()
+    assert shown == "With your change, `make && only --fastfail --loops 1` passed once."
+    assert engine_mod.tree_patch(repo) == written and "added-by-the-session.txt" in written
+    assert not (Path(repo) / "left-by-the-test.txt").exists()
 
 
 def test_a_check_that_does_not_finish_is_shown_to_the_session(tmp_path):
     repo, candidate = _fixed_checkout(tmp_path)
 
     def stuck(repo_dir, command, timeout):  # noqa: ARG001
+        (Path(repo_dir) / "value.txt").write_text("written before it hung\n", encoding="utf-8")
         return TestRun(False, "killed", "", timed_out=True)
 
     assert engine_mod._shown(_LOOPED, repo, stuck, time.monotonic() + 600).startswith("The run did not finish:")
     assert engine_mod.tree_patch(repo) == candidate.patch
+
+
+def test_a_check_runs_the_test_once_whichever_plan_runs_it(tmp_path):
+    """A test that failed alone and passed in its block was run three times more, and called its whole file."""
+    repo, _candidate = _fixed_checkout(tmp_path)
+    block = replace(_LOOPED, test=f"block --loops {LOOPS}")
+    plan = replace(_LOOPED, fallback=block)
+    ran: list[str] = []
+
+    def run(repo_dir, command, timeout):  # noqa: ARG001
+        ran.append(command)
+        if " only " in command:
+            return TestRun(False, "", "[err]: t in tests/unit/a.tcl\n")
+        return TestRun(True, "", "[ok]: t (1 ms)\n")
+
+    shown = engine_mod._shown(plan, repo, run, time.monotonic() + 600)
+
+    assert ran == ["make", "make && only --fastfail --loops 1", "make && block --loops 1"]
+    assert shown == "With your change, `make && only --fastfail --loops 1` failed, and `make && block --loops 1` passed once."
+
+
+def test_a_change_that_a_patch_does_not_carry_whole_is_not_run_before_the_answer(tmp_path):
+    """The put-back would have lost it: a carriage return does not survive the patch that is kept of the tree."""
+    repo, _candidate = _fixed_checkout(tmp_path)
+    (Path(repo) / "value.txt").write_bytes(b"right\r\n")
+    ran: list[str] = []
+
+    shown = engine_mod._shown(_LOOPED, repo, lambda *run: ran.append(run[1]) or TestRun(True, ""), time.monotonic() + 600)
+
+    assert shown == engine_mod._NOT_CHECKABLE and not ran
+    assert (Path(repo) / "value.txt").read_bytes() == b"right\r\n"
 
 
 def test_a_check_builds_from_source_as_the_verification_does(tmp_path, monkeypatch):
