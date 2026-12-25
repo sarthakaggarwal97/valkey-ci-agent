@@ -17,6 +17,7 @@ from scripts.ai.claude_code import (
     DEFAULT_CLAUDE_ENV_ALLOWLIST,
     _resolve_claude_model,
     run_claude_code,
+    session_id,
 )
 from scripts.common.isolation import isolated_user
 
@@ -289,7 +290,10 @@ def run_agent(
         cost_usd=session_cost(stdout),
     )
     if result.cost_usd is not None:
-        _spent.append(result.cost_usd)
+        # A session taken up again reports what it has cost since it started: only the rise is this run's.
+        _spent.append(result.cost_usd - _kept_cost.get(resume, 0.0))
+        if config_dir:
+            _kept_cost[session_id(stdout) or resume] = result.cost_usd
     _write_evidence(
         profile_name, result.started_at, result.stdout, result.stderr,
         {
@@ -364,6 +368,8 @@ def session_cost(stdout: str) -> float | None:
 
 # What each session run in this process cost: a fix job's sessions, summed for its outcome (``spent_usd``).
 _spent: list[float] = []
+# What each kept session had cost by the end of its last run, by its id.
+_kept_cost: dict[str, float] = {}
 
 
 def spent_usd() -> float:
