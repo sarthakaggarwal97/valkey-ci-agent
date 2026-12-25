@@ -3312,7 +3312,9 @@ def _left_standing(repo_dir: str, patch: str) -> list[tuple[str, int, str, str]]
                 own = number <= end and any(begin <= at <= end for at in changed.get(file, ()))
                 test = source[begin - 1].strip().rstrip("{").strip() if number <= end else ""
                 found.setdefault((upper[1], lower[1]), []).append(None if own else (file, number, test, text))
-    return sorted({place for places in found.values() if len(places) <= _MAX_COPIES for place in places if place})
+    left = sorted({place for places in found.values() if len(places) <= _MAX_COPIES for place in places if place})
+    # In all, too: a patch that takes a test or a file out whole leaves each of its lines standing in every copy.
+    return left if len(left) <= _MAX_COPIES else []
 
 
 # A link in the paragraphs that open a description. They are the squash commit's message, where a link is

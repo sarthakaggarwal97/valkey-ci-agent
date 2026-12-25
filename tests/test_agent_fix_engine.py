@@ -2826,6 +2826,9 @@ def test_what_a_fix_replaces_is_looked_for_with_the_line_that_stood_beside_it(tm
     # What stands together in more places than a copy accounts for is how the suite writes a wait.
     many = _waits(*(f"T{at}" for at in range(engine_mod._MAX_COPIES + 2)))
     assert left("idiom", many, many.replace("50 100", "500 100", 1)) == []
+    # Nor is a patch asked about a test it takes out whole: each of its lines stands in every copy of it.
+    state = "r config set appendonly yes\n    r config set appendfsync always"
+    assert left("removed", _waits(*"ABCDEFG", state=state), _waits(*"BCDEFG", state=state)) == []
     # A place inside the test the patch changes is not another test: its author has just rewritten that one.
     wait = "".join(_waits("A").splitlines(keepends=True)[2:7])
     twice = _waits("A").replace("}\n\n", wait + "}\n\n") + _waits("B")
