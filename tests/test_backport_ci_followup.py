@@ -456,6 +456,25 @@ def test_refusals_retire_their_jobs_without_spending_the_heads_attempts(monkeypa
     assert reason == "attempt-budget-exhausted"
 
 
+def test_a_job_added_to_a_note_for_a_failure_it_shares_spends_none_of_the_heads_attempts() -> None:
+    """No session read it. A job a session answered with the same pull request, for another failure, is an attempt."""
+    def note(*jobs: tuple[str, int, str]) -> SimpleNamespace:
+        return SimpleNamespace(user=SimpleNamespace(login=_BOT), body="\n".join([
+            "#4726 fixes `a`.", "<!-- valkey-ci-agent:backport-suggestion pr=4726 -->", *(
+                f"<!-- valkey-ci-agent:auto-ci-followup head={head} run=10 attempt=1 job={job} "
+                f"key={'c' * 64} failure={failure * 16} outcome=suggested reason=backport -->"
+                for head, job, failure in jobs
+            ),
+        ]))
+
+    earlier = "b" * 40
+    shared = ci_followup._handled_failures(_pr(comments=(note((earlier, 1, "1"), (_HEAD, 2, "1")),)), _HEAD, _BOT)
+    another = ci_followup._handled_failures(_pr(comments=(note((earlier, 1, "1"), (_HEAD, 2, "2")),)), _HEAD, _BOT)
+
+    assert (shared.attempt_count, another.attempt_count) == (0, 1)
+    assert shared.backports == {"1" * 16: 4726} and another.backports == {"1" * 16: 4726, "2" * 16: 4726}
+
+
 def test_markers_from_other_authors_are_ignored(monkeypatch) -> None:
     pr = _pr(comments=(_marker(job=3, author="someone-else"),))
     target, reason, _gh_client = _select(monkeypatch, pr=pr)

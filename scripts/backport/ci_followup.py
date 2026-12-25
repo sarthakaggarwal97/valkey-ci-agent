@@ -637,7 +637,8 @@ def _handled_failures(
     ``_MAX_REFUSALS_PER_JOB`` times on any of the PR's heads is retired on
     this one too. A job whose upstream fix the PR was told to backport waits
     for that backport, and so does what its log showed failing, in whichever
-    job that fails next.
+    job that fails next: a job added to the note for it was read by no
+    session, and is not one of the head's attempts.
     """
     job_ids: set[int] = set()
     job_keys: set[str] = set()
@@ -675,11 +676,19 @@ def _handled_failures(
             if match.group("key") and match.group("reason") == _BACKPORT
         )
         suggested = _SUGGESTION_RE.search(str(getattr(comment, "body", "") or ""))
+        # The jobs added to the note for a failure it already named: no session read them.
+        added: list[re.Match[str]] = []
+        told: set[str] = set()
         for match in every_head:
-            if suggested and match.group("failure") and match.group("reason") == _BACKPORT:
-                backports.setdefault(match.group("failure"), int(suggested.group("number")))
+            failure = match.group("failure")
+            if not (suggested and failure and match.group("reason") == _BACKPORT):
+                continue
+            if failure in told:
+                added.append(match)
+            told.add(failure)
+            backports.setdefault(failure, int(suggested.group("number")))
         matches = tuple(match for match in every_head if match.group("head") == head_sha)
-        if any(match.group("outcome") != ResultKind.REFUSED.value for match in matches):
+        if any(match.group("outcome") != ResultKind.REFUSED.value and match not in added for match in matches):
             attempt_count += 1
         for match in matches:
             commented.add(match.group("run", "attempt", "job"))
