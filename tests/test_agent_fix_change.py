@@ -1059,7 +1059,8 @@ def test_what_is_published_of_a_review_is_what_it_wrote_for_the_pull_requests_re
 def test_without_a_test_a_case_is_a_note_and_a_rejection_stands(tmp_path):
     (tmp_path / "case").mkdir()
     assert _review(tmp_path / "case", _counterexample("counterexample"))[1] == (
-        True, "A reviewer named a case and no test that fails on the change, so it is a note: It is wrong after a restart.",
+        True, "A reviewer named a case and no test that fails on the change, so it is a note: the reviewer wrote "
+        "nothing about it for maintainers.",
     )
     # What a rejection is for, a weakened test or a symptom fixed, no test of the reviewer's shows.
     for grounds in ("weakens_test", "symptom_not_cause"):
@@ -1074,9 +1075,11 @@ def test_a_rejection_on_any_other_grounds_is_a_note(tmp_path, grounds):
     """In a third round, a reviewer that ran nothing rejected a correct change for its style."""
     approved, reasoning = _review(tmp_path, _counterexample("reject", grounds=grounds))[1]
 
+    # Its reasoning argues with the author and says what it could not run: none of it is published.
     assert approved
     assert reasoning == (
-        "A reviewer named a case and no test that fails on the change, so it is a note: It is wrong after a restart."
+        "A reviewer named a case and no test that fails on the change, so it is a note: the reviewer wrote nothing "
+        "about it for maintainers."
     )
 
 
@@ -1208,8 +1211,9 @@ def test_a_case_with_no_test_does_not_cost_a_round(tmp_path, monkeypatch):
     assert agent.feedback == [""]
     assert (
         "Review: A reviewer named a case and no test that fails on the change, so it is a note: "
-        "It is wrong after a restart."
+        "the reviewer wrote nothing about it for maintainers."
     ) in candidate.verification
+    assert "It is wrong after a restart." not in candidate.verification
 
 
 def test_a_crash_in_the_reviewers_test_that_nobody_reported_ends_the_attempt(tmp_path, monkeypatch, caplog):

@@ -327,9 +327,11 @@ written here is told so. The loops' 45 minutes are kept back for them out of
 what is left, as long as that leaves the review 30. A revision and a
 labelled issue's change are reviewed last, after
 their loops. It is told to check Claude's diagnosis against the
-log rather than take it as given, and to reject a longer timeout or a looser
-threshold that comes without a reason, and any change made so that a test can
-run alone. A port is reviewed differently: its commit is already merged
+log rather than take it as given, and to reject time where the test could
+wait on a state (a sleep, more retries, a wider bound on elapsed time), though
+not a larger budget for a wait on state, and any change made only so that the
+bot's own command can run a test. A port is reviewed differently: its commit
+is already merged
 upstream, where maintainers reviewed it, so the reviewer only checks that it
 addresses this failure and brings nothing else. A reviewer that rejects a fix
 says what change it would approve. Its reasoning is for the bot and for

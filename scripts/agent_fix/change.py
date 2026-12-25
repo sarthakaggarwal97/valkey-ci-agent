@@ -1031,6 +1031,11 @@ def _trim_timeout(timeout: object, deadline: float) -> int:
 
 
 
+# In place of the case, where a review that is kept as a note wrote nothing for the pull request's readers: its
+# reasoning is for the author and the next reviewer, and is not published.
+_NO_NOTE = "the reviewer wrote nothing about it for maintainers."
+
+
 def _counterexample_review(
     task: FixTask,
     run_test: TestFunc,
@@ -1119,7 +1124,7 @@ def _counterexample_review(
         # A third round once sent a correct change back on style, by a reviewer that ran nothing.
         logger.info("Counterexample review: a %s with no test that fails, kept as a note", found.verdict)
         kept = "A reviewer named a case and no test that fails on the change, so it is a note: "
-        return True, f"{kept}{found.reasoning}{note}", f"{kept}{found.for_maintainers or found.reasoning}{note}"
+        return True, f"{kept}{found.reasoning}{note}", f"{kept}{found.for_maintainers or _NO_NOTE}{note}"
 
     return review
 
