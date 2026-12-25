@@ -856,6 +856,19 @@ def test_a_fix_branch_names_its_test_among_the_tests_a_checkout_has() -> None:
     assert upstream.fixed_tests("agent/fix/issue-7-500", tests) == ()
 
 
+def test_a_c_unit_tests_branch_is_the_same_by_the_name_a_log_has_as_by_the_path_a_checkout_finds() -> None:
+    """A log and an issue name its file by base name, and the fix job's checkout by path: the branch the bot
+    looked for before a fix job was never the one it had opened the pull request from."""
+    logged = FailedTest("Crc64Test.Combine", "test_crc64.cpp")
+    located = FailedTest("Crc64Test.Combine", "src/unit/test_crc64.cpp")
+
+    assert upstream.branch_for((logged,)) == upstream.branch_for((located,))
+    assert upstream.fixed_tests(upstream.branch_for((located,)), (logged,)) == (logged,)
+    # Another test of the file, and a Tcl test, which is known by its whole path, are other branches.
+    assert upstream.branch_for((logged,)) != upstream.branch_for((FailedTest("Crc64Test.Speed", "test_crc64.cpp"),))
+    assert upstream.branch_for((_TEST,)) != upstream.branch_for((FailedTest(_TEST.name, "tests/unit/reset.tcl"),))
+
+
 def test_a_pull_request_from_the_branchs_earlier_name_still_answers_for_the_test(monkeypatch) -> None:
     """Opened under agent/ci-fix/, before the package was renamed: no second one is opened for the same test."""
     pull = SimpleNamespace(number=9, state="open", merged_at=None)
@@ -896,7 +909,6 @@ def _release_fix() -> FixCandidate:
 
 def test_a_fix_whose_test_has_the_bots_pull_request_is_settled_before_one_is_made_for_unstable(monkeypatch) -> None:
     """It was found when the fix made for unstable was published: that fix's job, up to two hours, changed nothing."""
-    monkeypatch.setattr(upstream, "_open_detector_issues", lambda _repo: [])
     release = _release_fix()
 
     gh, repo = _gh(earlier=(SimpleNamespace(number=9, state="open", merged_at=None),))
@@ -920,25 +932,21 @@ def test_a_fix_whose_test_has_the_bots_pull_request_is_settled_before_one_is_mad
     assert upstream.settled(_gh()[0], _task(), release, (_TEST,)) is None
 
 
-def test_a_fix_whose_tests_issue_an_open_pull_request_closes_is_settled_before_one_is_made_for_unstable(monkeypatch) -> None:
-    gh, repo = _gh()
+def test_a_pull_request_the_session_was_shown_and_passed_over_does_not_settle_its_fix(monkeypatch) -> None:
+    """Anyone can open a pull request that says it closes a test's detector issue. The session was shown it,
+    and wrote a fix that passed: it was published as "backport that one once it merges" all the same."""
+    client, repo = _gh()
     issue = SimpleNamespace(number=2600, failed_tests=(_TEST,))
-    other = SimpleNamespace(number=2601, failed_tests=(FailedTest("Another test", _TEST.file),))
-    monkeypatch.setattr(upstream, "_open_detector_issues", lambda _repo: [(other, other), (issue, issue)])
-    monkeypatch.setattr(upstream, "open_linked_prs", lambda found: {2600: [12, 13, 14], 2601: [15]}[found.number])
+    monkeypatch.setattr(upstream, "_open_detector_issues", lambda _repo: [(issue, issue)])
+    monkeypatch.setattr(upstream, "open_linked_prs", lambda _issue: [14])
+    repo.get_pull.return_value = SimpleNamespace(
+        state="open", base=SimpleNamespace(ref="unstable"), draft=False, mergeable=None, title="Somebody's change",
+        get_files=lambda: [],
+    )
+    shown = upstream.find_open_fixes(client, _task(), (_TEST,))
+    assert [fix.number for fix in shown] == [14]
 
-    def pull(base="unstable", **fields):
-        return SimpleNamespace(**{"state": "open", "base": SimpleNamespace(ref=base), "draft": False, "mergeable": True, **fields})
-
-    # Not one into another branch, nor a draft: the first that could merge as it is.
-    repo.get_pull.side_effect = {12: pull("9.0"), 13: pull(draft=True), 14: pull(mergeable=None), 15: pull()}.__getitem__
-
-    settled = upstream.settled(gh, _task(), _release_fix(), (_TEST, other.failed_tests[0]))
-
-    assert settled.action is CandidateAction.REFUSE and settled.open_fix == 14
-
-    # The fix is for its first test: an issue of another of them is not this fix's.
-    assert upstream.settled(gh, _task(), _release_fix(), (FailedTest("A third", _TEST.file), _TEST)) is None
+    assert upstream.settled(client, _task(open_fixes=shown), _release_fix(), (_TEST,)) is None
 
 
 def test_a_fix_is_made_for_unstable_when_its_pull_requests_cannot_be_read() -> None:

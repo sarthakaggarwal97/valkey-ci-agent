@@ -59,9 +59,16 @@ _MAX_DIFF_CHARS = 6_000
 
 
 def branch_for(tests: tuple[FailedTest, ...]) -> str:
-    """The one branch for a fix of ``tests``' first test, whichever release branch failed it."""
+    """The one branch for a fix of ``tests``' first test, whichever release branch failed it.
+
+    A C unit test is known by its file's base name, which is all a log or
+    an issue has of it: the branch is then the same where only that is
+    known, before a fix job, as where a checkout has found the file's path
+    (``engine.locate_unit_tests``).
+    """
     test = tests[0]
-    return BRANCH_PREFIX + hashlib.sha256(f"{test.file}\0{test.name}".encode()).hexdigest()[:16]
+    file = test.file.rsplit("/", 1)[-1] if test.is_unit_test else test.file
+    return BRANCH_PREFIX + hashlib.sha256(f"{file}\0{test.name}".encode()).hexdigest()[:16]
 
 
 def fixed_tests(branch: str, tests: Iterable[FailedTest]) -> tuple[FailedTest, ...]:
@@ -161,7 +168,9 @@ def open_fixes(gh: Any, task: FixTask, tests: tuple[FailedTest, ...]) -> tuple[O
             description=f"search open PRs naming {phrase}",
         )))
     repo = gh.get_repo(repo_full_name)
-    numbers.update(dict.fromkeys(_closing(repo, tests)))
+    for issue, parsed in _open_detector_issues(repo):
+        if any(test in parsed.failed_tests for test in tests):
+            numbers.update(dict.fromkeys(open_linked_prs(issue)))
     named = {test.file for test in tests}
     fixes = []
     for number in islice(numbers, _MAX_OPEN_FIXES):
@@ -175,14 +184,6 @@ def open_fixes(gh: Any, task: FixTask, tests: tuple[FailedTest, ...]) -> tuple[O
         diff = "\n".join(f"--- a/{file.filename}\n+++ b/{file.filename}\n{file.patch or ''}" for file in chosen)
         fixes.append(OpenFix(number=number, title=str(pull.title), diff=diff[:_MAX_DIFF_CHARS]))
     return tuple(fixes)
-
-
-def _closing(repo: Any, tests: tuple[FailedTest, ...]) -> list[int]:
-    """The open pull requests that say they close the detector issue of one of ``tests``."""
-    return [
-        number for issue, parsed in _open_detector_issues(repo)
-        if any(test in parsed.failed_tests for test in tests) for number in open_linked_prs(issue)
-    ]
 
 
 # --- the open pull requests that change what a labelled issue's change does ---
@@ -550,18 +551,19 @@ def publish(gh: Any, task: FixTask, candidate: FixCandidate, *, git_env: dict[st
 
 
 def settled(gh: Any, task: FixTask, candidate: FixCandidate, tests: tuple[FailedTest, ...]) -> FixCandidate | None:
-    """``candidate`` as it is published when its test already has a pull request, or None when it has none.
+    """``candidate`` as it is published when the bot already has a pull request for its test, or None.
 
     What :func:`publish` says of a fix whose test has one does not depend on
     the fix, so it is known before that fix is made for the default branch,
-    which is then not made. The bot's own pull request for the test, open, is
-    the fix to backport, and so is anyone's that says it closes the test's
-    detector issue and could merge as it is: the candidate becomes the
-    refusal a session makes for one (``FixCandidate.open_fix``). The bot's
-    own that was closed without merging turned the fix down
-    (``FixCandidate.upstream_refusal``). Its merged one says nothing here:
-    the release branch fails with it or for want of it, which only the fix
-    job finds out. When they cannot be read, the fix is made as before.
+    which is then not made. The bot's pull request for the test, open, is
+    the fix to backport: the candidate becomes the refusal a session makes
+    for one (``FixCandidate.open_fix``). One that was closed without merging
+    turned the fix down (``FixCandidate.upstream_refusal``). A merged one
+    says nothing here: the release branch fails with it or for want of it,
+    which only the fix job finds out. Nobody else's pull request settles
+    anything: the session was shown the ones that name the test or close
+    its issue (:func:`find_open_fixes`), and wrote a fix all the same. When
+    the bot's cannot be read, the fix is made as before.
     """
     try:
         repo = gh.get_repo(task.failure.repo_full_name)
@@ -573,13 +575,6 @@ def settled(gh: Any, task: FixTask, candidate: FixCandidate, tests: tuple[Failed
             if result.kind is ResultKind.REFUSED:
                 return replace(candidate, upstream_refusal=result.summary)
             return replace(candidate, action=CandidateAction.REFUSE, open_fix=result.pr_number)
-        for number in _closing(repo, tests[:1]):
-            pull = retry_github_call(lambda: repo.get_pull(number), description=f"get #{number}")
-            if (
-                str(getattr(pull, "state", "") or "") == "open" and str(pull.base.ref) == task.target.upstream_branch
-                and not getattr(pull, "draft", False) and getattr(pull, "mergeable", None) is not False
-            ):
-                return replace(candidate, action=CandidateAction.REFUSE, open_fix=number)
     except Exception as exc:  # noqa: BLE001 - publication looks again, after the fix is made
         logger.warning("Could not look for a pull request for %s: %s", tests[0].name or tests[0].file, exc)
     return None

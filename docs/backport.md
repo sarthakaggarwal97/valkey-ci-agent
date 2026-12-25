@@ -232,10 +232,10 @@ There is one such PR per failing test, whichever release branches fail it: a
 test that fails again finds its open PR instead of getting a second one. The
 bot looks for it once the release branch's fix is written and before the
 second fix job, so that job is not run for a test that has its PR: an open
-one of the bot's is the fix to backport, as is an open one that says it
-closes the test's detector issue and could merge as it is, and one of the
-bot's that was closed without merging turned the fix down. There is no cap on
-how many of them are open at once.
+one is the fix to backport, and one that was closed without merging turned
+the fix down. Only the bot's own PR for the test settles this. Somebody
+else's PR, whatever it says it closes, is shown to the agent and decides
+nothing. There is no cap on how many of them are open at once.
 
 A fix for a test unstable doesn't have is the release branch's own. It is
 prepared and tested on the sweep PR's latest commit like any other, then goes
