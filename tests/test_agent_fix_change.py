@@ -1000,7 +1000,7 @@ def test_a_change_that_never_passes_is_reported_with_the_test_that_shows_the_iss
     )
 
     assert candidate.action is CandidateAction.REFUSE and candidate.patch == ""
-    assert candidate.summary.startswith("No candidate passed its test and review in 3 rounds. Last: ")
+    assert candidate.summary.startswith("None of 3 attempts passed its test and review. Last: ")
     # What the next person starts from.
     assert f"+++ b/{_TEST_FILE}" in candidate.test_patch and "assert_equal right" in candidate.test_patch
 
@@ -1281,9 +1281,10 @@ def test_three_hundred_lines_of_product_source_added_and_removed_is_the_most(tmp
     assert allowed or f"adds and removes {added + removed} lines of product source" in rejection
 
 
-def test_a_change_over_the_cap_is_told_the_count_once_before_it_costs_the_round(tmp_path, monkeypatch):
+def test_a_change_over_the_cap_is_told_the_count_once_before_it_costs_the_round(tmp_path, monkeypatch, caplog):
     """The author has no git to count with, and lost two of three rounds to the cap. Code counts,
     in the same round; a second change still over it goes back as before, and that one costs the round."""
+    caplog.set_level("INFO")
     large = "\n".join(["right", *(f"line {n};" for n in range(change_mod.MAX_PRODUCT_LINES))])
     agent = _value_agent(large, large, "right")
     timeouts = []
@@ -1304,14 +1305,15 @@ def test_a_change_over_the_cap_is_told_the_count_once_before_it_costs_the_round(
     assert "The answer that was sent back concluded" in agent.feedback[1] and engine_mod._KEPT_TREE in agent.feedback[1]
     # Still over: the rule costs the round, as before.
     assert agent.feedback[2].startswith("The change adds and removes 302 lines of product source")
-    assert "Accepted on round 2 of 3." in candidate.verification
+    assert "accepted, as round 2 of 3" in caplog.text
     # Trimming a change is bounded, the round's session is not.
     assert timeouts[1] == change_mod._TRIM_S and timeouts[0] > change_mod._TRIM_S and timeouts[2] > change_mod._TRIM_S
 
 
-def test_a_correction_session_that_runs_out_costs_the_round_not_the_run(tmp_path, monkeypatch):
+def test_a_correction_session_that_runs_out_costs_the_round_not_the_run(tmp_path, monkeypatch, caplog):
     """The trim is one session inside the round. When it runs out, the change goes back as it was before the trim,
     the cap costs the round as before, and the run goes on to the next round: a timeout there ended the run."""
+    caplog.set_level("INFO")
     large = "\n".join(["right", *(f"line {n};" for n in range(change_mod.MAX_PRODUCT_LINES))])
     agent = _value_agent(large, "right")
     seen = []
@@ -1331,7 +1333,7 @@ def test_a_correction_session_that_runs_out_costs_the_round_not_the_run(tmp_path
     )
 
     assert candidate.action is CandidateAction.PATCH and "+right\n" in candidate.patch
-    assert "Accepted on round 2 of 3." in candidate.verification
+    assert "accepted, as round 2 of 3" in caplog.text
     # Round 1 is lost to the cap, as before the correction; round 2 starts from the change as it was before the trim.
     assert agent.feedback[1].startswith("The change adds and removes 302 lines of product source")
     assert engine_mod._KEPT_TREE in agent.feedback[1]

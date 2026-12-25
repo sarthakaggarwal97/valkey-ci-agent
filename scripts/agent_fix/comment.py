@@ -289,7 +289,7 @@ def refusal_lines(opening: str, summary: str, found: str = "") -> list[str]:
     if found:
         lines += [f"**What the last attempt found:** {sentence(prose(found, 1_000))}", ""]
     first = re.split(r"(?<=[.!?])\s|:\s", paragraphs[0].strip(), maxsplit=1)[0]
-    lines += [f"**Last round:** {sentence(prose(first, 300))}", ""]
+    lines += [f"**The last attempt:** {sentence(prose(first, 300))}", ""]
     folded = [prose(part, _MAX_TOLD_CHARS) for part in paragraphs]
     log = without_crash_lines(output).rstrip().splitlines()
     if log:
@@ -300,7 +300,7 @@ def refusal_lines(opening: str, summary: str, found: str = "") -> list[str]:
     run = run_url()
     where = f"[this run]({run})" if run else "this run"
     return lines + [
-        "<details><summary>What the last round was told</summary>", "",
+        "<details><summary>What the last attempt was sent back with</summary>", "",
         *"\n\n".join(folded).splitlines(), "",
         f"Every word of it is in the `agent-fix-result` artifact of {where}.", "",
         "</details>", "",

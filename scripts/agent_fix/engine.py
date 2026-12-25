@@ -1258,7 +1258,7 @@ def _fix_loop(
                 return _refusal(
                     "The fix agent investigated for its whole session without finding an "
                     "evidence-backed fix. No change was made.",
-                    verification="\n".join([*established, *([f"Earlier round: {last}"] if attempt > 1 else [])]),
+                    verification="\n".join([*established, *([f"An earlier attempt: {last}"] if attempt > 1 else [])]),
                 )
             except Exception as exc:
                 if attempt == 1:
@@ -1280,7 +1280,7 @@ def _fix_loop(
                     candidate = _keep_pr_text(task.revision, candidate)
                 # What the review found is why the agent looked again, and part of what it then concluded.
                 return replace(candidate, undiagnosed=bool(rejected), verification="\n".join(
-                    [*established, *([f"Earlier round: {rejected}"] if rejected else [])],
+                    [*established, *([f"An earlier attempt: {rejected}"] if rejected else [])],
                 ))
 
             checks = list(established)
@@ -1408,8 +1408,8 @@ def _fix_loop(
                             failed = lacking
                             draft = f"{NOT_PROVEN}: {_not_shown(reviewed)}" if tested else ""
                 if not failed:
-                    if attempt - reworded > 1:
-                        checks.append(f"Accepted on round {attempt - reworded} of {MAX_ROUNDS}.")
+                    # For the run's log: which round it was says nothing to whoever reads the pull request.
+                    logger.info("Agent-fix round %d: accepted, as round %d of %d", attempt, attempt - reworded, MAX_ROUNDS)
                     # While the change is still in the tree: a port's cherry-pick
                     # is undone below, and its patch is the one it applied.
                     touches = other_issues_touched(task, reviewed, repo_dir)
@@ -1459,7 +1459,7 @@ def _fix_loop(
         logger.info("Agent-fix: no round was accepted; the last one that passed its tests is a draft (%s)", best.draft_why)
         return best
     return _refusal(
-        (_UNDIAGNOSED if undiagnosed else f"No candidate passed its test and review in {MAX_ROUNDS} rounds.")
+        (_UNDIAGNOSED if undiagnosed else f"None of {MAX_ROUNDS} attempts passed its test and review.")
         # Without what was for the agent alone.
         + f" Last: {last.removesuffix(_ANSWER_EACH)}",
         verification="\n".join(established), root_cause="" if rejected else found,

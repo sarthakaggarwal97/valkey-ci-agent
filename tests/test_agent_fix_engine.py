@@ -599,12 +599,14 @@ def test_a_fix_whose_test_passes_with_it_is_accepted(tmp_path, monkeypatch):
     assert "Review: fixes the stale value" in candidate.verification
 
 
-def test_a_fix_whose_test_still_fails_goes_back_with_the_output(tmp_path, monkeypatch):
+def test_a_fix_whose_test_still_fails_goes_back_with_the_output(tmp_path, monkeypatch, caplog):
+    caplog.set_level("INFO")
     agent = _value_agent("almost", "right")
     candidate = _prepare(tmp_path, monkeypatch, agent)
     assert candidate.action is CandidateAction.PATCH
     assert "With your change" in agent.feedback[1] and "loops=1` could not run the tests" in agent.feedback[1]
-    assert "Accepted on round 2 of 3." in candidate.verification
+    # The round it was accepted on is in the run's log, and not in what is published of the fix.
+    assert "accepted, as round 2 of 3" in caplog.text and "round" not in candidate.verification
     assert "+right" in candidate.patch and "almost" not in candidate.patch
 
 
@@ -675,12 +677,14 @@ def test_a_refusal_after_a_rejected_diagnosis_is_the_result_and_says_what_the_re
 
     assert candidate.action is CandidateAction.REFUSE and candidate.agent_refused and candidate.undiagnosed
     assert candidate.summary == "#4092 already fixes it here."
-    assert f"Earlier round: A reviewer rejected the diagnosis: {_UNNEEDED}" in candidate.verification
+    assert f"An earlier attempt: A reviewer rejected the diagnosis: {_UNNEEDED}" in candidate.verification
 
 
-def test_a_patch_sent_back_only_for_how_it_is_written_does_not_spend_a_round(tmp_path, monkeypatch):
+def test_a_patch_sent_back_only_for_how_it_is_written_does_not_spend_a_round(tmp_path, monkeypatch, caplog):
     """A guess given as the cause, like a comment too long, goes back before anything is run or reviewed: two of
     three rounds went on that, and a fix that needed all three opened nothing."""
+    caplog.set_level("INFO")
+
     def guessing(values, guesses):
         def agent(task, repo_dir, job_log, **kwargs):
             made = values(task, repo_dir, job_log, **kwargs)
@@ -690,14 +694,14 @@ def test_a_patch_sent_back_only_for_how_it_is_written_does_not_spend_a_round(tmp
     values = _value_agent("almost", "almost", "almost", "almost", "right")
     candidate = _prepare(tmp_path, monkeypatch, guessing(values, iter([True, False, True, False, False])))
 
-    assert candidate.action is CandidateAction.PATCH and "Accepted on round 3 of 3." in candidate.verification
+    assert candidate.action is CandidateAction.PATCH and "accepted, as round 3 of 3" in caplog.text
     assert [feedback.split(".")[0] for feedback in values.feedback[1::2]] == ["Your root cause says `I think`"] * 2
 
     # Twice only: after that each one is a round, so an author that never rewords it still ends.
     (tmp_path / "again").mkdir()
     values = _value_agent(*["right"] * 5)
     refused = _prepare(tmp_path / "again", monkeypatch, guessing(values, iter([True] * 5)))
-    assert refused.summary.startswith("No candidate passed its test and review in 3 rounds. Last: Your root cause")
+    assert refused.summary.startswith("None of 3 attempts passed its test and review. Last: Your root cause")
     # Without the line on what the tree holds, which is for the next session and not for a maintainer.
     assert "working tree" not in refused.summary and "working tree" in values.feedback[-1]
     # A cause no check or review ever read, here a guess code would not publish, is not what the rounds found.
@@ -716,7 +720,7 @@ def test_a_refusal_after_a_rejected_patch_is_not_one_after_a_rejected_diagnosis(
     candidate = _prepare(tmp_path, monkeypatch, agent, review=lambda *a, **k: (False, "skips the assertion"))
 
     assert candidate.action is CandidateAction.REFUSE and candidate.agent_refused and not candidate.undiagnosed
-    assert "Earlier round" not in candidate.verification
+    assert "An earlier attempt" not in candidate.verification
 
 
 
@@ -743,7 +747,7 @@ def test_rounds_that_end_on_a_rejected_diagnosis_say_the_cause_was_not_establish
     repeated = _prepare(tmp_path / "once", monkeypatch, _value_agent("right", "right", "right"),
                         review=lambda *a, **k: next(reviews))
     assert repeated.action is CandidateAction.REFUSE and repeated.draft_why == ""
-    assert repeated.summary.startswith("No candidate passed its test and review in 3 rounds.") and repeated.root_cause == ""
+    assert repeated.summary.startswith("None of 3 attempts passed its test and review.") and repeated.root_cause == ""
 
 
 def test_a_suggestion_is_reviewed_but_its_code_is_never_run(tmp_path, monkeypatch):
@@ -1046,9 +1050,10 @@ def test_the_run_without_the_fix_is_made_once_for_all_rounds(tmp_path):
     assert runs == [("right", "1"), ("right", "40"), ("before", "40"), ("right", "1"), ("right", "40")]
 
 
-def test_a_candidate_the_review_turns_down_is_not_looped(tmp_path, monkeypatch):
+def test_a_candidate_the_review_turns_down_is_not_looped(tmp_path, monkeypatch, caplog):
     """Three rounds each looped their test for the fix and without it, and the review turned each down for what
     it read in the patch: the loops showed it nothing."""
+    caplog.set_level("INFO")
     verdicts = iter([(False, "skips the assertion"), (True, "fixes the cause")])
     runs, timeouts = [], []
 
@@ -1061,7 +1066,7 @@ def test_a_candidate_the_review_turns_down_is_not_looped(tmp_path, monkeypatch):
         test=_fails_without_the_fix(runs, failed=0), log=_LOG_WITH_FAILURE,
     )
 
-    assert candidate.action is CandidateAction.PATCH and "Accepted on round 2 of 3." in candidate.verification
+    assert candidate.action is CandidateAction.PATCH and "accepted, as round 2 of 3" in caplog.text
     # The first round ran its test once. The second, approved, ran it once more, looped, and without the fix.
     assert runs == [("right", 1), ("right", 1), ("right", 1), ("right", 40), ("before", 40)]
     assert candidate.verification.count("Without the fix") == 1
@@ -1087,12 +1092,13 @@ def _conversations(tmp_path, monkeypatch, verdicts):
     return candidate, seen
 
 
-def test_a_fix_that_is_sent_back_is_taken_up_in_the_same_conversation(tmp_path, monkeypatch):
+def test_a_fix_that_is_sent_back_is_taken_up_in_the_same_conversation(tmp_path, monkeypatch, caplog):
     """A patch sent back for the length of a comment went to a new session, which read the log, the guide and
     the code again for a quarter of an hour to shorten it."""
+    caplog.set_level("INFO")
     candidate, seen = _conversations(tmp_path, monkeypatch, [(False, "the comment narrates the fix"), (True, "fine")])
 
-    assert candidate.action is CandidateAction.PATCH and "Accepted on round 2 of 3." in candidate.verification
+    assert candidate.action is CandidateAction.PATCH and "accepted, as round 2 of 3" in caplog.text
     assert seen == [("", False), ("conversation-1", True)]
 
 
@@ -1106,8 +1112,9 @@ def test_a_rejected_diagnosis_starts_a_conversation_of_its_own(tmp_path, monkeyp
     assert seen == [("", False), ("", True)]
 
 
-def test_a_candidate_whose_loops_fail_after_its_approval_goes_back(tmp_path, monkeypatch):
+def test_a_candidate_whose_loops_fail_after_its_approval_goes_back(tmp_path, monkeypatch, caplog):
     """The review reads a candidate that passed once. One that then fails a loop is not accepted on that word."""
+    caplog.set_level("INFO")
     runs, reviews = [], []
 
     def run(repo_dir, command, _timeout):
@@ -1127,7 +1134,7 @@ def test_a_candidate_whose_loops_fail_after_its_approval_goes_back(tmp_path, mon
     agent = _value_agent("right", "right")
     candidate = _prepare(tmp_path, monkeypatch, agent, review=review, test=run, log=_LOG_WITH_FAILURE)
 
-    assert candidate.action is CandidateAction.PATCH and "Accepted on round 2 of 3." in candidate.verification
+    assert candidate.action is CandidateAction.PATCH and "accepted, as round 2 of 3" in caplog.text
     assert agent.feedback[1].startswith("With your change, the failing test still fails within 40 loop(s)")
     # Each round was read before its loops, and the report carries one review: the round's that passed them.
     assert len(reviews) == 2 and candidate.verification.count("Review: ") == 1
@@ -1291,8 +1298,9 @@ def test_a_product_fix_brings_a_test_that_fails_without_it_and_passes_with_it(tm
     assert "+right" in candidate.patch and '+test "value is fixed"' in candidate.patch
 
 
-def test_a_product_fix_with_no_test_that_fails_without_it_goes_back_for_one(tmp_path, monkeypatch):
+def test_a_product_fix_with_no_test_that_fails_without_it_goes_back_for_one(tmp_path, monkeypatch, caplog):
     """The failing test passes without the fix too: nothing shows that the change to the product is the fix."""
+    caplog.set_level("INFO")
     monkeypatch.setattr(engine_mod, "_verify_product_change", _REAL_VERIFY_PRODUCT_CHANGE)
     source, head_sha = _source_repo(tmp_path)
     _install_clone(monkeypatch, source)
@@ -1307,7 +1315,7 @@ def test_a_product_fix_with_no_test_that_fails_without_it_goes_back_for_one(tmp_
         "Your patch changes `value.txt`, and nothing shows that change is the fix: without it, `true && test"
     )
     assert "passes. The failing test only meets the defect by chance. Add a test that reaches it on purpose" in agent.feedback[1]
-    assert candidate.action is CandidateAction.PATCH and "Accepted on round 2 of 3." in candidate.verification
+    assert candidate.action is CandidateAction.PATCH and "accepted, as round 2 of 3" in caplog.text
     assert "A test the patch adds, `value is fixed`, fails without the change to `value.txt`" in candidate.verification
 
 
@@ -2362,7 +2370,7 @@ def test_an_agent_that_runs_out_its_session_refuses_without_a_retry(tmp_path, mo
     assert len(calls) == rounds
     assert candidate.action is CandidateAction.REFUSE
     assert "whole session without finding an evidence-backed fix" in candidate.summary
-    assert ("Earlier round: With your change" in candidate.verification) is (rounds == 2)
+    assert ("An earlier attempt: With your change" in candidate.verification) is (rounds == 2)
 
 
 def test_the_review_is_bounded_by_the_deadline(tmp_path, monkeypatch):
@@ -2604,9 +2612,10 @@ def test_a_fix_that_breaks_the_test_beside_it_goes_back_before_the_review(tmp_pa
     assert '-    bad' in candidate.patch and "broken" not in candidate.patch
 
 
-def test_a_fix_in_the_tests_alone_says_why_the_server_is_right(tmp_path, monkeypatch):
+def test_a_fix_in_the_tests_alone_says_why_the_server_is_right(tmp_path, monkeypatch, caplog):
     """A patch to tests alone says the server is right, and nothing asked its author why: told to look in the
     tests first, it changed tests for failures the server had caused."""
+    caplog.set_level("INFO")
     candidate, told, reviews = _blocks_fix(
         tmp_path, monkeypatch, {"A": "bad"}, [{"A": "good"}] * 3, says=["", ""],
     )
@@ -2616,7 +2625,7 @@ def test_a_fix_in_the_tests_alone_says_why_the_server_is_right(tmp_path, monkeyp
         assert "If the log shows the server breaking what a user could see, the fix is in the server." in again
     # How the account is written costs no round: the third answer is the first one checked, and the one reviewed.
     assert candidate.action is CandidateAction.PATCH and len(told) == 3 and len(reviews) == 1
-    assert "Accepted on round" not in candidate.verification
+    assert "accepted, as round 1 of 3" in caplog.text
     assert candidate.server_behaviour == _SERVER_IS_RIGHT
 
 
@@ -2808,12 +2817,13 @@ def _checking_fix(tmp_path, monkeypatch, steps, **loop):
     return candidate, runs
 
 
-def test_a_session_has_its_change_run_as_it_goes_and_answers_once_it_has_seen_it_pass(tmp_path, monkeypatch):
+def test_a_session_has_its_change_run_as_it_goes_and_answers_once_it_has_seen_it_pass(tmp_path, monkeypatch, caplog):
     """Two rounds went on a patch whose test still failed: the session could not have known."""
+    caplog.set_level("INFO")
     candidate, runs = _checking_fix(tmp_path, monkeypatch, ["worse", "good"])
 
     # One round, and one session over its three runs: the first two each ended on a request for a check.
-    assert candidate.action is CandidateAction.PATCH and "Accepted on round" not in candidate.verification
+    assert candidate.action is CandidateAction.PATCH and "accepted, as round 1 of 3" in caplog.text
     assert len({id(run["session"]) for run in runs}) == 1 and [bool(run["checked"]) for run in runs] == [False, True, True]
     # What a round's feedback would have said of the first, and what the final verification runs of the second.
     assert runs[1]["checked"].startswith("With your change, the failing test still fails within 1 loop(s): `make")
