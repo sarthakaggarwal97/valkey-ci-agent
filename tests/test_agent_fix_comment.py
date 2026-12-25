@@ -187,6 +187,27 @@ def test_two_or_more_commands_are_one_table_with_their_shared_part_stated_once()
     assert sum("--only" in line for line in items) == 2
 
 
+def test_a_tests_long_name_is_not_set_out_as_a_command():
+    """A test whose name ran past a command's length was a row of the table: its name as the command, no result."""
+    from scripts.agent_fix.comment import check_items
+
+    name = "Timed out read-only scripts can be killed by SCRIPT KILL even when use nested coroutines"
+    named = [
+        f"The patch changes `{name}`, which passed with it.",
+        f"The patch changes the pull request's tests, so code ran the ones it has now: `{name}` in `tests/unit/scripting.tcl`.",
+    ]
+    items = check_items("\n".join([
+        f"With the fix, {_ran(_BUILD, '--fastfail --loops 40')} passed 40 loop(s).",
+        f"With the fix, {_ran(_BUILD, '--only x --fastfail --loops 1')} passed 1 loop(s).",
+        *named,
+    ]))
+
+    assert items[-2:] == [f"- {line}" for line in named]
+    assert sum(line.startswith("| ") for line in items) == 3  # the heading, and a row for each command
+    # Alone too: a check that ran no command is a list item, whatever code it names.
+    assert check_items(named[0]) == [f"- {named[0]}"]
+
+
 def test_a_unit_test_commands_grouping_is_shared_whole_and_its_repeats_are_its_loops():
     """Fork trial, five pull requests: the shared part lost the `;` and the `)` that close its groups to the
     Command column, so it could not be run as printed, and no row had its loops."""

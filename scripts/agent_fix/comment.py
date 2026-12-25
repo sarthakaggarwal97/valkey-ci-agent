@@ -427,8 +427,9 @@ def folded(lines: list[str]) -> list[str]:
     return ["<details><summary>Diagnosis and checks</summary>", "", *lines, "</details>", ""] if lines else []
 
 
-# A check of the bot's that ran a command, which it names in backticks: "`...` passed 40 loop(s)", "`...` failed 3 of 3 runs".
-_RAN_RE = re.compile(r"` (?:passed|failed)\b")
+# A check of the bot's that ran a command, which it names in backticks: "`...` passed 40 loop(s)", "`...` failed 3 of 3
+# runs", and of a build "`...` passes".
+_RAN_RE = re.compile(r"` (?:passed|passes|failed)\b")
 
 
 def candidate_context(
@@ -505,8 +506,7 @@ def check_items(verification: str) -> list[str]:
         if not line.strip():
             continue
         text = _plural(prose(line, 5_000))
-        command = next((match for match in _CODE_RE.finditer(text)
-                        if len(match.group(1)) > _INLINE_COMMAND_CHARS), None)
+        command = _command(text)
         checks.append((text, command.group(1) if command else ""))
     commands = [(text, command) for text, command in checks if command]
     if len(commands) > 1:
@@ -522,6 +522,20 @@ def check_items(verification: str) -> list[str]:
 
 _REVIEW = "Review: "
 _CODE_RE = re.compile(r"`([^`\n]+)`")
+
+
+def _command(text: str) -> re.Match[str] | None:
+    """The command of the check ``text``, when it is too long to read inside its sentence; None for any other code.
+
+    By what the sentence says of it, that it ran or that code checks with
+    it: a test's name is in backticks too, and a long one was set out as a
+    command, in a row of the table with no result.
+    """
+    return next((
+        match for match in _CODE_RE.finditer(text)
+        if len(match.group(1)) > _INLINE_COMMAND_CHARS
+        and (_RAN_RE.match(text, match.end() - 1) or text.endswith("with ", 0, match.start()))
+    ), None)
 # A shell word: runs of plain characters and quoted strings, as one token.
 _SHELL_WORD_RE = re.compile(r"""(?:[^\s'"]+|'[^']*'|"[^"]*")+""")
 # How many times a command repeats its tests: runtest's option, gtest-parallel's and the unit-test binary's.
@@ -638,8 +652,7 @@ def _cell(text: str) -> str:
 
 def _check_item(line: str) -> list[str]:
     text = _plural(prose(line, 5_000))
-    command = next((match for match in _CODE_RE.finditer(text)
-                    if len(match.group(1)) > _INLINE_COMMAND_CHARS), None)
+    command = _command(text)
     if command is None:
         return [f"- {text}"]
     before, after = text[:command.start()], text[command.end():]
