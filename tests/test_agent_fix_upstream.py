@@ -398,7 +398,7 @@ def test_a_refusal_rounds_after_a_rejected_diagnosis_still_sends_nothing_ahead(t
     repo, patch = _repo(tmp_path, "before\n")
     rounds = iter(["patch", "guess", "refuse"])
 
-    def agent(task, repo_dir, job_log, *, feedback="", timeout=0, context=None):
+    def agent(task, repo_dir, job_log, *, feedback="", timeout=0, context=None, **_session):
         step = next(rounds)
         if step == "refuse":
             return FixCandidate(action=CandidateAction.REFUSE, summary="The log establishes no cause.")

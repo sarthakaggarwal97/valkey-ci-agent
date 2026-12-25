@@ -235,11 +235,15 @@ def run_agent(
     evidence_dir: str | Path | None = None,
     extra_dirs: tuple[str, ...] = (),
     quiet: bool = False,
+    config_dir: str = "",
+    resume: str = "",
 ) -> AgentRunResult:
     """Run Claude Code under a named capability profile.
 
     The profile controls tool permissions, timeout, effort, and audit labels.
     ``extra_dirs`` are directories besides ``cwd`` a confined profile may read.
+    ``config_dir`` keeps the conversation for a later run to take up with
+    ``resume`` (see claude_code.run_claude_code).
     ``quiet`` keeps what the session writes out of the log
     (see claude_code.run_claude_code).
     Optional evidence is written after the process exits so generated files in
@@ -267,6 +271,8 @@ def run_agent(
         extra_dirs=extra_dirs,
         run_as=isolated_user() if profile.isolated else "",
         quiet=quiet,
+        config_dir=config_dir,
+        resume=resume,
     )
     finished_at = datetime.now(timezone.utc).isoformat()
     result = AgentRunResult(
