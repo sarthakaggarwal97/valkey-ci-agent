@@ -193,8 +193,8 @@ a guess in Claude's own voice ("I estimate", "probably") in the root cause or
 the summary, which are published as what the log and the code show: what it
 infers goes in its notes. And so is a link in the paragraphs that open a
 pull request's description, which become the commit message. A revision is
-held to the wait on the clock and the link only: for the rest, a reviewer's
-own words decide it.
+held to the wait on time and the link only, and may put back a sleep the base
+branch's test had: for the rest, a reviewer's own words decide it.
 
 ## How the fix is tested
 

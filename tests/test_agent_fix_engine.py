@@ -4597,6 +4597,29 @@ def test_a_revision_asked_for_a_wait_does_not_answer_with_a_wait_on_the_clock(tm
     assert candidate.action is CandidateAction.REFUSE and not candidate.patch
 
 
+def test_a_revision_does_not_put_a_sleep_where_the_wait_was(tmp_path, monkeypatch):
+    """Told that its wait on the clock was a sleep, a revision took the wait out and wrote a longer sleep than the
+    base branch has. The sleep the base branch's test had is the one a reviewer can ask to have back."""
+    from scripts.agent_fix.models import ThreadReply
+
+    task = _reviewed_pr(tmp_path, monkeypatch)
+    seen: list[str] = []
+
+    def agent(task, repo_dir, job_log, *, feedback="", **_kwargs):
+        seen.append(feedback)
+        path = Path(repo_dir) / _REVISED_TEST
+        text = path.read_text(encoding="utf-8").replace("after 500", "wait_for_child")
+        path.write_text(text.replace("    wait_for_child", "    after 100" if feedback else "    after 500"), encoding="utf-8")
+        return FixCandidate(action=CandidateAction.PATCH, changed_paths=(_REVISED_TEST,),
+                            replies=(ThreadReply("T1", True, "The test is as it was."),))
+
+    candidate = engine_mod.prepare_revision(task, agent_func=agent, test_func=_ran, review_func=lambda *_a, **_k: (True, "ok"))
+
+    assert seen[1].startswith(f"Your patch adds a fixed sleep to `{_REVISED_TEST}` (`after 500`).")
+    assert "leave the test's timing as the base branch has it" in seen[1]
+    assert len(seen) == 2 and candidate.action is CandidateAction.PATCH and "+    after 100" in candidate.patch
+
+
 def test_a_description_written_again_holds_no_link(tmp_path, monkeypatch):
     from scripts.agent_fix.models import ThreadReply
 
