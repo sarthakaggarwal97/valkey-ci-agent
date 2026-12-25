@@ -188,9 +188,11 @@ add up: a commit Claude made itself, a fix with no root cause or reasoning, a
 port that isn't a real merged
 commit or is already on the branch, or a suggested patch that is too large.
 A patch Claude wrote is also sent back when it adds a comment longer than
-three lines to a Tcl test, a fixed `after N` sleep, or a `wait_for_condition`
-that only polls the clock, which is the same sleep: what reviewers sent
-back most often is checked in code, not left to Claude's instructions. So is
+three lines to a Tcl file under `tests/`, a helper's documentation too and
+all but the one a new file opens with, a fixed `after N` sleep, or a
+`wait_for_condition` that only polls the clock, which is the same sleep: what
+reviewers sent back most often is checked in code, not left to Claude's
+instructions. So is
 a guess in Claude's own voice ("I estimate", "probably") in the root cause or
 the summary, which are published as what the log and the code show: what it
 infers goes in its notes. And so is a link in the paragraphs that open a

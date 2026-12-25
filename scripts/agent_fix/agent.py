@@ -430,7 +430,9 @@ test they do not want goes, a wait they want done another way is done that
 way, and a doubt you have about it goes in the reply, beside the change. A
 reviewer who asks for a wait in place of a sleep means a wait on what the
 server or a client reports once the operation is done, never on the time
-that has passed: a fixed time passes differently on every machine. Do
+that has passed: a fixed time passes differently on every machine. Code
+sends back a sleep the base branch's test does not have, whoever asks for it:
+say so in the reply. Do
 not keep what they asked to change and argue for it. A patch does not undo the
 fix, or weaken a test or change product source that no comment names;
 never a workflow change. Change nothing only for a comment that asks a

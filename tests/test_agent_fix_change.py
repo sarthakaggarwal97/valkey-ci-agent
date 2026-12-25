@@ -901,8 +901,6 @@ def _change_repo(tmp_path):
     # A file git shows no lines of: none of the checks below would see what it holds.
     ("tests/unit/.gitattributes", "a.tcl -diff", "decides whether git shows a file's lines"),
     ("tests/assets/a.rdb", "REDIS\0", "a binary file"),
-    ("tests/unit/a.tcl", "    after 1000", "adds a fixed sleep"),
-    ("tests/unit/a.tcl", "    wait_for_condition 50 100 {[clock seconds] > $deadline}", "reads only the clock"),
     ("tests/unit/a.tcl", "    wait_for_condition 50 100 {[s rdb_bgsave_in_progress] == 0}", ""),
     ("src/a.c", "\n".join(f"int v{n};" for n in range(change_mod.MAX_PRODUCT_LINES + 1)), "more than a reviewer reads"),
     ("tests/unit/a.tcl", "\n".join(f"# {n}" for n in range(change_mod.MAX_PRODUCT_LINES + 1)), ""),
@@ -1325,7 +1323,11 @@ def test_a_labelled_issues_commands_run_off_the_network_and_unlogged_unless_a_te
     ("", [TestRun(True, ""), TestRun(True, "", "[ok]: another test (1 ms)")], "passed without running your test"),
     ("", [TestRun(True, ""), TestRun(False, "", "[exception]: Executing test client: connection refused")],
      "failed, but not on your test's own assertion"),
+    # What every fix's patch is held to, a new test is held to: a wait on time, and a comment over three lines.
     ("    after 100", [], "Your patch adds a fixed sleep to"),
+    ("    wait_for_condition 50 100 {[clock seconds] > $deadline} else {fail x}", [], "reads only the clock"),
+    ("    # one\n    # two\n    # three\n    # four\n    assert_equal right [value]", [],
+     f"Your patch adds a comment of 4 lines to `{_TEST_FILE}`."),
 ])
 def test_what_is_not_evidence_goes_back_to_the_agent_with_the_reason(tmp_path, monkeypatch, write, runs, problem):
     forced = iter(runs)
@@ -1815,7 +1817,7 @@ def test_more_tests_than_code_runs_are_sent_back(tmp_path, monkeypatch):
 
 def test_a_test_too_large_for_a_comment_is_written_again(tmp_path, monkeypatch):
     """A refusal shows the test on the issue, and a comment that is too long is never posted."""
-    padding = "\n".join(f"    # line {number} of a very long setup" for number in range(2_000))
+    padding = "\n".join(f'    r set key:{number} "a very long setup"' for number in range(2_000))
     writer = _test_writer(f"{padding}\n    assert_equal right [value]", "assert_equal right [value]")
 
     candidate, _head = _prepare_change(tmp_path, monkeypatch, test_writer=writer)
@@ -2043,6 +2045,44 @@ def test_a_review_round_that_leaves_the_test_passing_without_the_change_goes_bac
 
     assert candidate.action is CandidateAction.PATCH and "skip" not in candidate.patch
     assert "Without the product change, the pull request's tests failed 0 of 3 runs" in author.feedback[1]
+
+
+def test_a_review_round_may_put_back_the_sleep_the_base_branch_had_and_no_other(tmp_path, monkeypatch):
+    """A reviewer who asks for a test to go back to what it was gets it, on a labelled issue's pull request as on
+    any other: the limits on a labelled change ran first and sent the base branch's own sleep back."""
+    source, _initial = _source_repo(tmp_path)
+    (source / _TEST_FILE).parent.mkdir(parents=True)
+    (source / _TEST_FILE).write_text('test "older" {\n    after 100\n}\n', encoding="utf-8")
+    git(source, "add", "-A")
+    git(source, "commit", "-m", "a test that sleeps")
+    base = git(source, "rev-parse", "HEAD")
+    git(source, "branch", "upstream", base)
+    waits = f'test "older" {{\n    wait_for_value\n}}\ntest "{_TEST_NAME}" {{\n}}\n'
+    (source / _TEST_FILE).write_text(waits, encoding="utf-8")
+    (source / "value.txt").write_text("right\n", encoding="utf-8")
+    git(source, "commit", "-am", "the pull request")
+    task = _review_task(git(source, "rev-parse", "HEAD"), base)
+    _install_clone(monkeypatch, source)
+    author = _value_agent("right, loudly", "right, loudly")
+
+    def agent(task, repo_dir, job_log, *, feedback="", **kwargs):
+        sleep = "after 100" if feedback else "after 500"
+        (Path(repo_dir) / _TEST_FILE).write_text(waits.replace("wait_for_value", sleep), encoding="utf-8")
+        made = author(task, repo_dir, job_log, feedback=feedback, **kwargs)
+        return replace(made, changed_paths=(_TEST_FILE, "value.txt"))
+
+    def test(repo_dir, command, _timeout):
+        if command == "true":
+            return TestRun(True, "built")
+        right = "right" in (Path(repo_dir) / "value.txt").read_text(encoding="utf-8")
+        report = "\n".join(f"[ok]: {name} (1 ms)" if right else f"[err]: {name} in {_TEST_FILE}" for name in ("older", _TEST_NAME))
+        return TestRun(right, report, report)
+
+    candidate = change_mod.prepare_review(task, agent_func=agent, review_func=_approves, test_func=test)
+
+    assert author.feedback[1].startswith(f"Your patch adds a fixed sleep to `{_TEST_FILE}` (`after 500`).")
+    assert len(author.feedback) == 2 and candidate.action is CandidateAction.PATCH
+    assert "+    after 100" in candidate.patch
 
 
 def test_a_review_round_may_change_the_test_and_the_product_together(tmp_path, monkeypatch):

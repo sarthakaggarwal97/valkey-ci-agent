@@ -1224,6 +1224,8 @@ def test_a_revision_is_asked_for_with_the_pull_request_and_its_threads_not_a_job
     policy = " ".join(seen["prompt"].split())
     assert "a comment or a test they do not want goes" in policy and "a doubt you have about it goes in the reply" in policy
     assert "Do not keep what they asked to change and argue for it." in policy and "you find wrong" not in policy
+    # The one thing code holds a revision to against a reviewer's word, said where that word is said to decide.
+    assert "Code sends back a sleep the base branch's test does not have, whoever asks for it: say so in the reply." in policy
     assert "### Verification\nCode checks your change with `make`." in seen["prompt"]
     assert "do not claim to have\nrun anything" in seen["prompt"]
     assert "failed-job log" not in seen["prompt"] and "`port`" not in seen["prompt"]
