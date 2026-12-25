@@ -478,7 +478,6 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
         )
         pull = retry_github_call(
             lambda: gh.get_repo(failure.repo_full_name).get_pull(failure.pr_number),
-            retries=3,
             description=f"get #{failure.pr_number}",
         )
         if backport:
@@ -486,7 +485,6 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
         else:
             retry_github_call(
                 lambda: pull.create_issue_comment(f"{body}\n\n{markers}"),
-                retries=3,
                 description=f"post automatic CI follow-up on #{failure.pr_number}",
             )
         if plan.task.target.fix_branch and result.pr_number and result.kind in _FIXED_KINDS and not backport:
@@ -495,7 +493,6 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
                 retry_github_call(
                     lambda: gh.get_repo(failure.repo_full_name).get_pull(result.pr_number)
                     .create_issue_comment(explained),
-                    retries=3,
                     description=f"explain the fix on #{result.pr_number}",
                 )
             except Exception as exc:  # noqa: BLE001 - the commit message explains it too
@@ -537,7 +534,6 @@ def _suggest_backport(pull: Any, result: FixResult, body: str, markers: str) -> 
     if earlier is None:
         retry_github_call(
             lambda: pull.create_issue_comment(f"{body}\n\n{tag}\n{markers}"),
-            retries=3,
             description=f"suggest backporting #{result.pr_number} on #{pull.number}",
         )
         return
@@ -554,7 +550,6 @@ def _suggest_backport(pull: Any, result: FixResult, body: str, markers: str) -> 
         also = f"It also fixes `{job}`."
     retry_github_call(
         lambda: earlier.edit(body=f"{earlier.body}\n{also}\n{markers}"),
-        retries=3,
         description=f"add a failure to the suggestion of #{result.pr_number} on #{pull.number}",
     )
 

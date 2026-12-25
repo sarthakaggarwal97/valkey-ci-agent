@@ -192,7 +192,6 @@ def _recent_comments(repo: Any, since_epoch: float) -> list[Any]:
     return list(
         retry_github_call(
             lambda: repo.get_issues_comments(sort="updated", direction="desc", since=since),
-            retries=3,
             description=f"list issue comments for {repo.full_name}",
         )
     )
@@ -211,9 +210,7 @@ def _pull_request_number(repo: Any, comment: Any) -> int | None:
     if number is None:
         return None
     issue = retry_github_call(
-        lambda: repo.get_issue(number),
-        retries=3,
-        description=f"get issue {number} for comment {comment.id}",
+        lambda: repo.get_issue(number), description=f"get issue {number} for comment {comment.id}",
     )
     return number if getattr(issue, "pull_request", None) is not None else None
 

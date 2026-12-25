@@ -363,7 +363,6 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
         retry_github_call(
             lambda: gh.get_repo(failure.repo_full_name).get_pull(failure.pr_number)
             .create_issue_comment(f"{render_change(result)}\n\n{marker}"),
-            retries=3,
             description=f"report on #{failure.pr_number}",
         )
     return {

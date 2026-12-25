@@ -407,9 +407,7 @@ def plan_request(
         return {"repo": repo_full_name, "pr": pr_number, "action": "skipped", "reason": reason}
     count = comment_count(task.revision.threads)
     status = retry_github_call(
-        lambda: repo.get_issue(pr_number).create_comment(_addressing(count)),
-        retries=3,
-        description=f"comment on PR #{pr_number}",
+        lambda: repo.get_issue(pr_number).create_comment(_addressing(count)), description=f"comment on PR #{pr_number}",
     )
     return FixPlan(front_door=FrontDoor.REVIEW, task=task, comment_id=int(status.id))
 
@@ -432,7 +430,7 @@ def answer_threads(gh: Any, task: FixTask, result: FixResult) -> None:
     # A request with no place in the diff is answered in the pull request's own comment (``report_body``).
     threads = [thread for thread in revision.threads if thread.comment_id]
     pr = retry_github_call(
-        lambda: gh.get_repo(failure.repo_full_name).get_pull(failure.pr_number), retries=3,
+        lambda: gh.get_repo(failure.repo_full_name).get_pull(failure.pr_number),
         description=f"get PR #{failure.pr_number}",
     )
     unanswered: list[int] = []
@@ -440,7 +438,6 @@ def answer_threads(gh: Any, task: FixTask, result: FixResult) -> None:
         try:
             retry_github_call(
                 lambda: pr.create_review_comment_reply(thread.comment_id, _marked(thread_reply(thread, result))),
-                retries=3,
                 description=f"reply to review comment {thread.comment_id}",
             )
         except Exception as exc:  # noqa: BLE001 - the other threads are still answered
@@ -498,7 +495,6 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
     issue = gh.get_repo(failure.repo_full_name).get_issue(failure.pr_number)
     retry_github_call(
         lambda: issue.get_comment(plan.comment_id).edit(body) if plan.comment_id else issue.create_comment(body),
-        retries=3,
         description=f"report on PR #{failure.pr_number}",
     )
     answer_threads(gh, plan.task, result)

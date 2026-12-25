@@ -161,7 +161,6 @@ def _post_comment(gh: Any, repo_full_name: str, pr_number: int, body: str) -> No
     marked = f"{body}\n\n{COMMAND_MARKER}"
     retry_github_call(
         lambda: gh.get_repo(repo_full_name).get_issue(pr_number).create_comment(marked),
-        retries=3,
         description=f"comment on PR #{pr_number}",
     )
 
