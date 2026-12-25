@@ -213,7 +213,8 @@ hangs still leaves time to answer. Whatever the run wrote to the tree is
 taken out again. Claude's process has ended before the command runs, so
 none of the checkout's code runs beside a process that holds the model's
 credentials, and the conversation is kept where the account the tests run
-as cannot reach it. A labelled issue's change and a revision for a review
+as cannot reach it. The work on a labelled issue (its change, and a fix to
+its pull request's CI) and a revision for a review
 are written without checks.
 
 In each round, a port is first cherry-picked into the code. If it conflicts,
@@ -253,8 +254,7 @@ rarely fails on demand. It tells the reader how much the loops prove.
 
 The run without the fix takes the loop count the fix passed: 40, or 4 under
 valgrind, or the fewer that fit when one loop is slow, as under a sanitizer.
-It may take the same 45 minutes, but never the last 30 minutes of the fix's
-time budget where the review is still to come, which are kept for it. When that leaves time for fewer
+It may take the same 45 minutes, of what the review has left. When that leaves time for fewer
 loops, fewer run, and the report gives the number that ran. When it leaves
 no time for one loop, or the run does not finish, the report says that and
 gives no figure. The run is made once for a fix, and a later round that
@@ -290,8 +290,8 @@ reviews the fix with the same conventions and the test results in front of
 it, and has to approve. It reads a fix to a failed CI job once each of its
 tests has run once, before they are looped, and the reviewer of a fix
 written here is told so. The loops' 45 minutes are kept back for them out of
-what is left, as long as that leaves the review 30. A revision and a
-labelled issue's change are reviewed last, after
+what is left, as long as that leaves the review 30. A revision and the
+work on a labelled issue are reviewed last, after
 their loops. It is told to check Claude's diagnosis against the
 log rather than take it as given, and to reject a longer timeout or a looser
 threshold that comes without a reason, and any change made so that a test can
