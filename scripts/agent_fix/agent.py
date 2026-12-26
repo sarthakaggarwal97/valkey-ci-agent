@@ -624,7 +624,9 @@ def _context_prompt(context: FixContext, context_dir: Path, allows_port: bool) -
             "failing. Where the runs say which commit they tested, it gives each run's, and where the checkout "
             "has those it lists, for a failing test, the commits between the last run in which it did not fail "
             "and the first in which it did, each with whether it changes `src/` or `tests/`. You cannot look CI "
-            "up: read this instead. It is a record, not a finding: nothing has decided what it means."
+            "up: read this instead. It is a record, not a finding: nothing has decided what it means. A diagnosis "
+            "has to account for it: for every job it shows the test failing in, and for the runs it shows it "
+            "not failing in."
         )
     if context.unported_changes:
         unported = context_dir / "upstream-changes.md"
@@ -1704,7 +1706,8 @@ def review_candidate(
                 f"The author was shown the failure's record in CI in {record_path}: the failed run and the runs "
                 "of the same workflow before it, with how the job that failed ended in each and the jobs whose "
                 "log shows the failing test failing, and where it has them the commits between two of the runs. "
-                "It is a record, not a finding: nothing has decided what it means.\n"
+                "It is a record, not a finding: nothing has decided what it means. A diagnosis has to account "
+                "for it: for every job it shows the test failing in, and for the runs it shows it not failing in.\n"
             )
         if context.revision_threads:
             diff_path, threads_path = _revision_files(context, Path(log_dir))

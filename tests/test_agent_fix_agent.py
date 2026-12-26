@@ -1123,7 +1123,8 @@ def test_a_fix_and_its_review_read_the_failures_record_in_ci_as_a_record(tmp_pat
     assert "ci-history.md lists the failed run and the runs of the same workflow before it, newest first" in section
     assert "how the job that failed ended in it, and the jobs whose log shows the failing test failing" in section
     # What it is, and no more: which of the two it points to, the test or the server, is the session's to say.
-    assert section.endswith("It is a record, not a finding: nothing has decided what it means.")
+    assert "It is a record, not a finding: nothing has decided what it means." in section
+    assert section.endswith("for every job it shows the test failing in, and for the runs it shows it not failing in.")
 
     agent_mod.run_fix_agent(_task(), str(tmp_path), "log", context=FixContext())
     assert "ci-history.md" not in seen["files"] and "record in CI" not in seen["prompt"]

@@ -266,6 +266,7 @@ def test_the_commits_between_the_last_run_without_the_failure_and_the_first_with
     assert f"- 2026-03-03 00:10 run 30 on `{test[:12]}`: `{JOB}` ended as `success`\n  - the test failed in `test-alpine`" in rendered
     assert "  - the test failed in no job whose log was read\n" in rendered
     assert "This is a record: nothing has decided what it means." in rendered
+    assert "\nThe test failed in 1 job of the failed run, and in 1 of the 3 runs listed before it.\n" in rendered
     # From the run before the first that shows the test failing, in whichever job, to that one.
     assert f"## `{TEST.name}`: the commits between runs 10 and 30\n" in rendered
     assert f"Run 10 (2026-03-01 00:10, `{start[:12]}`) is the last listed in which `{JOB}` succeeded, or failed" in rendered

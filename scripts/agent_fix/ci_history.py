@@ -201,6 +201,7 @@ def render_ci_history(repo_dir: str, history: CiHistory | None) -> str:
         "",
         f"The failing test{'s' if len(history.tests) > 1 else ''}: {named}" if named
         else "The failed job's log names no failing test: only how the job ended is listed.",
+        *_in_short(history),
     ]
     if history.caller:
         lines += [
@@ -238,6 +239,27 @@ def render_ci_history(repo_dir: str, history: CiHistory | None) -> str:
         tests = ", ".join(f"`{history.tests[at].name or history.tests[at].file}`" for at in of if at >= 0)
         lines += _between(repo_dir, job, tests, last, first)
     return "\n".join(lines) + "\n"
+
+
+def _in_short(history: CiHistory) -> list[str]:
+    """Markdown lines: for each failing test, how many jobs of the failed run and how many earlier runs it failed in.
+
+    Counted from the list that follows, which has a line for each run with
+    its jobs' names.
+    """
+    failed, earlier = history.runs[0], history.runs[1:]
+    lines = []
+    for at, test in enumerate(history.tests):
+        what = "The test" if len(history.tests) == 1 else f"`{test.name or test.file}`"
+        jobs = len(failed.failed_in[at])
+        line = f"{what} failed in {jobs} job{'' if jobs == 1 else 's'} of the failed run"
+        if earlier:
+            before = sum(1 for run in earlier if run.failed_in[at])
+            unread = sum(1 for run in earlier if run.unread)
+            line += f", and in {before or 'none'} of the {len(earlier)} runs listed before it"
+            line += f"; {unread} of those have a failed job whose log was not read" if unread else ""
+        lines.append(line + ".")
+    return lines and ["", *lines]
 
 
 def _named(test: FailedTest) -> str:
