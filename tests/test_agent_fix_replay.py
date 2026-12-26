@@ -12,6 +12,7 @@ from scripts.agent_fix import replay as replay_mod
 from scripts.agent_fix.agent import AgentTimeout
 from scripts.agent_fix.models import (
     CandidateAction,
+    CiHistory,
     FailedTest,
     FixCandidate,
     FixContext,
@@ -760,6 +761,10 @@ def test_a_job_s_log_is_downloaded_once_for_the_failure_and_the_patch_reviewed_f
     monkeypatch.setattr(replay_mod, "ArtifactClient", Client)
     monkeypatch.setattr(replay_mod, "Github", lambda **_kwargs: None)
     monkeypatch.setenv("TARGET_TOKEN", "t")
+    # The failure's record in CI is read with its log, where there is a token to read it with.
+    monkeypatch.setattr(replay_mod, "find_ci_history", lambda _gh, _client, failure, _tests: CiHistory(
+        workflow="daily", event="schedule", branch="unstable", job=failure.job_name, caller="", tests=(), runs=(),
+    ))
 
     assert replay_mod.main(["logs", "--logs", str(tmp_path), "--case", "6067", "--case", "review-6067"]) == 0
 
@@ -767,8 +772,12 @@ def test_a_job_s_log_is_downloaded_once_for_the_failure_and_the_patch_reviewed_f
     assert downloaded == [job] and tmp_path.joinpath(f"{job}.log").read_text(encoding="utf-8") == f"the log of {job}"
     # And read by its job when the case is run.
     ran: list[str] = []
-    monkeypatch.setattr(replay_mod, "replay", lambda case, log, **_k: ran.append(log) or Replayed(case.name, "met"))
+    given: list = []
+    monkeypatch.setattr(replay_mod, "replay", lambda case, log, **kept: (
+        given.append(kept["history"]) or ran.append(log) or Replayed(case.name, "met")
+    ))
     monkeypatch.setattr(replay_mod, "review", lambda case, log: ran.append(log) or Replayed(case.name, "met"))
     out = tmp_path / "replay.json"
     assert replay_mod.main(["run", "--logs", str(tmp_path), "--out", str(out), "--case", "6067", "--case", "review-6067"]) == 0
     assert ran == [f"the log of {job}"] * 2
+    assert [history.job for history in given] == ["test-sanitizer-address"]

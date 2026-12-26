@@ -9,8 +9,9 @@ already fixes it, no change at all). Each case in ``replay_reviews.json`` is
 a patch the bot proposed for such a job, and whether the maintainers merged
 it as it was or asked for a change, and which.
 
-``logs`` downloads the cases' job logs, the only step that needs a GitHub
-token. ``run`` then gives the agent each failure as a fix job does, on a
+``logs`` downloads the cases' job logs, and reads each failure's record in CI
+as it was then (:func:`scripts.agent_fix.ci_history.find_ci_history`), the
+only step that needs a GitHub token. ``run`` then gives the agent each failure as a fix job does, on a
 clone at the case's commit with the log, the prompt and the guide, and takes
 its answer as far as a fix job takes one before it loops a test: code checks
 what it hands back (:func:`scripts.agent_fix.engine.agent_round`), the fix
@@ -49,6 +50,7 @@ from typing import Any
 from github import Auth, Github
 
 from scripts.agent_fix.agent import WRONG_DIAGNOSIS, review_candidate, run_fix_agent, writing_session
+from scripts.agent_fix.ci_history import find_ci_history
 from scripts.agent_fix.engine import (
     _KEPT_TREE,
     _LEAST_S,
@@ -83,6 +85,7 @@ from scripts.agent_fix.engine import (
 from scripts.agent_fix.engine import _shown as one_run
 from scripts.agent_fix.models import (
     CandidateAction,
+    CiHistory,
     FailedTest,
     Failure,
     FixCandidate,
@@ -381,9 +384,11 @@ def _as_written(outcome: RoundOutcome, repo_dir: str) -> RoundOutcome:
 
 def replay(
     case: Case, job_log: str, agent_func: AgentFunc = run_fix_agent, review_func: ReviewFunc | None = None,
-    run_test: TestFunc | None = None,
+    run_test: TestFunc | None = None, history: CiHistory | None = None,
 ) -> Replayed:
     """``case``, given to the agent with ``job_log`` as a fix job gives it, and held to what its answer has to be.
+
+    ``history`` is the failure's record in CI as a fix job's plan reads it, which a replay reads with the logs.
 
     As far as a fix job goes before it loops a test: each answer is checked
     by code and then read by the review, and what either sends back goes
@@ -397,7 +402,7 @@ def replay(
     """
     if not job_log:
         return Replayed(case.name, "expired", open=case.open, kind=case.kind)
-    task = task_for(case, recorded(case))
+    task = replace(task_for(case, recorded(case)), ci_history=history)
     reviewer = review_func or review_candidate
     session_s = _SESSION_S if run_test is None else _BUILT_SESSION_S
     first: RoundOutcome | None = None
@@ -817,13 +822,22 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"{args.step} needs --logs")
     if args.step == "logs":
         token = os.environ["TARGET_TOKEN"]
-        client = ArtifactClient(Github(auth=Auth.Token(token)), token=token)
+        gh = Github(auth=Auth.Token(token))
+        client = ArtifactClient(gh, token=token)
         args.logs.mkdir(parents=True, exist_ok=True)
         for case in cases:
             # By its job: a failure and the patch reviewed for it share a log.
             log = args.logs / f"{case.job_id}.log"
             if not log.is_file():
                 log.write_text(client.download_job_log(case.repo, case.job_id), encoding="utf-8")
+            record = _record(args.logs, case)
+            if isinstance(case, Case) and not record.is_file():
+                # As a fix job's plan reads it: for the tests the log shows failing, as of the failed run.
+                task = task_for(case)
+                tests = failed_tests(task, log.read_text(encoding="utf-8", errors="replace")) or case.tests
+                found = find_ci_history(gh, client, task.failure, tests)
+                if found is not None:
+                    save(record, found)
         return 0
     if args.out is None:
         parser.error("run needs --out")
@@ -834,7 +848,11 @@ def main(argv: list[str] | None = None) -> int:
         if isinstance(case, Reviewed):
             results.append(review(case, job_log))
         elif isinstance(case, Case):
-            results.append(replay(case, job_log, run_test=run_test_command if args.built else None))
+            record = _record(args.logs, case)
+            results.append(replay(
+                case, job_log, run_test=run_test_command if args.built else None,
+                history=load(record, CiHistory) if record.is_file() else None,
+            ))
         logger.info("Case %s: %s %s", case.name, results[-1].result, " ".join(results[-1].short))
         save(args.out, tuple(results))
     _shown(summary(cases, results))
@@ -844,6 +862,11 @@ def main(argv: list[str] | None = None) -> int:
         if result.result in ("failed", "expired") or (result.result == "not met" and not result.open)
     ]
     return 1 if turned else 0
+
+
+def _record(logs: Path, case: Past) -> Path:
+    """Where ``case``'s record in CI is kept, beside its job's log."""
+    return logs / f"{case.job_id}.history.json"
 
 
 def _shown(table: str) -> int:
