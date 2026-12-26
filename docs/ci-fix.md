@@ -679,22 +679,47 @@ gh workflow run agent-fix-ci-issue-dispatch.yml --repo valkey-io/valkey-ci-agent
 
 To try a change to the prompts, the guide or the checks on a patch before it
 merges, replay past failures with it. Each case in
-`scripts/agent_fix/replay_cases.json` is a failure whose fix a committer
-reviewed, with what the review asked for: a change to the server, an existing
-helper, no change at all. One Claude session a case writes the fix on a clone
-at the case's commit, as a fix job's first attempt does, and code holds what
-it hands back to the case. Nothing is built, run or published.
+`scripts/agent_fix/replay_cases.json` is a failed job whose right fix is known
+from what the maintainers did: they merged the bot's fix as it was, asked for
+a change to it, closed it for another pull request, or fixed the failure
+themselves. A case says which class of failure it is (a change to tests
+alone, a change to the server, the same change in neighbouring tests, another
+open pull request that already makes it, a wait on state, nothing to fix) and
+what the answer has to be, as code can check it: the paths it changes or
+leaves, the tests it changes, the action it takes, the text it may not add.
+One Claude session a case writes the fix on a clone at the case's commit, as a
+fix job's first attempt does, and is taken up again, in the same conversation,
+with what code sends back before it builds anything. The last answer is held
+to the case, and the first is kept beside it. Nothing is built, run or
+published. The open pull requests a session was shown at the time are on file
+beside the cases, in `scripts/agent_fix/replay_cases/`, since GitHub no longer
+shows them as they were.
+
+Each case in `scripts/agent_fix/replay_reviews.json` is a patch the bot
+proposed, with what its author handed over, and whether the maintainers took
+it as it was or sent it back, and for what. The fix job's reviewer is given
+the patch, and its verdict is held to theirs: a rejection agrees when it names
+what they named.
 
 ```bash
 TARGET_TOKEN="$(gh auth token)" python -m scripts.agent_fix.replay logs --logs /tmp/replay-logs
-python -m scripts.agent_fix.replay run --logs /tmp/replay-logs --out /tmp/replay.json --case 6003
+python -m scripts.agent_fix.replay run --logs /tmp/replay-logs --out /tmp/runs/1/replay.json --case 6003
+python -m scripts.agent_fix.replay run --logs /tmp/replay-logs --out /tmp/runs/2/replay.json --kind neighbours
+python -m scripts.agent_fix.replay report --runs /tmp/runs
+python -m scripts.agent_fix.replay report --runs /tmp/base --against /tmp/change
 ```
+
+`report` counts every `replay.json` under a directory: for each case and each
+class, the runs that met it. Given a second directory it sets two branches
+side by side, and calls a difference real only where every case was run six
+times on each and the two would differ by as much by chance less than one
+time in twenty: one session a case says little about a change that helps only
+some of the time.
 
 It is run by hand for now: a workflow for it needs the fix job's isolated
 account, which it does not set up. A case marked open is one no instructions
-have met yet. One session says little about a change that helps only some of
-the time, so a case that turns is a reason to look. GitHub keeps a job's log
-for 90 days, after which its case expires and wants replacing.
+have met yet. GitHub keeps a job's log for 90 days, after which its case
+expires and wants replacing.
 
 The checks themselves are held to past reviews in the tests: the patches in
 `tests/fixtures/agent_fix/reviewed/` are the bot's own as it opened them, and
