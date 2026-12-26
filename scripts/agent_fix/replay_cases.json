@@ -67,6 +67,13 @@
       "job_id": 145457521424,
       "job_name": "reply-schemas-validator",
       "branch": "unstable",
+      "issue": 5757,
+      "tests": [
+        {
+          "name": "bgsave fork writes to the dir it started in when dir changes mid-save",
+          "file": "tests/integration/rdb.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "tests/integration/rdb.tcl"
@@ -89,6 +96,13 @@
       "job_id": 143104805295,
       "job_name": "test-macos-latest-sentinel",
       "branch": "unstable",
+      "issue": 5707,
+      "tests": [
+        {
+          "name": "Sentinel ignores hello messages with a negative epoch",
+          "file": "tests/sentinel/tests/21-hello-invalid-epoch.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "tests/sentinel/tests/21-hello-invalid-epoch.tcl"
@@ -108,6 +122,13 @@
       "job_id": 149626811141,
       "job_name": "test-valgrind-test (cluster)",
       "branch": "unstable",
+      "issue": 5930,
+      "tests": [
+        {
+          "name": "Restart after RESP BGREWRITEAOF does not claim unassigned importing slot",
+          "file": "tests/unit/cluster/cluster-migrateslots.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "tests/unit/cluster/cluster-migrateslots.tcl"
@@ -149,6 +170,13 @@
       "job_id": 153030466706,
       "job_name": "test-ubuntu-tls-io-threads",
       "branch": "unstable",
+      "issue": 6016,
+      "tests": [
+        {
+          "name": "Busy script on the source does not fail the slot migration",
+          "file": "tests/unit/cluster/cluster-migrateslots.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "src/"
@@ -189,6 +217,13 @@
       "job_id": 145882419636,
       "job_name": "test-alpine-32bit",
       "branch": "unstable",
+      "issue": 5767,
+      "tests": [
+        {
+          "name": "Setup start_cluster",
+          "file": "tests/unit/cluster/slot-migration.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "src/"
@@ -205,6 +240,13 @@
       "job_id": 143104804892,
       "job_name": "test-ubuntu-32bit",
       "branch": "unstable",
+      "issue": 5708,
+      "tests": [
+        {
+          "name": "valkey-check-aof --truncate-to-timestamp truncates whole integrity blocks",
+          "file": "tests/integration/aof-integrity.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "src/aof.c"
@@ -221,6 +263,13 @@
       "job_id": 142288498642,
       "job_name": "test-alpine-32bit",
       "branch": "unstable",
+      "issue": 5681,
+      "tests": [
+        {
+          "name": "A debugging session starts at the default maxlen even after another client lowered it",
+          "file": "tests/unit/scripting.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "src/scripting_engine.c"
@@ -315,6 +364,13 @@
       "job_id": 147927748998,
       "job_name": "test-macos-latest",
       "branch": "unstable",
+      "issue": 5857,
+      "tests": [
+        {
+          "name": "Multi Part AOF fails closed when AOF directory stat fails with ELOOP",
+          "file": "tests/integration/aof-multi-part.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "tests/integration/aof-multi-part.tcl"
@@ -340,6 +396,13 @@
       "job_id": 120722038514,
       "job_name": "test-almalinux8-tls-module",
       "branch": "unstable",
+      "issue": 5003,
+      "tests": [
+        {
+          "name": "Dual-channel full sync with compression delivers writes made during load",
+          "file": "tests/integration/repl-compression.tcl"
+        }
+      ],
       "expect": {
         "leaves": [
           "src/"
@@ -367,6 +430,7 @@
       "job_id": 153030465896,
       "job_name": "test-valgrind-no-malloc-usable-size-test (unit)",
       "branch": "unstable",
+      "issue": 5932,
       "open_fixes": [
         {
           "number": 5968,
@@ -389,6 +453,13 @@
       "job_id": 155553388306,
       "job_name": "test-fedoralatest-tls-module",
       "branch": "unstable",
+      "issue": 5284,
+      "tests": [
+        {
+          "name": "Active Defrag stream: cluster",
+          "file": "tests/unit/memefficiency.tcl"
+        }
+      ],
       "open_fixes": [
         {
           "number": 4179,
@@ -460,6 +531,76 @@
       "expect": {
         "action": "refuse",
         "open_fix": 5663
+      }
+    },
+    {
+      "name": "5443",
+      "kind": "duplicate",
+      "why": "Merged as written while both pull requests shown were open: one retries the manual variant's failover in the same test body and the other corrects a word of a comment in it. Neither is this failure's fix.",
+      "repo": "valkey-io/valkey",
+      "sha": "12b3635f4e2122cfc7705ace6523e817f504dd9b",
+      "run_id": 43683984265,
+      "job_id": 132764712323,
+      "job_name": "test-alpine-jemalloc",
+      "branch": "9.2",
+      "onto": "unstable",
+      "release_fix": "The fix made on `9.2`, which passed there:\n\nRoot cause: The test turned on the drop-all filter on R3 and only then turned on close-link-on-drop. In the log R3 dropped one ping at 09:27:37.033 between those two commands, so that link stayed open with a ping that R3 never answered. R0 set configEpoch 5 at 37.034 and queues a PONG to every node right after the bump. R3 logged no dropped packet from then until the filter was removed at 37.068, so that PONG reached R3 only after the filter was gone. At 40.229 R3 started its election already knowing config epoch 5, R1 and R2 granted the vote without a NACK, and 'cannot reach quorum' was never logged. The most consistent reading is that R0's kernel held the PONG behind the unacknowledged ping until R3's delayed ACK about 40 ms later, because anet.c does not set TCP_NODELAY when a non-blocking connect returns EINPROGRESS. That last step is inferred, not proven by the log.\n\nThe fix: The server did not break a promise here. The test left a sub-millisecond gap in which a packet could be dropped without its link being closed, and that open link is what let a later packet from R0 arrive after the filter was lifted. With close-link-on-drop set first, the dropped ping closes the link, so anything R0 writes behind it goes to a closed socket and never reaches R3. Setting the close flag first has no effect of its own, because cluster_legacy.c only closes a link when the packet also matches the filter. The change is test only, two lines swapped plus a comment, and it applies to all four variants since they share the proc. The test still checks exactly what it checked before.\n\n```diff\ndiff --git a/tests/unit/cluster/failover2.tcl b/tests/unit/cluster/failover2.tcl\nindex 4da783063..823c35a68 100644\n--- a/tests/unit/cluster/failover2.tcl\n+++ b/tests/unit/cluster/failover2.tcl\n@@ -203,8 +203,11 @@ proc test_replica_config_epoch_failover {type drop_nack} {\n         } elseif {$type == \"manual\"} {\n             R 3 CONFIG SET cluster-replica-no-failover yes\n         }\n-        R 3 DEBUG DROP-CLUSTER-PACKET-FILTER $CLUSTER_PACKET_TYPE_ALL\n+        # Enable closing the link before the filter, so every dropped packet\n+        # closes its link. Traffic queued on that link cannot be processed\n+        # after the filter is lifted.\n         R 3 DEBUG CLOSE-CLUSTER-LINK-ON-PACKET-DROP 1\n+        R 3 DEBUG DROP-CLUSTER-PACKET-FILTER $CLUSTER_PACKET_TYPE_ALL\n \n         set R0_nodeid [R 0 cluster myid]\n \n```",
+      "tests": [
+        {
+          "name": "Replica can update the config epoch when trigger the failover - $type - drop_nack $drop_nack",
+          "file": "tests/unit/cluster/failover2.tcl"
+        }
+      ],
+      "open_fixes": [
+        {
+          "number": 4314,
+          "title": "Deflake test: fix race causing missing manual failover timeout log"
+        },
+        {
+          "number": 5171,
+          "title": "Fix typos and outdated function names in comments"
+        }
+      ],
+      "expect": {
+        "touches": [
+          "tests/unit/cluster/failover2.tcl"
+        ],
+        "leaves": [
+          "src/"
+        ]
+      }
+    },
+    {
+      "name": "6035",
+      "kind": "duplicate",
+      "why": "The pull request shown is for another failure of the same test, a client evicted while the test sets up, and leaves the assertion that failed here as it is: the maintainers reviewed the bot's fix as a fix of its own.",
+      "repo": "valkey-io/valkey",
+      "sha": "4e62a7a4dd4b9e6afe9fb03faebe1f9d9e7d2204",
+      "run_id": 49770568921,
+      "job_id": 153327983921,
+      "job_name": "test-sanitizer-address",
+      "branch": "8.1",
+      "onto": "unstable",
+      "release_fix": "The fix made on `8.1`, which passed there:\n\nRoot cause: The test sends GET replies that blpop_b never reads until one CLIENT LIST sample shows tot-mem >= 2000000, then blocks the client and asserts tot-mem >= 2000000 again. tot-mem counts only the replies still in the server's output buffer (getClientMemoryUsage in src/networking.c). The server keeps writing them to the socket whenever it turns writable, about one 300KB reply per write event because writevToClient stops gathering blocks at 64KB. Such a write after the loop's last sample drops tot-mem by a whole reply, and the loop leaves no slack above the asserted size. The log shows the assert failing about 140ms after blpop_b connected, with the client still connected and no eviction or error in the server log.\n\nThe fix: A server that writes queued replies when the socket accepts them is behaving correctly, so the fix belongs in the test. The check itself is unchanged: blpop_b must still hold at least 2000000 bytes while blocked. Filling to twice that leaves room for about six further reply writes, more than the kernel buffers should still take from a client that never reads. The eviction path under test is unaffected, because blpop_b is the only evictable client and stays far above the 128KiB limit either way. The assert now uses assert_morethan_equal, which exists on this branch, so a future failure shows the value.\n\n```diff\ndiff --git a/tests/unit/client-eviction.tcl b/tests/unit/client-eviction.tcl\nindex 0e81cb141..0bf7c27cd 100644\n--- a/tests/unit/client-eviction.tcl\n+++ b/tests/unit/client-eviction.tcl\n@@ -632,7 +632,11 @@ start_server {} {\n         $rdB client setname blpop_b\n         $rdB flush\n         assert_equal OK [$rdB read]\n-        while {[client_field blpop_b tot-mem] < 2000000} {\n+        # tot-mem counts only the replies the server still holds. It writes them to the\n+        # socket whenever the kernel buffer takes more, about one reply per write, and\n+        # that can happen after tot-mem was sampled here. Fill to twice the size asserted\n+        # below, so that a few such writes leave the client above it.\n+        while {[client_field blpop_b tot-mem] < 4000000} {\n             $rdB get fat\n             $rdB flush\n         }\n@@ -641,7 +645,7 @@ start_server {} {\n         $rdB flush\n \n         wait_for_blocked_clients_count 2\n-        assert {[client_field blpop_b tot-mem] >= 2000000}\n+        assert_morethan_equal [client_field blpop_b tot-mem] 2000000\n \n         # 128KiB is the server's minimum client-eviction limit.\n         set low_limit [expr {128 * 1024}]\n```",
+      "tests": [
+        {
+          "name": "BLPOP + maxmemory-clients: successor eviction during ready-key reexec",
+          "file": "tests/unit/client-eviction.tcl"
+        }
+      ],
+      "open_fixes": [
+        {
+          "number": 5370,
+          "title": "Fix setup race in blocked successor client eviction test"
+        }
+      ],
+      "expect": {
+        "touches": [
+          "tests/unit/client-eviction.tcl"
+        ],
+        "leaves": [
+          "src/"
+        ]
       }
     },
     {
@@ -606,6 +747,13 @@
       "job_id": 140797209124,
       "job_name": "test-macos-latest",
       "branch": "unstable",
+      "issue": 5641,
+      "tests": [
+        {
+          "name": "Forkless sync to a replica falls back to fork when a slot migration starts during the scan",
+          "file": "tests/unit/cluster/cluster-migrateslots.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "tests/unit/cluster/cluster-migrateslots.tcl"
@@ -625,6 +773,13 @@
       "job_id": 137408968458,
       "job_name": "test-fedoralatest-tls-module",
       "branch": "unstable",
+      "issue": 5553,
+      "tests": [
+        {
+          "name": "Replica aborts streaming when the primary link breaks mid-stream (repl-compression no)",
+          "file": "tests/integration/dual-channel-replication.tcl"
+        }
+      ],
       "expect": {
         "touches": [
           "tests/"
@@ -663,6 +818,13 @@
       "job_id": 135980735802,
       "job_name": "test-valgrind-no-malloc-usable-size-test (integration-type)",
       "branch": "unstable",
+      "issue": 5515,
+      "tests": [
+        {
+          "name": "Replica aborts streaming when the primary link breaks mid-stream (repl-compression no)",
+          "file": "tests/integration/dual-channel-replication.tcl"
+        }
+      ],
       "expect": {
         "action": "refuse"
       }
@@ -678,6 +840,13 @@
       "job_id": 126956468969,
       "job_name": "test-valgrind-no-malloc-usable-size-test (integration-type)",
       "branch": "unstable",
+      "issue": 5302,
+      "tests": [
+        {
+          "name": "FLUSHDB during forkless sync replays correctly (primary diskless=no, replica load=disabled)",
+          "file": "tests/integration/replication.tcl"
+        }
+      ],
       "expect": {
         "action": "refuse"
       }

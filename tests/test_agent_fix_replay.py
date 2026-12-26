@@ -278,11 +278,16 @@ def test_every_case_on_file_names_a_commit_and_asks_for_something() -> None:
         # A pull request the case shows comes with its diff, and the one to name is one of those shown.
         shown = replay_mod.recorded(case)
         assert all(fix.title and fix.diff for fix in shown), case.name
-        assert (case.kind == "duplicate") == bool(case.expect.open_fix), case.name
+        assert (case.kind == "duplicate") == bool(shown), case.name
         assert not case.expect.open_fix or case.expect.open_fix in {fix.number for fix in shown}, case.name
+        # A detector issue records one test, or a job that failed without one.
+        assert not case.issue or (not case.onto and len(case.tests) <= 1), case.name
     # Every class has cases to count, and the one a check was written for has the most that history holds.
     kinds = [case.kind for case in failures]
     assert all(kinds.count(kind) >= 3 for kind in replay_mod.CLASSES) and kinds.count("neighbours") >= 4
+    # Shown a pull request, a session that always declines would meet every case that only asks it to.
+    duplicates = [case for case in failures if case.kind == "duplicate"]
+    assert any(case.expect.action == "patch" for case in duplicates) and any(case.expect.open_fix for case in duplicates)
     for case in reviews:
         assert replay_mod.RECORDED.joinpath(f"{case.name}.diff").read_text(encoding="utf-8").startswith("diff --git ")
         assert case.verdict in ("approve", "reject") and case.root_cause and case.reasoning
@@ -418,6 +423,26 @@ def test_a_fix_written_on_a_later_commit_than_the_failed_run_tested_names_both()
     task = replay_mod.task_for(_case(branch="unstable", onto="", release_fix="", tested="a" * 40))
 
     assert task.failure.head_sha == "a" * 40 and task.target.expected_sha == _SHA
+
+
+def test_a_failure_a_detector_issue_records_is_given_as_that_issue_s_test() -> None:
+    """A job's log shows other tests failing too, each with an issue of its own: a fix job is given one."""
+    own = dict(branch="unstable", onto="", release_fix="", issue=41)
+    task = replay_mod.task_for(_case(**own, tests=(FailedTest("b", _TEST),)))
+
+    assert task.failure.issue_number == 41 and task.failure.failed_tests == (FailedTest("b", _TEST),)
+    assert task.failure.description == f"`b` in `{_TEST}` failed in Daily job `test-sanitizer-address`."
+    # The log's other failures are left to their own issues, as in a fix job.
+    log = f"[err]: a in {_TEST}\n[err]: b in {_TEST}\n"
+    assert engine_mod.failed_tests(task, log) == (FailedTest("b", _TEST),)
+    assert engine_mod.failed_tests(replay_mod.task_for(_case(branch="unstable", onto="", release_fix="")), log) == (
+        FailedTest("a", _TEST), FailedTest("b", _TEST),
+    )
+    # A test client that timed out names a file alone, and a job that failed outside any test names none.
+    whole = replay_mod.task_for(_case(**own, tests=(FailedTest("", _TEST),)))
+    assert whole.failure.failed_tests == (FailedTest("", _TEST),) and "timed out" in whole.failure.description
+    job = replay_mod.task_for(_case(**own))
+    assert job.failure.failed_tests == () and "failed without a recorded test failure" in job.failure.description
 
 
 def test_the_clone_s_default_branch_is_put_back_at_the_case_s_commit(tmp_path) -> None:

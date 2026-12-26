@@ -66,6 +66,7 @@ from scripts.agent_fix.models import (
     FixPolicy,
     FixTarget,
     FixTask,
+    IssueFailure,
     OpenFix,
     TargetKind,
 )
@@ -73,7 +74,7 @@ from scripts.agent_fix.prior_fixes import function_changes, paths_in_log, render
 from scripts.agent_fix.state import decode, load, save
 from scripts.common.logging_utils import configure_logging
 from scripts.common.proc import default_branch_ref, run_git, worktree_changed_paths
-from scripts.common.valkey_ci import Source
+from scripts.common.valkey_ci import FILE_TIMEOUT_TEST_NAME, Source
 from scripts.common.workflow_artifacts import ArtifactClient
 
 logger = logging.getLogger(__name__)
@@ -140,7 +141,10 @@ class Past:
     onto: str = ""
     # The commit the failed run tested, where the fix is written on a later one.
     tested: str = ""
-    # The tests the release branch's fix was run with, for a log that names none.
+    # The detector issue the failure was recorded in, where it was: ``tests`` is then the test the issue
+    # records, the one a fix job is given to fix of all that the job's log shows failing.
+    issue: int = 0
+    # Otherwise the tests the release branch's fix was run with, for a log that names none.
     tests: tuple[FailedTest, ...] = ()
 
 
@@ -231,6 +235,16 @@ def task_for(case: Past, open_fixes: tuple[OpenFix, ...] = ()) -> FixTask:
         repo_full_name=case.repo, run_id=case.run_id, head_sha=case.tested or case.sha, job_id=case.job_id,
         job_name=case.job_name, base_branch=case.branch, source=Source.DAILY, workflow="daily",
     )
+    if case.issue:
+        # As the detector issue's front door describes it (``issues.plan``).
+        recorded_in = IssueFailure(
+            number=case.issue, run_id=case.run_id, test_name=case.tests[0].name or FILE_TIMEOUT_TEST_NAME,
+            test_file=case.tests[0].file,
+        ) if case.tests else IssueFailure(number=case.issue, run_id=case.run_id, job_name=case.job_name)
+        failure = replace(
+            failure, issue_number=case.issue, failed_tests=recorded_in.failed_tests,
+            description=recorded_in.describe(case.job_name, Source.DAILY),
+        )
     target = FixTarget(
         kind=TargetKind.DRAFT_PR, repo_full_name=case.repo, base_repo_full_name=case.repo,
         branch=f"{case.branch}-fix", expected_sha=case.sha,

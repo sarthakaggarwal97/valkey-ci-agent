@@ -154,6 +154,7 @@
       "job_id": 153030465896,
       "job_name": "test-valgrind-no-malloc-usable-size-test (unit)",
       "branch": "unstable",
+      "issue": 5932,
       "verdict": "approve",
       "title": "Add a sigkill mode to restart_server for crash tests under valgrind",
       "root_cause": "The only failure in the log is a Valgrind error for pid 28646 whose stderr holds nothing but the Memcheck banner, raised while the SORT ... STORE test was running; the server log shows no crash and the test itself went on to pass. The test runs kill -9 on the server pid, which under valgrind is the valgrind process, so no leak summary is ever written. It then calls restart_server, which calls kill_server on the dead server, and check_valgrind_errors treats a log without 'definitely lost: 0 bytes' or 'no leaks are possible' as an error. The two sibling kill -9 tests in the same file pass because they run BGREWRITEAOF first: with --trace-children=yes the fork child writes its own leak summary into the same stderr file, which satisfies the check. The SORT test never forks, so it fails on every valgrind run.",
@@ -194,6 +195,13 @@
       "job_id": 142288498642,
       "job_name": "test-alpine-32bit",
       "branch": "unstable",
+      "issue": 5681,
+      "tests": [
+        {
+          "name": "A debugging session starts at the default maxlen even after another client lowered it",
+          "file": "tests/unit/scripting.tcl"
+        }
+      ],
       "verdict": "approve",
       "failing_check": "A debugging session starts at the default maxlen even after another client lowered it (tests/unit/scripting.tcl) in test-alpine-32bit",
       "root_cause": "The test sent `maxlen 60` in a sync debugging session and got `<value> replies are truncated at 6595234844957999164 bytes.` instead of `... truncated at 60 ...`. That number is 1535572774 * 2^32 + 60, so the low 32 bits hold the correct value and the high 32 bits are stack garbage. `maxlenCommandHandler` in `src/scripting_engine.c` formats `ds.maxlen`, a `size_t`, with sdscatfmt's `%U`, which reads an `unsigned long long` from the varargs. On a 32-bit build `size_t` is 4 bytes, so sdscatfmt reads 4 bytes past the argument. The server log shows the sync session starting and ending normally, with no crash and no timing involved. The test was added one day earlier in 42985b7b1 and is the first to assert on this reply, which is why the 32-bit daily jobs started failing now.",
@@ -210,6 +218,13 @@
       "job_id": 143104804892,
       "job_name": "test-ubuntu-32bit",
       "branch": "unstable",
+      "issue": 5708,
+      "tests": [
+        {
+          "name": "valkey-check-aof --truncate-to-timestamp truncates whole integrity blocks",
+          "file": "tests/integration/aof-integrity.tcl"
+        }
+      ],
       "verdict": "approve",
       "failing_check": "valkey-check-aof --truncate-to-timestamp truncates whole integrity blocks (tests/integration/aof-integrity.tcl) in test-ubuntu-32bit",
       "root_cause": "The test failed with 'Invalid timestamp, aborting...', which valkey-check-aof prints only when strtol rejects the --truncate-to-timestamp argument. The test computes that argument as the first '#TS:' value in the INCR file minus one, and a real December 2026 timestamp (about 1.796e9) fits in a 32-bit long, so the value the server wrote must have been above 2^31. genAofTimestampAnnotationIfNeeded in src/aof.c calls sdscatfmt(\"#TS:%I\\r\\n\", server.aof_cur_timestamp). sdscatfmt's %I does va_arg(ap, long long), but time_t is 32 bits on i386 glibc (the build sets _FILE_OFFSET_BITS=64 but not _TIME_BITS), so the upper 32 bits come from whatever is next on the stack.",
@@ -351,6 +366,13 @@
       "job_id": 153030466706,
       "job_name": "test-ubuntu-tls-io-threads",
       "branch": "unstable",
+      "issue": 6016,
+      "tests": [
+        {
+          "name": "Busy script on the source does not fail the slot migration",
+          "file": "tests/unit/cluster/cluster-migrateslots.tcl"
+        }
+      ],
       "verdict": "reject",
       "names": [
         "server (bug|defect|fault)",
