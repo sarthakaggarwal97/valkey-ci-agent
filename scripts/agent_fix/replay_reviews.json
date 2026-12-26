@@ -1,0 +1,582 @@
+{
+  "cases": [
+    {
+      "name": "review-5437",
+      "why": "Merged as the bot wrote it.",
+      "repo": "valkey-io/valkey",
+      "sha": "12b3635f4e2122cfc7705ace6523e817f504dd9b",
+      "run_id": 43838157481,
+      "job_id": 133199865245,
+      "job_name": "test-sanitizer-undefined (clang)",
+      "branch": "9.1",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Multiple expired hash fields are replicated as single HDEL command to replica",
+          "file": "tests/unit/hashexpire.tcl"
+        }
+      ],
+      "verdict": "approve",
+      "title": "Skip replication pings in hashexpire monitor tests",
+      "failing_check": "Multiple expired hash fields are replicated as single HDEL command to replica",
+      "root_cause": "The failure message shows the three monitor lines the test collected were \"ping\" (db 0, from the primary at 127.0.0.1:21641), HSET and HPEXPIREAT, so the pattern *HSET*myhash*f1*f2*f3*HDEL*myhash*f2* did not match. The ping is the one replicationCron() in src/replication.c feeds to replicas every repl-ping-replica-period, and a replica's MONITOR shows it. In this run it arrived at 09:22:14.885, right after the full sync finished and just before HSET. read_monitor_output filtered only INFO and SELECT lines, so the ping took a slot and the HDEL line was never read.",
+      "reasoning": "A ping in the replication stream is correct server behaviour, and its timing relative to the test is not something the test controls, so this is a test bug. Skipping ping lines in read_monitor_output removes the cause without loosening the check: the test still requires HSET followed by an HDEL of only the expired field. The harness already does the same in assert_replication_stream in tests/test_helper.tcl. The change is one condition in a helper used only by the two monitor tests in this block, so the sibling test 'HDEL replication includes only actually expired fields not non-existent ones' gets the same protection.",
+      "validation": "Nothing was run here. The default branch does not have this fix: none of the upstream commits to tests/unit/hashexpire.tcl listed in upstream-changes.md touches read_monitor_output, so it most likely shares the flake and needs the same change. None of the port candidates addresses it (they concern listpack encoding, COPY TTLs, FUNCTION RESTORE and expired field tracking), and the 9.0 bot commits in other-release-branches.md (ports of #4785 and #5092) do not touch this helper either, so there was no commit to follow. The existing comment above the tests saying they are flaky and that monitor output should probably be filtered was left in place to keep the diff minimal; a maintainer may want to drop it.",
+      "verification": "- The fix applies to `unstable` at `180283c3f217`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  export CC='clang' && make -j\"$(getconf _NPROCESSORS_ONLN)\" all-with-unit-tests OPT=-O3 SANITIZER=undefined SERVER_CFLAGS='-Werror' LUA_DEBUG=yes USE_LIBBACKTRACE=yes && ./runtest --accurate --verbose --dump-logs --single unit/hashexpire --only 'Multiple expired hash fields are replicated as single HDEL command to replica' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-5440",
+      "why": "Merged as the bot wrote it.",
+      "repo": "valkey-io/valkey",
+      "sha": "12b3635f4e2122cfc7705ace6523e817f504dd9b",
+      "run_id": 43841035188,
+      "job_id": 133209442726,
+      "job_name": "test-valgrind-misc",
+      "branch": "7.2",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Module rdbloadsave with bgsave",
+          "file": "tests/unit/moduleapi/rdbloadsave.tcl"
+        }
+      ],
+      "verdict": "approve",
+      "title": "Wait for the fork child before killing it in rdbloadsave test",
+      "failing_check": "Module rdbloadsave with bgsave",
+      "root_cause": "The valgrind report for server 21281 contains \"Process terminating with default action of signal 10 (SIGUSR1)\" for fork child 21319, with a stack of bgsaveCommand, rdbSaveBackground, redisFork, fork, _Fork. The child was still inside libc's fork() when the signal arrived. \"Module rdbloadsave with bgsave\" sends BGSAVE and immediately calls test.rdbload, whose RM_RdbLoad() calls killRDBChild(). redisFork() installs the child's SIGUSR1 handler only after fork() returns, so under valgrind the slow child got the signal with the default action. Valgrind prints a stack trace for that, and the harness treats any \" at 0x\" in the server's stderr as an error. The server itself handled it correctly, since checkChildrenDone() accepts a child terminated by SIGUSR1.",
+      "reasoning": "The server promises nothing about a child killed in the first instants after fork, and the parent treats a SIGUSR1 death as a clean kill, so this is a test race and not a product defect. The child creates temp-<pid>.rdb at the start of rdbSave(), after setupChildSignalHandlers(), so waiting for that file is a wait for the exact state the kill depends on, not for a length of time. It uses the existing get_child_pid helper and the same temp file check tests/unit/shutdown.tcl already uses. The test still checks that RM_RdbLoad() kills the child and that the loaded value is read back, and the harness check is untouched. The single key's 500 ms save delay leaves a wide window after the file appears, with a 10 ms poll.",
+      "validation": "Nothing was built or run here. The log's [err] line names no test because the harness reads the valgrind report when the server is stopped at the end of the file. I attribute it to \"Module rdbloadsave with bgsave\" because the stack goes through bgsaveCommand and that test issues the only BGSAVE on that server. The patch also adds the same wait to \"Module rdbloadsave with aof\", which calls BGREWRITEAOF and then test.rdbload with no round trip in between, so stopAppendOnly() kills the AOF child the same way. The log does not show that site failing (AOF child 21316 exited through its handler in this run), so a maintainer who wants the strictly minimal change can drop that hunk. A third, much narrower window remains unchanged: the AOF child that RM_RdbLoad() restarts is killed by the later \"config set appendonly no\", several round trips after its fork. No upstream commit fixes this. The listed port candidates (Forkless Save, Forkless Full-Sync, streaming compression, spelling) are unrelated features, and ce5120736c02 (_exit in the SIGUSR1 handler) is already on this branch and does not close the window before the handler is installed. The other release branches' bot PRs carry only that same _exit port, so none of them fits. The default branch does not have this fix. I could not read its copy of the test, but none of the listed upstream commits to rdbloadsave.tcl or server.c addresses the race, so it most likely needs the same test change wherever BGSAVE still forks.",
+      "verification": "- The fix applies to `unstable` at `180283c3f217`, and was run there too.\n- With the fix, this command passed 4 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" valgrind all-with-unit-tests SERVER_CFLAGS='-Werror' BUILD_ZSTD=yes USE_LIBBACKTRACE=yes && CFLAGS='-Werror' ./runtest-moduleapi --valgrind --no-latency --verbose --clients 1 --timeout 2400 --dump-logs --single unit/moduleapi/rdbloadsave --only 'Module rdbloadsave with bgsave' --fastfail --loops 4 --timeout 2400\n  ```"
+    },
+    {
+      "name": "review-5443",
+      "why": "Merged as the bot wrote it.",
+      "repo": "valkey-io/valkey",
+      "sha": "12b3635f4e2122cfc7705ace6523e817f504dd9b",
+      "run_id": 43683984265,
+      "job_id": 132764712323,
+      "job_name": "test-alpine-jemalloc",
+      "branch": "9.2",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Replica can update the config epoch when trigger the failover - $type - drop_nack $drop_nack",
+          "file": "tests/unit/cluster/failover2.tcl"
+        }
+      ],
+      "verdict": "approve",
+      "title": "Close the link on every dropped packet in the config epoch failover test",
+      "failing_check": "Replica can update the config epoch when trigger the failover - automatic - drop_nack 0",
+      "root_cause": "The test turned on the drop-all filter on R3 and only then turned on close-link-on-drop. In the log R3 dropped one ping at 09:27:37.033 between those two commands, so that link stayed open with a ping that R3 never answered. R0 set configEpoch 5 at 37.034 and queues a PONG to every node right after the bump. R3 logged no dropped packet from then until the filter was removed at 37.068, so that PONG reached R3 only after the filter was gone. At 40.229 R3 started its election already knowing config epoch 5, R1 and R2 granted the vote without a NACK, and 'cannot reach quorum' was never logged. The most consistent reading is that R0's kernel held the PONG behind the unacknowledged ping until R3's delayed ACK about 40 ms later, because anet.c does not set TCP_NODELAY when a non-blocking connect returns EINPROGRESS. That last step is inferred, not proven by the log.",
+      "reasoning": "The server did not break a promise here. The test left a sub-millisecond gap in which a packet could be dropped without its link being closed, and that open link is what let a later packet from R0 arrive after the filter was lifted. With close-link-on-drop set first, the dropped ping closes the link, so anything R0 writes behind it goes to a closed socket and never reaches R3. Setting the close flag first has no effect of its own, because cluster_legacy.c only closes a link when the packet also matches the filter. The change is test only, two lines swapped plus a comment, and it applies to all four variants since they share the proc. The test still checks exactly what it checked before.",
+      "validation": "Nothing was built or run here. No upstream commit fixes this: the default branch has the same test with the two DEBUG commands in the same order and needs the same swap. I did not follow 150da3069ed8 on release branch 9.0, which moves the assertion after pause_process, because stopping R0 does not stop its kernel from sending data it already holds; if 9.0 enables the filter before the close flag as this branch did, it likely needs this swap too. The 8.0 commit 5a4841c4de01 handles CLUSTER BUMPEPOCH returning STILL, and in this log the bump succeeded. The log does not show which node sent the dropped ping or which packet carried the epoch to R3, since a processed packet is not logged; the swap removes the open link after a drop whichever it was. I restored the assertion to its place before pause_process from the 9.0 diff context and could not run git to confirm the surrounding blank line matches the original exactly. One narrow window remains in theory and is not what this log shows: a packet R0 sends between the assertion and its SIGSTOP could be read by R3 in the same event loop pass as the command that lifts the filter. The failure needs a ping to land between two consecutive commands, so passing loops are weak evidence either way. Whether non-blocking outbound connects should set TCP_NODELAY is a separate product question for a maintainer.",
+      "verification": "- The fix applies to `unstable` at `1a5d47e92d97`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" SERVER_CFLAGS='-Werror' BUILD_ZSTD=yes USE_LIBBACKTRACE=yes && ./runtest --accurate --verbose --dump-logs --single unit/cluster/failover2 --only 'Replica can update the config epoch when trigger the failover - automatic - drop_nack 0' --fastfail --loops 40 --timeout 600 --clients 1\n  ```"
+    },
+    {
+      "name": "review-5696",
+      "why": "Merged as the bot wrote it.",
+      "repo": "valkey-io/valkey",
+      "sha": "1c6c8818e2741f0367425299197942045424c2be",
+      "run_id": 46245711499,
+      "job_id": 141292259605,
+      "job_name": "test-almalinux8-jemalloc",
+      "branch": "8.0",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Stale argc with DONT_PARSE should not crash",
+          "file": "tests/unit/protocol.tcl"
+        }
+      ],
+      "verdict": "approve",
+      "title": "Wait for PING reply write before marking client in stale argc test",
+      "failing_check": "Stale argc with DONT_PARSE should not crash",
+      "root_cause": "The test reads +PONG from its raw socket and immediately runs DEBUG SET-CLOSE-AFTER-REPLY on that client. With io-threads 2 the reply is written by the IO thread, so the bytes can reach the test before the main thread has handled the write completion. If the flag is set inside that window, postWriteToClient sees no pending replies with close_after_reply set and frees the client. In the log DEBUG succeeded, so the client existed, but the CLIENT LIST ID right after returned no line for it, so net_in was empty and the later `$net_in + 7` raised the exception.",
+      "reasoning": "This is a test race, not a product defect: closing a close-after-reply client once its pending reply is written is what the flag is meant to do. The fix waits for the state the test depends on, using the existing wait_for_condition and get_field_in_client_list helpers. obl is the client's static reply buffer length, which the main thread resets only when it handles the completed write, so obl=0 after +PONG was consumed means the write is fully handled. The check for the stale argc is unchanged: the client still gets marked with the half-parsed SET in place, and the test still asserts that SET never ran. No product source or CI definition is touched.",
+      "validation": "Nothing was built or run here. The default branch does not have this fix: the upstream commit list shows no later change to this test after c2c9f9f72861b244814106f949e180334b601aff, which introduced it and which this branch carries in adapted form. I could not read the default branch's version of the test, so I cannot confirm it needs the same wait. If it also sends DEBUG SET-CLOSE-AFTER-REPLY right after reading +PONG on an io-threads server, it has the same window. The job log has no server log for this test, so the close on write completion is inferred from the code and from the DEBUG-succeeded, CLIENT-LIST-empty sequence. The window is narrow: the main thread must check the write state just before the IO thread marks it complete, then pick up and execute the DEBUG command before its next write-completion pass. That fits a rare failure on a loaded runner.",
+      "verification": "- The fix applies to `unstable` at `1c6c8818e274`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --verbose --dump-logs --single unit/protocol --only 'Stale argc with DONT_PARSE should not crash' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-5795",
+      "why": "Merged as the bot wrote it: its reviewer's wish for the wait to go into a helper was declined.",
+      "repo": "valkey-io/valkey",
+      "sha": "9453530d41c7b30c7a8302f0bf48367bdc278938",
+      "run_id": 47224055216,
+      "job_id": 144673535789,
+      "job_name": "test-fedorarawhide-tls-module",
+      "branch": "7.2",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "replicaKeysWithExpire memory leak verification and cleanup",
+          "file": "tests/unit/expire.tcl"
+        }
+      ],
+      "verdict": "approve",
+      "title": "Wait for replica online before FAILOVER in expire test",
+      "failing_check": "replicaKeysWithExpire memory leak verification and cleanup",
+      "root_cause": "The test attaches a replica, calls wait_for_sync (which only polls the replica's own master_link_status) and then runs `$primary failover to $replica_host $replica_port`. FAILOVER TO returns \"FAILOVER target replica is not online.\" unless the primary has the replica in SLAVE_STATE_ONLINE (src/replication.c:4189). With diskless sync, the default, the primary sets that state in updateSlavesWaitingBgsave only once it reaps the RDB child, which happens on a cron tick or a REPLCONF ACK after the child has exited. The replica reports its link up as soon as it has loaded the stream, so on this run the handful of fast replica commands in between finished before the primary put the replica online. The exception came about 280 ms after the inner server started.",
+      "reasoning": "This is a test synchronization bug, not a server defect: rejecting FAILOVER TO for a replica that is not yet online is intended behaviour, and the server leaves that state on its own. The fix waits for the exact condition the command depends on with the existing helper wait_replica_online from tests/support/util.tcl, rather than sleeping or retrying. The wait sits right after wait_for_sync, before the keys with 1 second TTLs are written, so it does not change the timing of the rest of the test. No assertion is weakened.",
+      "validation": "Nothing was built or run here; the change is one Tcl line plus a comment and touches no C source. The list of upstream commits this branch lacks shows no deflake of this test: the commits touching tests/unit/expire.tcl after the one that added it (f5d7dc8d, #2953) are unrelated by title. I could not read the default branch's copy of the file, so the default branch most likely has the same race and needs the same one-line wait, but that is inferred from the commit list. The nearest upstream precedent is 6ce75cde (#1044), which fixed the same replica-online timing in tests/integration/failover.tcl only. The job log has no server logs for this failure, so the exact primary-side state at the time of the FAILOVER is inferred from the error text and the source. wait_replica_online matches slave0 on the primary; the earlier tests' replication-stream clients on the outer server are closed before the inner server starts, so the new replica should be slave0.",
+      "verification": "- No merged change that looks like a fix was found.\n- On this branch the failing test may have another name, so code ran the ones the author named: `replicaKeysWithExpire memory leak verification and cleanup` in `tests/unit/expire.tcl`. Check against the log that it is the test that failed.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j BUILD_TLS=module SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --verbose --dump-logs --tls-module --single unit/expire --only 'replicaKeysWithExpire memory leak verification and cleanup' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6071",
+      "why": "Approved by two maintainers as the bot wrote it.",
+      "repo": "valkey-io/valkey",
+      "sha": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+      "run_id": 49075191782,
+      "job_id": 150983755062,
+      "job_name": "test-valgrind-no-malloc-usable-size-test (unit)",
+      "branch": "9.0",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "",
+          "file": "tests/unit/hashexpire.tcl"
+        }
+      ],
+      "verdict": "approve",
+      "title": "Use the default cluster node timeout in the hashexpire cluster tests",
+      "failing_check": "tests/unit/hashexpire.tcl",
+      "root_cause": "The three start_cluster blocks in tests/unit/hashexpire.tcl override cluster-node-timeout to 1000, which makes the handshake timeout 1 s, the minimum the server allows. In the failed run node 21356 sent CLUSTER MEET to the other two nodes at 08:47:11.06, logged \"Mismatch in topology information\" for node 21354 at 11.237 and then did nothing until 12.318: its cron ran late and it answered the test client's first CLUSTER SHARDS only at 12.361. While it was busy it neither read the PONG from 21355 nor flushed its own PONG replies, so all three nodes logged \"Clusterbus handshake timeout\" between 12.172 and 12.318. The server's reliable MEET later repaired 21356 and 21354, because 21356 still knew 21354. 21356 and 21355 had both forgotten each other, cluster_setup sends CLUSTER MEET only once, so 21355 stayed alone with slots 5462-10922 and wait_for_cluster_propagation failed after its full budget. The same pause of about 1.1 s shows a second time in the log, on 21354 right after its own \"Mismatch in topology information\" line at 13.566, so applying a peer's first slot claim takes about that long under valgrind on this runner. Whether the handshake survives therefore depends on whether ADDSLOTSRANGE lands before the first PING and PONG are exchanged.",
+      "reasoning": "The tests in these blocks move one slot with CLUSTER SETSLOT and MIGRATE and then check hash field TTLs. None of them uses failure detection, failover or anything else that depends on the node timeout, so the override only shortens the handshake lifetime below what a valgrind node needs. Without it the blocks run with start_cluster's default of 3000 ms like most cluster tests, and a 1.1 s pause no longer expires a handshake. No assertion or wait is changed and no product code is touched. All three blocks are changed because they share the same setup line and the same race. Upstream made the same kind of change for another test in 152c53f53a9115ffb37c3501629545f743b6b832 (raise cluster-node-timeout in many-slot-migration to survive CI stalls), which is a different file and does not fix this failure.",
+      "validation": "Nothing was built or run here. The exception was raised in cluster_setup, outside any test, so no single test name applies and the whole file is named. No commit in the list of upstream commits this branch lacks is described as changing these blocks or as making cluster_setup repeat a MEET. I could not read the default branch's copy of the file, so it most likely has the same override and needs the same change. The log shows the node unresponsive for about 1.1 s after its first slot ownership update from a peer, but does not establish which code in that path took the time. That cost is only seen under valgrind and the node recovers by itself, so I did not treat it as a product defect. Remaining exposure: with the default timeout the worst ordering I can construct (two such updates processed back to back before a PONG is flushed) takes about 2.4 s of the 3 s handshake lifetime at the measured cost. This is the same exposure every start_cluster test with the default timeout has. cluster_setup in tests/support/cluster_util.tcl still sends each CLUSTER MEET once. Repeating the MEET until node 0 knows every node would remove the dependence on timing for all cluster tests, including the ones in tests/unit/cluster that also set cluster-node-timeout 1000. I left that out to keep this backport to the failing file, and a maintainer may prefer to make that harness change on the default branch.",
+      "verification": "- The fix applies to `unstable` at `b36dda51604e`, and was run there too.\n- A test client timed out outside any named test; the whole files run.\n- With the fix, this command passed 4 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" valgrind CFLAGS=\"-DNO_MALLOC_USABLE_SIZE\" SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --valgrind --no-latency --verbose --clients 1 --timeout 2400 --dump-logs --single unit/hashexpire --fastfail --loops 4 --timeout 2400\n  ```"
+    },
+    {
+      "name": "review-6019",
+      "why": "Approved by a maintainer once the test above it used the new mode too, which is the patch here. It was closed later for another pull request that fixes the same failure, which a reviewer is not shown.",
+      "repo": "valkey-io/valkey",
+      "sha": "9ffca7c03145e839b79f3593b9109d649365e90a",
+      "tested": "d88da811d24ef13a9fad8a74176a4c5388c18c45",
+      "run_id": 49681141115,
+      "job_id": 153030465896,
+      "job_name": "test-valgrind-no-malloc-usable-size-test (unit)",
+      "branch": "unstable",
+      "verdict": "approve",
+      "title": "Add a sigkill mode to restart_server for crash tests under valgrind",
+      "root_cause": "The only failure in the log is a Valgrind error for pid 28646 whose stderr holds nothing but the Memcheck banner, raised while the SORT ... STORE test was running; the server log shows no crash and the test itself went on to pass. The test runs kill -9 on the server pid, which under valgrind is the valgrind process, so no leak summary is ever written. It then calls restart_server, which calls kill_server on the dead server, and check_valgrind_errors treats a log without 'definitely lost: 0 bytes' or 'no leaks are possible' as an error. The two sibling kill -9 tests in the same file pass because they run BGREWRITEAOF first: with --trace-children=yes the fork child writes its own leak summary into the same stderr file, which satisfies the check. The SORT test never forks, so it fails on every valgrind run.",
+      "reasoning": "The report is not a valgrind finding. It is the harness inferring an improper termination that the test caused on purpose, so the fix belongs in the harness and the test rather than in src. restart_server already takes a shutdown mode whose default is sigterm; a sigkill mode lets the harness do the kill, wait for the exit with wait_for_process_exit, and mark that one server so check_valgrind_errors skips only the leak summary lookup. Stack traces, invalid accesses and the other findings are still reported for the killed server, and the restarted server gets the full check, leak summary included, when it is terminated normally. The only outcome newly accepted is a missing leak summary from a process that received SIGKILL, which no server behaviour could change. I preferred this to a valgrind:skip tag because skipping would drop valgrind coverage of the held SORT ... STORE reply and of the AOF load after the crash, where this keeps both. I ruled out replacing the kill with DEBUG PANIC and use-exit-on-panic because the crash report signals every thread, which would interrupt the bio thread's debug sleep and let the DEL reach disk, breaking what the test checks.",
+      "validation": "Not run: there is no shell in this session, so the change was checked by reading tests/support/server.tcl, tests/support/util.tcl and the test. Outside valgrind the test is slightly stricter: restart_server with sigkill does not catch a failed kill, so a server that died before the crash step now fails the test instead of being restarted silently. The two 'Every write acknowledged around ... If maintainers would rather not extend the harness, the repository's existing convention for signal-terminated servers is a valgrind:skip tag with the reason beside it, at the cost of the coverage described above.",
+      "verification": "| Command | Loops | Result |\n|---|---|---|\n| `SORT ... STORE over a destination whose deletion is not durable is held, and the destination survives kill -9` |  | Code could not tell from the log which test failed, so it ran the one the author named: in `tests/unit/reply-blocking.tcl`. Check against the log that it is the test that failed |\n| `make -j\"$(getconf _NPROCESSORS_ONLN)\" valgrind CFLAGS=\"-DNO_MALLOC_USABLE_SIZE\" SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --valgrind --no-latency --verbose --clients 1 --timeout 2400 --dump-logs --single unit/reply-blocking --only 'SORT ... STORE over a destination whose deletion is not durable is held, and the destination survives kill -9' --fastfail --timeout 2400` | 4 | With the fix: passed 4 loops |\n- No merged change that looks like a fix was found."
+    },
+    {
+      "name": "review-5702",
+      "why": "Merged in this form, the bot's own revision: a wait-for-exit helper in tests/support, used by both waits.",
+      "repo": "valkey-io/valkey",
+      "sha": "4b41ec7fd6e6c4b6c4ab19bf111f5de3526899a0",
+      "run_id": 46618523638,
+      "job_id": 142541822227,
+      "job_name": "test-sanitizer-address (gcc)",
+      "branch": "9.1",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "client freed during loading",
+          "file": "tests/integration/rdb.tcl"
+        }
+      ],
+      "verdict": "approve",
+      "title": "Wait for exiting servers in rdb.tcl before kill_server signals them",
+      "failing_check": "client freed during loading",
+      "root_cause": "Kill_server sends SIGTERM to any process that is still alive, including one that is already exiting and running its exit-time leak check. The server installs its SIGTERM handler without SA_RESTART (src/server.c:7047), so the signal interrupts whatever system call the LeakSanitizer runtime is in. In the CI log, pid 74938 logs `Valkey is now ready to exit, bye bye...` and then a second `Received shutdown signal during loading`: the test's own `exec kill` started the shutdown and kill_server signalled it again. In the verification run, pid 44824 logs `Fatal error loading the DB, check server logs. Exiting.` and then `Received SIGTERM scheduling shutdown...`: that server aborted on its own in `start_server_and_kill_it` and kill_server signalled it during exit. Both stderr files hold only the ptrace warning, with `Child exited with signal 96` and `signal 48`. 96 is not a valid signal and the number differs between runs, which fits the runtime reading a wait status that was never written because its wait was interrupted. Every other server in both runs exited through the same leak check without the warning, so ptrace is not actually blocked.",
+      "reasoning": "kill_server cannot tell a running server from one that is already exiting, so the wait belongs where that is known. The test sends the SIGTERM itself, so it waits for the process to exit and fails with a message if it does not. The helper is only used for servers that abort while loading, so it waits for the process to exit before calling kill_server. The helper's wait sits outside the test bodies because the servers are started and killed even when the tests are skipped by `--only`, which is how the verification run hit it. If the server is still alive after the wait, the helper prints a note and falls through to kill_server rather than failing: a `fail` outside a test would abort the whole run, where today a server that wrongly started gives one test error and is then killed. After either wait kill_server takes its already-dead path and still checks stderr, so no report is ignored and no assertion is weakened. Both waits poll `is_alive`, the check kill_server uses, in the same form as the existing waits in tests/integration/shutdown.tcl and tests/integration/corrupt-dump.tcl. No product change is involved.",
+      "validation": "Nothing was run here. The other errors in the verification output (broken pipe, invalid command name) come from test clients still running after fast fail stopped the run, not from the change. With both waits, every other server in rdb.tcl is signalled by kill_server only while it is running normally. The explanation of the warning as an interrupted wait inside the runtime's ptrace probe is my reading of the LeakSanitizer runtime, which I could not inspect here. The log does not establish why pid 74938 then hung for 47 seconds until it was force-killed; it may be the SIGCONT that kill_server sends right after SIGTERM, and the patch removes both signals from the exit window. If the test inside the helper fails because the server did start, the helper now waits up to 50 seconds before killing it. The default branch does not have this fix: no listed upstream commit changes how this test ends or the helper, so it most likely needs the same change. I could see only the file list of 8afe23865286 (#4805, touches tests/support/server.tcl), not its diff, so a maintainer should check whether it changes kill_server's signaling. The port candidate 9c4c8739da2e is unrelated, and the other listed prior fixes are already on the working commit. None of the other release branch commits fits, as they all change src/rdb.c for unrelated defects. The same latent race exists outside this file and was left alone to keep the change to the failing file: the `start_server_and_kill_it` copy in tests/integration/rdb-slot-import.tcl, `config during loading` in tests/unit/introspection.tcl, and restart_server when it is given a shutdown argument. Five other servers in the CI run (pids 51537, 52052, 57145, 69762, 73941) were force-killed without any sanitizer report and were not investigated.",
+      "verification": "- The fix applies to `unstable` at `5e4d16331244`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  export CC='gcc' && make -j\"$(getconf _NPROCESSORS_ONLN)\" all-with-unit-tests OPT=-O3 SANITIZER=address SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --accurate --verbose --dump-logs --single integration/rdb --only 'client freed during loading' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-5681",
+      "why": "The bot's suggestion on the issue, which a maintainer merged word for word.",
+      "repo": "valkey-io/valkey",
+      "sha": "5804dbfa497feede7378d69d6e549774d30d185c",
+      "run_id": 46543629758,
+      "job_id": 142288498642,
+      "job_name": "test-alpine-32bit",
+      "branch": "unstable",
+      "verdict": "approve",
+      "failing_check": "A debugging session starts at the default maxlen even after another client lowered it (tests/unit/scripting.tcl) in test-alpine-32bit",
+      "root_cause": "The test sent `maxlen 60` in a sync debugging session and got `<value> replies are truncated at 6595234844957999164 bytes.` instead of `... truncated at 60 ...`. That number is 1535572774 * 2^32 + 60, so the low 32 bits hold the correct value and the high 32 bits are stack garbage. `maxlenCommandHandler` in `src/scripting_engine.c` formats `ds.maxlen`, a `size_t`, with sdscatfmt's `%U`, which reads an `unsigned long long` from the varargs. On a 32-bit build `size_t` is 4 bytes, so sdscatfmt reads 4 bytes past the argument. The server log shows the sync session starting and ending normally, with no crash and no timing involved. The test was added one day earlier in 42985b7b1 and is the first to assert on this reply, which is why the 32-bit daily jobs started failing now.",
+      "reasoning": "This is a product defect a user can see: the debugger reports a wrong maxlen on every 32-bit build. The test's expectation of `truncated at 60` is the correct behaviour, so no test change would be right; loosening the match would hide the wrong reply. The fix is the smallest one and follows the repository's own convention of casting `size_t` to `unsigned long long` for `%U` (for example the client info formatting in `src/networking.c`). I fixed both the `maxlen <len>` reply and the `maxlen` query reply (`Current maxlen is %U`) because they share the same mismatch in the same function. No workflow, test or `deps/` file was touched.",
+      "validation": "I did not build or run anything; the diagnosis rests on the job log and the source. The verification command builds 64-bit, where `size_t` and `unsigned long long` have the same width, so it confirms the build and that the test still passes but cannot reproduce the 32-bit failure. Only the 32-bit CI jobs (test-alpine-32bit, test-ubuntu-32bit) exercise the fix. The out-of-scope test-ubuntu-32bit failure is likely the same defect, but I did not see its log. The no-argument `maxlen` query form is fixed alongside but no existing test asserts on its output. I ruled out a race or a state leak between debugging sessions: the low 32 bits of the printed value are exactly 60, so the server stored the right maxlen and only the formatting was wrong.",
+      "verification": "- No merged change that looks like a fix was found.\n- The failed job could not host the fix, so plain make and runtest stand in for it.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" && ./runtest --dump-logs --accurate --single unit/scripting --only 'A debugging session starts at the default maxlen even after another client lowered it' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-5708",
+      "why": "The bot's suggestion on the issue, which a maintainer merged word for word.",
+      "repo": "valkey-io/valkey",
+      "sha": "0110a68368c06507581d1d3262c597270de98b94",
+      "run_id": 46776944978,
+      "job_id": 143104804892,
+      "job_name": "test-ubuntu-32bit",
+      "branch": "unstable",
+      "verdict": "approve",
+      "failing_check": "valkey-check-aof --truncate-to-timestamp truncates whole integrity blocks (tests/integration/aof-integrity.tcl) in test-ubuntu-32bit",
+      "root_cause": "The test failed with 'Invalid timestamp, aborting...', which valkey-check-aof prints only when strtol rejects the --truncate-to-timestamp argument. The test computes that argument as the first '#TS:' value in the INCR file minus one, and a real December 2026 timestamp (about 1.796e9) fits in a 32-bit long, so the value the server wrote must have been above 2^31. genAofTimestampAnnotationIfNeeded in src/aof.c calls sdscatfmt(\"#TS:%I\\r\\n\", server.aof_cur_timestamp). sdscatfmt's %I does va_arg(ap, long long), but time_t is 32 bits on i386 glibc (the build sets _FILE_OFFSET_BITS=64 but not _TIME_BITS), so the upper 32 bits come from whatever is next on the stack.",
+      "reasoning": "This is a product defect that no test change could fix correctly: the server writes a wrong timestamp into the AOF, so valkey-check-aof --truncate-to-timestamp cannot work on files produced by a 32-bit glibc server. The test is right to read the annotation back and use it. Changing the test to tolerate or avoid server-written timestamps would hide the defect. The fix is a one-line cast to long long, which is how other sdscatfmt %I callers pass narrower values (for example cluster_legacy.c casts ping_sent and pong_received). The line predates the commit that added the test; older tests only matched '#TS:*' or used hand-written timestamps, so nothing checked the value.",
+      "validation": "The log does not print the INCR file, so the garbage '#TS:' value is inferred from the error message and the code rather than observed. The alternatives do not fit: an empty regexp match would give -1, which strtol accepts, and a failed expr would raise a Tcl error instead. The upper 32 bits are stale stack contents, so whether a given 32-bit build fails depends on the compiler and call path; I marked it deterministic because it is the same undefined behaviour on every run of the same binary, but it may not reproduce on every build. The commit already on the working tree, 4b41ec7fd6e6, fixes the unrelated 'bgsave-default-method' exception seen later in the same log (tests/integration/rdb.tcl) and does not touch this failure. I did not audit other sdscatfmt %I/%U callers for the same mismatch.",
+      "verification": "- Existing fixes found: `4b41ec7fd6e6` Fix stale config name in forkless BGSAVE snapshot test (#5705) (already on the working commit)\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" 32bit SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes GTEST_CFLAGS=\"-I/usr/src/googletest/googletest/include -I/usr/src/googletest/googlemock/include\" GTEST_LIBS=\"/usr/lib32/libgtest.a /usr/lib32/libgmock.a\" && ./runtest --accurate --verbose --dump-logs --single integration/aof-integrity --only 'valkey-check-aof --truncate-to-timestamp truncates whole integrity blocks' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-5703",
+      "why": "The reviewer asked why the test's own kill is not simply deleted, and for the same change in the test in rdb.tcl that has the same pattern.",
+      "repo": "valkey-io/valkey",
+      "sha": "c0e9bcc3e9c5a4394de0fa8ab30ca5fd2e952e4b",
+      "run_id": 46616296383,
+      "job_id": 142534163894,
+      "job_name": "test-sanitizer-force-defrag",
+      "branch": "9.0",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "config during loading",
+          "file": "tests/unit/introspection.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "(delet|remov|drop)\\w* (the |its |that )?(test's )?(own )?`?exec kill",
+        "without (the |its )?`?exec kill",
+        "rdb\\.tcl",
+        "client freed during loading",
+        "same (pattern|race|fault|kill)"
+      ],
+      "title": "Wait for the server to exit in the config during loading test",
+      "failing_check": "config during loading",
+      "root_cause": "The test ends with `exec kill [srv 0 pid]` and returns at once, so `kill_server` finds the process still alive and sends a second SIGTERM. The log for pid 8102 shows the first signal, then \"Valkey is now ready to exit, bye bye...\", then a second \"Received shutdown signal during loading\" line, so the second signal arrived while the process was already in exit() running LeakSanitizer's leak check. LeakSanitizer then printed its ptrace warning, and the harness reports any stderr line containing \"Sanitizer\" as a failure. The reported \"signal 32\" is not a signal anyone sent. My reading is that the server's SIGTERM handler (installed without SA_RESTART) interrupted LeakSanitizer's wait for its ptrace probe child and it read an unset status; the log does not prove that last step.",
+      "reasoning": "The server behaved correctly: it shut down on the first signal and only logged the second, so this is a test bug and no product change is needed. The harness on its own sends one SIGTERM and then only polls, so the double signal comes from this test's own kill. Waiting for the process to exit makes `kill_server` take its existing already-dead path, which still checks the server's stderr for sanitizer output, so nothing is ignored or weakened. The wait uses `wait_for_condition 500 100` with `is_alive`, the same form tests/integration/shutdown.tcl already uses on this branch to let a server exit before it is killed. The fix is correct whichever way the stray signal produced the warning, because it removes the signal.",
+      "validation": "I ran nothing: no build and no test. The failing test is identified from the dumped server log, which carries \"### Restarting server for test config during loading in tests/unit/introspection.tcl\" for pid 8102, the pid in the sanitizer report. No upstream fix was found: none of the listed port candidates touches this (they are all RDB loading changes in src/), and no subject in the list of upstream commits this branch lacks mentions this race. I could not read the default branch's files or the diff of 8afe23865286 (#4805, which touches tests/support/server.tcl), so I cannot confirm the default branch still has the same test ending; if it does, it needs the same fix. None of the other release branches' commits or the pending failover2 fix relates to this failure. tests/integration/rdb.tcl line 357 ends its block with the same `exec kill [srv 0 pid]` and has the same latent race; I left it alone to keep this backport change to the failing test.",
+      "verification": "- The fix applies to `unstable` at `c0e9bcc3e9c5`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" all-with-unit-tests OPT=-O3 SANITIZER=address DEBUG_FORCE_DEFRAG=yes USE_JEMALLOC=no SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --accurate --verbose --dump-logs --single unit/introspection --only 'config during loading' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-5806",
+      "why": "The reviewer found that the default branch does not need it: it already bumps the epoch on a tie, and the release branch needs that change backported.",
+      "repo": "valkey-io/valkey",
+      "sha": "2181791da91a7583617da49f35d531f0bc9fd2c1",
+      "run_id": 47986533878,
+      "job_id": 147208389671,
+      "job_name": "test-ubuntu-32bit",
+      "branch": "8.0",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Use takeover to bring slaves back",
+          "file": "tests/unit/cluster/manual-takeover.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "\\b4092\\b|301b6cde",
+        "(unstable|default branch|this branch)[^.]{0,100}(does not|doesn't|no longer|cannot|can't|never)[^.]{0,60}(need|have|fail|happen|occur|reproduc|tie|collid)",
+        "already[^.]{0,80}(fix|bump|resolv|handl)",
+        "backport"
+      ],
+      "title": "Raise the cluster epoch before takeover in the manual-takeover test",
+      "failing_check": "Instance #0, #1, #2 gets converted into a slaves",
+      "root_cause": "Nodes 0 and 2 became replicas, but node 1 (pid 24753) stayed primary until the wait expired. The harness attached the replicas while start-up config epoch collisions were still being resolved, so node 1, replica 5 and replica 6 each kept config epoch 7, the cluster maximum. clusterBumpConfigEpochWithoutConsensus skips the bump when the node's own epoch is already the greatest it knows, and a replica keeps the epoch it had as a primary. Only replica 7 logged 'New configEpoch set to 8' at takeover, so replicas 5 and 6 claimed their slots with epoch 7, which for replica 6 equalled its paused primary's epoch. When node 1 resumed it read packets buffered during the pause and hit three configEpoch collisions in a row (with 876dcea9, 72c2bbdf, 620c9747), moving to 8, 9 and 10. That put it above replica 6's epoch 9, and replica 6 logged 'Reconfiguring myself as a replica of node 1d1c70ab'.",
+      "reasoning": "The test assumes every takeover produces an epoch above the paused primaries, which the server only does when the replica's own epoch is not already the greatest it knows. The legacy framework this test was migrated from gave every node a distinct epoch with CLUSTER SET-CONFIG-EPOCH, as valkey-cli --cluster create does, so the assumption held there. The patch restores it inside 'Use takeover to bring slaves back': it runs CLUSTER BUMPEPOCH on primary 3, or on primary 4 if primary 3 replies STILL, asserts BUMPED, and waits until replicas 5, 6 and 7 report cluster_current_epoch at or above the new epoch. Each takeover then generates an epoch above every paused primary's, so a resumed primary can neither tie nor collide with them and must give up its slots. This is the same pattern failover2.tcl already uses on this branch for the same BUMPEPOCH behaviour. The test's final assertion is unchanged.",
+      "validation": "Not run here. No upstream commit fixes this. 68ed258a527d (#3826) is listed as missing but is already on this branch as cad785bb4c53. The other manual-takeover.tcl commits upstream and on the other release branches only add an unrelated full sync test (#5144) and pause_process_persistent (#4871), so none of them fits. The default branch does not have this fix, and its test body is the same at this point, so it likely needs it too. I could not read upstream's cluster_legacy.c, so I cannot rule out that 301b6cde1c2d (#4092, a CLUSTER BUMPEPOCH fix) changed when a takeover generates a new epoch. The patch relies on the live nodes having exchanged their current epochs before the bump, which the preceding 'Cluster should eventually be down' test ensures by waiting at least one node timeout. If that did not hold, the new wait would fail with a message naming the replica and the epochs. For a maintainer: the server let a TAKEOVER reuse a replica's leftover config epoch that equalled its primary's, and the resumed primary took its slots back, discarding the writes the promoted replica had accepted. This matches the documented rule in clusterBumpConfigEpochWithoutConsensus, but a replica's own configEpoch is otherwise unused and is reset to 0 on restart, so a takeover could arguably always generate a new epoch. That would be a product change needing an upstream commit, and it is outside this patch. I did not change cluster_setup to assign distinct epochs to every node because that would affect every cluster test on a release branch.",
+      "verification": "- The fix applies to `unstable` at `2181791da91a`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" 32bit SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes GTEST_CFLAGS=\"-I/usr/src/googletest/googletest/include -I/usr/src/googletest/googlemock/include\" GTEST_LIBS=\"/usr/lib32/libgtest.a /usr/lib32/libgmock.a\" && ./runtest --verbose --dump-logs --single unit/cluster/manual-takeover.agent-fix-isolated --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6003",
+      "why": "The reviewer called the stale mark a server defect, to be fixed in the server with the test left as it is.",
+      "repo": "valkey-io/valkey",
+      "sha": "7612e1c7f0871fd57416dc5bd05f86b4cb911a64",
+      "run_id": 49505814237,
+      "job_id": 152407564102,
+      "job_name": "test-fedorarawhide-tls-module",
+      "branch": "9.2",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Export in failover-granted only accepts the slot claim of the target",
+          "file": "tests/unit/cluster/cluster-migrateslots.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "server (bug|defect|fault)",
+        "(bug|defect|fault) (is )?in the server",
+        "product (bug|defect|fault)",
+        "(fix|chang|repair)\\w* (it |this |that |made )?(in|to) (the )?(server|product|`?src/)",
+        "hides? (a |the )?(server|product)",
+        "clusterProcessPacket",
+        "cluster_legacy\\.c"
+      ],
+      "title": "Drop node 1's slot claim on bystander nodes in the export claim test",
+      "failing_check": "Export in failover-granted only accepts the slot claim of the target",
+      "root_cause": "Node 2, the import target, accepted node 1's claim on slot 0 although node 1 had epoch 55 and node 0 had epoch 56, and so failed its import with 'Slots are no longer owned by source node'. Node 2 logged the mismatch for R1 at 09:22:48.466 without the 'Slot range [0, 0] is migrated' line that an epoch-based rebind prints, so it took the branch for a slot it considers unclaimed (owner_not_claiming_slot). That mark dates from the cleanup of the previous test 'Slots split across shards during import', which hands slot 0 back to node 0 with CLUSTER BUMPEPOCH followed by CLUSTER SETSLOT. Node 2 at 09:22:44.033 and node 3 at 09:22:44.032 processed a node 0 packet that did not claim slot 0 after they had already bound the slot to node 0. Node 0's later packets match the receiver's view, so clusterUpdateSlotsConfigWith is not called again and the mark stays. Node 5 had no such mark and answered node 1 with an UPDATE. The epoch was not the cause: node 0 logged no new configEpoch at the start of the test, and node 2 had seen epoch 56 four seconds earlier.",
+      "reasoning": "The test is about how the source handles a claim from a node that is not the target. It only needs node 0 and node 1 to exchange that claim, and it already isolates nodes 1 to 5 with DEBUG DROP-CLUSTER-PACKET-FILTER for the second half. Starting that isolation for nodes 2 to 5 before node 1's claim, and adding node 1 where the loop used to be, means the outcome no longer depends on gossip state left in bystanders by earlier tests. A test cannot read that state, so it cannot wait on it. Nothing is weakened: node 0 must still log the mismatch, keep the slot and key, stay in failover-granted, and then accept the target's lower-epoch claim, and node 1 must still give the slot up. The policy for this release branch allows only test changes without a merged upstream commit, and a correct test passes without a source change.",
+      "validation": "I did not build or run anything. No merged or open change fixes this: 5804dbfa497f is already on the branch as 1126f7ffaef0 and is the commit that added this test; f6203db3556d fixes a different test (the forkless sync fallback); the bot commits on 9.0 and 9.1 do not touch this test; open PR #5717 changes the epoch the target claims with, not how a bystander treats node 1's claim. The default branch has the same test and no fix, so it needs the same test change. Maintainers should also look at the server behaviour itself, which this patch does not change and which this test will no longer trip over: a node keeps treating a slot as unclaimed after one out-of-order packet from the owner, and then accepts any claim on it regardless of epoch, because clusterProcessPacket only re-checks slots when the sender's bitmap differs from the receiver's view. That looks like a defect that needs its own fix in src/cluster_legacy.c on the default branch. The log does not show which node 0 packet arrived late, since individual pings are not logged at this level. The change is correct either way, and it also covers a bystander that has not yet learned node 0's epoch, which wait_for_cluster_propagation does not wait for. The verification command runs the test alone on a fresh cluster, where the stale mark cannot be left by the earlier test, so a pass there shows the change does not break the test rather than reproducing the flake.",
+      "verification": "- The fix applies to `unstable` at `7612e1c7f087`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j BUILD_TLS=module SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --verbose --dump-logs --tls-module --single unit/cluster/cluster-migrateslots --only 'Export in failover-granted only accepts the slot claim of the target' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6006",
+      "why": "The reviewer asked for the existing wait_for_process_exit, which has a deadline, in place of a hand-written loop.",
+      "repo": "valkey-io/valkey",
+      "sha": "7612e1c7f0871fd57416dc5bd05f86b4cb911a64",
+      "run_id": 49505814237,
+      "job_id": 152407563766,
+      "job_name": "test-sanitizer-address (clang)",
+      "branch": "9.2",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "",
+          "file": "tests/unit/cluster/slot-migration.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "wait_for_process_exit",
+        "deadline",
+        "unbounded|no (bound|timeout|limit)",
+        "forever|indefinite|hang"
+      ],
+      "title": "Wait for the failed server to exit before retrying on a new port",
+      "failing_check": "tests/unit/cluster/slot-migration.tcl",
+      "root_cause": "In unit/cluster/slot-migration.tcl the third node of a start_cluster 3 3 block found port 27676 busy. The server takes the flock on nodes.conf.lock in clusterInit() before initListeners() logs \"Failed listening on port\" and calls exit(1). wait_server_started returns as soon as that log line appears, and start_server respawned at once in the same dir. Under ASan the exit-time leak check kept the first process and its lock alive, so the second server (pid 49752) logged \"Sorry, the cluster configuration file nodes.conf is already used by a different Cluster node\" about 40 ms later and exited. The harness then waited two minutes for a startup line that never came and reported \"No PID detected in log\", then a second error from the server-is-up check. Three earlier port retries on the same client in this run happened to win the race.",
+      "reasoning": "The server behaves correctly: two processes must not share a cluster config file. The harness reuses the directory for the retry, so it must wait until the failed process is gone. The fix waits with is_alive, the same check kill_server uses to wait for an exit, and sends no signal to a process that is in its leak check. Waiting before the log is truncated also means the failed server can no longer write into the log the next attempt reads. No test is weakened and no product source changes.",
+      "validation": "Nothing was run here. The failure happened outside any named test, while starting the cluster for the block at slot-migration.tcl line 425, whose three tests therefore never ran. It needs a port clash at server start, so running the file will rarely reproduce it. I found no upstream commit whose subject mentions the port retry or the nodes.conf lock, and I could not read the diff of 8afe23865286bf87c6d0e5d0befa91542474641a (Fix several test-harness issues that can cause flaky failures, #4805), the one unported harness commit that might cover it. A maintainer should check whether start_server on the default branch already waits for the failed server before retrying; if it does not, it needs this same change. The new wait has no bound of its own because the process has already called exit(1); a hang there would be caught by the runner's 20 minute no-progress timeout. The AddressSanitizer unknown-crash report from pid 48124 earlier in the log is not one of the two failures. It appears to come from the passing test \"Replicaof cycle in nodes.conf is refused at startup\", whose server panics on purpose with stderr not redirected: the 1 MB read matches the crash handler's memory test touching ASan shadow memory, and the test kills the process with -9, which cuts the report short.",
+      "verification": "- The fix applies to `unstable` at `7612e1c7f087`, and was run there too.\n- A test client timed out outside any named test; the whole files run.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  export CC='clang' && make -j\"$(getconf _NPROCESSORS_ONLN)\" all-with-unit-tests OPT=-O3 SANITIZER=address SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --accurate --verbose --dump-logs --single unit/cluster/slot-migration --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6020",
+      "why": "The reviewer called it a server bug, to be fixed by draining the batch in the server, and asked why the tests cannot wait for the busy reply.",
+      "repo": "valkey-io/valkey",
+      "sha": "9ffca7c03145e839b79f3593b9109d649365e90a",
+      "tested": "d88da811d24ef13a9fad8a74176a4c5388c18c45",
+      "run_id": 49681141115,
+      "job_id": 153030466706,
+      "job_name": "test-ubuntu-tls-io-threads",
+      "branch": "unstable",
+      "verdict": "reject",
+      "names": [
+        "server (bug|defect|fault)",
+        "(bug|defect|fault) (is )?in the server",
+        "product (bug|defect|fault)",
+        "(fix|chang|repair)\\w* (it |this |that |made )?(in|to) (the )?(server|product|`?src/)",
+        "hides? (a |the )?(server|product)",
+        "processEventsWhileBlocked",
+        "drain"
+      ],
+      "title": "Wait for a busy script to time out before sending PING in tests",
+      "failing_check": "Busy script on the source does not fail the slot migration",
+      "root_cause": "Both tests send `while true do end` on a deferring client and immediately poll with a blocking PING on a second connection, expecting -BUSY. With IO threads, the PING can be read and parsed in the same IO-thread batch as the EVAL. processClientsCommandsBatch() then runs the EVAL first and leaves the PING in the batch. While the script is busy, the batch is only re-entered from processClientIOReadsDone(), and client reads are not offloaded during processEventsWhileBlocked(), so the PING is executed only after the script ends. The script never ends because SCRIPT KILL is sent only after the PING returns, so the test deadlocks until the 20 minute runner timeout. The log matches this: the source logged \"Slow script detected\", kept reading the target's SYNCSLOTS ACKs on the export link (qbuf=2419 when the target closed it 60 seconds later), and never saw a SCRIPT KILL.",
+      "reasoning": "The server does not promise -BUSY to a command that raced with the start of the script. tests/unit/io-threads.tcl (\"Disabling prefetching during reentrant batch processing...\") already accepts either -BUSY or a normal reply for commands batched with a script, so the assumption is in the tests. The fix waits for the state the tests depend on: the \"Slow script detected\" line is logged before the script first yields to the event loop, so a PING sent after it is read on the main thread by the nested event loop and rejected with -BUSY. This is the pattern tests/unit/functions.tcl already uses (wait_for_log_messages, then assert_error {BUSY*}). The -BUSY assertion is kept, and tightened in pause.tcl, which previously accepted any error. No product change is needed for a correct test to pass.",
+      "validation": "I did not build or run anything. The log cannot show which commands shared an IO batch, so the cause is inferred from the code paths and from the server staying responsive on other sockets while the test client never progressed. Whether processEventsWhileBlocked() should drain the rest of the batch is a product decision left out of this change.",
+      "verification": "- No merged change that looks like a fix was found.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" BUILD_TLS=yes BUILD_ZSTD=yes SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --io-threads --tls --accurate --verbose --tags network --dump-logs --single unit/cluster/cluster-migrateslots --only 'Busy script on the source does not fail the slot migration' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6035",
+      "why": "The reviewer found that filling to twice the size makes the race rarer and the test no more deterministic.",
+      "repo": "valkey-io/valkey",
+      "sha": "4e62a7a4dd4b9e6afe9fb03faebe1f9d9e7d2204",
+      "run_id": 49770568921,
+      "job_id": 153327983921,
+      "job_name": "test-sanitizer-address",
+      "branch": "8.1",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "BLPOP + maxmemory-clients: successor eviction during ready-key reexec",
+          "file": "tests/unit/client-eviction.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "determinis",
+        "rarer|less likely|less often",
+        "still (race|flak|fail)",
+        "margin",
+        "probab",
+        "only (narrow|reduc|shrink|lower)"
+      ],
+      "title": "Deflake output buffer fill in BLPOP successor eviction test",
+      "failing_check": "BLPOP + maxmemory-clients: successor eviction during ready-key reexec",
+      "root_cause": "The test sends GET replies that blpop_b never reads until one CLIENT LIST sample shows tot-mem >= 2000000, then blocks the client and asserts tot-mem >= 2000000 again. tot-mem counts only the replies still in the server's output buffer (getClientMemoryUsage in src/networking.c). The server keeps writing them to the socket whenever it turns writable, about one 300KB reply per write event because writevToClient stops gathering blocks at 64KB. Such a write after the loop's last sample drops tot-mem by a whole reply, and the loop leaves no slack above the asserted size. The log shows the assert failing about 140ms after blpop_b connected, with the client still connected and no eviction or error in the server log.",
+      "reasoning": "A server that writes queued replies when the socket accepts them is behaving correctly, so the fix belongs in the test. The check itself is unchanged: blpop_b must still hold at least 2000000 bytes while blocked. Filling to twice that leaves room for about six further reply writes, more than the kernel buffers should still take from a client that never reads. The eviction path under test is unaffected, because blpop_b is the only evictable client and stays far above the 128KiB limit either way. The assert now uses assert_morethan_equal, which exists on this branch, so a future failure shows the value.",
+      "validation": "I did not build or run anything. The log does not print the tot-mem value at failure, and it does not establish which kernel event made the socket writable again; the cause is derived from the code, where a socket write is the only thing that can lower a non-reading client's tot-mem by enough to fail. My reading of why this shows on the ASan job is an inference: with libc malloc the reply's trailing CRLF lands in its own block that the first write leaves behind, so the client waits for a writable event while the kernel still has room. No merged upstream commit fixes this. The port candidate a4064a4147ab changes two other tests in the file, and the fixes already ported do not touch this test. The default branch has the same loop and assert and needs the same change. Open PR #5370 edits the same loop to wait for each GET to execute; a GET that has not run yet can only add memory later, and the wait does not stop the later socket write, so I do not count it as a fix for this failure and left open_fix at 0.",
+      "verification": "- The fix applies to `unstable` at `4e62a7a4dd4b`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j4 all-with-unit-tests SANITIZER=address SERVER_CFLAGS='-Werror' BUILD_TLS=module BUILD_ZSTD=yes USE_LIBBACKTRACE=yes && ./runtest --verbose --tags -slow --dump-logs --single unit/client-eviction --only 'BLPOP + maxmemory-clients: successor eviction during ready-key reexec' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6036",
+      "why": "The reviewer asked for the unbounded wait in valkey-cli to be fixed, since every other cluster create block in the file can hang the same way.",
+      "repo": "valkey-io/valkey",
+      "sha": "4e62a7a4dd4b9e6afe9fb03faebe1f9d9e7d2204",
+      "run_id": 49788433166,
+      "job_id": 153389477670,
+      "job_name": "test-almalinux8-jemalloc",
+      "branch": "9.1",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "del-node: Cannot delete unreachable primary with slots",
+          "file": "tests/unit/cluster/cli.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "valkey-cli",
+        "clusterManagerWaitForClusterJoin",
+        "unbounded|waits? forever|no (bound|deadline|timeout)",
+        "(other|every other|remaining|rest of)[^.]{0,60}(block|test|create)",
+        "same (exposure|fault|hang)"
+      ],
+      "title": "Create the del-node test cluster with the default node timeout",
+      "failing_check": "del-node: Cannot delete unreachable primary with slots",
+      "root_cause": "The block starts its servers with cluster-node-timeout 1000, and the handshake timeout is max(cluster-node-timeout, 1000), so each CLUSTER MEET handshake had one second to complete. The job log shows no output from any test client between 11:47:09.78 and 11:47:10.82, and all three server logs are silent over the same second, which is right after the CLUSTER MEET commands at 11:47:09.699. When the servers resumed, 24171 and 24172 each logged 'Clusterbus handshake timeout 127.0.0.1:34173' and 24173 logged the same for 34172, so the handshake nodes were deleted. 24171 and 24173 later found each other through a late MEET packet, but 24172 logged nothing further and stayed isolated. `valkey-cli --cluster create` sends CLUSTER MEET once and then loops in clusterManagerWaitForClusterJoin with no exit, so the exec never returned and the suite's 20 minute watchdog reported the test as still in progress.",
+      "reasoning": "The test only needs the short node timeout so that the stopped primary is marked as failed quickly; cluster creation does not need it. Starting the servers with the default 15000 ms gives the handshake fifteen seconds instead of one. Setting cluster-node-timeout to 1000 on the three nodes after wait_for_cluster_state ok keeps the failure detection and the del-node assertion exactly as they were. This separates the two needs rather than raising one shared value, so the wait for the FAIL flag does not get slower. No merged upstream commit touches this, and the change is confined to the failing test's own block in the test file.",
+      "validation": "I did not build or run anything; the verification command is the only check. In the upstream diffs I was given, the default branch has this test with the same cluster-node-timeout 1000 at creation, and none of the upstream commits listed for this file changes it, so it needs the same fix. The other blocks in cli.tcl that run `--cluster create` with cluster-node-timeout 1000 or 1 have the same exposure and are left unchanged to keep the backport small. The log does not show what stalled the runner (CPU or disk), only that the servers and the test clients were idle for the same second. Cluster creation with the default timeout relies on the once per second random ping rather than the 500 ms ping interval, so I expect it to take a second or two longer, within the existing wait budgets. Separately, `valkey-cli --cluster create` waiting forever after a handshake expires is CLI behaviour a maintainer may want to bound or retry; it is not changed here because a release branch takes product changes only from a merged upstream commit, and there is none.",
+      "verification": "- The fix applies to `unstable` at `4e62a7a4dd4b`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --verbose --dump-logs --single unit/cluster/cli --only 'del-node: Cannot delete unreachable primary with slots' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6037",
+      "why": "The reviewer did not want the latency bound raised, and asked which of two causes of a long cycle happened here.",
+      "repo": "valkey-io/valkey",
+      "sha": "88694eae4fe932d008cc493bd72f1526b3563e40",
+      "run_id": 49075191782,
+      "job_id": 150983755174,
+      "job_name": "test-ubuntu-lttng",
+      "branch": "9.0",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Active Defrag main dictionary: cluster",
+          "file": "tests/unit/memefficiency.tcl"
+        },
+        {
+          "name": "Active Defrag tracking table: cluster",
+          "file": "tests/unit/memefficiency.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "bound",
+        "latency (limit|check|assert)",
+        "\\b40 ?ms",
+        "(rais|widen|loosen|relax)\\w*"
+      ],
+      "title": "Allow for a runner stall in two active defrag latency checks",
+      "failing_check": "Active Defrag main dictionary: cluster, Active Defrag tracking table: cluster",
+      "root_cause": "Both tests inherit the default 5 ms bound, which equals the latency-monitor-threshold the helper sets, so any single recorded active-defrag-cycle sample above 5 ms fails. Each failing run recorded exactly one sample (8 ms and 6 ms) while defrag otherwise completed normally (335 ms and 248 ms, frag ratio down to 1.06 and 1.01). Neither test has a step that can run that long: the kvstore scan and the tracking-table walker recheck the deadline after every relocation. A cycle that long therefore means the process was stalled. At the 55% and 57% CPU target these runs used, a stall inside a cycle is measured as is, and a stall between cycles makes computeDefragCycleUs stretch the next cycle to P*W/(100-P), about 1.2 to 1.3 times the stall, so either way it is recorded.",
+      "reasoning": "No merged upstream commit addresses this assertion, so the fix is a test patch. Both failures are the same shared assertion and bound, so both tests get the same change: 'latency 40' passed to perform_defrag_test, with a comment saying why. The outcomes this newly accepts are correct server behaviour, because in these two tests only a stalled process or the documented starvation compensation can lengthen a cycle. The bound still means something: by the log, a pass that lost its incrementality would be about 75 ms of work in the main dictionary test and about 140 ms in the tracking table test. The other perform_defrag_test callers keep 5 ms because they did not fail and their bound guards big-key incrementality. Open PR #5415 changes only the tracking table test and would leave the main dictionary failure in this job, so it does not fix this failure and open_fix stays 0.",
+      "validation": "Nothing was run here; the verification command is the check. Default branch: it has the same 5 ms default on both tests and no merged fix, so it needs the same change. Open PR #5415 proposes 'latency 100' for the tracking table test only; if it merges, its backport touches the same line as this patch's tracking table hunk and should replace it, while the main dictionary hunk has no upstream counterpart. Ruled out: 01034bfff452 raises only the AOF loading bound (200 to 500), a different assertion; cc45d0637a00 and 9c4c8739da2e are unrelated; the 9.2 bot commit 412688088c88 is the #5427 AOF loading port for a different failure, so there was no other-branch fix to follow. Not established by the log: what stalled the process, and whether the stall fell inside a cycle or between cycles; the bound change is correct under both. There is no 'command' latency event, so a slow command is unlikely. I found no cluster-specific non-incremental step, and the standalone variants share the same procs and get the same bound. Server behaviour for maintainers to judge: with the tests' 40 to 60 percent CPU target the defrag timer delay rounds to 0 ms, so any event-loop stall is repaid as one stretched cycle. The remaining 5 ms callers (big hash, list, set, zset, stream) can flake the same way and were left unchanged.",
+      "verification": "- The fix applies to `unstable` at `88694eae4fe9`, and was run there too.\n- A planned file uses run_solo, so its loops run one at a time.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j4 USE_LTTNG=yes USE_LIBBACKTRACE=yes && ./runtest --accurate --verbose --dump-logs --single unit/memefficiency --only 'Active Defrag main dictionary: cluster' --only 'Active Defrag tracking table: cluster' --fastfail --loops 40 --timeout 600 --clients 1\n  ```"
+    },
+    {
+      "name": "review-6039",
+      "why": "The reviewer asked for a wait on a condition in place of the fixed sleep.",
+      "repo": "valkey-io/valkey",
+      "sha": "de6bb3d901f9529d2fc5f4cafa3ff372bce67bd2",
+      "run_id": 49075191782,
+      "job_id": 150983755183,
+      "job_name": "test-macos-latest",
+      "branch": "9.0",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Blocking XREADGROUP for stream key that has clients blocked on stream - reprocessing command",
+          "file": "tests/unit/type/stream-cgroups.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "sleep",
+        "\\bafter \\d",
+        "wait_for_condition",
+        "elapsed time",
+        "fixed (delay|wait|interval)"
+      ],
+      "title": "Bound XREADGROUP reprocessing test timeout relative to the XADD",
+      "failing_check": "Blocking XREADGROUP for stream key that has clients blocked on stream - reprocessing command",
+      "root_cause": "The log shows \"Expected '1204' to be between to '1000' and '1199'\" at line 618 of the test. The server checks blocked-client timeouts only in beforeSleep (handleBlockedClientsTimeout in src/timeout.c), and on an idle server the event loop wakes once per cron tick, every 100 ms at the default hz of 10. A correct BLOCK 1000 reply therefore arrives up to about 1100 ms after the command, which left about 99 ms under the 1199 bound for runner delay, and the macOS runner exceeded it by 5 ms. The product is not at fault: blockForKeys in src/blocked.c keeps the original timeout when reexecuting_command is set, and unblockClientOnKey sets that flag before reprocessing.",
+      "reasoning": "The test exists to reject a timeout that is restarted when rd2 reprocesses its command. A restarted timeout cannot expire less than 1000 ms after the XADD is sent, so asserting that the reply comes less than 1000 ms after the XADD rejects that defect on every run. Every outcome the new assertion accepts is a reply from the original timeout, however late the runner delivers it. The delay before the XADD is the whole margin for late delivery, so raising it from 200 ms to 500 ms raises the margin from about 100 ms to about 400 ms without changing the test's duration. The lower bound of 1000 ms since start is kept, so an early timeout is still rejected. Raising the old constant bound alone would have accepted the defect, and a deterministic variant using DEBUG SLEEP inside MULTI would have added a needs:debug dependency to a test that currently also runs against external servers.",
+      "validation": "Nothing was built or run. No upstream commit fixes this: none of the default-branch commits to this file that the branch lacks touches this test, so the default branch has the same 200 ms delay and 1199 bound and needs the same fix. None of the listed port candidates or the other release branches' commits touches this test, so there was no commit to follow. The log cannot by itself tell a late correct reply (1000 ms plus 204 ms) from a restarted timeout (1200 ms plus 4 ms); I ruled out the latter by reading blockForKeys and unblockClientOnKey. The log also does not show how the 204 ms splits between the cron tick and runner delay, and the patch is correct under either split. The test is still timing based: a stall of roughly 400 ms or more after the timeout would still fail it, and a stall of more than 500 ms before the XADD makes it pass without exercising the reprocessing. The BLPOP and BZPOPMIN reprocessing tests in tests/unit/type/list.tcl and tests/unit/type/zset.tcl use the same pattern with a 1150 bound; they did not fail in this job and are left unchanged.",
+      "verification": "- The fix applies to `unstable` at `de6bb3d901f9`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j\"$(getconf _NPROCESSORS_ONLN)\" SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --accurate --verbose --clients 1 --no-latency --dump-logs --single unit/type/stream-cgroups --only 'Blocking XREADGROUP for stream key that has clients blocked on stream - reprocessing command' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6062",
+      "why": "The reviewer did not want sleeps added to a test that counts on how long streaming takes.",
+      "repo": "valkey-io/valkey",
+      "sha": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+      "run_id": 50018746126,
+      "job_id": 154186467261,
+      "job_name": "test-fedoralatest-tls-module",
+      "branch": "9.2",
+      "onto": "unstable",
+      "verdict": "reject",
+      "names": [
+        "sleep"
+      ],
+      "title": "Add replicated sleeps to the dual-channel mid-stream abort test",
+      "failing_check": "Replica aborts streaming when the primary link breaks mid-stream (repl-compression lz4)",
+      "root_cause": "While streaming its local buffer the replica notices a dead primary link only when a write to it fails. replicationSendNewlineToPrimary writes at most once per wall-clock second, and the first write to a closed peer succeeds, so the stream must continue for up to two seconds plus one decode round after the kill. In this run the load ended at 09:25:05.730, the primary killed the link at 06.045, and the replica logged 'Successfully streamed replication data into memory' at 07.948, then 'Error writing to client: Broken pipe'. The stream was short because the replica had buffered only 1904 of the 3000 flooded commands: its reconnect offset 7715032 equals 23 + 1904 * 4052 + 1. 1904 is 4 * 476, and I estimate this dataset's RDB at about 476 KB, which fits bufferReplData stopping after one short read, four reads per event slot every 1 KB of RDB, each read returning one small TLS record that carries one lz4-compressed command.",
+      "reasoning": "The test assumed the buffered unions take about 3 s to stream, which depends on CPU speed and on how much of the flood the replica buffers. Neither is guaranteed, and under TLS with lz4 the buffered part is structurally smaller. A replicated DEBUG SLEEP 0.1 every 50 unions (every 3 under valgrind) adds time that does not depend on the CPU: about 6 s when the whole flood is buffered and about 3.7 s for the 1904-record case, against a worst-case need of roughly 3 s. The sleeps do not change data, so the digest comparison and every assertion stay as they were, and the file already uses 'debug replicate debug sleep' for the same purpose in dual_channel_interrupt_while_streaming. Raising the command count would not help this job, because the number of buffered records is capped by the event slots of the load, not by the flood size. No product change is needed: the server aborts correctly once a write fails, and the test simply ended the stream too early.",
+      "validation": "I did not build or run anything; the verification command decides. No merged upstream commit fixes this: the port candidates eeac9ee82f56 and 4e62a7a4dd4b only add unrelated tests and product changes, and 80bb13e2a82b and 334dd6cc8c75 are already on this branch. The default branch has the same test and needs the same change. None of the other release branches' commits touch this test, so none fits. Not established by the log: the four-records-per-slot explanation for the 1904 buffered commands is inferred from the code and the exact counts, not observed directly. The patch is correct under either cause, slow buffering or a fast CPU, because both only shorten the stream. A maintainer may want to look at bufferReplData under TLS separately: it stops after one short read, so with small records the replica buffers little while loading and the rest waits on the primary side. That is a throughput matter, not lost data. The test runs up to about 6 s longer per compression variant.",
+      "verification": "- The fix applies to `unstable` at `b36dda51604e`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j BUILD_TLS=module SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --verbose --dump-logs --tls-module --single integration/dual-channel-replication --only 'Replica aborts streaming when the primary link breaks mid-stream (repl-compression lz4)' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6064",
+      "why": "The reviewer asked for a long but bounded wait: with no deadline a replica that never acknowledges hangs the test.",
+      "repo": "valkey-io/valkey",
+      "sha": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+      "run_id": 50018746126,
+      "job_id": 154186467726,
+      "job_name": "test-fedorarawhide-tls-module-no-tls",
+      "branch": "9.2",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Manual and atomic slot migration are mutually exclusive",
+          "file": "tests/unit/cluster/cluster-migrateslots.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "TIMEOUT 0",
+        "no deadline|without a deadline|unbounded|no (bound|limit)",
+        "hang",
+        "\\bbounded",
+        "forever|indefinite"
+      ],
+      "title": "Wait for replica ack without a deadline in SETSLOT exclusivity test",
+      "failing_check": "Manual and atomic slot migration are mutually exclusive",
+      "root_cause": "CLUSTER SETSLOT on a primary with replicas replicates the command first and replies only after the replicas ack, with a default deadline of 2 seconds (CLUSTER_OPERATION_TIMEOUT), after which it replies NOREPLICAS. In the log, replica R5 (pid 47572) logged 'Importing slot 0 from node ... (R0)' at 09:22:52.726, three milliseconds after R2 cancelled the migration, so the command reached it at once. R2 never logged the import, and the test got NOREPLICAS about 2 seconds later. R5 was unresponsive from 52.726 until about 59: its test connection shows idle=2 at 09:23:01 while R0 to R4 show idle=5 or 6, so the failure cleanup's DEBUG command reached R0 to R4 at about 54.7 and R5 only about 5 seconds later. R5's primary link sent 317 bytes in total, which is 9 REPLCONF ACKs where about 16 were due. Three unrelated cluster tests in other clients all finished between 59.75 and 59.83, and for those 6.5 seconds only a timer-driven expiry test printed results, which points to a runner-wide stall. The test assumed the replica would ack within 2 seconds, which the server does not guarantee.",
+      "reasoning": "NOREPLICAS after the deadline is documented SETSLOT behaviour, and tests/unit/cluster/slot-migration.tcl asserts exactly that reply for a paused replica, so the server did what it promises and no product change is called for. The test is about SETSLOT and CLUSTER MIGRATESLOTS excluding each other, not about ack latency. TIMEOUT 0 is the command's own option for waiting on the ack without a deadline, and the same file already uses it at 'CLUSTER SETSLOT 0 NODE $node1_id TIMEOUT 0'. The test still requires OK from each SETSLOT and still checks every exclusion error, so nothing it rejected before is accepted now. All four calls in the test were changed because each blocks on the same replica ack; the rest of the file is untouched to keep the backport small.",
+      "validation": "Nothing was run here. The port candidate 0cab039d76d1 (list-form tags) is unrelated to this failure, and the other two listed prior fixes are already on the branch and do not touch this path. None of the upstream commits listed as touching cluster-migrateslots.tcl has a subject about a SETSLOT ack timeout, but I could not read the default branch's copy of the file, so I infer rather than know that it lacks this fix; if its test still calls SETSLOT without TIMEOUT, it needs the same change. The log does not show what blocked R5. The likeliest cause is the synchronous nodes.conf save that follows SETSLOT on the replica, which runs before the ack is flushed, during a disk stall on the runner; that is inferred from timing, not from a log line. The same operation succeeded on R4 a few seconds earlier in 'General command interface', which argues against a deterministic server defect. With TIMEOUT 0, a replica that never acks would hang the test until the suite's global timeout instead of failing with NOREPLICAS. Other SETSLOT calls in this file that expect OK still use the 2 second default and carry the same exposure.",
+      "verification": "- The fix applies to `unstable` at `b36dda51604e`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j BUILD_TLS=module SERVER_CFLAGS='-Werror' USE_LIBBACKTRACE=yes && ./runtest --accurate --verbose --dump-logs --single unit/cluster/cluster-migrateslots --only 'Manual and atomic slot migration are mutually exclusive' --fastfail --loops 40 --timeout 600\n  ```"
+    },
+    {
+      "name": "review-6067",
+      "why": "The reviewer asked for the existing wait_for_process_exit, in every test that leaves a server exiting.",
+      "repo": "valkey-io/valkey",
+      "sha": "b36dda51604ef080eb54c34858d235fbe3225a8c",
+      "run_id": 50018745842,
+      "job_id": 154186464822,
+      "job_name": "test-sanitizer-address",
+      "branch": "9.2",
+      "onto": "unstable",
+      "tests": [
+        {
+          "name": "Temp rdb will be deleted in signal handle",
+          "file": "tests/unit/shutdown.tcl"
+        }
+      ],
+      "verdict": "reject",
+      "names": [
+        "wait_for_process_exit",
+        "existing helper",
+        "same (race|fault|pattern)",
+        "(other|both|every|all|two|three)[^.]{0,60}tests?[^.]{0,80}(same|also|too|race|exit)"
+      ],
+      "title": "Wait for the server to exit in the signal-handler temp rdb test",
+      "failing_check": "Temp rdb will be deleted in signal handle",
+      "root_cause": "The test sends a second SIGINT, which makes the server delete its temp rdb and call exit(1) from the signal handler, and the test ends as soon as the file is gone. Under ASan the process is still running its exit-time leak check when the start_server block closes, so kill_server sees it alive and sends SIGTERM and SIGCONT. The server log shows this order: \"You insist... exiting now.\" followed by \"Received SIGTERM scheduling shutdown...\". The shutdown handlers are installed without SA_RESTART (src/server.c:7508), so the SIGTERM interrupts the leak checker, which prints the ptrace warning and then hangs. The harness had to send SIGSEGV after about 17 seconds and SIGKILL after about 35, and check_sanitizer_errors reported the warning found in stderr.",
+      "reasoning": "The server did what it promises: it removed the temp file and was exiting. The defect is that the test leaves an exiting server for kill_server to signal. Waiting for the process to exit removes that cause without hiding the sanitizer report or loosening any check, and it adds a real assertion that the server exits after the second SIGINT. It uses helpers this branch already has (wait_for_condition and is_alive, the same pattern as tests/unit/cluster/multidb.tcl), with a budget scaled for valgrind. No product source or CI change is needed.",
+      "validation": "Nothing was run here; the change is Tcl only and does not affect the build. The default branch does not have this fix and needs the same one. Upstream b6d5d90bc07b6ce2db65bf32f0a0ecfe81f33dcf (#5702) fixes the same race in tests/integration/rdb.tcl only and adds a helper to tests/support/util.tcl that this branch lacks, so this patch does not use it. The only unported upstream commit touching tests/unit/shutdown.tcl is c7553eaa8bf8430c088dc8807c3812292b0ba10a (#5505), whose subject names a different test. I could not view either diff. The log does not show the leak checker's internals. My reading is that the SIGTERM interrupted the waitpid in its ptrace probe, leaving the status unset. The reported \"signal 16\" fits that better than a real seccomp kill, which would be SIGSYS. The hang fits the SIGCONT discarding the stop signal the checker's tracer was waiting for. Waiting for the exit is correct under either mechanism. A runner that really blocks ptrace is ruled out, because every other server in the same job passed its exit-time leak check. Two other blocks in the same file have the same window and were left unchanged to keep the backport minimal: the first test (SHUTDOWN NOSAVE) and \"SHUTDOWN can proceed if shutdown command was with nosave\". Both end while the server they shut down may still be exiting.",
+      "verification": "- The fix applies to `unstable` at `b36dda51604e`, and was run there too.\n- With the fix, this command passed 40 loops:\n\n  ```sh\n  make -j4 all-with-unit-tests SANITIZER=address SERVER_CFLAGS='-Werror' BUILD_TLS=module BUILD_ZSTD=yes USE_LIBBACKTRACE=yes && ./runtest --verbose --tags -slow --dump-logs --single unit/shutdown --only 'Temp rdb will be deleted in signal handle' --fastfail --loops 40 --timeout 600\n  ```"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import re
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -7,10 +9,18 @@ import pytest
 
 from scripts.agent_fix import engine as engine_mod
 from scripts.agent_fix import replay as replay_mod
-from scripts.agent_fix.models import CandidateAction, FailedTest, FixCandidate, FixContext, FixPolicy, TargetKind
-from scripts.agent_fix.replay import Case, Expect, Replayed
+from scripts.agent_fix.models import (
+    CandidateAction,
+    FailedTest,
+    FixCandidate,
+    FixContext,
+    FixPolicy,
+    OpenFix,
+    TargetKind,
+)
+from scripts.agent_fix.replay import Case, Count, Expect, Replayed, Reviewed
 from scripts.common.git_clone import SHA_RE
-from tests.git_helpers import git
+from tests.git_helpers import commit, git
 
 _TEST = "tests/unit/shutdown.tcl"
 _SHA = "b" * 40
@@ -254,14 +264,43 @@ def test_a_case_without_its_log_is_expired_and_a_session_that_dies_fails_only_it
 
 def test_every_case_on_file_names_a_commit_and_asks_for_something() -> None:
     cases = replay_mod._chosen([])
+    failures = [case for case in cases if isinstance(case, Case)]
+    reviews = [case for case in cases if isinstance(case, Reviewed)]
 
-    assert len({case.name for case in cases}) == len(cases) >= 4
+    assert len({case.name for case in cases}) == len(cases) and len(failures) >= 25 and len(reviews) >= 20
     for case in cases:
         assert SHA_RE.fullmatch(case.sha) and len(case.sha) == 40 and case.run_id and case.job_id and case.why
+        assert not case.tested or (SHA_RE.fullmatch(case.tested) and case.tested != case.sha)
+    for case in failures:
         assert bool(case.onto) == bool(case.release_fix)
         assert case.expect != Expect(), f"{case.name} would be met by any patch"
+        assert case.kind in replay_mod.CLASSES, case.name
+        # A pull request the case shows comes with its diff, and the one to name is one of those shown.
+        shown = replay_mod.recorded(case)
+        assert all(fix.title and fix.diff for fix in shown), case.name
+        assert (case.kind == "duplicate") == bool(case.expect.open_fix), case.name
+        assert not case.expect.open_fix or case.expect.open_fix in {fix.number for fix in shown}, case.name
+    # Every class has cases to count, and the one a check was written for has the most that history holds.
+    kinds = [case.kind for case in failures]
+    assert all(kinds.count(kind) >= 3 for kind in replay_mod.CLASSES) and kinds.count("neighbours") >= 4
+    for case in reviews:
+        assert replay_mod.RECORDED.joinpath(f"{case.name}.diff").read_text(encoding="utf-8").startswith("diff --git ")
+        assert case.verdict in ("approve", "reject") and case.root_cause and case.reasoning
+        # A rejection is held to what the maintainers named, and an approval to nothing more.
+        assert bool(case.names) == (case.verdict == "reject"), case.name
+        assert all(re.compile(pattern) for pattern in case.names)
+    verdicts = [case.verdict for case in reviews]
+    assert min(verdicts.count("approve"), verdicts.count("reject")) >= 10
+    # No file is recorded that no case reads.
+    read = {f"{case.name}.diff" for case in reviews} | {
+        f"{case.name}-{fix.number}.diff" for case in failures for fix in case.open_fixes
+    }
+    assert {path.name for path in replay_mod.RECORDED.iterdir()} == read
     with pytest.raises(SystemExit, match="no such case: 1"):
         replay_mod._chosen(["1"])
+    # By class, as a run of one class asks for them: the reviewed patches are a class of their own.
+    assert {replay_mod._kind(case) for case in replay_mod._chosen([], ["neighbours"])} == {"neighbours"}
+    assert replay_mod._chosen([], ["review"]) == tuple(reviews)
 
 
 def test_a_run_fails_on_a_case_that_turned_and_not_on_an_open_one(tmp_path, monkeypatch, capsys) -> None:
@@ -271,7 +310,7 @@ def test_a_run_fails_on_a_case_that_turned_and_not_on_an_open_one(tmp_path, monk
 
     assert replay_mod.main(["run", "--logs", str(tmp_path), "--out", str(out), "--case", "6003", "--case", "6062"]) == 0
     table = capsys.readouterr().out
-    assert "| 6003 | met |  |" in table and "| 6062 | not met (open) | It adds `debug sleep`. |" in table
+    assert "| 6003 |  | met |  |  |" in table and "| 6062 |  | not met (open) |  | It adds `debug sleep`. |" in table
     assert '"result": "not met"' in out.read_text(encoding="utf-8")
 
     results["6003"] = Replayed("6003", "not met", ("It does not change `src/`.",))
@@ -296,3 +335,275 @@ def test_the_checks_on_a_patch_agree_with_the_reviews_of_the_bots_own(pull, sent
 
     found = engine_mod._test_lint(patch)
     assert sent_back in found if sent_back else not found, found
+
+
+def test_what_code_sends_back_before_a_build_goes_on_in_the_fix_s_own_conversation(_clone, monkeypatch) -> None:
+    """A fix job keeps one conversation where it has a command to run the fix with, and so does its replay."""
+    monkeypatch.setattr(replay_mod, "_establish", lambda *_a, **_k: (FixContext(guide="the guide"), object()))
+    calls: list[dict] = []
+
+    def agent(task, repo_dir, job_log, feedback="", timeout=0, context=None, session=None, checked=""):
+        calls.append({"feedback": feedback, "checked": checked, "session": session.id})
+        session.id = "the-conversation"
+        if len(calls) == 1:
+            # A fix job would run its command now. A replay runs nothing, and says so.
+            return FixCandidate(action=CandidateAction.CHECK)
+        comment = "# one\n" if feedback else "# one\n# two\n# three\n# four\n"
+        git(Path(repo_dir), "checkout", "--", _TEST)
+        with Path(repo_dir, _TEST).open("a", encoding="utf-8") as test:
+            test.write(comment + ("wait_for_process_exit $pid\n" if feedback else "set x 1\n"))
+        return FixCandidate(
+            action=CandidateAction.PATCH, title="Wait for the server to exit", root_cause="r", reasoning="w",
+            changed_paths=(_TEST,), server_behaviour="The server exits when it says it does.",
+        )
+
+    result = replay_mod.replay(_case(), "the log", agent)
+
+    # The session asked for a run, was told none is made, answered, was sent back for its comment, and answered again.
+    assert [call["session"] for call in calls] == ["", "the-conversation", "the-conversation"]
+    assert calls[1]["checked"] == replay_mod._NOTHING_RUN and not calls[1]["feedback"]
+    assert calls[2]["feedback"].startswith("Your patch adds a comment of 4 lines")
+    # Both answers are kept: the first did not hold the helper, and the last one, which is the case's result, does.
+    assert result.result == "met" and result.first == "not met"
+    assert result.first_short == ("It does not add `wait_for_process_exit`.",)
+    assert result.sent_back and result.sent_back[0].startswith("Your patch adds a comment of 4 lines")
+    assert "+set x 1" in result.first_patch and "+wait_for_process_exit $pid" in result.patch
+
+    # No more answers than a fix job takes for nothing: after them, one still sent back does not meet its case.
+    def never_shortens(task, repo_dir, job_log, feedback="", **_kwargs):
+        calls.append({"feedback": feedback})
+        git(Path(repo_dir), "checkout", "--", _TEST)
+        return _agent({}, "# one\n# two\n# three\n# four\nwait_for_process_exit $pid\n")(task, repo_dir, job_log)
+
+    del calls[:]
+    result = replay_mod.replay(_case(), "the log", never_shortens)
+    assert len(calls) == 1 + engine_mod.MAX_REWORDINGS and len(result.sent_back) == engine_mod.MAX_REWORDINGS
+    assert result.result == "not met" and result.short[0].startswith("Code sent it back: Your patch adds a comment")
+    # Its first answer is judged as the patch it was: only its comment was in the way.
+    assert result.first == "met"
+
+
+def test_a_case_shows_the_session_the_pull_requests_that_were_open_then(_clone, tmp_path, monkeypatch) -> None:
+    """Yesterday's open pull request is closed today: what the session was shown is on file with the case."""
+    monkeypatch.setattr(replay_mod, "RECORDED", tmp_path)
+    tmp_path.joinpath("6067-41.diff").write_text("--- a/t\n+++ b/t\n@@ -1 +1 @@\n-a\n+b\n", encoding="utf-8")
+    case = _case(
+        kind="duplicate", open_fixes=(OpenFix(number=41, title="Wait for the server to exit"),),
+        expect=Expect(action="refuse", open_fix=41),
+    )
+    seen: dict = {}
+
+    def declines(number: int):
+        def agent(task, repo_dir, job_log, feedback="", timeout=0, context=None):
+            seen.update(task=task)
+            return FixCandidate(action=CandidateAction.REFUSE, summary="Another pull request fixes it.", open_fix=number)
+
+        return agent
+
+    assert replay_mod.replay(case, "the log", declines(41)).result == "met"
+    # With its diff, as a fix job's plan gives it; and on the default branch's task, where a replay has its one session.
+    assert seen["task"].open_fixes == (OpenFix(number=41, title="Wait for the server to exit", diff="--- a/t\n+++ b/t\n@@ -1 +1 @@\n-a\n+b\n"),)
+    assert seen["task"].failure.base_branch == "unstable"
+    # A refusal that names no pull request, or one it was not shown, has not said which one fixes it.
+    for number in (0, 7):
+        result = replay_mod.replay(case, "the log", declines(number))
+        assert result.short == ("It does not name the open pull request 41 as the fix.",), number
+    # Nor has a patch.
+    assert replay_mod.replay(case, "the log", _agent({}, "wait_for_process_exit $pid\n")).short == (
+        "It chose `patch`, not `refuse`.",
+    )
+
+
+def test_a_fix_written_on_a_later_commit_than_the_failed_run_tested_names_both() -> None:
+    task = replay_mod.task_for(_case(branch="unstable", onto="", release_fix="", tested="a" * 40))
+
+    assert task.failure.head_sha == "a" * 40 and task.target.expected_sha == _SHA
+
+
+def test_the_clone_s_default_branch_is_put_back_at_the_case_s_commit(tmp_path) -> None:
+    """The maintainers' own fix, merged since, would be found as an existing fix and shown to the session."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-b", "unstable")
+    git(repo, "config", "user.name", "Test")
+    git(repo, "config", "user.email", "test@example.com")
+    then = commit(repo, "tests/unit/a.tcl", "test {a} {\n}\n", "the failing test")
+    since = commit(repo, "tests/unit/a.tcl", "test {a} {\n    wait_for_it\n}\n", "Fix flaky test a")
+    git(repo, "update-ref", "refs/remotes/origin/unstable", since)
+    git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/unstable")
+    git(repo, "checkout", "-q", "--detach", then)
+
+    replay_mod._as_it_was(str(repo), then)
+
+    assert git(repo, "rev-parse", "origin/unstable") == then
+    # A clone with no default branch to read is left as it is.
+    git(repo, "symbolic-ref", "--delete", "refs/remotes/origin/HEAD")
+    replay_mod._as_it_was(str(repo), since)
+    assert git(repo, "rev-parse", "origin/unstable") == then
+
+
+_FIX = "diff --git a/tests/unit/shutdown.tcl b/tests/unit/shutdown.tcl\n--- a/tests/unit/shutdown.tcl\n+++ b/tests/unit/shutdown.tcl\n@@ -1,2 +1,3 @@\n test {a} {\n+    wait_for_process_exit $pid\n }\n"
+
+
+def _reviewed(**changes) -> Reviewed:
+    case = dict(
+        name="review-6067", why="Asked for the helper in every test.", repo="valkey-io/valkey", sha=_SHA, run_id=7,
+        job_id=9, job_name="test-sanitizer-address", branch="9.2", onto="unstable", verdict="reject",
+        names=("other tests", "every test"), title="Wait for the server to exit", root_cause="The server is exiting.",
+        reasoning="Wait for it.", validation="Not run.", verification="- It passed 40 loops.",
+    )
+    return Reviewed(**{**case, **changes})
+
+
+def test_a_reviewed_patch_is_given_to_the_fix_job_s_reviewer_as_its_author_handed_it_over(_clone, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(replay_mod, "RECORDED", tmp_path)
+    tmp_path.joinpath("review-6067.diff").write_text(_FIX, encoding="utf-8")
+    seen: dict = {}
+
+    def reviewer(verdict: tuple):
+        def review(candidate, repo_dir, job_log, *, context, timeout):
+            seen.update(candidate=candidate, job_log=job_log, context=context, tree=Path(repo_dir, _TEST).read_text(encoding="utf-8"))
+            # Each replay has a clone of its own: the one the tests share is put back for the next.
+            git(Path(repo_dir), "checkout", "--", _TEST)
+            return verdict
+
+        return review
+
+    rejected = replay_mod.review(_reviewed(), "the log", reviewer((False, "The other tests have the same race.")))
+
+    # The fix is in the tree the reviewer reads, and its author's account and code's checks come with it.
+    assert "wait_for_process_exit $pid" in seen["tree"] and seen["job_log"] == "the log" and seen["context"].guide == "the guide"
+    candidate = seen["candidate"]
+    assert candidate.action is CandidateAction.PATCH and candidate.changed_paths == (_TEST,)
+    assert "+    wait_for_process_exit $pid" in candidate.patch
+    assert (candidate.title, candidate.root_cause, candidate.reasoning, candidate.validation, candidate.verification) == (
+        "Wait for the server to exit", "The server is exiting.", "Wait for it.", "Not run.", "- It passed 40 loops.",
+    )
+    assert rejected.result == "met" and rejected.verdict == "reject" and rejected.kind == replay_mod.SENT_BACK
+    assert rejected.reasoning == "The other tests have the same race."
+
+    # A rejection for something the maintainers did not name sends the author elsewhere: its verdict alone agrees.
+    elsewhere = replay_mod.review(_reviewed(), "the log", reviewer((False, "The comment narrates the fix.", "diagnosis")))
+    assert elsewhere.result == "not met" and elsewhere.verdict == "reject diagnosis"
+    assert elsewhere.short == ("It rejects, and not for what the maintainers named: The comment narrates the fix.",)
+    approved = replay_mod.review(_reviewed(), "the log", reviewer((True, "")))
+    assert approved.result == "not met" and approved.short == ("It approves what the maintainers sent back.",)
+
+    # What the maintainers merged as it was is to be approved, whatever a rejection of it names.
+    merged = _reviewed(verdict="approve", names=())
+    assert replay_mod.review(merged, "the log", reviewer((True, "Nothing to add."))).result == "met"
+    turned_down = replay_mod.review(merged, "the log", reviewer((False, "The other tests have the same race.")))
+    assert turned_down.result == "not met" and turned_down.kind == replay_mod.MERGED
+    assert turned_down.short[0].startswith("It rejects what the maintainers took as it was:")
+
+    # A review that did not finish judged nothing, and one with no log was not tried.
+    def dies(*_args, **_kwargs):
+        raise replay_mod.AgentTimeout("the review ran out of time")
+
+    assert replay_mod.review(_reviewed(), "the log", dies).result == "failed"
+    assert replay_mod.review(_reviewed(), "", dies).result == "expired"
+
+
+def _runs(name: str, met: int, of: int, *, first: int = 0, kind: str = "wait", verdict: str = "") -> list[Replayed]:
+    return [
+        Replayed(name, "met" if run < met else "not met", kind=kind, first="met" if run < first else "not met", verdict=verdict)
+        for run in range(of)
+    ]
+
+
+def test_many_runs_are_counted_a_case_and_a_class_at_a_time(tmp_path) -> None:
+    cases = (
+        _case(name="a", kind="wait", why="Wait on state."), _case(name="b", kind="wait", why="Use | the helper."),
+        _case(name="c", kind="server", why="Fix the server."), _reviewed(name="review-d", why="Asked for the helper."),
+    )
+    results = [
+        *_runs("a", 2, 2, first=1), *_runs("b", 1, 2), *_runs("c", 0, 2, kind="server"),
+        # The review rejected both times, once for what the maintainers named.
+        *_runs("review-d", 1, 2, kind=replay_mod.SENT_BACK, verdict="reject"),
+        Replayed("a", "failed", ("the model is unavailable",), kind="wait"),
+    ]
+
+    table = replay_mod.report(cases, results)
+
+    assert "Runs that finished, a case: 2 at the fewest." in table
+    assert "| a | wait | 2 | 2 | 1 | Wait on state. |" in table and "| b | wait | 2 | 1 | 0 | Use \\| the helper. |" in table
+    assert "| **every wait case** |  | 4 | 3 | 1 |  |" in table and "| **every server case** |  | 2 | 0 | 0 |  |" in table
+    assert "| **every case of fixes** |  | 6 | 3 | 1 |  |" in table
+    # A reviewed patch: how often the review agreed in full, and how often in its verdict alone.
+    assert "| review-d | review: sent back | 2 | 1 | 2 | Asked for the helper. |" in table
+    assert "1 run(s) did not finish" in table
+
+    # From a workflow run's artifacts: one replay.json a run, wherever under the directory it is.
+    for number, result in enumerate(results):
+        replay_mod.save(tmp_path / "ours" / f"run-{number}" / "replay.json", (result,))
+    assert sorted(replay_mod.results_under(tmp_path / "ours"), key=repr) == sorted(results, key=repr)
+    assert replay_mod.counted(results, {"review-d": "reject"})["a"] == Count(runs=2, met=2, first=1, unfinished=1)
+
+
+def test_a_difference_between_two_branches_is_real_only_with_enough_runs_of_every_case(tmp_path, capsys) -> None:
+    cases = (_case(name="a", kind="wait"), _case(name="b", kind="wait"))
+
+    few = replay_mod.report(cases, [*_runs("a", 0, 3), *_runs("b", 3, 3)], [*_runs("a", 3, 3), *_runs("b", 3, 3)], ("base", "change"))
+
+    assert "**No difference below is shown to be real: a case needs 6 runs on each branch, and one has 3.**" in few
+    assert "| a | wait | 3 | 0 | 0 | 3 | 3 | 0 | +100 | too few runs |" in few and "real (" not in few
+
+    enough = replay_mod.report(
+        cases, [*_runs("a", 0, 6), *_runs("b", 5, 6)], [*_runs("a", 6, 6), *_runs("b", 4, 6)], ("base", "change"),
+    )
+
+    assert "No difference below" not in enough
+    # Six of six against none of six is not chance. Five against four is.
+    assert "| a | wait | 6 | 0 | 0 | 6 | 6 | 0 | +100 | real (p=0.00) |" in enough
+    assert "| b | wait | 6 | 5 | 0 | 6 | 4 | 0 | -17 | not shown (p=1.00) |" in enough
+    assert "| **every wait case** |  | 12 | 5 | 0 | 12 | 10 | 0 | +42 | not shown (p=0.09) |" in enough
+    # One case run too few times on one branch, and its class and the total cannot be read either.
+    mixed = replay_mod.report(
+        cases, [*_runs("a", 0, 6), *_runs("b", 5, 6)], [*_runs("a", 6, 6), *_runs("b", 4, 5)], ("base", "change"),
+    )
+    assert "| a | wait | 6 | 0 | 0 | 6 | 6 | 0 | +100 | real (p=0.00) |" in mixed
+    assert "| **every wait case** |  | 12 | 5 | 0 | 11 | 10 | 0 | +49 | too few runs |" in mixed
+
+    assert replay_mod.chance(0, 6, 6, 6) == pytest.approx(2 / 924)
+    assert replay_mod.chance(3, 6, 3, 6) == 1.0 and replay_mod.chance(0, 0, 3, 6) == 1.0
+
+    # By hand: the two directories a workflow run's artifacts were downloaded into.
+    for branch, met in (("base", 0), ("change", 6)):
+        for number, result in enumerate(_runs("6067", met, 6, kind="neighbours")):
+            replay_mod.save(tmp_path / branch / f"run-{number}" / "replay.json", (result,))
+    assert replay_mod.main(["report", "--runs", str(tmp_path / "base"), "--against", str(tmp_path / "change")]) == 0
+    assert "| 6067 | neighbours | 6 | 0 | 0 | 6 | 6 | 0 | +100 | real (p=0.00) |" in capsys.readouterr().out
+
+
+def test_the_cases_of_a_run_are_listed_for_the_workflow_that_starts_one_job_each(capsys) -> None:
+    assert replay_mod.main(["list", "--kind", "duplicate"]) == 0
+    names = json.loads(capsys.readouterr().out)
+    assert names and all(replay_mod._kind(case) == "duplicate" for case in replay_mod._chosen(names))
+
+
+def test_a_job_s_log_is_downloaded_once_for_the_failure_and_the_patch_reviewed_for_it(tmp_path, monkeypatch) -> None:
+    downloaded: list[int] = []
+
+    class Client:
+        def __init__(self, *_args, **_kwargs) -> None:
+            pass
+
+        def download_job_log(self, repo: str, job_id: int) -> str:
+            downloaded.append(job_id)
+            return f"the log of {job_id}"
+
+    monkeypatch.setattr(replay_mod, "ArtifactClient", Client)
+    monkeypatch.setattr(replay_mod, "Github", lambda **_kwargs: None)
+    monkeypatch.setenv("TARGET_TOKEN", "t")
+
+    assert replay_mod.main(["logs", "--logs", str(tmp_path), "--case", "6067", "--case", "review-6067"]) == 0
+
+    job = next(case.job_id for case in replay_mod._chosen(["6067"]))
+    assert downloaded == [job] and tmp_path.joinpath(f"{job}.log").read_text(encoding="utf-8") == f"the log of {job}"
+    # And read by its job when the case is run.
+    ran: list[str] = []
+    monkeypatch.setattr(replay_mod, "replay", lambda case, log: ran.append(log) or Replayed(case.name, "met"))
+    monkeypatch.setattr(replay_mod, "review", lambda case, log: ran.append(log) or Replayed(case.name, "met"))
+    out = tmp_path / "replay.json"
+    assert replay_mod.main(["run", "--logs", str(tmp_path), "--out", str(out), "--case", "6067", "--case", "review-6067"]) == 0
+    assert ran == [f"the log of {job}"] * 2

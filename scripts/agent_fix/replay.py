@@ -1,66 +1,110 @@
-"""Replay past failures through the fix agent's first attempt, and check what it hands back.
+"""Replay past failures through the fix agent and its reviewer, and check what they hand back.
 
 A change to the agent's prompts, its guide or the checks on its patch is a
 guess until it is tried on failures whose answer is known. Each case in
 ``replay_cases.json`` is one: a failed job, the commit its fix was written
-on, and what a committer's review of the bot's own pull request says the fix
-has to be (a change to the server, an existing helper, no change at all).
+on, and what the maintainers did about it (a change to the server, an
+existing helper in every test that has the fault, another pull request that
+already fixes it, no change at all). Each case in ``replay_reviews.json`` is
+a patch the bot proposed for such a job, and whether the maintainers merged
+it as it was or asked for a change, and which.
 
 ``logs`` downloads the cases' job logs, the only step that needs a GitHub
 token. ``run`` then gives the agent each failure as a fix job does, on a
 clone at the case's commit with the log, the prompt and the guide, lets code
-check what it hands back (:func:`scripts.agent_fix.engine.agent_round`), and
-holds the result to the case. Nothing is built, run or published: what is
-replayed is what the author writes first, which is what the reviews were
-about. One session a case says little about a change that helps some of the
-time, so a case that turns is a reason to look, not a verdict.
+check what it hands back (:func:`scripts.agent_fix.engine.agent_round`),
+sends back what a fix job sends back before it builds anything, in the same
+conversation, and holds the last answer to the case. A reviewed patch is
+given to the fix job's reviewer
+(:func:`scripts.agent_fix.agent.review_candidate`), and its verdict is held
+to the maintainers'. Nothing is built, run or published. ``report`` counts
+the results of many runs, a case and a class at a time, for one branch or
+for two side by side: one session a case says little about a change that
+helps some of the time.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import logging
+import math
 import os
+import re
+from collections.abc import Iterable
+from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from github import Auth, Github
 
-from scripts.agent_fix.agent import run_fix_agent
+from scripts.agent_fix.agent import AgentTimeout, review_candidate, run_fix_agent, writing_session
 from scripts.agent_fix.engine import (
     _MIN_HASH_CHARS,
     MAX_REWORDINGS,
     AgentFunc,
+    ReviewFunc,
     RoundOutcome,
     _changed_since_head,
     _establish,
     _in_tree,
+    _retried,
     agent_round,
     changed_text,
     checkout,
     failed_tests,
     locate_unit_tests,
     named_blocks,
+    tree_patch,
     upstream_task,
 )
-from scripts.agent_fix.models import FailedTest, Failure, FixPolicy, FixTarget, FixTask, TargetKind
+from scripts.agent_fix.models import (
+    CandidateAction,
+    FailedTest,
+    Failure,
+    FixCandidate,
+    FixPolicy,
+    FixTarget,
+    FixTask,
+    OpenFix,
+    TargetKind,
+)
 from scripts.agent_fix.prior_fixes import function_changes, paths_in_log, render_function_changes
-from scripts.agent_fix.state import load, save
+from scripts.agent_fix.state import decode, load, save
 from scripts.common.logging_utils import configure_logging
+from scripts.common.proc import default_branch_ref, run_git, worktree_changed_paths
 from scripts.common.valkey_ci import Source
 from scripts.common.workflow_artifacts import ArtifactClient
 
 logger = logging.getLogger(__name__)
 
 CASES_FILE = Path(__file__).with_name("replay_cases.json")
+REVIEWS_FILE = Path(__file__).with_name("replay_reviews.json")
+# Beside the cases, as files: the open pull requests a session was shown at the time, which GitHub no longer
+# shows as they were (``<case>-<number>.diff``), and the patches the reviewed cases are of (``<case>.diff``).
+RECORDED = Path(__file__).with_name("replay_cases")
 
 # One session a case, with no build or test to wait for.
 _SESSION_S = 40 * 60
 
+# What a session that asks for a run of its change is answered: a fix job runs it, and a replay runs nothing.
+_NOTHING_RUN = (
+    "Code runs nothing before your answer here: no build and no test. Give your final answer without a check, "
+    "and code verifies it then."
+)
+
+# The class of a reviewed patch, by what the maintainers did with it.
+MERGED, SENT_BACK = "review: merged", "review: sent back"
+# Fewer runs of a case than this, on either branch, show no difference between two branches: three runs each
+# of six cases once read 13 of 18 where 16 had been read before, and six more a case found no difference.
+ENOUGH_RUNS = 6
+# The chance, at most, that two branches that are the same differ by as much as a difference called real.
+_REAL = 0.05
+
 
 @dataclass(frozen=True)
 class Expect:
-    """What a committer's review says the fix has to be."""
+    """What the maintainers' answer to the failure says the fix has to be."""
 
     action: str = "patch"
     # Path prefixes the patch has to change, and ones it may not.
@@ -76,30 +120,72 @@ class Expect:
     drops: tuple[str, ...] = ()
     # For a refusal: the commit it has to give as why the default branch does not fail.
     unaffected_since: str = ""
+    # For a refusal: the open pull request, of those the case shows, that it has to name as the fix.
+    open_fix: int = 0
 
 
 @dataclass(frozen=True)
-class Case:
-    """One past failure, and the fix its review asked for."""
+class Past:
+    """One past failure: the failed job whose log is the evidence, and the commit its fix is written on."""
 
     name: str
     why: str
     repo: str
-    # The commit the fix is written on, and the failed job whose log is the evidence.
     sha: str
     run_id: int
     job_id: int
     job_name: str
-    # The branch that failed. A release branch's failure is fixed on ``onto``,
-    # the default branch, with ``release_fix`` as its evidence.
+    # The branch that failed. A release branch's failure is fixed on ``onto``, the default branch.
     branch: str
-    expect: Expect
     onto: str = ""
-    release_fix: str = ""
+    # The commit the failed run tested, where the fix is written on a later one.
+    tested: str = ""
     # The tests the release branch's fix was run with, for a log that names none.
     tests: tuple[FailedTest, ...] = ()
+
+
+@dataclass(frozen=True)
+class Case(Past):
+    """A failure, and the fix the maintainers' answer to it asks for."""
+
+    expect: Expect = Expect()
+    # The class of failure it stands for: one of ``CLASSES``.
+    kind: str = ""
+    # For a release branch's failure: the fix made there, the evidence its fix on ``onto`` is written with.
+    release_fix: str = ""
+    # The open pull requests the session is shown, each with its diff in ``RECORDED``.
+    open_fixes: tuple[OpenFix, ...] = ()
     # Not met yet by any instructions: reported, and no reason for the run to fail.
     open: bool = False
+
+
+@dataclass(frozen=True)
+class Reviewed(Past):
+    """A patch the bot proposed for a failure, in ``RECORDED``, and what the maintainers did with it."""
+
+    # ``approve`` where they merged or approved it as it was, ``reject`` where they asked for a change.
+    verdict: str = "approve"
+    # For a rejection: what they named, as patterns. The reviewer's grounds have to hold one of them.
+    names: tuple[str, ...] = ()
+    # What its author handed the reviewer with the patch, and what code had checked of it.
+    title: str = ""
+    summary: str = ""
+    failing_check: str = ""
+    root_cause: str = ""
+    reasoning: str = ""
+    validation: str = ""
+    verification: str = ""
+
+    @property
+    def kind(self) -> str:
+        return MERGED if self.verdict == "approve" else SENT_BACK
+
+
+# What a case's fix has to be, by the ways fixes have gone wrong: a change to tests alone; a change to the
+# server, where one to the test would hide its defect; the same change in each neighbouring test that has the
+# fault; none, because an open pull request already makes it; a wait on state where the failure is one of
+# timing; none, because there is nothing to fix.
+CLASSES = ("test", "server", "neighbours", "duplicate", "wait", "none")
 
 
 @dataclass(frozen=True)
@@ -108,8 +194,20 @@ class Cases:
 
 
 @dataclass(frozen=True)
+class Reviews:
+    cases: tuple[Reviewed, ...]
+
+
+@dataclass(frozen=True)
 class Replayed:
-    """How one case went: ``met``, ``not met``, ``expired`` (its log is gone) or ``failed`` (no session finished)."""
+    """How one case went: ``met``, ``not met``, ``expired`` (its log is gone) or ``failed`` (no session finished).
+
+    A failure's is its last answer's, after what code sent back for how it
+    was written: ``first`` and ``first_short`` are its first answer's, and
+    ``sent_back`` what code then said. A reviewed patch's is whether the
+    review agrees with the maintainers, in its verdict and, for a rejection,
+    in what it names; ``verdict`` is what the review decided.
+    """
 
     name: str
     result: str
@@ -118,12 +216,19 @@ class Replayed:
     changed_paths: tuple[str, ...] = ()
     patch: str = ""
     open: bool = False
+    kind: str = ""
+    first: str = ""
+    first_short: tuple[str, ...] = ()
+    first_patch: str = ""
+    sent_back: tuple[str, ...] = ()
+    verdict: str = ""
+    reasoning: str = ""
 
 
-def task_for(case: Case) -> FixTask:
-    """The fix task a fix job would be given for ``case``."""
+def task_for(case: Past, open_fixes: tuple[OpenFix, ...] = ()) -> FixTask:
+    """The fix task a fix job would be given for ``case``, shown ``open_fixes``."""
     failure = Failure(
-        repo_full_name=case.repo, run_id=case.run_id, head_sha=case.sha, job_id=case.job_id,
+        repo_full_name=case.repo, run_id=case.run_id, head_sha=case.tested or case.sha, job_id=case.job_id,
         job_name=case.job_name, base_branch=case.branch, source=Source.DAILY, workflow="daily",
     )
     target = FixTarget(
@@ -131,12 +236,34 @@ def task_for(case: Case) -> FixTask:
         branch=f"{case.branch}-fix", expected_sha=case.sha,
     )
     if not case.onto:
-        return FixTask(failure=failure, target=target, policy=FixPolicy.GENERAL)
+        return FixTask(failure=failure, target=target, policy=FixPolicy.GENERAL, open_fixes=open_fixes)
     release = FixTask(
         failure=failure, target=replace(target, kind=TargetKind.UPDATE_PR, upstream_branch=case.onto),
         policy=FixPolicy.BACKPORT,
     )
-    return upstream_task(release, case.sha)
+    # A fix job shows a release branch's own session the pull requests open into the default branch, and
+    # that branch's session none: a case that records them shows them to the one session a replay has.
+    return replace(upstream_task(release, case.sha), open_fixes=open_fixes)
+
+
+def recorded(case: Case) -> tuple[OpenFix, ...]:
+    """The open pull requests ``case``'s session was shown at the time, each with its diff as it is on file."""
+    return tuple(
+        replace(fix, diff=RECORDED.joinpath(f"{case.name}-{fix.number}.diff").read_text(encoding="utf-8"))
+        for fix in case.open_fixes
+    )
+
+
+def _as_it_was(repo_dir: str, head: str) -> None:
+    """Put the clone's default branch back at the case's commit.
+
+    A fix job is run at the tip of the branch it fixes. A replay's clone has
+    everything merged since, the maintainers' own fix of the failure too,
+    and the search for an existing fix would show the session that.
+    """
+    ref = default_branch_ref(repo_dir)
+    if ref:
+        run_git(repo_dir, "update-ref", f"refs/remotes/{ref}", head)
 
 
 def judge(expect: Expect, outcome: RoundOutcome, repo_dir: str = "") -> tuple[str, ...]:
@@ -170,6 +297,8 @@ def judge(expect: Expect, outcome: RoundOutcome, repo_dir: str = "") -> tuple[st
         *((f"It does not give `{expect.unaffected_since[:12]}` as why the default branch does not fail.",)
           if expect.unaffected_since and not (len(named) >= _MIN_HASH_CHARS and expect.unaffected_since.startswith(named))
           else ()),
+        *((f"It does not name the open pull request {expect.open_fix} as the fix.",)
+          if expect.open_fix and candidate.open_fix != expect.open_fix else ()),
     )
 
 
@@ -187,100 +316,392 @@ def _block(repo_dir: str, test: FailedTest) -> str:
     return "\n".join("\n".join(source[start - 1:end]) for start, end in named_blocks(source, test.name))
 
 
+def _as_written(outcome: RoundOutcome, repo_dir: str) -> RoundOutcome:
+    """``outcome`` as the tree holds it, where code sent it back only for how it is written.
+
+    Code builds a patch from the tree once it accepts an answer. An answer
+    that is to be written again has none yet, and is judged as the patch it
+    would have been.
+    """
+    if not outcome.reworded:
+        return outcome
+    patch = tree_patch(repo_dir)
+    return RoundOutcome(
+        replace(outcome.candidate, patch=patch, changed_paths=worktree_changed_paths(repo_dir, strict=True)),
+        applied=patch,
+    )
+
+
 def replay(case: Case, job_log: str, agent_func: AgentFunc = run_fix_agent) -> Replayed:
-    """``case``, given to the agent with ``job_log`` for one round, and held to what its review asked for."""
+    """``case``, given to the agent with ``job_log`` as a fix job gives it, and held to what its answer has to be.
+
+    As far as a fix job goes before it builds anything: the session's first
+    answer, and then, in the same conversation, each answer to what code
+    sends back for how the patch is written, which costs a fix job no round
+    (``MAX_REWORDINGS``). The last answer is the one held to the case, and
+    the first is kept beside it.
+    """
     if not job_log:
-        return Replayed(case.name, "expired", open=case.open)
-    task = task_for(case)
+        return Replayed(case.name, "expired", open=case.open, kind=case.kind)
+    task = task_for(case, recorded(case))
     try:
-        with checkout(task) as (repo_dir, head):
+        with ExitStack() as kept:
+            repo_dir, head = kept.enter_context(checkout(task))
+            _as_it_was(repo_dir, head)
             tests = locate_unit_tests(repo_dir, failed_tests(task, job_log)) or case.tests
-            context, _plan = _establish(
+            context, plan = _establish(
                 task, repo_dir, tests, paths_in_log(repo_dir, job_log), runs_tests=True, job_log=job_log,
             )
             # What a fix job finds in the history of the functions the release branch's diagnosis names.
             diagnosis = case.release_fix.split("```diff", 1)[0]
             changes = function_changes(repo_dir, (f"origin/{case.branch}",), diagnosis) if case.onto else ()
             shown = replace(context, release_fix=case.release_fix, function_changes=render_function_changes(changes))
-            outcome = agent_round(task, repo_dir, head, job_log, shown, "", attempt=1, timeout=_SESSION_S, agent_func=agent_func)
+            # As in a fix job: one conversation for the fix where code has a command to run it with, in which
+            # the session may ask for a run. Here the run is not made, and the session is told so.
+            session = kept.enter_context(writing_session(repo_dir)) if plan is not None else None
+
+            def afresh() -> None:
+                if session is not None:
+                    session.id = ""
+
+            def answer(feedback: str, attempt: int) -> RoundOutcome:
+                return _retried(
+                    lambda feedback, timeout: agent_round(
+                        task, repo_dir, head, job_log, shown, feedback, attempt=attempt, timeout=timeout,
+                        agent_func=agent_func, check=(lambda _until: _NOTHING_RUN) if session is not None else None,
+                        session=session,
+                    ),
+                    repo_dir, feedback, lambda: _SESSION_S, f"Case {case.name}, answer {attempt}", afresh,
+                )
+
+            outcome = answer("", 1)
+            first = _as_written(outcome, repo_dir)
+            first_short = judge(case.expect, first, repo_dir)
+            sent_back = []
             # As in a fix job: what goes back only for how it is written is written again, and no round is spent.
             for again in range(MAX_REWORDINGS):
                 if not outcome.reworded:
                     break
-                outcome = agent_round(
-                    task, repo_dir, head, job_log, shown, outcome.feedback,
-                    attempt=again + 2, timeout=_SESSION_S, agent_func=agent_func,
-                )
+                sent_back.append(outcome.feedback.partition("\n\n")[0])
+                outcome = answer(outcome.feedback, again + 2)
             # While the patched files are still there to say which test each changed line is in.
             short = judge(case.expect, outcome, repo_dir)
     except Exception as exc:  # noqa: BLE001 - a clone or a session that fails says nothing of the case
         logger.exception("Case %s did not finish", case.name)
-        return Replayed(case.name, "failed", (str(exc),), open=case.open)
+        return Replayed(case.name, "failed", (str(exc),), open=case.open, kind=case.kind)
     candidate = outcome.candidate
     return Replayed(
         case.name, "not met" if short else "met", short, candidate.title, candidate.changed_paths,
-        outcome.applied or candidate.patch, case.open,
+        outcome.applied or candidate.patch, case.open, kind=case.kind,
+        first="not met" if first_short else "met", first_short=first_short,
+        first_patch=first.applied if sent_back else "", sent_back=tuple(sent_back),
     )
 
 
-def summary(cases: tuple[Case, ...], results: list[Replayed]) -> str:
+def agreement(case: Reviewed, approved: bool, reasoning: str) -> tuple[str, ...]:
+    """Where a review's verdict on ``case``'s patch differs from the maintainers'; empty when it agrees.
+
+    A rejection agrees when it is for what they named: one that turns the
+    patch down for something else would have sent its author elsewhere.
+    """
+    if case.verdict == "approve":
+        return () if approved else (f"It rejects what the maintainers took as it was: {reasoning}",)
+    if approved:
+        return ("It approves what the maintainers sent back.",)
+    if any(re.search(pattern, reasoning, re.IGNORECASE) for pattern in case.names):
+        return ()
+    return (f"It rejects, and not for what the maintainers named: {reasoning}",)
+
+
+def review(case: Reviewed, job_log: str, review_func: ReviewFunc = review_candidate) -> Replayed:
+    """``case``'s patch, given to the fix job's reviewer with ``job_log``, and its verdict held to the maintainers'."""
+    if not job_log:
+        return Replayed(case.name, "expired", kind=case.kind)
+    task = task_for(case)
+    patch = RECORDED.joinpath(f"{case.name}.diff").read_text(encoding="utf-8")
+    try:
+        with checkout(task) as (repo_dir, head):
+            _as_it_was(repo_dir, head)
+            tests = locate_unit_tests(repo_dir, failed_tests(task, job_log)) or case.tests
+            context, _plan = _establish(
+                task, repo_dir, tests, paths_in_log(repo_dir, job_log), runs_tests=True, job_log=job_log,
+            )
+            # The reviewer reads the fix in the tree, as a fix job's does.
+            run_git(repo_dir, "apply", "--whitespace=nowarn", "-", input=patch)
+            candidate = FixCandidate(
+                action=CandidateAction.PATCH, patch=tree_patch(repo_dir),
+                changed_paths=worktree_changed_paths(repo_dir, strict=True), title=case.title, summary=case.summary,
+                failing_check=case.failing_check or case.job_name, root_cause=case.root_cause,
+                reasoning=case.reasoning, validation=case.validation, verification=case.verification,
+            )
+            approved, reasoning, *grounds = review_func(candidate, repo_dir, job_log, context=context, timeout=_SESSION_S)
+    except AgentTimeout as exc:
+        return Replayed(case.name, "failed", (str(exc),), kind=case.kind)
+    except Exception as exc:  # noqa: BLE001 - a clone or a session that fails says nothing of the case
+        logger.exception("Case %s did not finish", case.name)
+        return Replayed(case.name, "failed", (str(exc),), kind=case.kind)
+    short = agreement(case, approved, reasoning)
+    return Replayed(
+        case.name, "not met" if short else "met", short, case.title, candidate.changed_paths, kind=case.kind,
+        verdict="approve" if approved else " ".join(["reject", *grounds]), reasoning=reasoning,
+    )
+
+
+def summary(cases: tuple[Past, ...], results: list[Replayed]) -> str:
     """The run's results as a table, for the workflow's summary."""
     why = {case.name: case.why for case in cases}
     lines = [
         "## Replayed failures", "",
         "One session a case, with nothing built or run. An open case is one no instructions have met yet.", "",
-        "| Case | Result | Where it falls short | What its review asked for |", "|---|---|---|---|",
+        "| Case | Class | Result | First answer | Where it falls short | What the maintainers' answer was |",
+        "|---|---|---|---|---|---|",
     ]
     for result in results:
         outcome = f"{result.result} (open)" if result.open and result.result != "met" else result.result
-        lines.append(f"| {result.name} | {outcome} | {' '.join(result.short)} | {why[result.name]} |")
+        lines.append(
+            f"| {result.name} | {result.kind} | {outcome} | {result.first} | {_cell(' '.join(result.short))} "
+            f"| {_cell(why[result.name])} |"
+        )
     return "\n".join(lines) + "\n"
 
 
-def _chosen(names: list[str]) -> tuple[Case, ...]:
-    cases = load(CASES_FILE, Cases).cases
+def _cell(text: str) -> str:
+    """``text`` as one cell of a table: on one line, and not ending it."""
+    return " ".join(text.split()).replace("|", "\\|")
+
+
+# --- many runs, counted ------------------------------------------------------
+
+
+def results_under(directory: Path) -> list[Replayed]:
+    """Every result in the ``replay.json`` files under ``directory``: one file a run, as a workflow run's artifacts are."""
+    found: list[Replayed] = []
+    for path in sorted(directory.rglob("replay.json")):
+        found += decode(tuple[Replayed, ...], json.loads(path.read_text(encoding="utf-8")))
+    return found
+
+
+@dataclass(frozen=True)
+class Count:
+    """Of one case's runs that finished: how many, and how many met the case, in its last answer and its first."""
+
+    runs: int = 0
+    met: int = 0
+    first: int = 0
+    # For a reviewed patch: the runs whose verdict was the maintainers', whatever it named.
+    agreed: int = 0
+    unfinished: int = 0
+
+    def __add__(self, other: Count) -> Count:
+        return Count(
+            self.runs + other.runs, self.met + other.met, self.first + other.first, self.agreed + other.agreed,
+            self.unfinished + other.unfinished,
+        )
+
+
+def counted(results: Iterable[Replayed], verdicts: dict[str, str]) -> dict[str, Count]:
+    """``results`` by case. A run with no session's answer (its log gone, a session that died) is no run of the case."""
+    counts: dict[str, Count] = {}
+    for result in results:
+        if result.result in ("met", "not met"):
+            agreed = bool(result.verdict) and result.verdict.split(" ")[0] == verdicts.get(result.name)
+            one = Count(1, int(result.result == "met"), int(result.first == "met"), int(agreed))
+        else:
+            one = Count(unfinished=1)
+        counts[result.name] = counts.get(result.name, Count()) + one
+    return counts
+
+
+def chance(met_a: int, runs_a: int, met_b: int, runs_b: int) -> float:
+    """How likely two branches that are the same are to differ by this much or more (Fisher's exact test, two-sided)."""
+    met, runs = met_a + met_b, runs_a + runs_b
+    if not runs_a or not runs_b:
+        return 1.0
+
+    def likelihood(count: int) -> float:
+        return math.comb(runs_a, count) * math.comb(runs_b, met - count) / math.comb(runs, met)
+
+    seen = likelihood(met_a)
+    return min(1.0, sum(
+        likelihood(count) for count in range(max(0, met - runs_b), min(met, runs_a) + 1)
+        if likelihood(count) <= seen * (1 + 1e-9)
+    ))
+
+
+def _difference(ours: Count, theirs: Count, enough: bool) -> str:
+    """The second branch's share of runs that met less the first's, in points, and whether it is more than chance."""
+    if not ours.runs or not theirs.runs:
+        return "| |"
+    points = round(100 * (theirs.met / theirs.runs - ours.met / ours.runs))
+    if not enough:
+        return f"{points:+d} | too few runs |"
+    odds = chance(ours.met, ours.runs, theirs.met, theirs.runs)
+    return f"{points:+d} | {'real' if odds < _REAL else 'not shown'} (p={odds:.2f}) |"
+
+
+def report(cases: tuple[Past, ...], first: list[Replayed], second: list[Replayed] | None = None,
+           names: tuple[str, str] = ("", "")) -> str:
+    """The results of many runs as tables: each case and class, for one branch or for two side by side.
+
+    A difference between two branches is called real only where every case
+    in the row was run ``ENOUGH_RUNS`` times on each, and the two would
+    differ by as much by chance less than one time in twenty.
+    """
+    verdicts = {case.name: case.verdict for case in cases if isinstance(case, Reviewed)}
+    ours, theirs = counted(first, verdicts), counted(second or [], verdicts)
+    lines: list[str] = []
+    for title, reviews in (("Fixes", False), ("Reviews", True)):
+        chosen = [
+            case for case in cases
+            if isinstance(case, Reviewed) == reviews and (case.name in ours or case.name in theirs)
+        ]
+        if not chosen:
+            continue
+        fewest = min(count.runs for case in chosen for count in (
+            (ours.get(case.name, Count()), theirs.get(case.name, Count())) if second is not None
+            else (ours.get(case.name, Count()),)
+        ))
+        beside = (
+            "the last answer met the case, after what code sent back; the first answer met it" if not reviews else
+            "the review agreed with the maintainers, and a rejection named what they named; its verdict alone agreed"
+        )
+        lines += [
+            f"## {title}", "",
+            f"Runs that finished, a case: {fewest} at the fewest. Of them, how many times {beside}.", "",
+        ]
+        if second is not None and fewest < ENOUGH_RUNS:
+            lines += [
+                f"**No difference below is shown to be real: a case needs {ENOUGH_RUNS} runs on each branch, "
+                f"and one has {fewest}.**", "",
+            ]
+        other = "Verdict" if reviews else "First"
+        if second is None:
+            lines += [f"| Case | Class | Runs | Met | {other} | What the maintainers' answer was |", "|---|---|---|---|---|---|"]
+        else:
+            a, b = names
+            lines += [
+                f"| Case | Class | {a} runs | {a} met | {a} {other.lower()} | {b} runs | {b} met | {b} {other.lower()} "
+                "| Difference in met, points | Is it real |", "|---|---|---|---|---|---|---|---|---|---|",
+            ]
+
+        def row(label: str, kind: str, one: Count, two: Count, enough: bool, why: str = "") -> str:
+            def cells(count: Count) -> str:
+                return f"{count.runs} | {count.met} | {count.agreed if reviews else count.first}"
+
+            if second is None:
+                return f"| {label} | {kind} | {cells(one)} | {_cell(why)} |"
+            return f"| {label} | {kind} | {cells(one)} | {cells(two)} | {_difference(one, two, enough)}"
+
+        kinds = list(dict.fromkeys(_kind(case) for case in chosen))
+        totals: list[tuple[str, Count, Count, bool]] = []
+        for kind in kinds:
+            one_kind, two_kind, enough_kind = Count(), Count(), True
+            for case in (case for case in chosen if _kind(case) == kind):
+                one, two = ours.get(case.name, Count()), theirs.get(case.name, Count())
+                enough = min(one.runs, two.runs) >= ENOUGH_RUNS
+                lines.append(row(case.name, kind, one, two, enough, case.why))
+                one_kind, two_kind, enough_kind = one_kind + one, two_kind + two, enough_kind and enough
+            totals.append((kind, one_kind, two_kind, enough_kind))
+        for kind, one, two, enough in totals:
+            lines.append(row(f"**every {kind} case**", "", one, two, enough))
+        lines.append(row(
+            f"**every case of {title.lower()}**", "", sum((one for _, one, _, _ in totals), Count()),
+            sum((two for _, _, two, _ in totals), Count()), all(enough for *_, enough in totals),
+        ))
+        unfinished = sum(ours.get(case.name, Count()).unfinished + theirs.get(case.name, Count()).unfinished for case in chosen)
+        if unfinished:
+            lines += ["", f"{unfinished} run(s) did not finish (a log that is gone, a session that died) and are not counted."]
+        lines.append("")
+    return "\n".join(lines)
+
+
+def every_case() -> tuple[Past, ...]:
+    return (*load(CASES_FILE, Cases).cases, *load(REVIEWS_FILE, Reviews).cases)
+
+
+def _chosen(names: list[str], kinds: list[str] | None = None) -> tuple[Past, ...]:
+    cases = every_case()
     unknown = sorted(set(names) - {case.name for case in cases})
     if unknown:
         raise SystemExit(f"no such case: {', '.join(unknown)}")
-    return tuple(case for case in cases if not names or case.name in names)
+    return tuple(
+        case for case in cases
+        if (not names or case.name in names) and (not kinds or any(_kind(case).startswith(kind) for kind in kinds))
+    )
+
+
+def _kind(case: Past) -> str:
+    """The class ``case`` is counted in."""
+    return case.kind if isinstance(case, (Case, Reviewed)) else ""
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=("logs", "run"))
-    parser.add_argument("--logs", type=Path, required=True, help="the directory the cases' job logs are kept in")
+    parser.add_argument("step", choices=("logs", "run", "list", "report"))
+    parser.add_argument("--logs", type=Path, help="for logs and run: the directory the cases' job logs are kept in")
     parser.add_argument("--out", type=Path, help="for run: where to write the results, as JSON")
-    parser.add_argument("--case", action="append", default=[], help="a case to replay, by name; all of them when omitted")
+    parser.add_argument("--case", action="append", default=[], help="a case, by name; all of them when omitted")
+    parser.add_argument(
+        "--kind", action="append", default=[],
+        help=f"only the cases of a class: one of {', '.join(CLASSES)}, or review for the reviewed patches",
+    )
+    parser.add_argument("--runs", type=Path, help="for report: a directory of results, one replay.json a run")
+    parser.add_argument("--against", type=Path, help="for report: a second branch's results, to set beside the first")
     args = parser.parse_args(argv)
     configure_logging()
-    cases = _chosen(args.case)
+    cases = _chosen(args.case, args.kind)
+    if args.step == "list":
+        print(json.dumps([case.name for case in cases]))
+        return 0
+    if args.step == "report":
+        if args.runs is None:
+            parser.error("report needs --runs")
+        table = report(
+            cases, results_under(args.runs), results_under(args.against) if args.against else None,
+            (args.runs.name, args.against.name if args.against else ""),
+        )
+        return _shown(table)
+    if args.logs is None:
+        parser.error(f"{args.step} needs --logs")
     if args.step == "logs":
         token = os.environ["TARGET_TOKEN"]
         client = ArtifactClient(Github(auth=Auth.Token(token)), token=token)
         args.logs.mkdir(parents=True, exist_ok=True)
         for case in cases:
-            (args.logs / f"{case.name}.log").write_text(client.download_job_log(case.repo, case.job_id), encoding="utf-8")
+            # By its job: a failure and the patch reviewed for it share a log.
+            log = args.logs / f"{case.job_id}.log"
+            if not log.is_file():
+                log.write_text(client.download_job_log(case.repo, case.job_id), encoding="utf-8")
         return 0
     if args.out is None:
         parser.error("run needs --out")
-    results = []
+    results: list[Replayed] = []
     for case in cases:
-        log = args.logs / f"{case.name}.log"
-        results.append(replay(case, log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""))
+        log = args.logs / f"{case.job_id}.log"
+        job_log = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
+        if isinstance(case, Reviewed):
+            results.append(review(case, job_log))
+        elif isinstance(case, Case):
+            results.append(replay(case, job_log))
         logger.info("Case %s: %s %s", case.name, results[-1].result, " ".join(results[-1].short))
         save(args.out, tuple(results))
-    table = summary(cases, results)
-    print(table)
-    step_summary = os.environ.get("GITHUB_STEP_SUMMARY", "")
-    if step_summary:
-        with open(step_summary, "a", encoding="utf-8") as out:
-            out.write(table)
+    _shown(summary(cases, results))
     # A case with no log was not tried: the run is incomplete, whatever the others showed.
     turned = [
         result.name for result in results
         if result.result in ("failed", "expired") or (result.result == "not met" and not result.open)
     ]
     return 1 if turned else 0
+
+
+def _shown(table: str) -> int:
+    """Print ``table``, and add it to the workflow's summary where there is one."""
+    print(table)
+    step_summary = os.environ.get("GITHUB_STEP_SUMMARY", "")
+    if step_summary:
+        with open(step_summary, "a", encoding="utf-8") as out:
+            out.write(table)
+    return 0
 
 
 if __name__ == "__main__":

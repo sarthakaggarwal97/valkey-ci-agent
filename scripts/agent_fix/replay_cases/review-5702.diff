@@ -1,0 +1,53 @@
+diff --git a/tests/integration/rdb.tcl b/tests/integration/rdb.tcl
+index d233a469f..b9f2e9868 100644
+--- a/tests/integration/rdb.tcl
++++ b/tests/integration/rdb.tcl
+@@ -8,6 +8,10 @@ proc start_server_and_kill_it {overrides code} {
+     set config [concat $defaults $overrides]
+     set srv [start_server [list overrides $config keep_persistence true]]
+     uplevel 1 $code
++    # kill_server must not signal a server that is already exiting. One that is
++    # still alive is left to kill_server: a failure outside a test would abort
++    # the run.
++    catch {wait_for_process_exit [dict get $srv pid]}
+     kill_server $srv
+ }
+ 
+@@ -1737,6 +1741,10 @@ test {client freed during loading} {
+ 
+         # no need to keep waiting for loading to complete
+         exec kill [srv 0 pid]
++
++        # Wait for the server to exit, so that kill_server does not signal it
++        # again while it runs its exit-time leak check.
++        wait_for_process_exit [srv 0 pid]
+     }
+ }
+ 
+diff --git a/tests/support/util.tcl b/tests/support/util.tcl
+index abd36acc1..fc84e1c80 100644
+--- a/tests/support/util.tcl
++++ b/tests/support/util.tcl
+@@ -802,6 +802,22 @@ proc process_is_alive pid {
+     }
+ }
+ 
++# Wait for a process to exit, and fail if it is still alive after
++# maxtries * delay milliseconds.
++#
++# Call it for a server that exits on its own, or that the test has signalled,
++# before kill_server runs (also at the end of a start_server block).
++# kill_server signals a process that is still alive, and a signal that lands
++# while the server runs its exit-time leak check (sanitizer builds) makes that
++# check fail. The process is polled with is_alive, the check kill_server makes.
++proc wait_for_process_exit {pid {maxtries 100} {delay 100}} {
++    wait_for_condition $maxtries $delay {
++        ![is_alive $pid]
++    } else {
++        fail "process $pid did not exit"
++    }
++}
++
+ # Return true if the specified process is paused by pause_process.
+ proc process_is_paused pid {
+     return [string match {*T*} [lindex [exec ps j $pid] 16]]

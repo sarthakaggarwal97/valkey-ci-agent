@@ -1,0 +1,14 @@
+diff --git a/tests/unit/expire.tcl b/tests/unit/expire.tcl
+index a0f503b2c..26123a8d9 100644
+--- a/tests/unit/expire.tcl
++++ b/tests/unit/expire.tcl
+@@ -1123,6 +1123,9 @@ start_server {tags {"expire"}} {
+             # Wait for replication to sync
+             wait_for_sync $replica
+             
++            # FAILOVER TO is rejected until the primary sees the replica as online
++            wait_replica_online $primary
++
+             # Enable writable replica mode
+             $replica config set replica-read-only no
+             
