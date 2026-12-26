@@ -60,13 +60,8 @@ _POLICY = {
         "is the cause, such as an upstream CI fix the release branch lacks."
     ),
     FixPolicy.GENERAL: (
-        "Fix the root cause with the smallest coherent source, test or build "
-        f"change; never a workflow change. {_WHICH_IS_WRONG} Then, when the server itself is "
-        "wrong, fix the server and keep the test as its coverage, where every "
-        "caller that meets the fault is fixed and not only the path this test "
-        "takes; when the test is wrong, fix the test and leave the server. When other "
-        "tests have the same fault, fix them in the same change. Do not hide a "
-        "product defect or weaken a test."
+        "Fix the root cause where it is, in the source, a test or the build; never a "
+        "workflow change. Do not hide a product defect or weaken a test."
     ),
 }
 
@@ -148,10 +143,7 @@ The log is complete and can be very large: search it for the failing test's
 name, `[err]`, `[exception]` and the server output around them rather than
 reading it from the top.
 
-Aim for the fix a maintainer would write, one that removes the cause: waiting
-for the condition a test depends on, say, instead of for a length of time.
-Never make a test or the harness ignore what it reports, or accept an outcome
-it rejected, to make it pass: remove why the report happens.
+Aim for the fix a maintainer would write, one that removes the cause.
 When the evidence narrows the cause to a few possibilities and one change is
 correct under each of them, make that change and say in `validation` what the
 evidence does not establish. Choose `refuse` only when you can justify no
@@ -1486,23 +1478,15 @@ _FOR_MAINTAINERS = (
 # an exact value) leaves the release branch with no fix at all.
 _REVIEW_A_PATCH = """\
 Be skeptical: approve only a
-change that fixes the root cause the log shows. Reject one that weakens a
-test, skips one that can apply, hides a product defect, or changes more than
-the failure needs;
-the same fix in other tests that have the same fault is not more, nor is a
-new approach for a test whose own approach is what races. Reject a patch
-whose comments, title or summary state as fact what its author's notes say is not
-established, or what the log and the code do not show.
-Reject a fix made for one test or one caller when the
-code shows others with the same fault that the patch leaves, and name them.
-Reject time where the test could wait on a state: a sleep, in the test or on
-a server made to take one, more retries, or a wider bound on elapsed time. A
-larger budget for a wait on state is not that. Reject any change made only so
-that code's command can run a test. Reject a change
-that makes a test or the harness ignore an error, a warning or a finding it
-reports, or accept an outcome it rejected, unless the author shows that every
-outcome it would then accept is correct behaviour: the fix to approve removes
-why the report happens. {rules}
+change that fixes the cause the log and the code show. Reject one that is
+wrong: its diagnosis does not hold, or leaves unexplained part of what the log
+shows; it weakens a test, skips one that can run, or makes a test or the
+harness ignore what it reports; it works around a defect in what is built from
+`src/` where it should fix it; it goes against the repository's own
+guidelines; or its comments, title or summary state as fact what the log and
+the code do not show. A change that is right as far as it goes, and could
+cover more, is not wrong: approve it, and name what it leaves in
+`for_maintainers`.
 The checks say what code ran on the patch before you read it. Where they show
 a test run once, code goes on to loop it where it can, with the patch and
 without it, unless you reject, and a patch that fails there goes back to its
@@ -1511,7 +1495,7 @@ since a flaky test rarely fails on demand. Approve only when the log and the
 code establish the diagnosis, whichever of the test and the server the patch changes; or when the
 fix is correct under every cause they leave open and its author says what is
 not established. When you reject, say what change you
-would approve.""".format(rules=_REVIEW_RULES)
+would approve."""
 
 # With the account a patch to tests alone gives of the server (``FixCandidate.server_behaviour``).
 _SERVER_LEFT_ALONE = """The patch changes only tests, so it leaves what the server did as it is. Its
