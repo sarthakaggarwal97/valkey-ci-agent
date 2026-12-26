@@ -1,0 +1,308 @@
+{
+  "branch": "unstable",
+  "caller": "",
+  "event": "schedule",
+  "job": "test-valgrind-test (cluster)",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-12-11 00:13",
+      "failed_in": [
+        [
+          "test-valgrind-test (cluster)"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 48679649839,
+      "sha": "3c9aec18b5462c815c2b14064c5fd218f51fe5c0",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-10 00:12",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 48437611530,
+      "sha": "e0f56bca209b86899bb434ba7bdc18821fd050eb",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 48193678382,
+      "sha": "09991e12f1638962684bb6baf395d4b11e28a994",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 47951407739,
+      "sha": "2aa2c4a7aa0f6851864efa8ce044d32b9628ad03",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-07 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 47720740820,
+      "sha": "9eba2f6a3b8188f2e9fe39cc2b4d2bd8bbaf4862",
+      "unread": [
+        "reply-schemas-validator",
+        "test-valgrind-no-malloc-usable-size-test (cluster)",
+        "test-alpine-jemalloc",
+        "test-alpine-libc-malloc"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-06 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 47586429364,
+      "sha": "82fdc03670bdf29421265036415c147fe0c39f81",
+      "unread": [
+        "test-valgrind-no-malloc-usable-size-test (cluster)",
+        "test-alpine-32bit",
+        "test-alpine-jemalloc",
+        "test-centosstream9-tls-module",
+        "test-almalinux9-jemalloc",
+        "test-ubuntu-tls-io-threads",
+        "reply-schemas-validator",
+        "test-macos-latest",
+        "test-sanitizer-undefined (gcc)",
+        "test-alpine-libc-malloc",
+        "test-ubuntu-io-threads"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-05 00:10",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 47452481453,
+      "sha": "a808a77aa16305a17a50cce3dcdfa952abb7d8c9",
+      "unread": [
+        "reply-schemas-validator",
+        "test-ubuntu-tls-io-threads",
+        "test-valgrind-no-malloc-usable-size-test (cluster)",
+        "test-ubuntu-io-threads",
+        "test-macos-latest"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-04 00:14",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 47234561843,
+      "sha": "73ef32179a06c1b76fc5c9fa6c8834376e9055e6",
+      "unread": [
+        "test-ubuntu-32bit",
+        "test-ubuntu-io-threads",
+        "test-macos-latest",
+        "test-ubuntu-tls-io-threads"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-03 00:15",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 47001806485,
+      "sha": "e3a958b50161899382be7438dedf14149131a9f6",
+      "unread": [
+        "test-ubuntu-jemalloc",
+        "reply-schemas-validator",
+        "test-ubuntu-io-threads",
+        "test-ubuntu-arm",
+        "test-alpine-jemalloc",
+        "test-ubuntu-jemalloc-fortify",
+        "test-sanitizer-address (gcc)",
+        "test-sanitizer-address (clang)",
+        "test-ubuntu-32bit",
+        "test-alpine-libc-malloc",
+        "test-sanitizer-force-defrag",
+        "test-ubuntu-libc-malloc",
+        "test-ubuntu-system-jemalloc-tls-no-tls",
+        "test-macos-latest",
+        "test-almalinux8-jemalloc",
+        "test-sanitizer-undefined (clang)",
+        "test-almalinux8-tls-module",
+        "test-centosstream9-jemalloc",
+        "test-almalinux9-tls-module",
+        "test-fedorarawhide-tls-module",
+        "test-sanitizer-undefined (gcc)",
+        "test-macos-latest-sentinel",
+        "test-ubuntu-tls",
+        "test-almalinux9-tls-module-no-tls",
+        "test-centosstream9-tls-module",
+        "test-alpine-32bit",
+        "test-fedoralatest-tls-module",
+        "test-fedorarawhide-jemalloc",
+        "test-ubuntu-no-malloc-usable-size",
+        "test-fedoralatest-tls-module-no-tls",
+        "test-ubuntu-lttng",
+        "test-fedorarawhide-tls-module-no-tls",
+        "test-centosstream9-tls-module-no-tls",
+        "test-almalinux8-tls-module-no-tls",
+        "test-fedoralatest-jemalloc",
+        "test-ubuntu-tls-io-threads",
+        "test-almalinux9-jemalloc"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-02 00:13",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 46776944978,
+      "sha": "0110a68368c06507581d1d3262c597270de98b94",
+      "unread": [
+        "reply-schemas-validator",
+        "test-ubuntu-tls",
+        "test-ubuntu-jemalloc",
+        "test-ubuntu-jemalloc-fortify",
+        "test-ubuntu-system-jemalloc-tls-no-tls",
+        "test-ubuntu-32bit",
+        "test-almalinux8-jemalloc",
+        "test-ubuntu-arm",
+        "test-almalinux9-jemalloc",
+        "test-fedorarawhide-tls-module",
+        "test-ubuntu-tls-io-threads",
+        "test-sanitizer-address (gcc)",
+        "test-almalinux9-tls-module",
+        "test-sanitizer-address (clang)",
+        "test-fedoralatest-tls-module",
+        "test-fedoralatest-tls-module-no-tls",
+        "test-centosstream9-jemalloc",
+        "test-alpine-jemalloc",
+        "test-sanitizer-force-defrag",
+        "test-centosstream9-tls-module",
+        "test-ubuntu-libc-malloc",
+        "test-centosstream9-tls-module-no-tls",
+        "test-alpine-libc-malloc",
+        "test-almalinux8-tls-module-no-tls",
+        "test-almalinux8-tls-module",
+        "test-ubuntu-lttng",
+        "test-fedoralatest-jemalloc",
+        "test-sanitizer-undefined (gcc)",
+        "test-almalinux9-tls-module-no-tls",
+        "test-fedorarawhide-tls-module-no-tls",
+        "test-ubuntu-no-malloc-usable-size",
+        "test-macos-latest",
+        "test-fedorarawhide-jemalloc",
+        "test-valgrind-test (integration-type)",
+        "test-valgrind-no-malloc-usable-size-test (integration-type)",
+        "test-alpine-32bit",
+        "test-sanitizer-undefined (clang)",
+        "test-macos-latest-sentinel",
+        "test-ubuntu-io-threads"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-01 00:15",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 46543629758,
+      "sha": "5804dbfa497feede7378d69d6e549774d30d185c",
+      "unread": [
+        "reply-schemas-validator",
+        "test-alpine-32bit",
+        "test-ubuntu-tls-io-threads",
+        "test-macos-latest",
+        "test-ubuntu-io-threads",
+        "test-ubuntu-32bit"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-30 00:12",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 46327480279,
+      "sha": "bb94c2ebd4ec7514414702b53f2dd76be0f24dac",
+      "unread": [
+        "test-ubuntu-tls-io-threads",
+        "test-macos-latest",
+        "reply-schemas-validator",
+        "test-ubuntu-io-threads",
+        "test-ubuntu-no-malloc-usable-size"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-29 00:12",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 46205227186,
+      "sha": "3f81172dc1afb00a171bf74421726ecefcceec21",
+      "unread": [
+        "test-ubuntu-arm",
+        "test-ubuntu-tls",
+        "reply-schemas-validator",
+        "test-ubuntu-io-threads",
+        "test-centosstream9-tls-module-no-tls",
+        "test-ubuntu-lttng",
+        "test-ubuntu-tls-io-threads",
+        "test-macos-latest"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-28 00:10",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 46086507524,
+      "sha": "b8d6a54e7a5eb2adf7e71a18a8731e83f548d767",
+      "unread": [
+        "test-ubuntu-libc-malloc",
+        "reply-schemas-validator",
+        "test-fedorarawhide-jemalloc",
+        "test-ubuntu-tls-io-threads",
+        "test-fedoralatest-tls-module-no-tls",
+        "test-ubuntu-io-threads",
+        "test-ubuntu-system-jemalloc-tls-no-tls",
+        "test-macos-latest"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/unit/cluster/cluster-migrateslots.tcl",
+      "name": "Restart after RESP BGREWRITEAOF does not claim unassigned importing slot"
+    }
+  ],
+  "workflow": "daily"
+}

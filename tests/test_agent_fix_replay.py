@@ -307,7 +307,7 @@ def test_every_case_on_file_names_a_commit_and_asks_for_something() -> None:
     # No file is recorded that no case reads.
     read = {f"{case.name}.diff" for case in reviews} | {
         f"{case.name}-{fix.number}.diff" for case in failures for fix in case.open_fixes
-    }
+    } | {f"{case.job_id}.history.json" for case in failures}
     assert {path.name for path in replay_mod.RECORDED.iterdir()} == read
     with pytest.raises(SystemExit, match="no such case: 1"):
         replay_mod._chosen(["1"])

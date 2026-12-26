@@ -1,0 +1,193 @@
+{
+  "branch": "agent/backport/sweep/9.0",
+  "caller": "",
+  "event": "pull_request",
+  "job": "test-sanitizer-force-defrag",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-12-01 09:25",
+      "failed_in": [
+        [
+          "test-sanitizer-force-defrag"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 46616296383,
+      "sha": "a662c9c7924c79867a170992efd24b0edbdbed0a",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-29 09:09",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 46246004230,
+      "sha": "1e9d5af8f952e563b2567714cc4d1f1caf75e320",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-27 09:18",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 45972599651,
+      "sha": "7673e6cb375d3d56536bac1dcc851d09604cb0ab",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-26 09:22",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 45791300266,
+      "sha": "f8b3f231618dbe19464c5fbaa69f14fda8931abb",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-25 09:32",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 45586379628,
+      "sha": "cb5aac5c30b4d9758ec0dc1e4ce24a9087c2cd74",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-24 09:10",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 45362718130,
+      "sha": "d5e1244a3a98fd3978861cb57f6da30c63fb9b21",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-23 09:26",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 45146976660,
+      "sha": "3f55eed5203944ebb1d8bc263bc41c8dcca664cc",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-19 16:50",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44570608701,
+      "sha": "0e5440f03d605f0332390d6277425bc70adfb7e7",
+      "unread": [
+        "test-valgrind-no-malloc-usable-size-test"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-19 09:15",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44494785645,
+      "sha": "ac78eb4759de9b3afbebd984286c7d57578cf32e",
+      "unread": [
+        "test-ubuntu-32bit",
+        "test-fedorarawhide-jemalloc"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-18 19:43",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44383186296,
+      "sha": "c92806a102bd7f9986e4dda5a32b9f909ad19111",
+      "unread": [
+        "test-fedorarawhide-tls-module-no-tls",
+        "test-fedoralatest-tls-module-no-tls"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-18 15:59",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 44341888615,
+      "sha": "3e62bda6b45b10f92f542d4f034567994d7bb6a6",
+      "unread": [
+        "test-ubuntu-tls-io-threads"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-18 05:01",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44241318105,
+      "sha": "23bd4e903b6b5080ef121ee45431c6aaf27cd524",
+      "unread": [
+        "test-valgrind-no-malloc-usable-size-test",
+        "test-centosstream9-tls-module",
+        "test-ubuntu-tls-io-threads",
+        "test-valgrind-test"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-18 04:31",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44237894741,
+      "sha": "12b1f258175a5f8457d81050f1872a5f0c01c905",
+      "unread": [
+        "test-centosstream9-tls-module",
+        "test-fedoralatest-tls-module",
+        "test-fedoralatest-jemalloc"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-17 23:16",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44197971287,
+      "sha": "efdff3d57f03bdddf90ff487887b6141af07b7d3",
+      "unread": [
+        "test-valgrind-test",
+        "test-valgrind-no-malloc-usable-size-test"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/unit/introspection.tcl",
+      "name": "config during loading"
+    }
+  ],
+  "workflow": "daily"
+}

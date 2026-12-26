@@ -865,8 +865,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _record(logs: Path, case: Past) -> Path:
-    """Where ``case``'s record in CI is kept, beside its job's log."""
-    return logs / f"{case.job_id}.history.json"
+    """Where ``case``'s record in CI is kept: with the cases once it was saved there, else beside its job's log.
+
+    A record is kept with the cases because it cannot be read again later as
+    it was: GitHub drops a run's logs after ninety days, and a rehearsal reads
+    upstream's runs as the fork's, under the fork's branch name.
+    """
+    kept = RECORDED / f"{case.job_id}.history.json"
+    return kept if kept.is_file() else logs / f"{case.job_id}.history.json"
 
 
 def _shown(table: str) -> int:

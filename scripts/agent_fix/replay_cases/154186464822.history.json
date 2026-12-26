@@ -1,0 +1,171 @@
+{
+  "branch": "agent/backport/sweep/9.2",
+  "caller": "",
+  "event": "pull_request",
+  "job": "test-sanitizer-address",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-12-17 09:16",
+      "failed_in": [
+        [
+          "test-sanitizer-address"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 50018745842,
+      "sha": "d6679e0ae77fe29156f3f046e0413feb35b7cceb",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-16 11:38",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49787769712,
+      "sha": "fb2bc3396a9fb98f22140535a65a8fef8cc14aa7",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-15 09:16",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49505813729,
+      "sha": "42f2f6faca22291804b1203ed681d61eb19470b7",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-14 09:34",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49255573366,
+      "sha": "3a90136f54cafaa42cb21ab1e461dca308590804",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-13 09:33",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49093252050,
+      "sha": "3b5ef1d74db0d14ee014904402f4224c1483d0df",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-12 09:30",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48958002677,
+      "sha": "2fcde296463c2cf7ea96c5f0478c0863b9f8df0c",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-11 09:13",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48752080078,
+      "sha": "8785a1e210b07f1acb963b0e7e3dff2335d8a809",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-10 09:24",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48514164640,
+      "sha": "3b1989e82f3d90289ae8d77c4853ca66bb45a050",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 09:29",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48271253141,
+      "sha": "984066f0be0f308dd8c4418b72b747a42d744f4c",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 22:05",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48172461012,
+      "sha": "c0fe398188cdaa2707b49832aa8aae7c879c0cb5",
+      "unread": []
+    },
+    {
+      "attempt": 2,
+      "created": "2026-12-08 21:05",
+      "failed_in": [
+        []
+      ],
+      "job": "cancelled",
+      "run_id": 48161149776,
+      "sha": "018094ee45865678d8212b128e90e35857152f92",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 14:04",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48077073920,
+      "sha": "deaf380f52cbb913b5bb83405002682fb19dce6e",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 09:10",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48026755895,
+      "sha": "1f997c03808a0fa2bb7aa08c3a7e2183c87ce4fe",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 02:46",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 47973465998,
+      "sha": "f216adcf26c0ae76d9a8e196141b96cfd3a2368c",
+      "unread": []
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/unit/shutdown.tcl",
+      "name": "Temp rdb will be deleted in signal handle"
+    }
+  ],
+  "workflow": "ci"
+}

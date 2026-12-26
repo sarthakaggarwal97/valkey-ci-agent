@@ -1,0 +1,171 @@
+{
+  "branch": "agent/backport/sweep/8.1",
+  "caller": "",
+  "event": "pull_request",
+  "job": "test-sanitizer-address",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-12-16 10:03",
+      "failed_in": [
+        [
+          "test-sanitizer-address"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 49770568921,
+      "sha": "549389857f04b0b9d7cc6c74deacd95cec77d898",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-15 09:36",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49509455017,
+      "sha": "096f74cbd51f3417745b9ee3467e35d78b47e28e",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-14 10:20",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49263943479,
+      "sha": "cb4b8dce78cb06cb01cc8bacf6bd66a792b2225d",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-13 09:12",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49091297044,
+      "sha": "61f6b177bf5fa4e21a8de00ac7bcabd81f4d1205",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-12 10:02",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48960955845,
+      "sha": "a0543bd12f85e9e4d766dc26a8cfda0b37d98c93",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-11 09:12",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48751842985,
+      "sha": "4f254fb4f4358be683a9e6cd9e55d6560175ca36",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-10 09:52",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48519048659,
+      "sha": "cf7cde3f87b8d72d798f8c565cb091526c73f4f7",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 09:28",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48271074386,
+      "sha": "af6558477e222526c689f7c762658fd01eb373f1",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 22:01",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48171715352,
+      "sha": "825886ea9dec47b77712011ce1db1b204b5784c4",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 21:49",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48169519591,
+      "sha": "b25bc4b71dcf7fe2ab3571b2a1ce48e347f4faa0",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 20:47",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48157743941,
+      "sha": "6b429698786c65d68321b175202e60570b9c0a52",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 13:56",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48075670207,
+      "sha": "165a4faf00dc16a6d7ad1ca5090184a28f47a742",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 09:12",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48026998268,
+      "sha": "d04f4f27b775bcbc1c728711ceebb961cabeb91d",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 03:53",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 47982362635,
+      "sha": "1cb693e4822eda153fbcde6b2537f486b021a7f8",
+      "unread": []
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/unit/client-eviction.tcl",
+      "name": "BLPOP + maxmemory-clients: successor eviction during ready-key reexec"
+    }
+  ],
+  "workflow": "ci"
+}

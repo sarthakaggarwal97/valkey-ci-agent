@@ -1,0 +1,207 @@
+{
+  "branch": "agent/backport/sweep/9.2",
+  "caller": "",
+  "event": "pull_request",
+  "job": "test-fedorarawhide-tls-module",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-12-15 09:16",
+      "failed_in": [
+        [
+          "test-fedorarawhide-tls-module"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 49505814237,
+      "sha": "42f2f6faca22291804b1203ed681d61eb19470b7",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-14 09:34",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49255573493,
+      "sha": "3a90136f54cafaa42cb21ab1e461dca308590804",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-13 09:33",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49093252090,
+      "sha": "3b5ef1d74db0d14ee014904402f4224c1483d0df",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-12 09:30",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48958002753,
+      "sha": "2fcde296463c2cf7ea96c5f0478c0863b9f8df0c",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-11 09:13",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48752080050,
+      "sha": "8785a1e210b07f1acb963b0e7e3dff2335d8a809",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-10 09:24",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48514164873,
+      "sha": "3b1989e82f3d90289ae8d77c4853ca66bb45a050",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 09:29",
+      "failed_in": [
+        []
+      ],
+      "job": "",
+      "run_id": 48271262590,
+      "sha": "984066f0be0f308dd8c4418b72b747a42d744f4c",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 09:29",
+      "failed_in": [
+        []
+      ],
+      "job": "",
+      "run_id": 48271260086,
+      "sha": "984066f0be0f308dd8c4418b72b747a42d744f4c",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 09:29",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48271253517,
+      "sha": "984066f0be0f308dd8c4418b72b747a42d744f4c",
+      "unread": [
+        "test-alpine-jemalloc",
+        "test-alpine-32bit",
+        "test-valgrind-test (cluster)",
+        "test-ubuntu-jemalloc-fortify"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 22:05",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48172461043,
+      "sha": "c0fe398188cdaa2707b49832aa8aae7c879c0cb5",
+      "unread": [
+        "test-valgrind-no-malloc-usable-size-test (cluster)",
+        "test-valgrind-test (cluster)",
+        "test-alpine-32bit",
+        "test-alpine-libc-malloc",
+        "test-alpine-jemalloc",
+        "test-sanitizer-undefined-large-memory (clang)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 21:05",
+      "failed_in": [
+        []
+      ],
+      "job": "",
+      "run_id": 48161155419,
+      "sha": "018094ee45865678d8212b128e90e35857152f92",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 21:05",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48161149963,
+      "sha": "018094ee45865678d8212b128e90e35857152f92",
+      "unread": [
+        "test-alpine-jemalloc",
+        "test-alpine-libc-malloc",
+        "test-almalinux9-tls-module",
+        "test-alpine-32bit"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 14:04",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48077074270,
+      "sha": "deaf380f52cbb913b5bb83405002682fb19dce6e",
+      "unread": [
+        "test-macos-latest",
+        "test-valgrind-no-malloc-usable-size-test (cluster)",
+        "test-alpine-libc-malloc",
+        "test-valgrind-no-malloc-usable-size-test (unit)",
+        "test-alpine-jemalloc",
+        "test-valgrind-test (cluster)",
+        "test-alpine-32bit",
+        "test-fedorarawhide-tls-module-no-tls"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 09:10",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48026755966,
+      "sha": "1f997c03808a0fa2bb7aa08c3a7e2183c87ce4fe",
+      "unread": [
+        "test-alpine-jemalloc",
+        "test-valgrind-no-malloc-usable-size-test (unit)",
+        "test-valgrind-no-malloc-usable-size-test (cluster)",
+        "test-valgrind-test (cluster)",
+        "test-fedorarawhide-tls-module-no-tls",
+        "test-valgrind-misc",
+        "test-ubuntu-lttng",
+        "test-alpine-libc-malloc",
+        "test-alpine-32bit"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/unit/cluster/cluster-migrateslots.tcl",
+      "name": "Export in failover-granted only accepts the slot claim of the target"
+    }
+  ],
+  "workflow": "daily"
+}

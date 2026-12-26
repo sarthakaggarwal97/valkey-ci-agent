@@ -1,0 +1,193 @@
+{
+  "branch": "unstable",
+  "caller": "",
+  "event": "schedule",
+  "job": "test-almalinux8-tls-module",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-10-24 00:17",
+      "failed_in": [
+        [
+          "test-almalinux8-tls-module"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 40044203787,
+      "sha": "5c6a0cdcf3209e7a14c376fe01ac278675c43423",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-23 00:17",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 39877271489,
+      "sha": "8b9019c955e6fc76778b69691a5e100b28a070b3",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-22 00:16",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 39698717638,
+      "sha": "a4e5b695adaafbe65a61697bb23e9848e92f74c1",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-21 00:16",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 39520369686,
+      "sha": "7db2df1f79f45e2fb0f0d4e16514f2010b8c15b9",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-20 00:17",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 39346784853,
+      "sha": "b9e22c27152dcb9e97ed6adc7aabb95434be4686",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-19 00:19",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 39180272250,
+      "sha": "741b0159f5f1169bbb87b847463aaa52e86cfd60",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-18 00:18",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 39082305846,
+      "sha": "e1b4ec84554a0eedb865487a0cc0be3443cfbc63",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-17 00:17",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 38985667574,
+      "sha": "b5028fa72f858eec4f2ab6b7df60e6d10a11cee4",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-16 00:16",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 38828538707,
+      "sha": "035b8d61d0e8fc3558e566ec76088c07562b080c",
+      "unread": [
+        "test-freebsd",
+        "test-centosstream9-jemalloc",
+        "test-alpine-32bit",
+        "test-valgrind-test (integration-type)",
+        "test-valgrind-test (unit)",
+        "test-macos-latest",
+        "test-valgrind-no-malloc-usable-size-test (integration-type)",
+        "test-valgrind-no-malloc-usable-size-test (unit)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-15 00:17",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 38659153622,
+      "sha": "cf5efa70192faedacb6741ee2a8f800d0482862f",
+      "unread": [
+        "test-valgrind-test (integration-type)",
+        "test-valgrind-no-malloc-usable-size-test (unit)",
+        "test-valgrind-no-malloc-usable-size-test (integration-type)",
+        "test-valgrind-test (unit)",
+        "test-valgrind-test (cluster)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-14 00:17",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 38489294928,
+      "sha": "4319738e6a5aec3682c4fb397363c494d98ba6fe",
+      "unread": [
+        "test-valgrind-no-malloc-usable-size-test (unit)",
+        "test-valgrind-test (unit)",
+        "test-valgrind-no-malloc-usable-size-test (integration-type)",
+        "test-valgrind-test (integration-type)",
+        "test-valgrind-test (cluster)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-13 00:22",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 38326883674,
+      "sha": "b3a13563766cecbf9d859c7641d1ed00bf75108e",
+      "unread": [
+        "test-valgrind-test (integration-type)",
+        "test-valgrind-test (unit)",
+        "test-valgrind-no-malloc-usable-size-test (unit)",
+        "test-valgrind-test (cluster)",
+        "test-valgrind-no-malloc-usable-size-test (integration-type)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-12 00:23",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 38187816253,
+      "sha": "b3a13563766cecbf9d859c7641d1ed00bf75108e",
+      "unread": [
+        "test-valgrind-test (unit)",
+        "test-valgrind-no-malloc-usable-size-test (unit)",
+        "test-sanitizer-address (clang)",
+        "test-valgrind-no-malloc-usable-size-test (integration-type)",
+        "test-valgrind-test (integration-type)"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/integration/repl-compression.tcl",
+      "name": "Dual-channel full sync with compression delivers writes made during load"
+    }
+  ],
+  "workflow": "daily"
+}

@@ -1,0 +1,82 @@
+{
+  "branch": "unstable",
+  "caller": "run-daily-for-release-branches (9.0)",
+  "event": "schedule",
+  "job": "test-alpine-32bit",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-12-20 06:06",
+      "failed_in": [],
+      "job": "failure",
+      "run_id": 50589340788,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-13 06:09",
+      "failed_in": [],
+      "job": "success",
+      "run_id": 49075191782,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-06 06:07",
+      "failed_in": [],
+      "job": "success",
+      "run_id": 47616325989,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-29 06:07",
+      "failed_in": [],
+      "job": "success",
+      "run_id": 46232081129,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-22 06:07",
+      "failed_in": [],
+      "job": "success",
+      "run_id": 44992305646,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-15 06:07",
+      "failed_in": [],
+      "job": "success",
+      "run_id": 43683984265,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-08 06:07",
+      "failed_in": [],
+      "job": "success",
+      "run_id": 42453432437,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-01 06:07",
+      "failed_in": [],
+      "job": "success",
+      "run_id": 41279539491,
+      "sha": "",
+      "unread": []
+    }
+  ],
+  "tests": [],
+  "workflow": "weekly"
+}

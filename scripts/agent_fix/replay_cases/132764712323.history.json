@@ -1,0 +1,61 @@
+{
+  "branch": "unstable",
+  "caller": "run-daily-for-release-branches (9.2)",
+  "event": "schedule",
+  "job": "test-alpine-jemalloc",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-11-15 06:07",
+      "failed_in": [
+        [
+          "test-alpine-jemalloc"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 43683984265,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-08 06:07",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 42453432437,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-01 06:07",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 41279539491,
+      "sha": "",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-25 06:11",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 40168238200,
+      "sha": "",
+      "unread": []
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/unit/cluster/failover2.tcl",
+      "name": "Replica can update the config epoch when trigger the failover - automatic - drop_nack 0"
+    }
+  ],
+  "workflow": "weekly"
+}

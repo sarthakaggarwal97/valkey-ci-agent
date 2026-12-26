@@ -1,0 +1,199 @@
+{
+  "branch": "agent/backport/sweep/8.0",
+  "caller": "",
+  "event": "pull_request",
+  "job": "test-ubuntu-32bit",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-12-08 04:26",
+      "failed_in": [
+        [
+          "test-ubuntu-32bit"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 47986533878,
+      "sha": "e5da7a1882efb0607753183da8e96793842d5dc9",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 03:53",
+      "failed_in": [
+        []
+      ],
+      "job": "cancelled",
+      "run_id": 47982371011,
+      "sha": "afe812defa881d20a9493bb9e88e05d13411c74d",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 01:56",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 47966669584,
+      "sha": "730f9dc457f7497b098359627383fd81a246b4ef",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 01:16",
+      "failed_in": [
+        []
+      ],
+      "job": "cancelled",
+      "run_id": 47961153608,
+      "sha": "2667f85039924b4768d9a345bb53c480f4f5b667",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-05 06:12",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 47487690278,
+      "sha": "058efdf3b4079720f876c615bbdff87b73cde0ab",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-04 01:46",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 47246358284,
+      "sha": "4433a5bf426e5331d2829a7c80d75298bb557091",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-04 00:53",
+      "failed_in": [
+        [
+          "test-alpine-libc-malloc"
+        ]
+      ],
+      "job": "cancelled",
+      "run_id": 47239316410,
+      "sha": "835db3b101d4be154f8cc7485372ec4347d36c00",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-03 21:24",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 47206219455,
+      "sha": "5ac6672607bd2cd72c9bdaa67754e02638339cb4",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-03 09:11",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 47073517166,
+      "sha": "03e0792fceeafad18be25c67deb20501b83240a0",
+      "unread": [
+        "test-ubuntu-tls-no-tls",
+        "test-valgrind-test",
+        "test-valgrind-no-malloc-usable-size-test"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-02 09:09",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 46848193959,
+      "sha": "979c5146fc631f32c7ebfbd1691e6be5e70f35c6",
+      "unread": [
+        "test-valgrind-test",
+        "test-ubuntu-jemalloc-fortify",
+        "test-valgrind-no-malloc-usable-size-test"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-29 09:05",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 46245711499,
+      "sha": "ffcc4151c1993c6334730a4378be96bb059cb051",
+      "unread": [
+        "test-valgrind-test",
+        "test-valgrind-no-malloc-usable-size-test",
+        "test-almalinux8-jemalloc"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-25 09:46",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 45588538210,
+      "sha": "eed8daea7bbe9b417a66bb5b09c811e53855c331",
+      "unread": [
+        "test-fedoralatest-tls-module-no-tls",
+        "test-valgrind-no-malloc-usable-size-test",
+        "test-centosstream9-jemalloc",
+        "test-fedoralatest-jemalloc",
+        "test-valgrind-test"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-24 09:09",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 45362480706,
+      "sha": "0abd28dc6ecc63503f47bebc41eb821c5684df81",
+      "unread": [
+        "test-valgrind-test",
+        "test-sanitizer-address (gcc)",
+        "test-valgrind-no-malloc-usable-size-test"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-19 16:58",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44572080513,
+      "sha": "3e7dd8d60b2001445ef15af11e276255a9921a13",
+      "unread": [
+        "test-fedorarawhide-tls-module-no-tls",
+        "test-valgrind-test",
+        "test-valgrind-no-malloc-usable-size-test"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/unit/cluster/manual-takeover.tcl",
+      "name": "Instance #0, #1, #2 gets converted into a slaves"
+    }
+  ],
+  "workflow": "daily"
+}

@@ -1,0 +1,198 @@
+{
+  "branch": "agent/backport/sweep/9.1",
+  "caller": "",
+  "event": "pull_request",
+  "job": "test-almalinux8-jemalloc",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-12-16 11:42",
+      "failed_in": [
+        [
+          "test-almalinux8-jemalloc"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 49788433166,
+      "sha": "45a66bfb33a11db69511b494a5344a55b5ff91ca",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-15 09:32",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49508752640,
+      "sha": "b273a88e8cb352116ccfc990f3d3759157f2145e",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-14 09:14",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49252105931,
+      "sha": "fbff51a28597e5e0fc9d5839da1e516191a1f5d9",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-13 09:17",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 49091752517,
+      "sha": "75d88a10bbf8a4d7b735b9d877aca0b9ea2dc183",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-12 09:43",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48959234018,
+      "sha": "ebf9ca8d1090345f4cd8fc2d983e0c2d7f549e20",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-11 09:42",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48756661437,
+      "sha": "11ed102b823cae11f81fd0a3bb4c22fa6fa8bc9d",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-10 10:13",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 48522658362,
+      "sha": "1dad7ff3ae7395c506bc63d194454e7df5f82b15",
+      "unread": [
+        "test-alpine-jemalloc",
+        "test-macos-latest",
+        "test-alpine-32bit",
+        "test-alpine-libc-malloc",
+        "test-almalinux9-jemalloc",
+        "test-valgrind-test",
+        "test-valgrind-no-malloc-usable-size-test"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 09:56",
+      "failed_in": [
+        []
+      ],
+      "job": "",
+      "run_id": 48275992133,
+      "sha": "061e8088bef9515758fca3435c779952d3d9e2a3",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 09:56",
+      "failed_in": [
+        []
+      ],
+      "job": "",
+      "run_id": 48275992735,
+      "sha": "061e8088bef9515758fca3435c779952d3d9e2a3",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-09 09:56",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48275986156,
+      "sha": "061e8088bef9515758fca3435c779952d3d9e2a3",
+      "unread": [
+        "test-valgrind-no-malloc-usable-size-test",
+        "test-alpine-jemalloc",
+        "test-valgrind-test",
+        "test-sanitizer-undefined-large-memory (clang)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 22:14",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48174243344,
+      "sha": "81b1dcc613bdfb947e0fa0088f32bc57c48c1718",
+      "unread": [
+        "test-sanitizer-undefined-large-memory (clang)",
+        "test-centosstream9-tls-module",
+        "test-macos-latest",
+        "test-valgrind-test",
+        "test-alpine-32bit",
+        "test-valgrind-no-malloc-usable-size-test"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 21:18",
+      "failed_in": [
+        []
+      ],
+      "job": "",
+      "run_id": 48163735037,
+      "sha": "f7cdc9ad81c80e0b7bd0d280dc70aa8bc01ade5f",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 21:18",
+      "failed_in": [
+        []
+      ],
+      "job": "",
+      "run_id": 48163735569,
+      "sha": "f7cdc9ad81c80e0b7bd0d280dc70aa8bc01ade5f",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-12-08 21:18",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 48163726971,
+      "sha": "f7cdc9ad81c80e0b7bd0d280dc70aa8bc01ade5f",
+      "unread": [
+        "test-sanitizer-undefined-large-memory (clang)",
+        "test-fedorarawhide-jemalloc",
+        "test-alpine-jemalloc",
+        "test-alpine-libc-malloc",
+        "test-alpine-32bit",
+        "test-macos-latest-sentinel"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/unit/cluster/cli.tcl",
+      "name": "del-node: Cannot delete unreachable primary with slots"
+    }
+  ],
+  "workflow": "daily"
+}

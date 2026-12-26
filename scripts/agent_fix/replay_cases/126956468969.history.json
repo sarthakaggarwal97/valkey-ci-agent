@@ -1,0 +1,187 @@
+{
+  "branch": "unstable",
+  "caller": "",
+  "event": "schedule",
+  "job": "test-valgrind-no-malloc-usable-size-test (integration-type)",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-11-05 00:12",
+      "failed_in": [
+        [
+          "test-valgrind-no-malloc-usable-size-test (integration-type)",
+          "test-valgrind-test (integration-type)"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 41939533851,
+      "sha": "c86f6ee511e1a36488feb3b8e62093e69195d332",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-04 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 41744961340,
+      "sha": "9ff39f353cac273a3df8e10070ac9b9dc9ed310b",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-03 00:10",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 41550956748,
+      "sha": "f986f56b51d231a5b1252601f8c9690b247a3e9a",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-02 00:12",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 41365858247,
+      "sha": "7dfa61e04390990da64b9e982c3b0fc0da8c7c82",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-01 00:14",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 41255833447,
+      "sha": "3ef5fef19fe4ca9da1841282205239705edc23e4",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-31 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 41148767177,
+      "sha": "3ef5fef19fe4ca9da1841282205239705edc23e4",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-30 00:13",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 40978346098,
+      "sha": "6e3eddf4976d0d02c1ecf6dbf19fdd3eb0f2e84b",
+      "unread": [
+        "test-fedoralatest-tls-module",
+        "test-sanitizer-force-defrag",
+        "test-ubuntu-jemalloc-fortify"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-29 00:13",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 40792659062,
+      "sha": "f2ca837edc75e2238f880d89ade60babb6e6ed9e",
+      "unread": [
+        "test-sanitizer-undefined (clang)",
+        "test-ubuntu-tls-no-tls",
+        "test-valgrind-misc",
+        "reply-schemas-validator"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-28 00:13",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 40607379226,
+      "sha": "255018c000bebdfbaf033a6c7031977ae20e9e5b",
+      "unread": [
+        "test-ubuntu-reclaim-cache",
+        "test-alpine-jemalloc"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-27 00:16",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 40425393061,
+      "sha": "b4c125082ad285e10df7a87ef90528ed55802b89",
+      "unread": [
+        "test-ubuntu-reclaim-cache",
+        "test-valgrind-no-malloc-usable-size-test (cluster)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-26 00:18",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 40248719642,
+      "sha": "668d875ca40dce5c6aff52a33112e0ef26a253fd",
+      "unread": [
+        "test-ubuntu-32bit",
+        "test-sanitizer-force-defrag",
+        "test-valgrind-test (cluster)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-25 00:19",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 40146232191,
+      "sha": "668d875ca40dce5c6aff52a33112e0ef26a253fd",
+      "unread": [
+        "test-valgrind-test (cluster)",
+        "test-macos-latest"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-10-24 00:17",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 40044203787,
+      "sha": "5c6a0cdcf3209e7a14c376fe01ac278675c43423",
+      "unread": [
+        "test-macos-latest",
+        "test-alpine-jemalloc",
+        "test-almalinux8-tls-module"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/integration/replication.tcl",
+      "name": "FLUSHDB during forkless sync replays correctly (primary diskless=no, replica load=disabled)"
+    }
+  ],
+  "workflow": "daily"
+}

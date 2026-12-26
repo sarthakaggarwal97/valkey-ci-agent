@@ -1,0 +1,245 @@
+{
+  "branch": "unstable",
+  "caller": "",
+  "event": "schedule",
+  "job": "test-valgrind-no-malloc-usable-size-test (integration-type)",
+  "runs": [
+    {
+      "attempt": 1,
+      "created": "2026-11-20 00:10",
+      "failed_in": [
+        [
+          "test-valgrind-no-malloc-usable-size-test (integration-type)",
+          "test-valgrind-test (integration-type)"
+        ]
+      ],
+      "job": "failure",
+      "run_id": 44643662410,
+      "sha": "6c11c7fb22d207f685ed992d9959cb648e125046",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-19 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44427013254,
+      "sha": "5c8a56e6132345fcb64811d57d0d95c820c27f10",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-18 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 44205770657,
+      "sha": "0be4771957c2ead967bc05657893d2beae5d92a8",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-17 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 43985588126,
+      "sha": "1a5d47e92d97c66dd7500a7ed946495f8e655bc7",
+      "unread": []
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-16 00:14",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 43779215305,
+      "sha": "9e58c3bea205875758b15fe3b712a0bcd4f97f17",
+      "unread": [
+        "test-alpine-jemalloc",
+        "test-fedorarawhide-jemalloc",
+        "test-centosstream9-tls-module-no-tls",
+        "test-ubuntu-io-threads",
+        "test-macos-latest",
+        "test-sanitizer-force-defrag"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-15 00:12",
+      "failed_in": [
+        []
+      ],
+      "job": "success",
+      "run_id": 43656977832,
+      "sha": "9e58c3bea205875758b15fe3b712a0bcd4f97f17",
+      "unread": [
+        "test-almalinux9-jemalloc",
+        "test-ubuntu-io-threads",
+        "test-sanitizer-undefined (clang)",
+        "test-macos-latest"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-14 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 43532458826,
+      "sha": "74b083139289aa8777c5d3be9520eb8ed9bf17d7",
+      "unread": [
+        "test-ubuntu-io-threads",
+        "test-ubuntu-32bit",
+        "test-ubuntu-tls-io-threads",
+        "test-macos-latest",
+        "test-valgrind-test (integration-type)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-13 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 43335080159,
+      "sha": "d5763ea44e86cfb978cc98387782a89b6da53bd3",
+      "unread": [
+        "test-ubuntu-io-threads",
+        "test-ubuntu-no-malloc-usable-size",
+        "test-ubuntu-tls-io-threads",
+        "test-almalinux8-jemalloc",
+        "test-fedorarawhide-tls-module-no-tls",
+        "test-valgrind-test (integration-type)",
+        "test-macos-latest"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-12 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 43125488034,
+      "sha": "6f6ec61c235a25d07f89d47cf452456f1f069bcf",
+      "unread": [
+        "test-fedorarawhide-tls-module-no-tls",
+        "test-ubuntu-jemalloc",
+        "test-alpine-32bit",
+        "test-valgrind-test (integration-type)",
+        "test-ubuntu-io-threads",
+        "test-ubuntu-tls-io-threads",
+        "test-macos-latest",
+        "test-fedoralatest-jemalloc"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-11 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 42929407205,
+      "sha": "9abbfd2557a492e325a164a93122f9626abc0b1d",
+      "unread": [
+        "test-ubuntu-libc-malloc",
+        "test-ubuntu-io-threads",
+        "test-sanitizer-undefined (clang)",
+        "test-valgrind-test (integration-type)",
+        "test-macos-latest",
+        "test-ubuntu-jemalloc-fortify",
+        "test-sanitizer-undefined (gcc)",
+        "test-ubuntu-tls-io-threads"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-10 00:10",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 42726275643,
+      "sha": "d5b4fda740a4d71eb138ff3722442a9f5f546056",
+      "unread": [
+        "test-ubuntu-io-threads",
+        "test-macos-latest",
+        "test-ubuntu-tls-io-threads",
+        "test-ubuntu-jemalloc-fortify",
+        "test-valgrind-test (integration-type)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-09 00:11",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 42538873922,
+      "sha": "aa7545348b688b469d073a01ce4836ed637577f9",
+      "unread": [
+        "test-ubuntu-tls-io-threads",
+        "test-almalinux9-tls-module-no-tls",
+        "test-ubuntu-jemalloc",
+        "test-macos-latest",
+        "test-valgrind-test (integration-type)",
+        "test-ubuntu-io-threads",
+        "test-almalinux8-jemalloc"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-08 00:12",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 42428677977,
+      "sha": "aa7545348b688b469d073a01ce4836ed637577f9",
+      "unread": [
+        "test-ubuntu-jemalloc-fortify",
+        "reply-schemas-validator",
+        "test-ubuntu-32bit",
+        "test-macos-latest",
+        "test-fedoralatest-tls-module-no-tls",
+        "test-ubuntu-io-threads",
+        "test-ubuntu-tls-io-threads",
+        "test-valgrind-test (integration-type)"
+      ]
+    },
+    {
+      "attempt": 1,
+      "created": "2026-11-07 00:09",
+      "failed_in": [
+        []
+      ],
+      "job": "failure",
+      "run_id": 42316489134,
+      "sha": "5b7984e9005b4deea3467b0b5cfe7a4adc2fa7ff",
+      "unread": [
+        "test-fedoralatest-tls-module-no-tls",
+        "test-macos-latest",
+        "test-ubuntu-tls-io-threads",
+        "test-valgrind-test (integration-type)",
+        "test-ubuntu-io-threads"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "file": "tests/integration/dual-channel-replication.tcl",
+      "name": "Replica aborts streaming when the primary link breaks mid-stream (repl-compression no)"
+    }
+  ],
+  "workflow": "daily"
+}
