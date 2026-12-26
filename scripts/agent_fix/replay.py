@@ -24,7 +24,11 @@ a fix job; without it nothing is built or run. A reviewed patch is given to
 the same reviewer, and its verdict is held to the maintainers'. Nothing is
 published. ``report`` counts the results of many runs, a case and a class at
 a time, for one branch or for two side by side: one session a case says
-little about a change that helps some of the time.
+little about a change that helps some of the time. ``missing`` lists the
+bot's pull requests that a committer wrote on or closed and that no case is
+named for yet, from what the learning review's collector gathered
+(``scripts.learning.collect``): each correction a maintainer makes is a case
+to add.
 """
 
 from __future__ import annotations
@@ -40,6 +44,7 @@ from collections.abc import Iterable
 from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any
 
 from github import Auth, Github
 
@@ -729,6 +734,29 @@ def report(cases: tuple[Past, ...], first: list[Replayed], second: list[Replayed
     return "\n".join(lines)
 
 
+# The collector's groups whose pull requests are fixes the bot wrote: a case can be made of one.
+_FIX_GROUPS = ("CI fixes", "software factory")
+
+
+def without_a_case(collected: dict[str, Any], cases: tuple[Past, ...]) -> list[str]:
+    """The bot's fixes that a committer wrote on, or closed unmerged, and that no case is named for.
+
+    One a line, from the collector's output. Whether what was written is a
+    correction, and what it asks for, takes reading it: this only says
+    which have not been read into a case.
+    """
+    named = {case.name.removeprefix("review-") for case in cases}
+    repos = {case.repo for case in cases}
+    lines = []
+    for item in collected["items"]:
+        if not (item["is_pull_request"] and item["opened_by_bot"] and item["workflow"] in _FIX_GROUPS):
+            continue
+        said = sum(entry["kind"] != "commit" for entry in item["feedback"])
+        if item["repo"] in repos and str(item["number"]) not in named and (said or item["outcome"] == "closed"):
+            lines.append(f"{item['url']} ({item['outcome']}, {said} from committers): {item['title']}")
+    return lines
+
+
 def every_case() -> tuple[Past, ...]:
     return (*load(CASES_FILE, Cases).cases, *load(REVIEWS_FILE, Reviews).cases)
 
@@ -751,7 +779,7 @@ def _kind(case: Past) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=("logs", "run", "list", "report"))
+    parser.add_argument("step", choices=("logs", "run", "list", "report", "missing"))
     parser.add_argument("--logs", type=Path, help="for logs and run: the directory the cases' job logs are kept in")
     parser.add_argument("--out", type=Path, help="for run: where to write the results, as JSON")
     parser.add_argument(
@@ -765,11 +793,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--runs", type=Path, help="for report: a directory of results, one replay.json a run")
     parser.add_argument("--against", type=Path, help="for report: a second branch's results, to set beside the first")
+    parser.add_argument("--collected", type=Path, help="for missing: the output of scripts.learning.collect")
     args = parser.parse_args(argv)
     configure_logging()
     cases = _chosen(args.case, args.kind)
     if args.step == "list":
         print(json.dumps([case.name for case in cases]))
+        return 0
+    if args.step == "missing":
+        if args.collected is None:
+            parser.error("missing needs --collected")
+        print("\n".join(without_a_case(json.loads(args.collected.read_text(encoding="utf-8")), every_case())))
         return 0
     if args.step == "report":
         if args.runs is None:
