@@ -718,6 +718,34 @@ def test_the_cases_of_a_run_are_listed_for_the_workflow_that_starts_one_job_each
     assert names and all(replay_mod._kind(case) == "duplicate" for case in replay_mod._chosen(names))
 
 
+def test_the_bot_s_fixes_a_committer_wrote_on_are_listed_until_a_case_is_named_for_them(tmp_path, capsys) -> None:
+    def item(number: int, **changes) -> dict:
+        return {
+            "number": number, "repo": "valkey-io/valkey", "url": f"https://example.test/pull/{number}",
+            "title": f"Fix {number}", "is_pull_request": True, "opened_by_bot": True, "workflow": "CI fixes",
+            "outcome": "open", "feedback": [{"kind": "review"}], **changes,
+        }
+
+    collected = {"items": [
+        item(11), item(12, feedback=[], outcome="closed"),
+        # Nothing to read into a case: merged as it was, a committer's own commits, another group's, an issue.
+        item(13, feedback=[], outcome="merged"), item(14, feedback=[{"kind": "commit"}]),
+        item(15, workflow="backports"), item(16, is_pull_request=False),
+        # Read already: a failure's case, and a reviewed patch's.
+        item(21), item(22),
+    ]}
+    cases = (_case(name="21"), _reviewed(name="review-22"))
+
+    assert replay_mod.without_a_case(collected, cases) == [
+        "https://example.test/pull/11 (open, 1 from committers): Fix 11",
+        "https://example.test/pull/12 (closed, 0 from committers): Fix 12",
+    ]
+    path = tmp_path / "collection.json"
+    path.write_text(json.dumps({"items": [item(11), item(6067)]}), encoding="utf-8")
+    assert replay_mod.main(["missing", "--collected", str(path)]) == 0
+    assert capsys.readouterr().out.strip() == "https://example.test/pull/11 (open, 1 from committers): Fix 11"
+
+
 def test_a_job_s_log_is_downloaded_once_for_the_failure_and_the_patch_reviewed_for_it(tmp_path, monkeypatch) -> None:
     downloaded: list[int] = []
 
