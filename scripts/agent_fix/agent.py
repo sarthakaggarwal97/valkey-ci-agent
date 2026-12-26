@@ -546,6 +546,15 @@ Check a change before you answer `patch`: the result is what tells
 you whether it does what you think. A check takes as long as the command
 takes."""
 
+# With it, for a failed job's session: its fix rests on a diagnosis, which nothing ran before the fix was
+# written, and a run can put one to the test as it can a change.
+_CAN_TEST_DIAGNOSIS = """A check tests a diagnosis too, before a fix rests on it: make the working
+tree bring about what you think happened in the failed run (hold a process
+for as long as you think it stalled, delay the step the test did not wait
+for) and have that checked. A run that fails as the log does shows the
+mechanism; one that passes shows that what you think happened is not why the
+job failed. Take it out of the tree again before your final answer."""
+
 # For the session that writes a labelled issue's test, which has no change to run: its test is run.
 _CAN_CHECK_TEST = """You cannot run anything yourself, but code runs your test for you, on the
 unchanged code. Answer with only `{"action": "check"}`: code runs the test as
@@ -840,7 +849,7 @@ def run_fix_agent(
             test_guidance=(
                 _VERIFIED_BY_CODE if context.verified_by_code
                 else _REVIEWED_ONLY if context.reviewed_only else _NOT_VERIFIED
-            ) + _as_it_goes(session, timeout),
+            ) + _as_it_goes(session, timeout, f"{_CAN_CHECK}\n\n{_CAN_TEST_DIAGNOSIS}"),
             action_guidance=action_guidance,
             action_values=action_values,
             port_instruction=port_instruction,

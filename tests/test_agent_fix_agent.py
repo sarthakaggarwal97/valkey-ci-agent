@@ -159,6 +159,8 @@ def test_a_session_that_asks_for_a_check_is_taken_up_again_with_what_it_showed(t
     first, second = runs
     # The first run is told that it can ask, and keeps its conversation; nothing is resumed.
     assert '`{"action": "check"}`' in first["prompt"] and '|refuse|check"' in first["prompt"]
+    # And that a run can put its diagnosis to the test, as it can its change.
+    assert "A check tests a diagnosis too, before a fix rests on it" in first["prompt"]
     assert (first["config_dir"], first["resume"]) == (session.config, "")
     # The second is that conversation's next message, and no second briefing: the log it read is still there.
     assert (second["config_dir"], second["resume"]) == (session.config, "s-1")
@@ -1329,6 +1331,8 @@ def test_a_labelled_change_and_a_revision_are_taken_up_again_as_a_ci_fix_is(
     # The briefing offers the check and says how long there is, and its conversation is kept.
     assert first["prompt"].startswith(briefing) and actions in first["prompt"]
     assert '`{"action": "check"}`' in first["prompt"] and "You have about 25 minutes for this session." in first["prompt"]
+    # Neither starts from a diagnosis of a failed run: there is none for a run to test.
+    assert "A check tests a diagnosis too" not in first["prompt"]
     assert (first["config_dir"], first["resume"]) == (session.config, "")
     # What the run showed, and then why the answer was sent back, are that conversation's next messages.
     assert second["resume"] == third["resume"] == "s-1" and briefing not in second["prompt"] + third["prompt"]
