@@ -47,7 +47,9 @@ _WHICH_IS_WRONG = (
     "fix it: what the test is entitled to expect of the server, where the server "
     "implements that, and what in the log tells a server that broke it from a "
     "test that assumed more than the server promises. Neither is the likelier "
-    "answer to start from."
+    "answer to start from. The server here is every program built from `src/`, "
+    "a command-line tool that a test runs as much as the server itself: a "
+    "defect of one is fixed there, and not left to the maintainers in a note."
 )
 
 _POLICY = {
@@ -1532,7 +1534,9 @@ Check it against the code under `src/`. Reject the diagnosis when the log
 shows the server breaking what a user could see (a crash, a wrong or lost
 reply, lost data, a state it never leaves), when the code does not do what
 the account says, or when the change only stops the test from meeting what
-the server did.
+the server did. The server here is every program built from `src/`: one of
+those that the author says did so, and leaves for maintainers to decide, is
+a reason to reject, and you say which change to it you would approve.
 """
 
 _REVIEW_A_PORT = """\

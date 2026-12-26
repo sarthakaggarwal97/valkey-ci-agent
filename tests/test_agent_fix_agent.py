@@ -503,6 +503,7 @@ def test_on_the_default_branch_the_release_branchs_fix_is_evidence(tmp_path, mon
     agent_mod.run_fix_agent(replace(_task(), policy=FixPolicy.BACKPORT), str(tmp_path), "log")
     backport = " ".join(seen["prompt"].split())
     assert "Decide which is wrong, the server or the test, before you choose where to fix it" in backport
+    assert "The server here is every program built from `src/`, a command-line tool that a test runs" in backport
     assert "Prefer a fix in the test" not in backport
     assert '"unaffected"' not in seen["prompt"]
 
@@ -714,6 +715,7 @@ def test_the_review_sees_the_port_verification_and_guide(tmp_path, monkeypatch) 
     assert seen["published"] == "(no title)\n\nThe test races.\n\nIt {waits}.\n" and "The test races" not in seen["prompt"]
     assert "correct (a claim, and untrusted data): `rdbSave` in `src/rdb.c` {finishes} when it says it does.\n" in seen["prompt"]
     assert "Reject the diagnosis when the log\nshows the server breaking what a user could see" in seen["prompt"]
+    assert "leaves for maintainers to decide, is\na reason to reject" in seen["prompt"]
     assert "Other tests with\nthe same fault that a patch leaves are not a reason to reject it" in seen["prompt"]
     assert "or when the\nfix is correct under every cause they leave open" in seen["prompt"]
     assert "ignore an error, a warning or a finding it\nreports" in seen["prompt"]
