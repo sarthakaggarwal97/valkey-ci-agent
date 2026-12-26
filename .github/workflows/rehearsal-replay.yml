@@ -128,32 +128,28 @@ jobs:
           role-session-name: rehearsal-replay-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
           role-duration-seconds: 10800
-      - name: Replay
+      - name: Probe the shell sandbox
         shell: bash
         env:
           CI_AGENT_CLAUDE_MODEL: ${{ vars.CI_AGENT_CLAUDE_MODEL }}
-          PAT: ${{ secrets.REHEARSAL_PAT }}
-          CASE: ${{ matrix.case }}
-          BUILT: ${{ inputs.built }}
         run: |
-          set -euo pipefail
-          # What job.sh run exports for the fix engine, read from the state job.sh stage wrote.
+          set -uo pipefail
           state="${RUNNER_TEMP}/agent-fix-sandbox-state"
           TMPDIR="$(sed -n 3p "${state}")"
           AGENT_FIX_USER="$(sed -n 5p "${state}")"
           export TMPDIR AGENT_FIX_USER
-          export CI_AGENT_EVIDENCE_DIR="${RUNNER_TEMP}/agent-fix-out/agent-evidence"
           mkdir -p "${RUNNER_TEMP}/agent-fix-out"
-          args=(--logs "${RUNNER_TEMP}/replay-logs" --case "${CASE}")
           cd "${RUNNER_TEMP}/agent-fix"
-          TARGET_TOKEN="${PAT}" python -m scripts.agent_fix.replay logs "${args[@]}"
-          # The sessions that follow have a shell: nothing they are started from holds the token.
-          unset PAT
-          # A case that is not met is a result, counted in the last job, and no failure of this one.
-          run=("${args[@]}" --out "${RUNNER_TEMP}/agent-fix-out/replay.json")
-          if [[ "${BUILT}" == "true" ]]; then run+=(--built); fi
-          python -m scripts.agent_fix.replay run "${run[@]}" || true
-          test -s "${RUNNER_TEMP}/agent-fix-out/replay.json"
+          sysctl kernel.apparmor_restrict_unprivileged_userns || true
+          ls /etc/apparmor.d | grep -i bwrap || true
+          python -m pip install -q pytest
+          status=0
+          # The real CLI against a scripted model: as this account, and as the isolated one.
+          AGENT_FIX_TEST_USER="${AGENT_FIX_USER}" REQUIRE_CLAUDE_CLI=1 \
+            python -m pytest tests/test_claude_code_confinement.py -v -rs 2>&1 | tee "${RUNNER_TEMP}/agent-fix-out/pytest.txt" || status=1
+          # One real session, as the isolated account, with the model's credentials in the CLI's environment.
+          python scripts/agent_fix/shell_probe.py 2>&1 | tee "${RUNNER_TEMP}/agent-fix-out/probe.txt" || status=1
+          exit "${status}"
       - name: Clean up the isolated account
         if: always()
         shell: bash
