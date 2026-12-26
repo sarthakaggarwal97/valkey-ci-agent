@@ -75,6 +75,12 @@ def test_a_release_branchs_failure_is_replayed_as_the_fix_made_on_the_default_br
     assert own.failure.base_branch == "unstable" and own.policy is FixPolicy.GENERAL and not own.failure.description
 
 
+@pytest.fixture(autouse=True)
+def _approving_review(monkeypatch):
+    """The fix job's reviewer approving what it is given, where a test does not bring its own."""
+    monkeypatch.setattr(replay_mod, "review_candidate", lambda *_a, **_k: (True, "It removes the cause."))
+
+
 @pytest.fixture
 def _clone(tmp_path, monkeypatch):
     """A checkout for the case in place of a clone, and what the agent is told there."""
@@ -311,7 +317,7 @@ def test_every_case_on_file_names_a_commit_and_asks_for_something() -> None:
 
 def test_a_run_fails_on_a_case_that_turned_and_not_on_an_open_one(tmp_path, monkeypatch, capsys) -> None:
     results = {"6003": Replayed("6003", "met"), "6062": Replayed("6062", "not met", ("It adds `debug sleep`.",), open=True)}
-    monkeypatch.setattr(replay_mod, "replay", lambda case, _log: results[case.name])
+    monkeypatch.setattr(replay_mod, "replay", lambda case, _log, **_k: results[case.name])
     out = tmp_path / "replay.json"
 
     assert replay_mod.main(["run", "--logs", str(tmp_path), "--out", str(out), "--case", "6003", "--case", "6062"]) == 0
@@ -383,10 +389,114 @@ def test_what_code_sends_back_before_a_build_goes_on_in_the_fix_s_own_conversati
 
     del calls[:]
     result = replay_mod.replay(_case(), "the log", never_shortens)
-    assert len(calls) == 1 + engine_mod.MAX_REWORDINGS and len(result.sent_back) == engine_mod.MAX_REWORDINGS
+    # What is written again costs no round, and then each answer does, as in a fix job.
+    answers = engine_mod.MAX_REWORDINGS + engine_mod.MAX_ROUNDS
+    assert len(calls) == answers and len(result.sent_back) == answers
     assert result.result == "not met" and result.short[0].startswith("Code sent it back: Your patch adds a comment")
     # Its first answer is judged as the patch it was: only its comment was in the way.
     assert result.first == "met"
+
+
+def _writes(*texts: str, calls: list | None = None):
+    """An agent whose answers hold ``texts`` in turn, each in place of the one before; the last one from then on."""
+    seen = calls if calls is not None else []
+
+    def agent(task, repo_dir, job_log, feedback="", timeout=0, context=None, session=None, checked=""):
+        seen.append({"feedback": feedback, "session": session.id if session else None, "checked": checked})
+        if session is not None:
+            session.id = session.id or f"conversation-{len(seen)}"
+        git(Path(repo_dir), "checkout", "--", _TEST)
+        return _agent({}, texts[min(len(seen), len(texts)) - 1])(task, repo_dir, job_log)
+
+    return agent
+
+
+def test_the_answer_the_review_approved_is_the_one_held_to_the_case(_clone, monkeypatch) -> None:
+    """A fix job's review reads each answer and sends back what it turns down, and so does a replay's."""
+    monkeypatch.setattr(replay_mod, "_establish", lambda *_a, **_k: (FixContext(guide="the guide"), object()))
+    calls: list[dict] = []
+    read: list[FixCandidate] = []
+
+    def review(candidate, repo_dir, job_log, *, context, timeout):
+        read.append(candidate)
+        if "wait_for_process_exit" in candidate.patch:
+            return True, "It waits for the exit."
+        return False, "A sleep hides the race."
+
+    result = replay_mod.replay(_case(), "the log", _writes("set x 1\n", "wait_for_process_exit $pid\n", calls=calls), review)
+
+    # The patch that was turned down went back with why, in the conversation that wrote it, its edits still there.
+    assert [call["session"] for call in calls] == ["", "conversation-1"]
+    assert calls[1]["feedback"].startswith("A reviewer rejected the patch: A sleep hides the race.")
+    assert calls[1]["feedback"].endswith(engine_mod._KEPT_TREE)
+    # The reviewer is told that nothing was run, where nothing was.
+    assert read[0].verification == replay_mod._NOT_BUILT and "+set x 1" in read[0].patch
+    assert result.result == "met" and result.first == "not met"
+    assert result.reviews == ("reject: A sleep hides the race.", "approve: It waits for the exit.")
+    assert result.sent_back == ("A reviewer rejected the patch: A sleep hides the race.",)
+
+    # An answer the review never approves is no fix, whatever its last one holds.
+    del calls[:]
+    never = replay_mod.replay(
+        _case(), "the log", _writes("wait_for_process_exit $pid\n", calls=calls), lambda *_a, **_k: (False, "No."),
+    )
+    assert len(calls) == engine_mod.MAX_ROUNDS and never.first == "met"
+    assert never.result == "not met" and never.short == ("A reviewer rejected the patch: No.",)
+
+
+def test_a_rejected_diagnosis_starts_a_new_conversation_on_a_clean_tree(_clone, monkeypatch) -> None:
+    monkeypatch.setattr(replay_mod, "_establish", lambda *_a, **_k: (FixContext(guide="the guide"), object()))
+    calls: list[dict] = []
+    trees: list[str] = []
+
+    def agent(task, repo_dir, job_log, feedback="", **kwargs):
+        trees.append(git(Path(repo_dir), "status", "--porcelain"))
+        return _writes("set x 1\n", "wait_for_process_exit $pid\n", calls=calls)(task, repo_dir, job_log, feedback, **kwargs)
+
+    verdicts = iter([(False, "The log shows the server exiting late.", replay_mod.WRONG_DIAGNOSIS), (True, "Yes.")])
+    result = replay_mod.replay(_case(), "the log", agent, lambda *_a, **_k: next(verdicts))
+
+    assert [call["session"] for call in calls] == ["", ""] and trees == ["", ""]
+    assert calls[1]["feedback"].startswith("A reviewer rejected the diagnosis: The log shows the server exiting late.")
+    assert calls[1]["feedback"].endswith(engine_mod._RESET_TREE)
+    assert result.result == "met" and result.reviews[0].startswith("reject diagnosis: ")
+
+
+def test_a_built_replay_runs_the_fix_for_the_session_and_before_its_review(_clone, monkeypatch) -> None:
+    """With the means to run it, a replay runs the fix as a fix job does: when the session asks, and before the review."""
+    plan = object()
+    monkeypatch.setattr(replay_mod, "_establish", lambda *_a, **_k: (FixContext(guide="the guide"), plan))
+    ran: list[str] = []
+    monkeypatch.setattr(replay_mod, "one_run", lambda _task, given, *_a, **_k: ran.append("asked") or "It passed.")
+
+    def passes(_task, candidate, _repo, given, run_test, _deadline, checks, **kwargs):
+        assert given is plan and kwargs["once"] and kwargs["unfixed"] is None
+        ran.append("before review")
+        checks.append("Code ran the test once: it passed.")
+        return "" if "wait_for_process_exit" in candidate.patch else "The test failed:\nits output"
+
+    monkeypatch.setattr(replay_mod, "_passes", passes)
+    calls: list[dict] = []
+    read: list[FixCandidate] = []
+
+    def agent(task, repo_dir, job_log, feedback="", checked="", **kwargs):
+        if not calls and not checked:
+            return FixCandidate(action=CandidateAction.CHECK)
+        return _writes("set x 1\n", "wait_for_process_exit $pid\n", calls=calls)(
+            task, repo_dir, job_log, feedback, checked=checked, **kwargs,
+        )
+
+    def review(candidate, *_a, **_k):
+        read.append(candidate)
+        return True, "Yes."
+
+    result = replay_mod.replay(_case(), "the log", agent, review, run_test=lambda *_a: pytest.fail("the plan runs it"))
+
+    # The session's own run, then one of each answer: the first failed and went back unread, the second was read.
+    assert ran == ["asked", "before review", "before review"] and calls[0]["checked"] == "It passed."
+    assert calls[1]["feedback"].startswith("The test failed:") and len(read) == 1
+    assert read[0].verification == "Code ran the test once: it passed."
+    assert result.result == "met" and result.sent_back == ("The test failed:",) and result.reviews == ("approve: Yes.",)
 
 
 def test_a_case_shows_the_session_the_pull_requests_that_were_open_then(_clone, tmp_path, monkeypatch) -> None:
@@ -629,7 +739,7 @@ def test_a_job_s_log_is_downloaded_once_for_the_failure_and_the_patch_reviewed_f
     assert downloaded == [job] and tmp_path.joinpath(f"{job}.log").read_text(encoding="utf-8") == f"the log of {job}"
     # And read by its job when the case is run.
     ran: list[str] = []
-    monkeypatch.setattr(replay_mod, "replay", lambda case, log: ran.append(log) or Replayed(case.name, "met"))
+    monkeypatch.setattr(replay_mod, "replay", lambda case, log, **_k: ran.append(log) or Replayed(case.name, "met"))
     monkeypatch.setattr(replay_mod, "review", lambda case, log: ran.append(log) or Replayed(case.name, "met"))
     out = tmp_path / "replay.json"
     assert replay_mod.main(["run", "--logs", str(tmp_path), "--out", str(out), "--case", "6067", "--case", "review-6067"]) == 0
