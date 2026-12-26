@@ -1,9 +1,11 @@
 name: Rehearsal Replay
 
 # Fork rehearsal only, do not merge. Runs scripts/agent_fix/replay.py on
-# runners: one job a run of a case, each with one fix session (or one review)
-# on the case's real upstream job log, with nothing built, run or published,
-# and one last job that counts them all in a table. The fix job's isolated
+# runners: one job a run of a case, each taking a fix as far as its review
+# (or one review of a recorded patch) on the case's real upstream job log,
+# with nothing published, and one last job that counts them all in a table.
+# With `built`, the fix is built and its test run once, for the session when
+# it asks and before the review, as on the bot's runner. The fix job's isolated
 # account is set up the way the fix job on the bot's runner sets it up
 # (scripts/agent_fix/job.sh stage). It reads valkey-io/valkey (the clone and
 # the job logs) and writes nothing anywhere.
@@ -32,6 +34,11 @@ on:
         required: false
         type: string
         default: "1"
+      built:
+        description: "Build each fix and run its test once, as a fix job does before its review"
+        required: false
+        type: boolean
+        default: true
 
 permissions: {}
 
@@ -78,7 +85,8 @@ jobs:
     name: "Replay ${{ matrix.case }}, run ${{ matrix.run }}"
     needs: cases
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    # Inside the three hours the model's credentials last.
+    timeout-minutes: 175
     strategy:
       fail-fast: false
       # The fork has 20 runners, and other work of its owner's runs on them too.
@@ -89,6 +97,14 @@ jobs:
       contents: read
       id-token: write
     steps:
+      # What the fix job on the bot's runner installs (agent-fix-job.yml).
+      - name: Install Valkey build and test dependencies
+        if: inputs.built
+        shell: bash
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            build-essential pkg-config libssl-dev libgtest-dev libgmock-dev tcl8.6 tclx tcl-tls valgrind
       - name: Check out the agent
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -118,6 +134,7 @@ jobs:
           CI_AGENT_CLAUDE_MODEL: ${{ vars.CI_AGENT_CLAUDE_MODEL }}
           PAT: ${{ secrets.REHEARSAL_PAT }}
           CASE: ${{ matrix.case }}
+          BUILT: ${{ inputs.built }}
         run: |
           set -euo pipefail
           # What job.sh run exports for the fix engine, read from the state job.sh stage wrote.
@@ -131,7 +148,9 @@ jobs:
           cd "${RUNNER_TEMP}/agent-fix"
           TARGET_TOKEN="${PAT}" python -m scripts.agent_fix.replay logs "${args[@]}"
           # A case that is not met is a result, counted in the last job, and no failure of this one.
-          python -m scripts.agent_fix.replay run "${args[@]}" --out "${RUNNER_TEMP}/agent-fix-out/replay.json" || true
+          run=("${args[@]}" --out "${RUNNER_TEMP}/agent-fix-out/replay.json")
+          if [[ "${BUILT}" == "true" ]]; then run+=(--built); fi
+          python -m scripts.agent_fix.replay run "${run[@]}" || true
           test -s "${RUNNER_TEMP}/agent-fix-out/replay.json"
       - name: Clean up the isolated account
         if: always()
