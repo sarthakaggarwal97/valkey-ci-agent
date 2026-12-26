@@ -147,6 +147,8 @@ jobs:
           args=(--logs "${RUNNER_TEMP}/replay-logs" --case "${CASE}")
           cd "${RUNNER_TEMP}/agent-fix"
           TARGET_TOKEN="${PAT}" python -m scripts.agent_fix.replay logs "${args[@]}"
+          # The sessions that follow have a shell: nothing they are started from holds the token.
+          unset PAT
           # A case that is not met is a result, counted in the last job, and no failure of this one.
           run=("${args[@]}" --out "${RUNNER_TEMP}/agent-fix-out/replay.json")
           if [[ "${BUILT}" == "true" ]]; then run+=(--built); fi
