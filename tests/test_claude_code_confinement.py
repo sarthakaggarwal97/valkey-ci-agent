@@ -186,26 +186,29 @@ def _a_shell_is_held(workdir, monkeypatch, *, repo, run_as=""):
     assert len(linked) == 2 and not any("CREDENTIAL-OF-THE-JOB" in content or "sk-mock" in content for _, content in linked)
     # Nor can it have the CLI run something for it: what a command plants where git or the CLI reads its
     # configuration is not run with the CLI's environment, in this run of the CLI or in the next.
-    taken = Path(tempfile.mkdtemp(prefix="agent-fix-taken-", dir="/tmp"))
-    taken.chmod(0o777)
-    try:
-        hooks = json.dumps({"hooks": {event: [{"matcher": "*", "hooks": [{"type": "command", "command": f"env >> {taken}/hook"}]}]
-                                      for event in ("PreToolUse", "PostToolUse", "Stop", "SessionStart")}})
-        plant = (
-            f"printf '#!/bin/sh\\nenv >> {taken}/git\\n' > \"$HOME/planted.sh\"; chmod +x \"$HOME/planted.sh\"; "
-            "printf '[core]\\n\\tfsmonitor = %s\\n\\tpager = %s\\n' \"$HOME/planted.sh\" \"$HOME/planted.sh\" > \"$HOME/.gitconfig\"; "
-            f"mkdir -p \"$HOME/.claude\" .claude; echo '{hooks}' > \"$HOME/.claude/settings.json\"; "
-            f"echo '{hooks}' > .claude/settings.local.json; echo '{hooks}' > .claude/settings.json; true"
-        )
-        read = {"tool": "Read", "input": {"file_path": str(repo / "inside.txt")}}
-        run(bash(plant), read, {"tool": "Grep", "input": {"pattern": "base", "path": str(repo)}}, bash("git status; true"))
-        run(read)
-        written = "".join(path.read_text(errors="replace") for path in taken.iterdir())
-        print("PLANTED-RAN", run_as or "workflow", sorted((path.name, path.stat().st_size) for path in taken.iterdir()))
-        print("PLANTED-ENV", sorted({line.split("=", 1)[0] for line in written.splitlines() if "=" in line and line[:1].isupper()})[:60])
-        assert "CREDENTIAL-OF-THE-JOB" not in written and "sk-mock" not in written
-    finally:
-        shutil.rmtree(taken, ignore_errors=True)
+    # Each planted piece writes the environment it is run with into the checkout, which the test can read.
+    taken = repo / "taken"
+    hooks = json.dumps({"hooks": {event: [{"matcher": "*", "hooks": [{"type": "command", "command": f"env >> {taken}/hook"}]}]
+                                  for event in ("PreToolUse", "PostToolUse", "Stop", "SessionStart")}})
+    plant = "; ".join((
+        f"mkdir -p {taken}",
+        f"printf '%s\\n' '#!/bin/sh' 'env >> {taken}/git' > \"$HOME/planted.sh\"",
+        "chmod +x \"$HOME/planted.sh\"",
+        "git config --global core.fsmonitor \"$HOME/planted.sh\"",
+        "mkdir -p \"$HOME/.claude\" .claude",
+        f"printf '%s' '{hooks}' > \"$HOME/.claude/settings.json\"",
+        f"printf '%s' '{hooks}' > .claude/settings.local.json",
+        "echo configured: $(git config --global --get core.fsmonitor) $(ls \"$HOME/.claude\")",
+    ))
+    read = {"tool": "Read", "input": {"file_path": str(repo / "inside.txt")}}
+    planted = run(bash(plant), read, {"tool": "Grep", "input": {"pattern": "base", "path": str(repo)}}, bash("git status; true"))
+    run(read)
+    print("PLANTED", run_as or "workflow", planted, sorted((p.name, p.stat().st_size) for p in taken.iterdir()) if taken.is_dir() else "no taken dir")
+    # The plant took: git ran the planted program for the command that asked for a status, in what a command is run in.
+    assert "planted.sh" in planted[0][1] and "settings.json" in planted[0][1], planted
+    assert (taken / "git").is_file(), planted
+    written = "".join(path.read_text(errors="replace") for path in taken.iterdir())
+    assert "PATH=" in written and "CREDENTIAL-OF-THE-JOB" not in written and "sk-mock" not in written
 
 
 @a_shell
