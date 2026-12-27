@@ -79,6 +79,8 @@ def test_parse_keeps_only_well_formed_citations() -> None:
 
 @pytest.mark.parametrize("change", [
     {"action": "close"}, {"state": "obsolete"}, {"implemented_today": "maybe"}, {"confidence": "high"},
+    # Not a number compares false with everything, the confidence check included.
+    {"confidence": float("nan")},
 ])
 def test_parse_rejects_values_outside_the_schema(change: dict) -> None:
     assert parse_verdict(_stream({**GOOD, **change})) is None

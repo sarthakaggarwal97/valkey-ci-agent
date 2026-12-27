@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import tempfile
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
@@ -172,6 +173,9 @@ def parse_verdict(stdout: str) -> Verdict | None:
     try:
         confidence = float(raw.get("confidence"))  # type: ignore[arg-type]  # None raises TypeError, handled below
     except (TypeError, ValueError):
+        return None
+    if not math.isfinite(confidence):
+        # NaN compares false with everything, so it would pass the confidence check in validate.py.
         return None
     citations = []
     for item in raw.get("evidence") or ():

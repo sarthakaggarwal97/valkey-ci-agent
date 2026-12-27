@@ -13,7 +13,8 @@ cites exists:
   must be by a maintainer and be the latest comment in the thread.
 
 A citation that fails is dropped. If a "no longer needed" claim loses what it
-needs, the claim is withdrawn and the PR is treated as still relevant. A
+needs, the claim is withdrawn and the PR is treated as still relevant. So is
+"partly implemented" with nothing left that points at the base branch. A
 verdict the AI is not confident about goes to a maintainer instead of the
 author.
 """
@@ -31,8 +32,9 @@ from scripts.stale_pr.github_facts import MAINTAINER_ASSOCIATIONS
 from scripts.stale_pr.models import Citation, PRFacts, Verdict
 
 MIN_CONFIDENCE = 0.6
-# "src/a.c:12" or "src/a.c:12-20"; the line part is optional.
-_LOCATION_RE = re.compile(r"^(?P<path>[^:\s]+?)(?::(?P<line>\d+)(?:-\d+)?)?$")
+# "src/a.c:12" or "src/a.c:12-20"; the line part is optional. No backtick: the comment shows the
+# location in a code span, which a backtick in a file's name would end.
+_LOCATION_RE = re.compile(r"^(?P<path>[^:\s`]+?)(?::(?P<line>\d+)(?:-\d+)?)?$")
 _SHA_RE = re.compile(r"^[0-9a-f]{7,40}$", re.IGNORECASE)
 
 # The state of a PR by number: "merged", "open", "closed", or None if there is none.
@@ -92,7 +94,7 @@ def _holds(
 
 
 def _missing_support(verdict: Verdict, facts: PRFacts) -> str:
-    """Why a "no longer needed" verdict lacks the citations it needs, or "" if it has them."""
+    """Why a verdict lacks the citations its claim needs, or "" if it has them."""
     kinds = {c.kind for c in verdict.evidence}
     if verdict.state in {"superseded", "implemented"}:
         if not kinds & {"commit", "pr"}:
@@ -101,6 +103,8 @@ def _missing_support(verdict: Verdict, facts: PRFacts) -> str:
             return "no code location on the base branch that checks out"
     if verdict.state == "duplicate" and "pr" not in kinds:
         return "no open duplicate PR that checks out"
+    if verdict.state == "partly-implemented" and not kinds & {"commit", "pr", "code"}:
+        return "nothing on the base branch that checks out"
     if verdict.state == "not-needed":
         latest = facts.comments[-1] if facts.comments else None
         cited = {c.ref for c in verdict.evidence if c.kind == "comment"}

@@ -119,9 +119,37 @@ def test_a_pr_from_another_repository_is_not_a_citation(repo) -> None:
 
 def test_pr_code_is_checked_against_the_pr(repo) -> None:
     verdict = _validate(repo, _verdict(
-        "partly-implemented", Citation("pr-code", "src/new.c:1"), Citation("code", "src/new.c"), implemented="partly",
+        "still-relevant", Citation("pr-code", "src/new.c:1"), Citation("code", "src/new.c"), implemented="no",
     ))
     assert verdict.evidence == (Citation("pr-code", "src/new.c:1"),)
+
+
+def test_partly_implemented_needs_something_on_the_base_branch(repo) -> None:
+    backed = _validate(repo, _verdict("partly-implemented", Citation("code", "src/a.c:3"), implemented="partly"))
+    assert backed.state == "partly-implemented"
+
+    # The PR's own code says nothing about the base branch.
+    verdict = _validate(repo, _verdict(
+        "partly-implemented", Citation("pr-code", "src/new.c:1"), Citation("code", "src/missing.c:1"),
+        implemented="partly",
+    ))
+    assert (verdict.state, verdict.summary, verdict.evidence) == ("still-relevant", "", ())
+    assert verdict.notes[-1] == "'partly-implemented' withdrawn: nothing on the base branch that checks out"
+
+
+def test_a_path_with_a_backtick_is_not_a_citation(repo) -> None:
+    # It would end the code span the comment shows it in, and the rest would be live text.
+    root = Path(repo["dir"])
+    _git(root, "checkout", "-q", "pr")
+    (root / "src/`@someone`.c").write_text("new\n")
+    _git(root, "add", ".")
+    _git(root, "commit", "-q", "-m", "a name with a backtick")
+    named = {**repo, "head": _git(root, "rev-parse", "HEAD")}
+
+    verdict = _validate(named, _verdict("still-relevant", Citation("pr-code", "src/`@someone`.c:1"), implemented="no"))
+
+    assert verdict.evidence == ()
+    assert verdict.notes == ("citation did not check out: pr-code src/`@someone`.c:1",)
 
 
 def test_workspace_folder_prefixes_are_accepted(repo) -> None:
