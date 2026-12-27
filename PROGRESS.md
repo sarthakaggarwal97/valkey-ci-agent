@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-27T10:05+00:00.
+Updated 2026-12-27T10:07+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2750 | 0 | #12477 (2023-08-14) | 3 | 9.0 |
+| valkey-io/valkey | 2751 | 0 | #12477 (2023-08-14) | 4 | 9.1 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 756 | 0 | f8106e72e984 (2024-11-27) | 0 | 0.4 |
@@ -13,8 +13,9 @@ Updated 2026-12-27T10:05+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-27T09:07:45+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52084263470): 0 merge(s) tested, 0 without a code change.
+[2026-12-27T10:07:05+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52089228448): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#6211](https://github.com/valkey-io/valkey/pull/6211) ([tests](tests/valkey/6211-80c7ee440/)): Count every command of a sequence in valkey-benchmark --rps (#6211): 1 of 1 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-27T10:05+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1135 of 1798 tested (63%)
-- Changed-line coverage: median 100% of 1220 merge(s) measured, 73 under 50%
+- Merges whose tests reached the change: 1136 of 1799 tested (63%)
+- Changed-line coverage: median 100% of 1221 merge(s) measured, 73 under 50%
 - Recall: 314 parents flagged of 465 fix merges
-- Claude: $0.00 in the last 24 hours, $214.51 in the last 7 days, $12886.46 in all
+- Claude: $3.66 in the last 24 hours, $218.17 in the last 7 days, $12890.12 in all
 - Issues filed: 92
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

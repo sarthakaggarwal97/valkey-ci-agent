@@ -1,0 +1,36 @@
+extends: [valkey.liveness]
+id: proposed.benchmark-rps-sequence-tokens
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-benchmark --rps with a pipeline (times sequence length) larger
+    than the rate completes on the fixed build and hangs on the parent, every command
+    landing
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: bench
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 15
+    runs:
+    - {tool: valkey-benchmark, args: ["-p", $port, "-c", "1", "-P", "20", "-n", "20",
+        "--rps", "10", INCR, counter], expect_difference: true, expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: ["-p", $port, GET, counter], expect_difference: true,
+      expect: {stdout: {equals: "20\n"}}}
+    - {tool: valkey-benchmark, args: ["-p", $port, "-c", "1", "-P", "20", "-n", "40",
+        "--rps", "10", "--", INCR, foo, ";", INCR, bar], expect_difference: true,
+      expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: ["-p", $port, GET, foo], expect_difference: true, expect: {
+        stdout: {equals: "20\n"}}}
+    - {tool: valkey-cli, args: ["-p", $port, GET, bar], expect_difference: true, expect: {
+        stdout: {equals: "20\n"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: bench}
