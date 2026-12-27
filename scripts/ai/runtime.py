@@ -131,15 +131,17 @@ AGENT_PROFILES: dict[AgentProfileName, AgentProfile] = {
         writes_allowed=False,
         output_schema="text",
     ),
+    # It builds, runs tests and reads history as a person fixing the job
+    # would: what its shell runs gets none of the model's credentials
+    # (claude_code.run_claude_code).
     "agent_fix_edit": AgentProfile(
         name="agent_fix_edit",
-        allowed_tools="Read,Edit,MultiEdit,Write,Grep",
+        allowed_tools="Read,Edit,MultiEdit,Write,Grep,Glob,Bash",
         timeout=None,
         effort=_AGENT_FIX_EFFORT,
         max_turns=None,
         writes_allowed=True,
         output_schema="candidate-json",
-        disallowed_tools="Bash,Glob",
         confined=True,
         isolated=True,
     ),
