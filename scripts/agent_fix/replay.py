@@ -115,7 +115,7 @@ RECORDED = Path(__file__).with_name("replay_cases")
 _SESSION_S = 40 * 60
 _BUILT_SESSION_S = 60 * 60
 # A case's rounds together, inside the time its job has on a runner.
-_CASE_S = 160 * 60
+_CASE_S = 270 * 60
 
 # What a session that asks for a run of its change is answered where a replay runs nothing.
 _NOTHING_RUN = (

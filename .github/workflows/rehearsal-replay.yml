@@ -85,8 +85,8 @@ jobs:
     name: "Replay ${{ matrix.case }}, run ${{ matrix.run }}"
     needs: cases
     runs-on: ubuntu-24.04
-    # Inside the three hours the model's credentials last.
-    timeout-minutes: 175
+    # Inside the five hours the model's credentials last.
+    timeout-minutes: 295
     strategy:
       fail-fast: false
       # The fork has 20 runners, and other work of its owner's runs on them too.
@@ -127,7 +127,7 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           role-session-name: rehearsal-replay-${{ github.run_id }}
           aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
-          role-duration-seconds: 10800
+          role-duration-seconds: 18000
       - name: Replay
         shell: bash
         env:
