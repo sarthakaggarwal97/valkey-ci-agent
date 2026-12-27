@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import os
 import re
+import shutil
 import signal
 import subprocess
+import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -16,7 +20,7 @@ from typing import Any
 from scripts.common.identity import APP_LOGIN
 from scripts.common.isolation import as_user, handed_to, kill_all
 from scripts.common.logging_utils import log_group
-from scripts.common.proc import filter_env
+from scripts.common.proc import PROCESS_BASICS, filter_env
 
 logger = logging.getLogger(__name__)
 
@@ -89,13 +93,24 @@ def run_claude_code(
     ``acceptEdits``, edit) only ``cwd`` and ``extra_dirs``, and a request for
     anything else - another directory, ``/proc``, a symlink out of the tree - is
     refused. Use it whenever the prompt or the files carry untrusted content.
-    A confined profile cannot use Bash, which would stall on an approval, or
-    Glob, whose absolute patterns are not boundary-checked.
+    A confined profile's Bash runs its commands without the session's
+    credentials, in their environment or in a process they can see
+    (:func:`_commands_cannot_see_the_session`); where that cannot be had, the
+    session gets no Bash. Without Bash it cannot use Glob, whose absolute
+    patterns are not boundary-checked.
     """
     if timeout is None:
         timeout = _DEFAULT_TIMEOUT_SECONDS
     env = _build_claude_env(env_allowlist)
     env["CLAUDE_CODE_USE_BEDROCK"] = "1"
+    if confined and _has_shell(allowed_tools):
+        if _commands_cannot_see_the_session(run_as):
+            # The CLI holds the model's credentials; what it runs does not get them.
+            env["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] = "1"
+        else:
+            logger.info("A command here could read the session's environment: this session gets no shell.")
+            allowed_tools = ",".join(tool for tool in _tool_names(allowed_tools) if tool not in ("Bash", "Glob"))
+            disallowed_tools = ",".join(sorted({*filter(None, (disallowed_tools or "").split(",")), "Bash", "Glob"}))
     # Resolve once here so the env-var override (CI_AGENT_CLAUDE_MODEL)
     # always wins, regardless of whether the caller pre-resolved.
     # runtime.run_agent intentionally calls _resolve_claude_model too so
@@ -280,21 +295,54 @@ def _permission_args(allowed_tools: str, confined: bool, extra_dirs: tuple[str, 
     """
     if not confined:
         return ["--dangerously-skip-permissions"]
-    tools = {token.split("(", 1)[0] for token in re.split(r"[\s,]+", allowed_tools) if token}
-    if "Bash" in tools:
-        raise ValueError("a confined agent profile cannot allow Bash")
+    shell = _has_shell(allowed_tools)
     # Glob checks its path argument but not an absolute pattern, so it lists
     # file names anywhere; Grep (files_with_matches) lists inside the boundary.
-    if "Glob" in tools:
+    # A shell lists them too, so with one Glob gives nothing away.
+    if "Glob" in _tool_names(allowed_tools) and not shell:
         raise ValueError("a confined agent profile cannot allow Glob")
     edits = any(tool in allowed_tools for tool in ("Edit", "MultiEdit"))
     # No settings files at all: a checkout's .claude/settings.json (or one a
     # test planted in ~/.claude) could add directories or allow rules that
     # lift the boundary. Model, region and credentials come from flags and env.
     args = ["--permission-mode", "acceptEdits" if edits else "default", "--setting-sources", ""]
+    if shell:
+        # Allowed outright: a prompt for a command has nobody to answer it.
+        args += ["--allowedTools", "Bash"]
     for directory in extra_dirs:
         args += ["--add-dir", directory]
     return args
+
+
+def _tool_names(allowed_tools: str) -> list[str]:
+    return [token.split("(", 1)[0] for token in re.split(r"[\s,]+", allowed_tools) if token]
+
+
+@functools.lru_cache(maxsize=None)
+def _commands_cannot_see_the_session(run_as: str) -> bool:
+    """Whether a session's shell commands, run as ``run_as`` here, are cut off from the session's own process.
+
+    The CLI takes the credentials out of a command's environment
+    (``CLAUDE_CODE_SUBPROCESS_ENV_SCRUB``). They are still in the CLI's own,
+    which a command of the same account reads from ``/proc`` unless it has a
+    process namespace of its own: bubblewrap gives it one where the kernel
+    lets it. A job's container does not, and a session there gets no shell.
+    """
+    if sys.platform != "linux" or shutil.which("bwrap") is None:
+        return False
+    argv = ["bwrap", "--unshare-user", "--unshare-pid", "--ro-bind", "/", "/", "--proc", "/proc", "true"]
+    env = filter_env(PROCESS_BASICS)
+    if run_as:
+        invocation = as_user(run_as, env, argv, home=tempfile.gettempdir())
+        argv, env = list(invocation.argv), invocation.env
+    try:
+        return subprocess.run(argv, env=env, capture_output=True, timeout=60).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def _has_shell(allowed_tools: str) -> bool:
+    return "Bash" in _tool_names(allowed_tools)
 
 
 def _build_claude_env(env_allowlist: tuple[str, ...] | None = None) -> dict[str, str]:
