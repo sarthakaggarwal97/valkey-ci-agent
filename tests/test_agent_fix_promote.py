@@ -330,8 +330,10 @@ def _published_earlier(number, issue=4000):
 
 @pytest.mark.parametrize("fails, error", [
     ("get_events", GithubException(502, {"message": "Bad Gateway"}, None)),
+    # What the client raises for a read that GitHub answers 5xx to on every one of its own retries.
+    ("get_events", requests.exceptions.RetryError("too many 502 error responses")),
     ("edit", requests.exceptions.ReadTimeout("no answer")),
-], ids=["its history is not given", "the close times out"])
+], ids=["its history is not given", "its history is refused until the retries run out", "the close times out"])
 def test_a_report_that_could_not_be_closed_does_not_keep_the_next_from_being_published(fails, error, caplog):
     """The run ended on the first report, with the second still waiting."""
     first, second = _published_earlier(1), _report(2)
@@ -427,9 +429,12 @@ def test_an_issue_that_may_exist_is_created_once_and_keeps_its_claim(error):
     assert report.comments[0].body.endswith("<!-- valkey-ci-agent:promoted issue= -->")
 
 
-@pytest.mark.parametrize("status", [422, 400, 409])
+@pytest.mark.parametrize("status", [422, 400, 409, 429])
 def test_an_issue_github_refused_was_not_created_and_the_claim_becomes_the_notice_of_it(status, caplog):
-    """A 422 (a text too long, a label the repository has not got) is an answer: nothing was opened."""
+    """A 422 (a text too long, a label the repository has not got) is an answer: nothing was opened.
+
+    So is a 429 that does not name a rate limit: stopping there would leave a claim only a person can clear.
+    """
     report = _report(1)
     source, client, created, _asked = _repos(report, _report(2))
     attempts = []

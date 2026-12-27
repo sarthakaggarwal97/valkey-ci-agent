@@ -473,8 +473,10 @@ def promote(
     return decisions
 
 
-# GitHub refused, or did not answer at all.
-_NOT_DONE = (GithubException, requests.exceptions.ConnectionError, requests.exceptions.Timeout)
+# GitHub refused, did not answer at all, or answered 5xx until the client's own retries of a read ran out.
+_NOT_DONE = (
+    GithubException, requests.exceptions.ConnectionError, requests.exceptions.Timeout, requests.exceptions.RetryError,
+)
 
 
 def _close(report: Any, number: int, issue: str, bot_login: str, *, dry_run: bool) -> list[Decision]:
@@ -502,7 +504,9 @@ def _close(report: Any, number: int, issue: str, bot_login: str, *, dry_run: boo
             description=f"close report #{number}",
         )
     except _NOT_DONE as exc:
-        if isinstance(exc, GithubException) and _rate_limited(exc):
+        # A 429 is the bot's rate whatever its message says. Only here: to a new issue it is a refusal, which the
+        # next run tries again, where a claim left unfinished waits for a person.
+        if isinstance(exc, GithubException) and (_rate_limited(exc) or exc.status == 429):
             raise
         answer = f"GitHub answered {exc.status}" if isinstance(exc, GithubException) else "GitHub did not answer"
         logger.warning("Report #%d was published but not closed (%s)", number, answer)
@@ -513,10 +517,7 @@ def _close(report: Any, number: int, issue: str, bot_login: str, *, dry_run: boo
 
 def _rate_limited(exc: GithubException) -> bool:
     """Whether GitHub turned the request down for its rate, which says nothing about what the bot may do."""
-    return (
-        isinstance(exc, RateLimitExceededException) or getattr(exc, "status", None) == 429
-        or "rate limit" in str(getattr(exc, "data", "") or "").lower()
-    )
+    return isinstance(exc, RateLimitExceededException) or "rate limit" in str(getattr(exc, "data", "") or "").lower()
 
 
 def _may_exist(exc: GithubException) -> bool:
