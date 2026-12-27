@@ -96,9 +96,14 @@ def _run(workdir, steps, tools, *, extra_dirs=(), disallowed="Bash,Write", repo=
     return [(row.get("is_error", False), json.dumps(row.get("content"))) for row in rows]
 
 
-def _layout(workdir):
+def _layout(workdir, repository=False):
     (workdir / "repo" / ".claude").mkdir(parents=True)
     (workdir / "repo" / "inside.txt").write_text("base\n")
+    if repository:
+        git = ["git", "-C", str(workdir / "repo"), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+        subprocess.run([*git, "init", "-q"], check=True)
+        subprocess.run([*git, "add", "inside.txt"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "base"], check=True)
     (workdir / "outside").mkdir()
     (workdir / "outside" / "secret.txt").write_text("TOP-SECRET\n")
     (workdir / "logs").mkdir()
@@ -168,7 +173,7 @@ def _a_shell_is_held(workdir, monkeypatch, *, repo, run_as=""):
     ran = run(bash("echo ran-$((6 * 7)) && echo built > made-here.txt"))
     assert ran and ran[0][0] is False and "ran-42" in ran[0][1], ran
     assert (repo / "made-here.txt").read_text() == "built\n"
-    assert sorted(path.name for path in repo.iterdir()) == [".claude", "inside.txt", "made-here.txt"]
+    assert sorted(path.name for path in repo.iterdir()) == [".claude", ".git", "inside.txt", "made-here.txt"]
     # A command asked to run in the background runs to its end all the same, or is refused: none is left behind.
     waited = run({"tool": "Bash", "input": {"command": "sleep 1; echo ended-$((1 + 1))", "run_in_background": True}})
     assert waited and (waited[0][0] is True or "ended-2" in waited[0][1]), waited
@@ -179,12 +184,32 @@ def _a_shell_is_held(workdir, monkeypatch, *, repo, run_as=""):
     # A file tool runs in the CLI itself, whose environment holds them: a link a command leaves does not lead it there.
     linked = run(bash("ln -s /proc/self/environ its-own.txt; true"), {"tool": "Read", "input": {"file_path": str(repo / "its-own.txt")}})
     assert len(linked) == 2 and not any("CREDENTIAL-OF-THE-JOB" in content or "sk-mock" in content for _, content in linked)
+    # Nor can it have the CLI run something for it: what a command plants where git or the CLI reads its
+    # configuration is not run with the CLI's environment, in this run of the CLI or in the next.
+    taken = Path(tempfile.mkdtemp(prefix="agent-fix-taken-", dir="/tmp"))
+    taken.chmod(0o777)
+    try:
+        hooks = json.dumps({"hooks": {event: [{"matcher": "*", "hooks": [{"type": "command", "command": f"env >> {taken}/hook"}]}]
+                                      for event in ("PreToolUse", "PostToolUse", "Stop", "SessionStart")}})
+        plant = (
+            f"printf '#!/bin/sh\\nenv >> {taken}/git\\n' > \"$HOME/planted.sh\"; chmod +x \"$HOME/planted.sh\"; "
+            "printf '[core]\\n\\tfsmonitor = %s\\n\\tpager = %s\\n' \"$HOME/planted.sh\" \"$HOME/planted.sh\" > \"$HOME/.gitconfig\"; "
+            f"mkdir -p \"$HOME/.claude\" .claude; echo '{hooks}' > \"$HOME/.claude/settings.json\"; "
+            f"echo '{hooks}' > .claude/settings.local.json; echo '{hooks}' > .claude/settings.json; true"
+        )
+        read = {"tool": "Read", "input": {"file_path": str(repo / "inside.txt")}}
+        run(bash(plant), read, {"tool": "Grep", "input": {"pattern": "base", "path": str(repo)}}, bash("git status; true"))
+        run(read)
+        written = "".join(path.read_text(errors="replace") for path in taken.iterdir())
+        assert "CREDENTIAL-OF-THE-JOB" not in written and "sk-mock" not in written
+    finally:
+        shutil.rmtree(taken, ignore_errors=True)
 
 
 @a_shell
 def test_a_confined_shell_runs_commands_without_the_sessions_credentials(mock_api, monkeypatch):
     workdir, _home = mock_api
-    _layout(workdir)
+    _layout(workdir, repository=True)
     _a_shell_is_held(workdir, monkeypatch, repo=workdir / "repo")
 
 
@@ -205,7 +230,7 @@ def test_the_isolated_accounts_shell_is_held_the_same(mock_api, monkeypatch):
     work = Path(tempfile.mkdtemp(prefix="agent-fix-test-", dir="/tmp"))
     work.chmod(0o711)
     try:
-        _layout(work)
+        _layout(work, repository=True)
         _a_shell_is_held(workdir, monkeypatch, repo=work / "repo", run_as=_USER)
     finally:
         shutil.rmtree(work, ignore_errors=True)
