@@ -420,8 +420,11 @@ def test_reply_schema_mismatches_of_two_commands_stay_two_causes():
     ]
 
 
-def test_a_runner_shutdown_is_a_job_failure_of_its_job_and_step():
-    """Daily run 50189757748: unit tests were killed with the runner, so no test failed."""
+def test_a_runner_shutdown_is_one_job_failure_for_every_build_of_its_job():
+    """Daily run 50189757748: unit tests were killed with the runner, so no test failed.
+
+    Over 40 nights it shut down under clang on eight and under gcc on two, for one cause.
+    """
     log = (_FIXTURES / "sanitizer-large-memory-50189757748.txt").read_text()
     jobs = [_job(1, "test-sanitizer-undefined-large-memory (clang)", step="unittest"),
             _job(2, "test-sanitizer-undefined-large-memory (gcc)", step="unittest")]
@@ -434,24 +437,26 @@ def test_a_runner_shutdown_is_a_job_failure_of_its_job_and_step():
 
     assert tests == []
     assert unexplained == []
-    assert [f.summary for f in found] == [
-        ("[err]: Runner shut down during step unittest of test-sanitizer-undefined-large-memory (clang)",),
-        ("[err]: Runner shut down during step unittest of test-sanitizer-undefined-large-memory (gcc)",),
-    ]
-    assert issue_renderer.job_title_for(found[0]) == (
-        "[JOB-FAILURE] Runner shut down during step unittest of "
-        "test-sanitizer-undefined-large-memory (clang) in Daily"
+    (failure,) = found
+    assert failure.summary == ("[err]: Runner shut down during test-sanitizer-undefined-large-memory",)
+    assert [ref.job for ref in failure.jobs] == [job.name for job in jobs]
+    assert failure.step == "unittest"
+    assert issue_renderer.job_title_for(failure) == (
+        "[JOB-FAILURE] Runner shut down during test-sanitizer-undefined-large-memory in Daily"
     )
 
 
-def test_a_runner_shutdown_without_a_failed_step_names_the_job():
-    job = SimpleNamespace(id=1, name="test-macos-latest", conclusion="timed_out", html_url="https://job/1",
-                          steps=[SimpleNamespace(name="test", conclusion="cancelled")])
+def test_a_runner_shutdown_is_the_same_failure_whichever_step_it_was_in():
     log = "2026-12-18T00:18:37.3432882Z ##[error]The runner has received a shutdown signal.\n"
+    no_failed_step = SimpleNamespace(id=2, name="test-macos-latest", conclusion="timed_out", html_url="https://job/2",
+                                     steps=[SimpleNamespace(name="test", conclusion="cancelled")])
 
-    _tests, (failure,) = _find([job], {1: log})
+    causes = {
+        _find([job], {job.id: log})[1][0].summary
+        for job in (_job(1, "test-macos-latest", step="unittest"), _job(1, "test-macos-latest"), no_failed_step)
+    }
 
-    assert failure.summary == ("[err]: Runner shut down during test-macos-latest",)
+    assert causes == {("[err]: Runner shut down during test-macos-latest",)}
 
 
 def test_a_valgrind_report_is_identified_by_its_first_error_and_frames():
