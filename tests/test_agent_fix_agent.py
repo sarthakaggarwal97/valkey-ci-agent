@@ -353,7 +353,7 @@ def test_the_agent_is_told_what_code_established_and_shown_ports_first(tmp_path,
     assert "test-guide.md before you change anything" in prompt
     assert "the repository's own guidelines for code and tests" in prompt
     # Code verifies with its own command, and the test is never bent to it.
-    assert "only that counts: do not claim to have run anything" in prompt
+    assert "only that counts: claim no run you did not make" in prompt
     assert "change no test only so that code's command can run it" in prompt
     assert "test_command" not in prompt and "Only a change already merged" not in prompt
     assert prompt.index("- `port`:") < prompt.index("- `patch`:")
@@ -368,7 +368,7 @@ def test_without_a_verification_plan_the_agent_must_not_claim_a_test_run(tmp_pat
 
     agent_mod.run_fix_agent(_task(), str(tmp_path), "log")
 
-    assert "do not claim to have\nrun anything" in seen["prompt"]
+    assert "claim no run you did\nnot make" in seen["prompt"]
     assert "What code established" not in seen["prompt"]
 
 
@@ -382,9 +382,9 @@ def test_a_fix_that_will_not_be_run_says_what_is_and_is_not_established(tmp_path
     agent_mod.run_fix_agent(_task(), str(tmp_path), "log", context=FixContext(
         reviewed_only=True, verification="No command here can run the failing check, so this fix was reviewed, not run."))
 
-    assert "No run will catch a wrong guess" in seen["prompt"]
-    assert "say plainly what the log\nand the code establish and what they do not" in seen["prompt"]
-    assert "do not claim to have run\nanything" in seen["prompt"]
+    assert "No run of code's will catch a wrong guess" in seen["prompt"]
+    assert "say plainly what\nthe log and the code establish and what they do not" in seen["prompt"]
+    assert "claim no run you did\nnot make" in seen["prompt"]
     assert "### Verification\nNo command here can run the failing check" in seen["prompt"]
     assert "If you can, name it in `failing_tests`" in seen["prompt"]
 
@@ -503,7 +503,8 @@ def test_on_the_default_branch_the_release_branchs_fix_is_evidence(tmp_path, mon
     agent_mod.run_fix_agent(replace(_task(), policy=FixPolicy.BACKPORT), str(tmp_path), "log")
     backport = " ".join(seen["prompt"].split())
     assert "Decide which is wrong, the server or the test, before you choose where to fix it" in backport
-    assert "The server here is every program built from `src/`, a command-line tool that a test runs" in backport
+    # What the server is in a repository is its guide's to say, not the policy's.
+    assert "every program built from" not in backport
     assert "Prefer a fix in the test" not in backport
     assert '"unaffected"' not in seen["prompt"]
 
@@ -1314,7 +1315,7 @@ def test_a_revision_is_asked_for_with_the_pull_request_and_its_threads_not_a_job
     # The one thing code holds a revision to against a reviewer's word, said where that word is said to decide.
     assert "Code sends back a sleep the base branch's test does not have, whoever asks for it: say so in the reply." in policy
     assert "### Verification\nCode checks your change with `make`." in seen["prompt"]
-    assert "do not claim to have\nrun anything" in seen["prompt"]
+    assert "claim no run you did\nnot make" in seen["prompt"]
     assert "failed-job log" not in seen["prompt"] and "`port`" not in seen["prompt"]
     # What it reads sits in files beside the checkout: no job failed, so there is no log.
     assert set(seen["files"]) == {"pull-request.md", "pull-request.diff", "review-threads.json"}
@@ -1548,6 +1549,19 @@ def test_the_review_says_when_it_rejects_the_diagnosis_and_not_the_patch(tmp_pat
     revised = FixContext(revision_diff="diff", revision_threads="[]")
     assert agent_mod.review_candidate(candidate, str(tmp_path), "", context=revised) == verdict[:2]
     assert "grounds" not in seen["prompt"]
+
+
+def test_a_rejection_reaches_its_author_with_the_change_the_reviewer_would_approve(tmp_path, monkeypatch) -> None:
+    from scripts.agent_fix.models import FixCandidate, FixContext
+
+    # A rejection ends with the change its reviewer would approve: one cut short loses it.
+    said = "The patch strands a client. " * 100 + "I would approve the same drain with the hold removed."
+    _capture(monkeypatch, {"approved": False, "reasoning": said})
+    candidate = FixCandidate(action=CandidateAction.PATCH, patch="diff", failing_check="t", root_cause="race")
+
+    approved, reasoning = agent_mod.review_candidate(candidate, str(tmp_path), "log", context=FixContext())
+
+    assert not approved and reasoning.endswith("I would approve the same drain with the hold removed.")
 
 
 def test_reply_metadata_dependency_survives_the_fix_job(tmp_path, monkeypatch) -> None:

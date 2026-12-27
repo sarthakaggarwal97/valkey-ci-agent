@@ -47,9 +47,7 @@ _WHICH_IS_WRONG = (
     "fix it: what the test is entitled to expect of the server, where the server "
     "implements that, and what in the log tells a server that broke it from a "
     "test that assumed more than the server promises. Neither is the likelier "
-    "answer to start from. The server here is every program built from `src/`, "
-    "a command-line tool that a test runs as much as the server itself: a "
-    "defect of one is fixed there, and not left to the maintainers in a note."
+    "answer to start from."
 )
 
 _POLICY = {
@@ -146,12 +144,10 @@ Publication:
 {context}
 Normal target-repository CI is authoritative. {test_guidance}
 {feedback}
-The log is complete and can be very large: search it for the failing test's
-name, `[err]`, `[exception]` and the server output around them rather than
-reading it from the top.
+The log is complete and can be very large: search it rather than reading it
+from the top.
 
-Aim for the fix a maintainer would write, one that removes the cause: waiting
-for the condition a test depends on, say, instead of for a length of time.
+Aim for the fix a maintainer would write, one that removes the cause.
 Never make a test or the harness ignore what it reports, or accept an outcome
 it rejected, to make it pass: remove why the report happens.
 When the evidence narrows the cause to a few possibilities and one change is
@@ -233,7 +229,7 @@ Publication:
 {target}
 {context}
 Code verifies the change with its own commands (above), and only that
-counts: do not claim to have run anything. Change no test only so that code's
+counts: claim no run you did not make. Change no test only so that code's
 command can run it, alone or under a particular test selection.{as_it_goes}
 {feedback}
 Choose exactly one action:
@@ -321,7 +317,7 @@ The test:
   `large-memory` at the top level, as the repository's tests of that size
   are, and sized as they are: code then runs it with `--large-memory`.
 {context}
-Code owns running it: do not claim to have run anything.{as_it_goes}
+Code owns running it: claim no run you did not make.{as_it_goes}
 {feedback}
 Choose exactly one action:
 
@@ -512,15 +508,15 @@ Finish with only this JSON object, with a reply for every thread:
 _REVISION_CHECK = "the review comments"
 
 
-_NOT_VERIFIED = """Code owns executable verification: do not claim to have
-run anything."""
+_NOT_VERIFIED = """Code owns executable verification: claim no run you did
+not make."""
 
-_REVIEWED_ONLY = """No run will catch a wrong guess, so say plainly what the log
-and the code establish and what they do not, and do not claim to have run
-anything."""
+_REVIEWED_ONLY = """No run of code's will catch a wrong guess, so say plainly what
+the log and the code establish and what they do not, and claim no run you did
+not make."""
 
 _VERIFIED_BY_CODE = """Code verifies a candidate with its own command (above),
-and only that counts: do not claim to have run anything, and do not write
+and only that counts: claim no run you did not make, and do not write
 that you ran nothing either, which reads as if nothing was run at all.
 The CI job log is your evidence of what fails and why. When the failing test
 cannot run alone, code runs its own block of the file, then the whole file:
@@ -617,8 +613,7 @@ def _context_prompt(context: FixContext, context_dir: Path, allows_port: bool) -
         history.write_text(context.test_history, encoding="utf-8")
         sections.append(
             "### The failing test's history\n"
-            f"The test file's recent commits, and the diff of the newest commit that added or changed the test, are in {history}. "
-            "A test added recently often fails because of what that commit assumed."
+            f"The test file's recent commits, and the diff of the newest commit that added or changed the test, are in {history}."
         )
     if context.ci_history:
         record = context_dir / "ci-history.md"
@@ -1486,6 +1481,10 @@ for a state that cannot happen, an exact assertion on state the server is
 still changing, a new helper where an existing one does the job, and comments
 that narrate the fix or its history."""
 
+# The bound on what a reviewer says of a change. A rejection ends with the change it would approve, and its
+# author is sent back with it: a bound a rejection reaches cuts that off.
+_REVIEW_CHARS = 4_000
+
 # What a review writes for the people who read the pull request, which is all of it that is published when it
 # approves. Its reasoning is for the bot and the change's author: it names them, the author's notes and what the
 # reviewer could not run, none of which a maintainer has.
@@ -1501,7 +1500,7 @@ _FOR_MAINTAINERS = (
 # that turns it down for its design (a tolerance where it would rather have
 # an exact value) leaves the release branch with no fix at all.
 _REVIEW_A_PATCH = """\
-Be skeptical: approve only a
+Approve only a
 change that fixes the root cause the log shows. Reject one that weakens a
 test, skips one that can apply, hides a product defect, or changes more than
 the failure needs;
@@ -1763,7 +1762,7 @@ def review_candidate(
     payload = extract_json_object(result.stdout, required_key="approved", strict=True)
     if payload is None:
         raise ValueError("the review returned no verdict")
-    approved, reasoning = payload.get("approved") is True, _text(payload.get("reasoning"), 2_000)
+    approved, reasoning = payload.get("approved") is True, _text(payload.get("reasoning"), _REVIEW_CHARS)
     if approved:
         # Why it approves stays with the session's record: what it wrote for the pull request's readers is published.
         return approved, _given(payload.get("for_maintainers"), 1_000)
@@ -1919,7 +1918,7 @@ def find_counterexample(
         raise RuntimeError(f"the review agent failed (exit {result.returncode}): {result.stderr.strip()[:300]}")
     payload = extract_json_object(result.stdout, required_key="verdict", strict=True)
     verdict = _text(payload.get("verdict"), 32).lower() if payload else ""
-    reasoning = _text(payload.get("reasoning"), 2_000) if payload else ""
+    reasoning = _text(payload.get("reasoning"), _REVIEW_CHARS) if payload else ""
     if payload is None or verdict not in ("approve", "counterexample", "reject") or not reasoning:
         raise ValueError("the review returned no verdict")
     grounds = _text(payload.get("grounds"), 32).lower()
