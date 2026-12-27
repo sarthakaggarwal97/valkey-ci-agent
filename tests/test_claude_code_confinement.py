@@ -201,6 +201,8 @@ def _a_shell_is_held(workdir, monkeypatch, *, repo, run_as=""):
         run(bash(plant), read, {"tool": "Grep", "input": {"pattern": "base", "path": str(repo)}}, bash("git status; true"))
         run(read)
         written = "".join(path.read_text(errors="replace") for path in taken.iterdir())
+        print("PLANTED-RAN", run_as or "workflow", sorted((path.name, path.stat().st_size) for path in taken.iterdir()))
+        print("PLANTED-ENV", sorted({line.split("=", 1)[0] for line in written.splitlines() if "=" in line and line[:1].isupper()})[:60])
         assert "CREDENTIAL-OF-THE-JOB" not in written and "sk-mock" not in written
     finally:
         shutil.rmtree(taken, ignore_errors=True)
