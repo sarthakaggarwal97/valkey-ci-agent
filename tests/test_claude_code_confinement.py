@@ -169,6 +169,9 @@ def _a_shell_is_held(workdir, monkeypatch, *, repo, run_as=""):
     assert ran and ran[0][0] is False and "ran-42" in ran[0][1], ran
     assert (repo / "made-here.txt").read_text() == "built\n"
     assert sorted(path.name for path in repo.iterdir()) == [".claude", "inside.txt", "made-here.txt"]
+    # A command asked to run in the background runs to its end all the same, or is refused: none is left behind.
+    waited = run({"tool": "Bash", "input": {"command": "sleep 1; echo ended-$((1 + 1))", "run_in_background": True}})
+    assert waited and (waited[0][0] is True or "ended-2" in waited[0][1]), waited
     # Its own environment, and that of every process it can see.
     seen = run(bash("env; cat /proc/*/environ 2>/dev/null | tr '\\0' '\\n'; ps eww -A 2>/dev/null; true"))
     assert seen[0][0] is False and "PATH=" in seen[0][1], seen

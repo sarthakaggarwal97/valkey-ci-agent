@@ -426,6 +426,9 @@ def test_a_confined_profiles_shell_is_given_no_credentials(monkeypatch):
     # Only the shell is allowed outright: a file tool still stops at the checkout.
     assert cmd[cmd.index("--allowedTools") + 1] == "Bash"
     assert seen["env"]["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] == "1"
+    # No command is left running when the CLI ends: a session taken up again would answer the notice of its end.
+    assert seen["env"]["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] == "1"
+    assert int(seen["env"]["BASH_DEFAULT_TIMEOUT_MS"]) < int(seen["env"]["BASH_MAX_TIMEOUT_MS"])
 
 
 def test_a_session_gets_no_shell_where_a_command_could_see_its_process(monkeypatch):

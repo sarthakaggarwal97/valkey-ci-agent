@@ -54,6 +54,9 @@ _PASSTHROUGH_ENV_VARS = {
     "AWS_ROLE_SESSION_NAME",
 }
 DEFAULT_CLAUDE_ENV_ALLOWLIST = tuple(sorted(_PASSTHROUGH_ENV_VARS))
+# How long a session's shell command may run when the session names no limit, and the longest it may ask for.
+_COMMAND_MINUTES = 10
+_LONGEST_COMMAND_MINUTES = 60
 
 
 def run_claude_code(
@@ -107,6 +110,13 @@ def run_claude_code(
         if _commands_cannot_see_the_session(run_as):
             # The CLI holds the model's credentials; what it runs does not get them.
             env["CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"] = "1"
+            # A command left running outlives this run of the CLI, and the
+            # notice of its end is then the first thing a session taken up
+            # again answers, in place of what it was told. Every command runs
+            # to its end, with time for a build or a test's loop.
+            env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
+            env["BASH_DEFAULT_TIMEOUT_MS"] = str(_COMMAND_MINUTES * 60_000)
+            env["BASH_MAX_TIMEOUT_MS"] = str(_LONGEST_COMMAND_MINUTES * 60_000)
         else:
             logger.info("A command here could read the session's environment: this session gets no shell.")
             allowed_tools = ",".join(tool for tool in _tool_names(allowed_tools) if tool not in ("Bash", "Glob"))

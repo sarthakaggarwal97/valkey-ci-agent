@@ -541,7 +541,8 @@ session that runs out of time counts as having found no fix."""
 _CAN_CHECK = """You have a shell in this checkout. Use it as you would at your own desk:
 build, run the failing test as often as a failure that comes and goes needs,
 try out what you think happened before you build a fix on it, and read the
-history with `git`. Code also runs its command (above) for you,
+history with `git`. A command runs to its end before the next one starts:
+none can be left running. Code also runs its command (above) for you,
 the way the job ran it. Answer with only `{"action": "check"}`: code runs it
 once on the working tree as you have left it, then each test your change adds,
 and gives you the output as the next message of this session, whether the run
