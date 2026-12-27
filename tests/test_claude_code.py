@@ -488,3 +488,19 @@ def test_a_sessions_commit_names_the_app_and_the_model_sessions_are_set_to_run(m
         monkeypatch.setenv(name, value)
 
     assert claude_code.assisted_by() == trailer
+
+
+def test_the_placeholders_a_shell_leaves_at_the_top_of_a_checkout_are_removed(tmp_path):
+    """Only what is empty and was not there before the run: the session's own files stay."""
+    (tmp_path / "Makefile").write_text("")
+    there_before = {"Makefile"}
+    (tmp_path / ".env").write_text("")
+    (tmp_path / "node_modules" / ".bin").mkdir(parents=True)
+    (tmp_path / "new-test.tcl").write_text("test {x} {}\n")
+    (tmp_path / "build").mkdir()
+    (tmp_path / "build" / "out.o").write_text("")
+    (tmp_path / "link").symlink_to(tmp_path / "Makefile")
+
+    claude_code._remove_placeholders(tmp_path, there_before)
+
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["Makefile", "build", "link", "new-test.tcl"]

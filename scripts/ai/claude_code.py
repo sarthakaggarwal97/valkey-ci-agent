@@ -160,6 +160,8 @@ def run_claude_code(
         cmd.extend(["--resume", resume])
 
     logger.info("Running Claude Code in %s (timeout %ds)", cwd or ".", timeout)
+    checkout = Path(cwd) if cwd and confined and _has_shell(allowed_tools) and Path(cwd).is_dir() else None
+    there_before = {entry.name for entry in checkout.iterdir()} if checkout else set()
     started = time.monotonic()
     # The event stream is long; fold it so the lines around it stay readable.
     with log_group("Claude Code output"):
@@ -181,6 +183,8 @@ def run_claude_code(
                 )
         else:
             stdout, stderr, returncode = _run_streaming(cmd, prompt, cwd=cwd, env=env, timeout=timeout, quiet=quiet)
+    if checkout:
+        _remove_placeholders(checkout, there_before)
     elapsed = time.monotonic() - started
     if stderr.startswith("timeout"):
         logger.error("Claude Code timed out after %ds.", timeout)
@@ -312,6 +316,27 @@ def _permission_args(allowed_tools: str, confined: bool, extra_dirs: tuple[str, 
     for directory in extra_dirs:
         args += ["--add-dir", directory]
     return args
+
+
+def _remove_placeholders(checkout: Path, there_before: set[str]) -> None:
+    """Remove the empty files and directories a run's shell commands left at the top of ``checkout``.
+
+    What the CLI wraps a command in puts an empty file, or a directory of
+    empty directories, where a path it protects (``.env``, ``package.json``,
+    ``node_modules``) does not exist, and leaves some of them behind: a patch
+    built from the checkout would carry the files. No change adds an empty
+    file there.
+    """
+    for entry in checkout.iterdir():
+        if entry.name in there_before or entry.is_symlink():
+            continue
+        if entry.is_dir():
+            # A directory with a file or a link anywhere in it is the session's own.
+            if all(not files and not any(Path(root, name).is_symlink() for name in dirs)
+                   for root, dirs, files in os.walk(entry)):
+                shutil.rmtree(entry, ignore_errors=True)
+        elif entry.stat().st_size == 0:
+            entry.unlink()
 
 
 def _tool_names(allowed_tools: str) -> list[str]:
