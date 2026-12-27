@@ -84,7 +84,7 @@ jobs:
   replay:
     name: "Replay ${{ matrix.case }}, run ${{ matrix.run }}"
     needs: cases
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     # Inside the three hours the model's credentials last.
     timeout-minutes: 175
     strategy:
@@ -140,8 +140,14 @@ jobs:
           export TMPDIR AGENT_FIX_USER
           mkdir -p "${RUNNER_TEMP}/agent-fix-out"
           cd "${RUNNER_TEMP}/agent-fix"
-          sysctl kernel.apparmor_restrict_unprivileged_userns || true
-          ls /etc/apparmor.d | grep -i bwrap || true
+          . /etc/os-release; echo "image: ${PRETTY_NAME}"; bwrap --version
+          sysctl kernel.apparmor_restrict_unprivileged_userns kernel.unprivileged_userns_clone user.max_user_namespaces || true
+          ls -l /etc/apparmor.d | grep -i -E "bwrap|unpriv" || true
+          sudo aa-status 2>/dev/null | grep -i -E "bwrap|unpriv" || true
+          for args in "--unshare-user" "--unshare-user --unshare-pid --proc /proc" "--unshare-user --unshare-net" "--unshare-user --unshare-pid --unshare-net --unshare-ipc --unshare-uts --proc /proc --dev /dev" "--unshare-all --share-net --proc /proc --dev /dev --tmpfs /tmp" ; do
+            out="$(bwrap ${args} --ro-bind / / true 2>&1)" && echo "ok:   bwrap ${args}" || echo "FAIL: bwrap ${args} :: ${out}"
+          done
+          sudo dmesg 2>/dev/null | grep -i -E "apparmor.*(bwrap|unpriv)" | tail -5 || true
           python -m pip install -q pytest
           status=0
           # The real CLI against a scripted model: as this account, and as the isolated one.
@@ -149,6 +155,7 @@ jobs:
             python -m pytest tests/test_claude_code_confinement.py -v -rs 2>&1 | tee "${RUNNER_TEMP}/agent-fix-out/pytest.txt" || status=1
           # One real session, as the isolated account, with the model's credentials in the CLI's environment.
           python scripts/agent_fix/shell_probe.py 2>&1 | tee "${RUNNER_TEMP}/agent-fix-out/probe.txt" || status=1
+          sudo dmesg 2>/dev/null | grep -i -E "apparmor.*DENIED" | tail -15 | tee "${RUNNER_TEMP}/agent-fix-out/denied.txt" || true
           exit "${status}"
       - name: Clean up the isolated account
         if: always()
