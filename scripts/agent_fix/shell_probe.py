@@ -11,14 +11,13 @@ from scripts.ai import claude_code
 from scripts.common.isolation import isolated_user
 
 COMMANDS = r"""id; pwd
-env | sort | grep -E '^(AWS|ANTHROPIC|CLAUDE_CODE_USE|GH|GITHUB|HOME|TMPDIR|PATH)' | cut -c1-120
+env | sort | grep -E '^(AWS|ANTHROPIC|CLAUDE_CODE_USE|GH|GITHUB|HOME|TMPDIR)' | cut -c1-120
 ls /proc | tr '\n' ' '; echo; ps aux | wc -l
 cc hello.c -o hello && ./hello
 python3 -c "import socket; s = socket.socket(); s.bind(('127.0.0.1', 0)); s.listen(); c = socket.create_connection(s.getsockname(), 5); print('loopback works')"
 python3 -c "import socket; socket.create_connection(('example.com', 443), 5); print('connected')" 2>&1 | tail -1
 git ls-remote https://github.com/valkey-io/valkey HEAD | cut -c1-12
-git log --oneline -1; git status --short | head -40
-echo x > "$HOME/in-home.txt"; echo x > ../beside-the-checkout.txt; echo x > /tmp/shell-probe-in-tmp.txt; ls -l "$HOME/in-home.txt" ../beside-the-checkout.txt /tmp/shell-probe-in-tmp.txt"""
+git log --oneline -1; git status --short | head -40"""
 
 
 def main() -> int:

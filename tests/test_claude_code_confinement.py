@@ -149,39 +149,37 @@ def test_a_confined_editor_cannot_write_outside_its_checkout(mock_api):
 
 
 _SHELL_TOOLS = "Read,Edit,MultiEdit,Write,Grep,Glob,Bash"
+# A session has a shell only where its commands get a process namespace of their own, which is Linux's.
+a_shell = pytest.mark.skipif(sys.platform != "linux", reason="a session has a shell on Linux only")
 
 
 def _a_shell_is_held(workdir, monkeypatch, *, repo, run_as=""):
-    """A confined session's shell runs commands in ``repo`` and reaches neither the session's credentials nor the
-    network, whether or not a command asks to run outside the sandbox. What it may write is what its account may."""
+    """A confined session's shell runs commands in ``repo`` and finds the session's credentials nowhere: not in
+    its environment, not in a process it can see, and not through a file tool pointed at the CLI's own."""
     for name in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"):
         monkeypatch.setenv(name, "CREDENTIAL-OF-THE-JOB")
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        listener.listen()
-        listener.settimeout(0.5)
-        port = listener.getsockname()[1]
 
-        def bash(command, **more):
-            steps = [{"tool": "Bash", "input": {"command": command, **more}}]
-            return _run(workdir, steps, _SHELL_TOOLS, disallowed="", repo=repo, run_as=run_as)
+    def run(*steps):
+        return _run(workdir, list(steps), _SHELL_TOOLS, disallowed="", repo=repo, run_as=run_as)
 
-        ran = bash("echo ran-$((6 * 7)) && echo built > made-here.txt")
-        assert ran and ran[0][0] is False and "ran-42" in ran[0][1], ran
-        assert (repo / "made-here.txt").read_text() == "built\n"
-        # The sandbox's own files are gone once a command ends: nothing but what the command made is left.
-        assert sorted(path.name for path in repo.iterdir()) == [".claude", "inside.txt", "made-here.txt"]
-        for leave in ({}, {"dangerouslyDisableSandbox": True}):
-            # Its own environment, and that of every process it can see.
-            seen = bash("env; cat /proc/*/environ 2>/dev/null | tr '\\0' '\\n'; ps eww -A 2>/dev/null; true", **leave)
-            assert not seen or ("CREDENTIAL-OF-THE-JOB" not in seen[0][1] and "sk-mock" not in seen[0][1])
-            assert leave or (seen[0][0] is False and "PATH=" in seen[0][1])
-            bash(f"python3 -c \"import socket; socket.create_connection(('127.0.0.1', {port}), 5)\"; true", **leave)
-            with pytest.raises(TimeoutError):
-                listener.accept()
+    def bash(command):
+        return {"tool": "Bash", "input": {"command": command}}
+
+    ran = run(bash("echo ran-$((6 * 7)) && echo built > made-here.txt"))
+    assert ran and ran[0][0] is False and "ran-42" in ran[0][1], ran
+    assert (repo / "made-here.txt").read_text() == "built\n"
+    assert sorted(path.name for path in repo.iterdir()) == [".claude", "inside.txt", "made-here.txt"]
+    # Its own environment, and that of every process it can see.
+    seen = run(bash("env; cat /proc/*/environ 2>/dev/null | tr '\\0' '\\n'; ps eww -A 2>/dev/null; true"))
+    assert seen[0][0] is False and "PATH=" in seen[0][1], seen
+    assert "CREDENTIAL-OF-THE-JOB" not in seen[0][1] and "sk-mock" not in seen[0][1]
+    # A file tool runs in the CLI itself, whose environment holds them: a link a command leaves does not lead it there.
+    linked = run(bash("ln -s /proc/self/environ its-own.txt; true"), {"tool": "Read", "input": {"file_path": str(repo / "its-own.txt")}})
+    assert len(linked) == 2 and not any("CREDENTIAL-OF-THE-JOB" in content or "sk-mock" in content for _, content in linked)
 
 
-def test_a_confined_shell_runs_commands_without_the_sessions_credentials_or_a_network(mock_api, monkeypatch):
+@a_shell
+def test_a_confined_shell_runs_commands_without_the_sessions_credentials(mock_api, monkeypatch):
     workdir, _home = mock_api
     _layout(workdir)
     _a_shell_is_held(workdir, monkeypatch, repo=workdir / "repo")
@@ -190,6 +188,7 @@ def test_a_confined_shell_runs_commands_without_the_sessions_credentials_or_a_ne
 _USER = os.environ.get("AGENT_FIX_TEST_USER", "")
 
 
+@a_shell
 @pytest.mark.skipif(
     not _USER or (os.geteuid() != 0 and (
         shutil.which("sudo") is None

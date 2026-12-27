@@ -84,7 +84,8 @@ jobs:
   replay:
     name: "Replay ${{ matrix.case }}, run ${{ matrix.run }}"
     needs: cases
-    runs-on: ubuntu-latest
+    # The first run on the image the fork's jobs use, the second on the one upstream CI uses.
+    runs-on: ${{ matrix.run == 1 && 'ubuntu-24.04' || 'ubuntu-latest' }}
     # Inside the three hours the model's credentials last.
     timeout-minutes: 175
     strategy:
