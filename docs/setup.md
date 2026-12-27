@@ -69,6 +69,7 @@ on, so make sure all four are included.
 
 | Environment | How to configure it | What it protects |
 |---|---|---|
+| `ci-agent-aws` | Only `main` can deploy. No reviewers needed. Limit the AWS role's trust policy to this environment and `release-control`. | The AWS role that calls Claude on Bedrock. |
 | `release-control` | Only the default branch can deploy. | The token release automation uses to prepare and track releases. |
 | `release` | Only the default branch can deploy. Require a reviewer, prevent self-review, and don't allow admins to bypass. | Creating the release tag and publishing the release. |
 | `cve-rebuild-dispatch` | Only `main` can deploy. No reviewers needed. | The token that can start a container rebuild. |

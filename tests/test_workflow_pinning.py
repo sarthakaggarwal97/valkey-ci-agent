@@ -53,6 +53,22 @@ def test_automation_yaml_files_parse():
         assert yaml.safe_load(path.read_text(encoding="utf-8")) is not None
 
 
+# The environments the AWS role's trust policy names. A job that assumes the
+# role outside them is refused by AWS, and only once it runs from main.
+_AWS_ROLE_ENVIRONMENTS = {"ci-agent-aws", "release-control"}
+
+
+def test_every_job_that_assumes_the_aws_role_runs_in_an_environment_its_trust_policy_names():
+    outside = []
+    for path in _workflow_files():
+        jobs = yaml.safe_load(path.read_text(encoding="utf-8")).get("jobs") or {}
+        for name, job in jobs.items():
+            assumes = any("role-to-assume" in (step.get("with") or {}) for step in job.get("steps") or ())
+            if assumes and job.get("environment") not in _AWS_ROLE_ENVIRONMENTS:
+                outside.append(f"{path.name}: {name}")
+    assert outside == []
+
+
 # A key GitHub reads as a mapping or a sequence; left with no value (`env:` and
 # nothing under it) GitHub refuses the whole workflow file at parse, and the
 # only way to learn that is a run that never starts.
