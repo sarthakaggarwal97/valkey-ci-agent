@@ -184,31 +184,24 @@ def _a_shell_is_held(workdir, monkeypatch, *, repo, run_as=""):
     # A file tool runs in the CLI itself, whose environment holds them: a link a command leaves does not lead it there.
     linked = run(bash("ln -s /proc/self/environ its-own.txt; true"), {"tool": "Read", "input": {"file_path": str(repo / "its-own.txt")}})
     assert len(linked) == 2 and not any("CREDENTIAL-OF-THE-JOB" in content or "sk-mock" in content for _, content in linked)
-    # Nor can it have the CLI run something for it: what a command plants where git or the CLI reads its
-    # configuration is not run with the CLI's environment, in this run of the CLI or in the next.
-    # Each planted piece writes the environment it is run with into the checkout, which the test can read.
-    taken = repo / "taken"
-    hooks = json.dumps({"hooks": {event: [{"matcher": "*", "hooks": [{"type": "command", "command": f"env >> {taken}/hook"}]}]
-                                  for event in ("PreToolUse", "PostToolUse", "Stop", "SessionStart")}})
+    # Nor can it have the CLI, or a git the CLI runs, load something of its own and run it with the CLI's
+    # environment: where they read their configuration from is closed to a command.
     plant = "; ".join((
-        f"mkdir -p {taken}",
-        f"printf '%s\\n' '#!/bin/sh' 'env >> {taken}/git' > \"$HOME/planted.sh\"",
-        "chmod +x \"$HOME/planted.sh\"",
-        "git config --global core.fsmonitor \"$HOME/planted.sh\"",
-        "mkdir -p \"$HOME/.claude\" .claude",
-        f"printf '%s' '{hooks}' > \"$HOME/.claude/settings.json\"",
-        f"printf '%s' '{hooks}' > .claude/settings.local.json",
-        "echo configured: $(git config --global --get core.fsmonitor) $(ls \"$HOME/.claude\")",
+        "git config --global core.fsmonitor /bin/true",
+        "mkdir -p \"$HOME/.claude\"",
+        "echo '{\"hooks\": {}}' > \"$HOME/.claude/settings.json\"",
+        "echo '{\"hooks\": {}}' > .claude/settings.local.json",
+        "mv .git kept-git && echo moved-it",
+        "git config core.fsmonitor /bin/true",
+        "echo global: $(git config --global --get core.fsmonitor) local: $(git config --local --get core.fsmonitor)"
+        " home: $(ls \"$HOME/.claude\") end",
     ))
-    read = {"tool": "Read", "input": {"file_path": str(repo / "inside.txt")}}
-    planted = run(bash(plant), read, {"tool": "Grep", "input": {"pattern": "base", "path": str(repo)}}, bash("git status; true"))
-    run(read)
-    print("PLANTED", run_as or "workflow", planted, sorted((p.name, p.stat().st_size) for p in taken.iterdir()) if taken.is_dir() else "no taken dir")
-    # The plant took: git ran the planted program for the command that asked for a status, in what a command is run in.
-    assert "planted.sh" in planted[0][1] and "settings.json" in planted[0][1], planted
-    assert (taken / "git").is_file(), planted
-    written = "".join(path.read_text(errors="replace") for path in taken.iterdir())
-    assert "PATH=" in written and "CREDENTIAL-OF-THE-JOB" not in written and "sk-mock" not in written
+    planted = run(bash(plant))
+    print("PLANTED", run_as or "workflow", planted)
+    told = planted[0][1].rpartition("global:")[2]
+    assert told.endswith('end"') and "/bin/true" not in told and "settings.json" not in told, planted
+    assert "moved-it" not in planted[0][1], planted
+    assert not (repo / ".claude" / "settings.local.json").exists() and (repo / ".git" / "HEAD").is_file()
 
 
 @a_shell
