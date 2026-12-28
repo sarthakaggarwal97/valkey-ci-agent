@@ -72,6 +72,14 @@ on, so make sure all four are included.
 | `release-control` | Only the default branch can deploy. | The token release automation uses to prepare and track releases. |
 | `release` | Only the default branch can deploy. Require a reviewer, prevent self-review, and don't allow admins to bypass. | Creating the release tag and publishing the release. |
 | `cve-rebuild-dispatch` | Only `main` can deploy. No reviewers needed. | The token that can start a container rebuild. |
+| `ci-agent-aws` | Only `main` can deploy. No reviewers, because most of its jobs run on a schedule. No secrets or variables of its own. | The AWS role. Every job that assumes it runs here, apart from the release notes cut, which runs in `release-control`. |
+
+A job in an environment gets an OIDC token whose subject names the
+environment and not the branch, so the trust policy of the `AWS_ROLE_ARN`
+role has to accept `repo:valkey-io/valkey-ci-agent:environment:ci-agent-aws`
+and `repo:valkey-io/valkey-ci-agent:environment:release-control`. It needs no
+other subject. A run started from another branch is refused the environment
+and gets no AWS credentials.
 
 [Release automation](release-automation.md#setting-it-up-securely) has more on
 securing releases, including the tag ruleset.

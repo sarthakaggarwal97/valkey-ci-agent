@@ -168,6 +168,27 @@ def test_workflows_use_shared_agent_setup_action():
     assert offenders == []
 
 
+# A job's OIDC token names its environment, and the AWS role is meant to trust
+# only these two, which only main may use. With no environment the token names
+# the branch the run started from, and the role refuses it on the first run.
+_AWS_ROLE_ENVIRONMENTS = {"ci-agent-aws", "release-control"}
+
+
+def test_every_job_that_assumes_the_aws_role_runs_in_an_environment_the_role_trusts():
+    offenders = []
+    for path in _workflow_files():
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for job_id, job in workflow["jobs"].items():
+            assumes = any(
+                step.get("uses", "").startswith("aws-actions/configure-aws-credentials@")
+                for step in job.get("steps", [])
+            )
+            if assumes and job.get("environment") not in _AWS_ROLE_ENVIRONMENTS:
+                offenders.append(f"{path}: {job_id}")
+
+    assert offenders == []
+
+
 def test_github_app_tokens_request_explicit_permissions():
     offenders = []
     token_action = "uses: actions/create-github-app-token@"

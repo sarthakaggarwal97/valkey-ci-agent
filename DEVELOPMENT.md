@@ -114,7 +114,8 @@ New workflows follow the same pattern as the existing ones, described in
 4. Add the workflow file under `.github/workflows/`. Check out this
    repository and use `.github/actions/setup-agent`. Pin every external action
    to a commit and ask only for the permissions the job needs; the tests will
-   tell you if you don't.
+   tell you if you don't. A job that assumes the AWS role sets
+   `environment: ci-agent-aws`, so it can only be tried from `main`.
 5. Write only to the bot's own branches, check the destination again right
    before pushing, and leave merging to people.
 6. Add tests, a page under `docs/` written like the others, and a paragraph in
