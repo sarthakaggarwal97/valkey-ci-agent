@@ -389,6 +389,25 @@ def test_a_report_a_person_opened_again_is_not_closed_a_second_time():
     assert decisions == [promote.Decision(2, "closed", "published as issue 4000")]
 
 
+def test_a_report_just_published_is_closed_without_reading_its_history():
+    """It had no comment that named its issue, so the bot has not closed it before: one request fewer to fail."""
+    report = _report(1)
+    reads, events = [], report.get_events
+
+    def get_events():
+        reads.append(1)
+        return events()
+
+    report.get_events = get_events
+
+    decisions, _created, _asked = _promote(report)
+
+    assert decisions == [promote.Decision(1, "published", "valkey-io/valkey#5001")]
+    assert (report.state, report.state_reason) == ("closed", "completed")
+    # Once, for when it was labelled a bug, and not again to close it.
+    assert len(reads) == 1
+
+
 def test_a_rate_limit_while_closing_stops_the_run():
     report = _report(1)
 

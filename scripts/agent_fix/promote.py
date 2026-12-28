@@ -469,7 +469,7 @@ def promote(
         published += 1
         logger.info("Published report #%d as %s#%d", number, name, issue.number)
         decisions.append(Decision(number, "published", f"{name}#{issue.number}"))
-        _close(report, number, str(issue.number), bot_login, dry_run=False)
+        _close(report, number, str(issue.number), bot_login, dry_run=False, just_published=True)
     return decisions
 
 
@@ -479,16 +479,19 @@ _NOT_DONE = (
 )
 
 
-def _close(report: Any, number: int, issue: str, bot_login: str, *, dry_run: bool) -> list[Decision]:
+def _close(
+    report: Any, number: int, issue: str, bot_login: str, *, dry_run: bool, just_published: bool = False,
+) -> list[Decision]:
     """Close ``report``, published as ``issue``, as completed, once: what was decided, if anything was.
 
     One the bot has closed before is open because a person opened it again,
-    and stays open. One whose history GitHub would not give, or that it would
+    and stays open. One ``just_published`` had no comment of the bot's that
+    named its issue, so its history is not read. One whose history GitHub would not give, or that it would
     not close, stays open with its comment for a later run, and the run goes
     on. A refusal for the bot's rate is raised: it stops the run.
     """
     try:
-        events = retry_github_call(
+        events = [] if just_published else retry_github_call(
             lambda: list(report.get_events()), retries=2, description=f"read report #{number} events",
         )
         if any(
