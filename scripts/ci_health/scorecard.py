@@ -105,7 +105,7 @@ def _extract_category(test_name: str, kind: str = "test") -> str:
       * cluster     -- tcl tests exercising cluster mode
       * sentinel    -- sentinel tests (kind ``sentinel``, or a tcl file
                        under tests/sentinel)
-      * modules     -- tcl module-API tests
+      * modules     -- tcl module-API tests (tests/unit/moduleapi)
       * integration -- all other server-booting tcl tests
       * other       -- job-level buckets (unattributed failures, sanitizer
                        / build jobs) with no tcl file
@@ -122,7 +122,7 @@ def _extract_category(test_name: str, kind: str = "test") -> str:
             return "cluster"
         if "sentinel" in segs:
             return "sentinel"
-        if "modules" in segs:
+        if "moduleapi" in segs:
             return "modules"
         # unit/, unit/type/, integration/, ... are all server-booting tcl.
         return "integration"

@@ -84,6 +84,9 @@ class TestExtractCategory:
     def test_sentinel(self):
         assert _extract_category("some test in tests/sentinel/baz.tcl") == "sentinel"
 
+    def test_module_api(self):
+        assert _extract_category("t in tests/unit/moduleapi/blockonkeys.tcl") == "modules"
+
     def test_gtest_is_unit(self):
         # The name the parser gives a failed gtest case (kind "cause").
         name = "[err]: Unit test Suite.Case failed in test_foo.cpp"

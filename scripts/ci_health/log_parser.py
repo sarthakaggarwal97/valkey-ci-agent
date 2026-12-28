@@ -27,7 +27,7 @@ import re
 from dataclasses import dataclass
 from typing import List, Optional
 
-from scripts.common.valkey_ci import strip_log_prefix, test_in_file
+from scripts.common.valkey_ci import failed_instance_tests_in_log, strip_log_prefix, test_in_file
 from scripts.test_failure_detector.job_failures import (
     LEAK_CHECK_RE,
     SETUP_STEP_RE,
@@ -43,9 +43,6 @@ class TestFailure:
     error_summary: str
     kind: str = "test"
 
-
-# The sentinel and legacy cluster harnesses report ``09:24:21> <name>: FAILED``.
-_INSTANCE_FAILURE_RE = re.compile(r"^\d\d:\d\d:\d\d> (?P<name>.+?): FAILED\b")
 
 # Generic CI-runner banners that are never a test identity. Matched
 # case-insensitively as substrings.
@@ -147,14 +144,12 @@ def parse_job_log(
     if failures:
         return failures
 
-    plain = [strip_log_prefix(raw) for raw in raw_log.splitlines()]
-    for line in plain:
-        match = _INSTANCE_FAILURE_RE.match(line)
-        if match:
-            add(match.group("name"), "FAILED", "sentinel")
+    for name in failed_instance_tests_in_log(raw_log):
+        add(name, "FAILED", "sentinel")
     if failures:
         return failures
 
+    plain = [strip_log_prefix(raw) for raw in raw_log.splitlines()]
     error = next((line for line in plain if "##[error]" in line), None)
     if error is not None and not SETUP_STEP_RE.search(failed_step):
         # The job failed and said why nowhere: one row per job keeps it visible.

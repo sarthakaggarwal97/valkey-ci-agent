@@ -28,7 +28,7 @@ Manual runs and cancelled, skipped or unfinished runs have no place in the
 history. A failed run that says nothing about which tests failed is `unknown`
 and is left out instead of counting as a clean night: it has no stored failure
 at all (the logs expired, or its jobs failed in a setup step), or one of its
-failed jobs has no parsed log (not yet, expired, or unreadable). Storing the
+failed jobs has no parsed log (not yet, or expired). Storing the
 failures of a job again replaces the ones stored before, so a parser change
 applies to the jobs parsed after it; older nights keep their old names.
 

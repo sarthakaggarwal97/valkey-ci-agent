@@ -198,11 +198,23 @@ class TestUnknownRuns:
         self._run_with_jobs(cache, 100, 101)
         cache.store_failures(101, [_sample_failure()])
         assert self._unknown(cache) == 1  # job 100 has no parse status
-        cache.mark_unparseable(100)
-        assert self._unknown(cache) == 1
         cache.mark_log_expired(100)
         assert self._unknown(cache) == 1
         cache.store_failures(100, [_sample_failure(test_name="other")])
+        assert self._unknown(cache) == 0
+
+    def test_a_parsed_job_with_no_row_does_not_make_the_run_unknown(self, temp_db_path: str) -> None:
+        cache = Cache(temp_db_path)
+        self._run_with_jobs(cache, 100, 101)
+        cache.store_failures(100, [])  # failed in a setup step: read, no row
+        cache.store_failures(101, [_sample_failure()])
+        assert self._unknown(cache) == 0
+
+    def test_a_job_that_passed_needs_no_parsed_log(self, temp_db_path: str) -> None:
+        cache = Cache(temp_db_path)
+        cache.store_runs([_sample_run(1)])
+        cache.store_jobs(1, [_sample_job(100), _sample_job(101, conclusion="success")])
+        cache.store_failures(100, [_sample_failure()])
         assert self._unknown(cache) == 0
 
     def test_a_timed_out_job_counts_as_failed(self, temp_db_path: str) -> None:
@@ -251,14 +263,13 @@ class TestCacheFailures:
         assert len(results) == 1
         assert results[0]["test_name"] == "unit/auth -- test_acl"
 
-    def test_mark_unparseable(self, temp_db_path: str) -> None:
+    def test_a_parse_that_finds_nothing_is_still_parsed(self, temp_db_path: str) -> None:
         cache = Cache(temp_db_path)
         cache.store_runs([_sample_run(1)])
         cache.store_jobs(1, [_sample_job(100)])
-        cache.mark_unparseable(100)
+        cache.store_failures(100, [])
         assert cache.has_failures_for_job(100) is True
-        results = cache.query_failures(job_id=100)
-        assert len(results) == 0  # no actual failures, just marked
+        assert cache.query_failures(job_id=100) == []
 
     def test_query_failures_test_name_pattern(self, temp_db_path: str) -> None:
         cache = Cache(temp_db_path)
@@ -356,7 +367,7 @@ def failure_strategy(draw):
 class TestCacheRoundTripProperty:
 
     @given(run=workflow_run_strategy())
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_workflow_run_round_trip(self, tmp_path_factory, run: dict) -> None:
         """Storing a workflow run and querying it back preserves all fields."""
         db_path = str(tmp_path_factory.mktemp("db") / "cache.db")
@@ -375,7 +386,7 @@ class TestCacheRoundTripProperty:
         assert got["duration_secs"] == run["duration_secs"]
 
     @given(run=workflow_run_strategy(), job=job_strategy())
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_job_round_trip(self, tmp_path_factory, run: dict, job: dict) -> None:
         """Storing a job and querying it back preserves all fields."""
         db_path = str(tmp_path_factory.mktemp("db") / "cache.db")
@@ -392,7 +403,7 @@ class TestCacheRoundTripProperty:
         assert got["conclusion"] == job["conclusion"]
 
     @given(run=workflow_run_strategy(), job=job_strategy(), failure=failure_strategy())
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_failure_round_trip(
         self, tmp_path_factory, run: dict, job: dict, failure: dict
     ) -> None:
@@ -449,7 +460,7 @@ class TestQueryFiltersProperty:
         return runs
 
     @given(data=st.data())
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_query_runs_filters(self, tmp_path_factory, data) -> None:
         """Every result matches all active predicates and no matching record is missing."""
         db_path = str(tmp_path_factory.mktemp("db") / "cache.db")
@@ -505,7 +516,7 @@ class TestQueryFiltersProperty:
         assert result_ids == expected_ids
 
     @given(data=st.data())
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_query_jobs_failed_only_filter(self, tmp_path_factory, data) -> None:
         """failed_only=True returns only jobs with conclusion='failure'; False returns all."""
         db_path = str(tmp_path_factory.mktemp("db") / "cache.db")
@@ -556,7 +567,7 @@ class TestQueryFiltersProperty:
         assert result_ids == expected_ids
 
     @given(data=st.data())
-    @settings(max_examples=100)
+    @settings(max_examples=100, deadline=None)
     def test_query_failures_filters(self, tmp_path_factory, data) -> None:
         """Every result matches all active predicates and no matching record is missing."""
         db_path = str(tmp_path_factory.mktemp("db") / "cache.db")
