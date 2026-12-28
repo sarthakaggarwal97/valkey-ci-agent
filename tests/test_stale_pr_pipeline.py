@@ -87,6 +87,24 @@ def test_triage_runs_every_step_and_cleans_up(upstream) -> None:
     assert _git(Path(upstream["clone"]), "worktree", "list").count("\n") == 0
 
 
+def test_triage_reports_a_failed_session_as_an_error(upstream) -> None:
+    def failed(profile: str, prompt: str, *, cwd: str) -> AgentRunResult:
+        return AgentRunResult(profile=profile, stdout="", stderr="timeout after 1800s", returncode=1, prompt_sha256="",
+                              cwd=cwd, allowed_tools="", model="", started_at="", finished_at="")
+
+    bases = BaseBranches(upstream["clone"], upstream["url"])
+    try:
+        result = triage(None, 42, repo_dir=upstream["clone"], bases=bases, remote_url=upstream["url"],
+                        runner=failed, fetcher=lambda repo, n: _facts(n))
+    finally:
+        bases.cleanup()
+    assert result.verdict is None and result.comment == ""
+    assert result.error == "RuntimeError: the analysis failed (exit 1): timeout after 1800s"
+    assert result.would_do == "nothing (error)"
+    assert _git(Path(upstream["clone"]), "for-each-ref", "refs/valkey-ci-agent/") == ""
+    assert _git(Path(upstream["clone"]), "worktree", "list").count("\n") == 0
+
+
 def test_triage_without_ai_reports_evidence_only(upstream) -> None:
     bases = BaseBranches(upstream["clone"], upstream["url"])
     result = triage(None, 42, repo_dir=upstream["clone"], bases=bases, remote_url=upstream["url"],

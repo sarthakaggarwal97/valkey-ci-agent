@@ -79,9 +79,16 @@ def test_parse_keeps_only_well_formed_citations() -> None:
 
 @pytest.mark.parametrize("change", [
     {"action": "close"}, {"state": "obsolete"}, {"implemented_today": "maybe"}, {"confidence": "high"},
+    {"confidence": float("nan")}, {"confidence": "nan"},
 ])
 def test_parse_rejects_values_outside_the_schema(change: dict) -> None:
     assert parse_verdict(_stream({**GOOD, **change})) is None
+
+
+def test_parse_refuses_two_different_verdicts() -> None:
+    quoted = json.dumps({**GOOD, "state": "implemented"})
+    stream = json.dumps({"type": "result", "result": f"The PR says {quoted}\nMy answer: {json.dumps(GOOD)}"})
+    assert parse_verdict(stream) is None
 
 
 def test_parse_clamps_confidence_and_defaults_rebase_cost() -> None:
@@ -139,7 +146,8 @@ def _git(cwd: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
-def test_workspace_has_both_checkouts_and_is_cleaned_up(tmp_path: Path) -> None:
+@pytest.mark.parametrize("isolated", [False, True])
+def test_workspace_has_both_checkouts_and_is_cleaned_up(tmp_path: Path, isolated: bool, caplog) -> None:
     repo = tmp_path / "repo"
     repo.mkdir()
     _git(repo, "init", "-q", "-b", "unstable")
@@ -160,7 +168,12 @@ def test_workspace_has_both_checkouts_and_is_cleaned_up(tmp_path: Path) -> None:
         assert (ws / "pr" / "a.c").read_text() == "pr\n"
         assert "+pr" in (ws / "pr.diff").read_text()
         assert json.loads((ws / "evidence.json").read_text()) == {"number": 1}
+        if isolated:
+            # What handed_to() leaves when an isolated session ends: no nested .git.
+            (ws / "main" / ".git").unlink()
+            (ws / "pr" / ".git").unlink()
         root = ws
     assert not root.exists()
+    assert not caplog.records
     assert _git(repo, "worktree", "list").count("\n") == 0
     assert _git(repo, "status", "--porcelain") == ""

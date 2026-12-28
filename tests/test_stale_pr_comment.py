@@ -44,6 +44,20 @@ def test_claudes_text_mentions_and_links_nobody() -> None:
     assert "https://example.com" not in text
 
 
+def test_a_cited_path_mentions_nobody() -> None:
+    # The PR's author names its files, and a backtick in a name ends the code span.
+    text = render_comment(_facts(), _verdict(evidence=(Citation("pr-code", "x`@valkey-io/core-team:1"),)))
+    assert "@valkey-io" not in text
+    assert "- `x`@\u200bvalkey-io/core-team:1` in this pull request" in text
+
+
+def test_cited_refs_read_as_the_summary_does() -> None:
+    evidence = (Citation("pr", "https://github.com/valkey-io/valkey/pull/4356/"), Citation("code", "main/src/a.c:3"),
+                Citation("pr-code", "pr/src/x.c:1"))
+    bullets = [line for line in render_comment(_facts(), _verdict(evidence=evidence)).splitlines() if line.startswith("- ")]
+    assert bullets == ["- pull request #4356", "- `src/a.c:3` on the main branch", "- `src/x.c:1` in this pull request"]
+
+
 def test_still_relevant_only_asks() -> None:
     text = render_comment(_facts(), _verdict(state="still-relevant", summary="", evidence=()))
     assert "What this is based on" not in text

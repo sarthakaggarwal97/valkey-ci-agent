@@ -37,6 +37,7 @@ from scripts.ai.runtime import run_agent
 from scripts.common.job_summary import emit_job_summary
 from scripts.common.logging_utils import configure_logging
 from scripts.common.proc import NETWORK_ENV, PROCESS_BASICS, filter_env, run_git
+from scripts.common.text_utils import compact_text, defused
 from scripts.stale_pr.analyze import to_jsonable
 from scripts.stale_pr.models import NO_LONGER_NEEDED_STATES, CandidatePolicy
 from scripts.stale_pr.pipeline import BaseBranches, TriageResult, select_candidates, triage
@@ -170,7 +171,9 @@ def render_report(results: list[TriageResult], answer_key: dict[int, dict[str, A
     for r in results:
         finding = r.verdict.state if r.verdict else ("error" if r.error else "-")
         notes = r.error or ("; ".join(r.verdict.notes) if r.verdict else "")
-        lines.append(f"| #{r.number} | {finding} | {r.would_do} | {notes.replace('|', '/')} |")
+        # A note can quote a ref Claude made up: one row, and nothing in it that GitHub acts on.
+        notes = defused(compact_text(notes, 500)).replace("|", "/")
+        lines.append(f"| #{r.number} | {finding} | {r.would_do} | {notes} |")
     if answer_key:
         lines += ["", *_compare(results, answer_key)]
     return "\n".join(lines) + "\n"

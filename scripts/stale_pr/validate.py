@@ -13,7 +13,8 @@ cites exists:
   must be by a maintainer and be the latest comment in the thread.
 
 A citation that fails is dropped. If a "no longer needed" claim loses what it
-needs, the claim is withdrawn and the PR is treated as still relevant. A
+needs, the claim is withdrawn and the PR is treated as still relevant. So is
+"partly implemented" with no code on the base branch to show for it. A
 verdict the AI is not confident about goes to a maintainer instead of the
 author.
 """
@@ -92,13 +93,15 @@ def _holds(
 
 
 def _missing_support(verdict: Verdict, facts: PRFacts) -> str:
-    """Why a "no longer needed" verdict lacks the citations it needs, or "" if it has them."""
+    """Why a verdict that says the base branch has the change lacks the citations it needs, or "" if it has them."""
     kinds = {c.kind for c in verdict.evidence}
     if verdict.state in {"superseded", "implemented"}:
         if not kinds & {"commit", "pr"}:
             return "no merged commit or PR that checks out"
         if "code" not in kinds:
             return "no code location on the base branch that checks out"
+    if verdict.state == "partly-implemented" and "code" not in kinds:
+        return "no code location on the base branch that checks out"
     if verdict.state == "duplicate" and "pr" not in kinds:
         return "no open duplicate PR that checks out"
     if verdict.state == "not-needed":
@@ -118,7 +121,7 @@ def _pr_number(ref: str, pr_url: str) -> int | None:
     if text.startswith(in_repo):
         text = text[len(in_repo):]
     text = text.lstrip("#")
-    return int(text) if text.isdigit() else None
+    return int(text) if text.isascii() and text.isdigit() else None
 
 
 def _repo_path(ref: str, folder: str) -> str:
@@ -140,7 +143,7 @@ def _location_exists(repo_dir: str, rev: str, ref: str) -> bool:
     path, line = match.group("path"), match.group("line")
     try:
         content = git_output(repo_dir, "cat-file", "blob", f"{rev}:{path}")
-    except subprocess.CalledProcessError:
+    except (subprocess.CalledProcessError, UnicodeDecodeError):  # no such file, or not one with lines to cite
         return False
     if line is None:
         return True

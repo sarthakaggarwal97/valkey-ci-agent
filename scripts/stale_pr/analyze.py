@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import tempfile
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
@@ -86,7 +87,8 @@ Rules:
 - "superseded" or "implemented": cite the merged commit or PR ("commit" or
   "pr") and the code in main/ that covers the PR's behaviour ("code",
   path:line in main/). Name any gap that remains. If only some of it exists,
-  use "partly-implemented" and say which parts exist.
+  use "partly-implemented", say which parts exist and cite their code in
+  main/ ("code").
 - "duplicate": cite the other open PR ("pr").
 - "not-needed": cite the maintainer comment that says the change is not
   wanted ("comment"). It must be the latest word in the thread. An unanswered
@@ -120,27 +122,22 @@ def analysis_workspace(
     no user or system git config, so the PR's files cannot run anything when
     they are written out.
     """
-    with tempfile.TemporaryDirectory(prefix="stale-pr-") as tmp:
-        root = Path(tmp)
-        added: list[Path] = []
-        try:
+    try:
+        with tempfile.TemporaryDirectory(prefix="stale-pr-") as tmp:
+            root = Path(tmp)
             for name, sha in (("main", base_sha), ("pr", head_sha)):
-                path = root / name
-                run_git(repo_dir, "worktree", "add", "--detach", "--quiet", str(path), sha, env=git_safe_env())
-                added.append(path)
+                run_git(repo_dir, "worktree", "add", "--detach", "--quiet", str(root / name), sha, env=git_safe_env())
             diff = git_output(repo_dir, "diff", "--no-color", "--no-ext-diff", merge_base, head_sha, "--")
             if len(diff) > MAX_DIFF_CHARS:
                 diff = diff[:MAX_DIFF_CHARS] + "\n[diff truncated]\n"
             (root / "pr.diff").write_text(diff, encoding="utf-8")
             (root / "evidence.json").write_text(json.dumps(to_jsonable(evidence), indent=2), encoding="utf-8")
             yield root
-        finally:
-            for path in added:
-                try:
-                    run_git(repo_dir, "worktree", "remove", "--force", str(path), env=git_safe_env())
-                except Exception as exc:  # cleanup must not hide the real error
-                    logger.warning("Could not remove worktree %s: %s", path, exc)
-            run_git(repo_dir, "worktree", "prune", env=git_safe_env())
+    finally:
+        # The checkouts went with the directory; this drops git's record of
+        # them. `git worktree remove` cannot: an isolated session's cleanup
+        # deletes every nested .git, and git no longer knows them without it.
+        run_git(repo_dir, "worktree", "prune", env=git_safe_env())
 
 
 def analyze(workspace: Path, *, runner: AgentRunner = run_agent) -> Verdict:
@@ -162,7 +159,8 @@ def analyze(workspace: Path, *, runner: AgentRunner = run_agent) -> Verdict:
 
 def parse_verdict(stdout: str) -> Verdict | None:
     """The verdict in Claude's output, or None if it is missing or malformed."""
-    raw = extract_json_object(stdout, required_key="action")
+    # strict: a verdict quoted from the PR's text ahead of the real one is not taken for it.
+    raw = extract_json_object(stdout, required_key="action", strict=True)
     if raw is None:
         return None
     action, state = raw.get("action"), raw.get("state")
@@ -172,6 +170,8 @@ def parse_verdict(stdout: str) -> Verdict | None:
     try:
         confidence = float(raw.get("confidence"))  # type: ignore[arg-type]  # None raises TypeError, handled below
     except (TypeError, ValueError):
+        return None
+    if math.isnan(confidence):  # compares as neither below nor above the threshold
         return None
     citations = []
     for item in raw.get("evidence") or ():
@@ -189,7 +189,7 @@ def parse_verdict(stdout: str) -> Verdict | None:
 
 
 def drop_claim(verdict: Verdict, note: str) -> Verdict:
-    """Withdraw a "no longer needed" claim: the PR becomes still relevant.
+    """Withdraw a claim that the base branch has the change: the PR becomes still relevant.
 
     The summary argued for the claim, so it is dropped too; the comment then
     only asks the author whether they plan to continue.

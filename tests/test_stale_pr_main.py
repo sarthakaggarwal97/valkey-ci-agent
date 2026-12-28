@@ -65,6 +65,17 @@ def test_report_compares_with_the_answer_key() -> None:
     assert "missing the expected replacement: #1689" in report
 
 
+def test_report_keeps_a_note_on_its_row() -> None:
+    result = _result(1, "still-relevant")
+    result.verdict = Verdict(action="ask-author", state="still-relevant", implemented_today="no", summary="",
+                             evidence=(), rebase_cost="trivial", confidence=0.9,
+                             notes=("citation did not check out: pr 12\n\n<!-- hidden", "second | note"))
+    rows = [line for line in stale_main.render_report([result, _result(2, "still-relevant")]).splitlines()
+            if line.startswith("| #")]
+    assert len(rows) == 2
+    assert "<!--" not in rows[0] and rows[0].endswith("hidden; second / note |")
+
+
 def test_a_cited_commit_counts_as_its_pr() -> None:
     from scripts.stale_pr.models import CodeEvidence, RelatedChange
 

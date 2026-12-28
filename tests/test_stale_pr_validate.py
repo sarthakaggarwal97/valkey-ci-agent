@@ -117,9 +117,31 @@ def test_a_pr_from_another_repository_is_not_a_citation(repo) -> None:
     assert other.notes[0] == "citation did not check out: pr https://github.com/redis/redis/pull/7"
 
 
+def test_partly_implemented_needs_a_code_location(repo) -> None:
+    kept = _validate(repo, _verdict("partly-implemented", Citation("code", "src/a.c:2"), implemented="partly"))
+    assert (kept.state, kept.summary) == ("partly-implemented", "s")
+    verdict = _validate(repo, _verdict(
+        "partly-implemented", Citation("pr", "9999"), Citation("code", "src/a.c:40"), implemented="partly",
+    ))
+    assert (verdict.state, verdict.summary, verdict.evidence) == ("still-relevant", "", ())
+    assert "no code location" in verdict.notes[-1]
+
+
+def test_a_citation_that_cannot_be_read_is_dropped_not_raised(repo) -> None:
+    (Path(repo["dir"]) / "src/latin1.c").write_bytes(b"caf\xe9\n")
+    _git(Path(repo["dir"]), "add", ".")
+    _git(Path(repo["dir"]), "commit", "-q", "-m", "not UTF-8")
+    base = _git(Path(repo["dir"]), "rev-parse", "HEAD")
+    verdict = _validate({**repo, "base": base}, _verdict(
+        "still-relevant", Citation("code", "src/latin1.c:1"), Citation("pr", "\u00b2"), implemented="no",
+    ))
+    assert verdict.evidence == ()
+    assert len(verdict.notes) == 2
+
+
 def test_pr_code_is_checked_against_the_pr(repo) -> None:
     verdict = _validate(repo, _verdict(
-        "partly-implemented", Citation("pr-code", "src/new.c:1"), Citation("code", "src/new.c"), implemented="partly",
+        "still-relevant", Citation("pr-code", "src/new.c:1"), Citation("code", "src/new.c"), implemented="no",
     ))
     assert verdict.evidence == (Citation("pr-code", "src/new.c:1"),)
 

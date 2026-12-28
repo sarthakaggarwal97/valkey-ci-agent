@@ -100,11 +100,12 @@ def _readable(text: str) -> str:
 
 def _cite(kind: str, ref: str) -> str:
     if kind == "pr":
-        return f"pull request #{ref.lstrip('#').rsplit('/', 1)[-1]}"
+        return f"pull request #{ref.rstrip('/').rsplit('/', 1)[-1].lstrip('#')}"
     if kind == "commit":
         return f"commit {ref[:12]}"
+    # A path in the PR is named by its author: a backtick in it would end the code span.
     if kind == "code":
-        return f"`{ref}` on the main branch"
+        return f"`{_readable(ref)}` on the main branch"
     if kind == "pr-code":
-        return f"`{ref}` in this pull request"
+        return f"`{_readable(ref)}` in this pull request"
     return ref
