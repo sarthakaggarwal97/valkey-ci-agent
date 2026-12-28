@@ -1,0 +1,45 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "8017f0c409338e08e77d66a7150f93e648fc1c0c",
+  "parent": "ab74d84c67dc6ea68b0ac10c70d57731d756f2f1",
+  "pr": 1781,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "fix(index): number text fields in alias order on every node (#1781)",
+  "date": "2026-12-27",
+  "unstable": "80c7ee4404d30832d6246ad258a1cd3325a8abea",
+  "module_head": "8017f0c409338e08e77d66a7150f93e648fc1c0c",
+  "outcome": "tested",
+  "proposed": 6,
+  "proven": 3,
+  "hunted": 6,
+  "dropped": 0,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 27.0371,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-618ab8bb946b",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'ft' returned ERROR: expectations both builds violate alike, so they are not about the  [\u2026] SEARCH idx *llo NOCONTENT on node 1) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-072392333e9e",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'ft' returned ERROR: expectations both builds violate alike, so they are not about the  [\u2026] SEARCH idx *llo NOCONTENT on node 1) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-5f575ded9425",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'ft' returned ERROR: expectations both builds violate alike, so they are not about the  [\u2026] SEARCH idx *llo NOCONTENT on node 1) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet",
+  "recall_round": {
+    "tests": 3,
+    "recall": true
+  }
+}

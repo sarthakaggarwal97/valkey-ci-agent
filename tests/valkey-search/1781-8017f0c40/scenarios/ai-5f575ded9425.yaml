@@ -1,0 +1,165 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search ab74d84c67dc..8017f0c40933.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-5f575ded9425
+seed: 1783
+experiment:
+  id: proposed.ft-text-field-order
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+    commands:
+    - command:
+      - FT.CREATE
+      - idx
+      - 'ON'
+      - HASH
+      - PREFIX
+      - '1'
+      - 'doc:'
+      - SCHEMA
+      - x
+      - AS
+      - title
+      - TEXT
+      - WITHSUFFIXTRIE
+      - z
+      - AS
+      - body
+      - TEXT
+      - y
+      - AS
+      - summary
+      - TEXT
+      node: 0
+      expect:
+        equals: OK
+    - command:
+      - HSET
+      - doc:1
+      - x
+      - hello
+      - z
+      - world
+      - y
+      - greetings
+      node: 0
+      expect:
+        equals: 3
+    - command:
+      - FT.SEARCH
+      - idx
+      - '@title:hello'
+      - NOCONTENT
+      node: 1
+      wait_s: 45
+      expect:
+        equals:
+        - 1
+        - doc:1
+      compare: unordered
+    - command:
+      - FT.SEARCH
+      - idx
+      - '@body:world'
+      - NOCONTENT
+      node: 1
+      expect:
+        equals:
+        - 1
+        - doc:1
+      compare: unordered
+    - command:
+      - FT.SEARCH
+      - idx
+      - '@summary:greetings'
+      - NOCONTENT
+      node: 1
+      expect:
+        equals:
+        - 1
+        - doc:1
+      compare: unordered
+    - command:
+      - SAVE
+      node: 0
+      expect:
+        equals: OK
+    - restart: true
+      node: 0
+    - command:
+      - FT.SEARCH
+      - idx
+      - hello
+      - NOCONTENT
+      node: 1
+      wait_s: 45
+      expect:
+        equals:
+        - 1
+        - doc:1
+      compare: unordered
+    - command:
+      - FT.SEARCH
+      - idx
+      - '@title:hello'
+      - NOCONTENT
+      node: 1
+      expect_difference: true
+      expect:
+        equals:
+        - 1
+        - doc:1
+      compare: unordered
+    - command:
+      - FT.SEARCH
+      - idx
+      - '@title:world'
+      - NOCONTENT
+      node: 1
+      expect_difference: true
+      expect:
+        equals:
+        - 0
+      compare: unordered
+    - command:
+      - FT.SEARCH
+      - idx
+      - '@body:world'
+      - NOCONTENT
+      node: 1
+      expect_difference: true
+      expect:
+        equals:
+        - 1
+        - doc:1
+      compare: unordered
+    - command:
+      - FT.SEARCH
+      - idx
+      - '@summary:greetings'
+      - NOCONTENT
+      node: 1
+      expect_difference: true
+      expect:
+        equals:
+        - 1
+        - doc:1
+      compare: unordered
+    - command:
+      - FT.SEARCH
+      - idx
+      - '*llo'
+      - NOCONTENT
+      node: 1
+      expect_difference: true
+      expect:
+        equals:
+        - 1
+        - doc:1
+      compare: unordered
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

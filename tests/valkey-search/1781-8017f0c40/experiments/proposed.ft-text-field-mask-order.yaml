@@ -1,0 +1,71 @@
+extends: [valkey.liveness]
+id: proposed.ft-text-field-mask-order
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Text field numbers must follow alias order on every path. FT._DEBUG TEXTINFO WITHKEYS
+    WITHPOSITIONS exposes each posting's field mask: the parent numbers text fields
+    in declared order at FT.CREATE but in alias (RDB section) order after a reload,
+    so its masks differ from the fixed build at create time and change across a SAVE+restart;
+    the fixed build numbers them in alias order everywhere.
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's module build, {$ref: artifacts.module_parent.path}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+    appendonly: {type: string, enum: ["yes", "no"], default: "no"}
+components:
+- use: valkey.action.commands
+  id: ft
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    server_config: {appendonly: {$ref: inputs.appendonly}}
+    timeout_s: 30
+    checks: {faults: true, replica: true}
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "doc:", SCHEMA, title, TEXT,
+        WITHSUFFIXTRIE, num, NUMERIC, body, TEXT], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 1, "k:", SCHEMA, a, AS, zebra,
+        TEXT, b, AS, mango, TEXT, c, AS, apple, TEXT], expect: {equals: OK}}
+    - {command: [HSET, "doc:1", title, hello, num, 5, body, world], expect: {equals: 3}}
+    - {command: [HSET, "k:1", a, tiger, b, lion, c, bear], expect: {equals: 3}}
+    - {command: [FT.SEARCH, idx, "@title:hello", NOCONTENT], wait_s: 30, expect: {
+        equals: [1, "doc:1"]}}
+    - {command: [FT.SEARCH, idx2, "@zebra:tiger", NOCONTENT], wait_s: 30, expect: {
+        equals: [1, "k:1"]}}
+    - {command: [FT.SEARCH, idx, "@body:hello", NOCONTENT], expect: {equals: [0]}}
+    - {command: [FT.SEARCH, idx, "*llo", NOCONTENT], expect: {equals: [1, "doc:1"]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, hello, WITHKEYS, WITHPOSITIONS],
+      expect_difference: true, expect: {equals: [["hello", ["doc:1", 0, 2]]]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, world, WITHKEYS, WITHPOSITIONS],
+      expect_difference: true, expect: {equals: [["world", ["doc:1", 0, 1]]]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx2, PREFIX, tiger, WITHKEYS, WITHPOSITIONS],
+      expect_difference: true, expect: {equals: [["tiger", ["k:1", 0, 4]]]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx2, PREFIX, bear, WITHKEYS, WITHPOSITIONS],
+      expect_difference: true, expect: {equals: [["bear", ["k:1", 0, 1]]]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx2, PREFIX, lion, WITHKEYS, WITHPOSITIONS],
+      expect: {equals: [["lion", ["k:1", 0, 2]]]}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [FT.SEARCH, idx, "@title:hello", NOCONTENT], wait_s: 60, expect: {
+        equals: [1, "doc:1"]}}
+    - {command: [FT.SEARCH, idx2, "@zebra:tiger", NOCONTENT], wait_s: 60, expect: {
+        equals: [1, "k:1"]}}
+    - {command: [FT.SEARCH, idx, "*llo", NOCONTENT], expect: {equals: [1, "doc:1"]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx, PREFIX, hello, WITHKEYS, WITHPOSITIONS],
+      compare: skip, expect: {equals: [["hello", ["doc:1", 0, 2]]]}}
+    - {command: [FT._DEBUG, TEXTINFO, idx2, PREFIX, tiger, WITHKEYS, WITHPOSITIONS],
+      compare: skip, expect: {equals: [["tiger", ["k:1", 0, 4]]]}}
+required_events: [ft.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ft}

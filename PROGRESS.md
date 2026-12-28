@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-28T04:40+00:00.
+Updated 2026-12-28T04:47+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2752 | 0 | #12477 (2023-08-14) | 2 | 9.3 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 756 | 0 | f8106e72e984 (2024-11-27) | 0 | 0.4 |
+| valkey-io/valkey-search | 757 | 0 | f8106e72e984 (2024-11-27) | 1 | 0.6 |
 
 ## Last runs
 
@@ -28,15 +28,16 @@ Updated 2026-12-28T04:40+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-27T23:53:42+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52190893467): 0 merge(s) tested, 0 without a code change.
+[2026-12-28T04:47:30+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52194562930): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey-search#1781](https://github.com/valkey-io/valkey-search/pull/1781) ([tests](tests/valkey-search/1781-8017f0c40/)): fix(index): number text fields in alias order on every node (#1781): 3 of 6 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1136 of 1799 tested (63%)
+- Merges whose tests reached the change: 1137 of 1800 tested (63%)
 - Changed-line coverage: median 100% of 1221 merge(s) measured, 73 under 50%
-- Recall: 314 parents flagged of 465 fix merges
-- Claude: $3.66 in the last 24 hours, $218.17 in the last 7 days, $12890.12 in all
+- Recall: 315 parents flagged of 466 fix merges
+- Claude: $30.70 in the last 24 hours, $245.21 in the last 7 days, $12917.16 in all
 - Issues filed: 92
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

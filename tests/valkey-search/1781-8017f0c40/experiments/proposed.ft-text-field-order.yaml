@@ -1,0 +1,45 @@
+extends: [valkey.liveness]
+id: proposed.ft-text-field-order
+deployment:
+  modes: [standalone]
+metadata:
+  description: Text field numbers must agree across cluster nodes after one node reloads
+    the index schema from its RDB; field-scoped FT.SEARCH masks fan out via the coordinator
+    and are judged against both module builds
+inputs:
+  required: [module, module_parent, commands]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The module build under test, {$ref: artifacts.module.path}"
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build of the module, {$ref: artifacts.module_parent.path}"
+    commands:
+      type: array
+      description: "The compared sequence: create a text index whose alias order differs\
+        \ from declaration order, index a document, SAVE and restart one node, then\
+        \ FT.SEARCH from the other node with the replies the fix changes marked expect_difference"
+components:
+- use: valkey.action.commands
+  id: ft
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    cluster: true
+    nodes: 2
+    resp: 2
+    timeout_s: 60
+    server_config: {search.use-coordinator: "yes"}
+    commands: {$ref: inputs.commands}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [ft.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ft}
