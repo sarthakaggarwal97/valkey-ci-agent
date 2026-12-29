@@ -114,7 +114,9 @@ class Module:
     its commands and pitfalls, and what the runner needs first: ``setup``, bash run once before any build, which
     may keep downloads in ``$DEPS_DIR``, a directory cached under ``deps`` (the version of what it fetches).
     ``buildable`` names a file the build commands need: a commit whose tree lacks it predates the recipe's
-    reach, so the walk does its merge without a job instead of failing the build forever."""
+    reach, so the walk does its merge without a job instead of failing the build forever. ``hidden_configs``
+    names the module's hidden configs, which it never registers with Valkey: a config file that sets one makes
+    every server exit at startup with 'Unused Module Configuration', so a proposal that sets one is dropped."""
 
     branch: str
     file: str
@@ -123,6 +125,7 @@ class Module:
     setup: str = ""
     deps: str = ""
     buildable: str = ""
+    hidden_configs: tuple[str, ...] = ()
 
 
 # The module repositories, by repository name (a fork builds as its upstream). Adding a module is one entry.
@@ -159,6 +162,10 @@ fi""",
         branch="main", file=".build-release/libsearch.so", deps="1.0.0-rc1",
         # Before #33 (0805ebc) brought CMake and build.sh, the tree builds only with Bazel: nothing to run.
         buildable="build.sh",
+        # Built Hidden() in src/valkey_search_options.cc: ModuleConfigManager::Init never registers them,
+        # so a config file that sets one exits with 'Unused Module Configuration' (valkey-search #1800's
+        # walk lost one of its eight tests to search.use-coordinator).
+        hidden_configs=("search.use-coordinator", "search.enable-vector-sharing"),
         # The project's own prebuilt gRPC, Protobuf and Abseil (its devcontainer installs the same package);
         # older commits (#75 to #85 at least) also link libsystemd.
         setup="""sudo apt-get install -y cmake ninja-build libsystemd-dev

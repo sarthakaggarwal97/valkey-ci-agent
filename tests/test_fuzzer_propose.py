@@ -1197,6 +1197,27 @@ def test_a_module_change_needs_the_pinned_valkey(tmp_path, fuzzer_dir):
         _propose(StubRunner(), tmp_path, fuzzer_dir, change=_change(**JSON_CHANGE))
 
 
+def test_a_hidden_module_config_in_server_config_is_rejected(tmp_path, fuzzer_dir, valkey_checkout):
+    # valkey-search builds search.use-coordinator Hidden(): ModuleConfigManager::Init never registers it with
+    # Valkey, so a server whose config file sets it exits with 'Unused Module Configuration' and the test is
+    # skipped whole (valkey-search #1800's walk lost one of its eight tests to it). The validation drops it.
+    search_change = dict(repo="valkey-io/valkey-search", pr_number=1800, title="Validate schemas",
+                         fetch_ref="refs/pull/1800/head",
+                         diff="diff --git a/src/schema_manager.cc b/src/schema_manager.cc\n")
+    hidden = USES_MODULE.replace(
+        "base_port: 7200}", "base_port: 7200, server_config: {search.use-coordinator: 'yes'}}")
+    plain = USES_MODULE.replace("seed: 9", "seed: 10")
+    runner = StubRunner(_answer([{"rationale": "coordinator on", "scenario": hidden},
+                                 {"rationale": "plain", "scenario": plain}],
+                                [{"experiment": MODULE_PROPOSED}]),
+                        _answer([], []))
+    run, result, out = _propose(runner, tmp_path, fuzzer_dir, change=_change(**search_change), valkey_sha=PINNED)
+    assert [s["rationale"] for s in result["scenarios"]] == ["plain"]
+    [dropped] = result["dropped"]
+    assert "search.use-coordinator" in dropped["error"]
+    assert "Unused Module Configuration" in dropped["error"]
+
+
 def test_a_change_to_the_module_api_may_load_one_of_the_test_modules(tmp_path, fuzzer_dir, valkey_checkout):
     seen: dict[str, str] = {}
     loads = USES_MODULE.replace("proposed.json-get", "proposed.datatype")

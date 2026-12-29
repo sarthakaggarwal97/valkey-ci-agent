@@ -675,7 +675,7 @@ def _check_and_compile(
 def _check_and_validate(
     proposal: Proposal, *, change: Change, candidates: Path, accepted: Path, experiment_dir: Path,
     validator: Validator, taken: set[str], experiments: dict[str, ExperimentProposal], declared: tuple[str, ...],
-    configs: frozenset[str] | None = None,
+    configs: frozenset[str] | None = None, hidden_configs: frozenset[str] = frozenset(),
 ) -> None:
     """Check, name, validate and, if it holds, accept one proposal.
 
@@ -711,13 +711,13 @@ def _check_and_validate(
         if not experiment.valid:
             proposal.error = f"uses experiment {proposal.experiment}, which did not compile: {experiment.error}"
             return
+    # instance_configs too: a per-role or per-instance setting lands in that instance's config file the
+    # same unprobed way server_config does, and one the build lacks kills it at startup just the same.
+    instance_configs = doc["deployment"].get("instance_configs")
+    layers = [doc["deployment"].get("server_config"),
+              *(instance_configs.values() if isinstance(instance_configs, dict) else ())]
+    settings = {str(key) for layer in layers if isinstance(layer, dict) for key in layer}
     if configs is not None:
-        # instance_configs too: a per-role or per-instance setting lands in that instance's config file the
-        # same unprobed way server_config does, and one the build lacks kills it at startup just the same.
-        instance_configs = doc["deployment"].get("instance_configs")
-        layers = [doc["deployment"].get("server_config"),
-                  *(instance_configs.values() if isinstance(instance_configs, dict) else ())]
-        settings = {str(key) for layer in layers if isinstance(layer, dict) for key in layer}
         unknown = sorted(settings - configs)
         if unknown:
             proposal.error = (
@@ -727,6 +727,16 @@ def _check_and_validate(
                 "with CONFIG SET marked expect_difference."
             )
             return
+    hidden = sorted(settings & hidden_configs)
+    if hidden:
+        # The module never registers a hidden config with Valkey (valkey-search #1800's walk: a server whose
+        # config file set search.use-coordinator exited with 'Unused Module Configuration').
+        proposal.error = (
+            f"the deployment's server config sets {', '.join(hidden)}, a hidden module config the module does "
+            "not register with Valkey: every server exits at startup with 'Unused Module Configuration' and "
+            "the test is skipped whole. Leave hidden configs out of server_config."
+        )
+        return
     rendered = _render_scenario(doc, change)
     candidate = candidates / f"{scenario_id}.yaml"
     candidate.write_text(rendered + artifacts_block(declared), encoding="utf-8")
@@ -1291,13 +1301,16 @@ def propose(
         _check_and_compile(experiment, change=change, candidates=candidates, accepted=experiment_dir,
                            lister=lister, taken=experiments, declared=declared)
 
-    # The settings a Valkey change's builds know; a module's builds load into the pinned Valkey, which has them all.
+    # The settings a Valkey change's builds know; a module's builds load into the pinned Valkey, which has them
+    # all — except the module's own hidden configs, which it never registers (valkey-search #1800's walk).
     configs = known_configs(workdir / "valkey") if not is_module and valkey_ok else None
+    hidden_configs = frozenset(MODULES[checkout_name(change.repo)].hidden_configs) if is_module else frozenset()
 
     def validate_one(proposal: Proposal) -> None:
         _check_and_validate(proposal, change=change, candidates=candidates, accepted=accepted,
                             experiment_dir=experiment_dir, validator=validator, taken=taken,
-                            experiments=experiments, declared=declared, configs=configs)
+                            experiments=experiments, declared=declared, configs=configs,
+                            hidden_configs=hidden_configs)
 
     if is_module:
         references_rule = _MODULE_RULE
