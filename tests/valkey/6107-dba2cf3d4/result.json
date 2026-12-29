@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "dba2cf3d4b37d3f61b8cd67368013559bcffcaaa",
+  "parent": "c9ff6de1c617a0d5f903afd16bf516f94b7a4476",
+  "pr": 6107,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix query buffer limit log reading past the client's buffer (#6107)",
+  "date": "2026-12-29",
+  "unstable": "dba2cf3d4b37d3f61b8cd67368013559bcffcaaa",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 4.4453,
+  "findings": [],
+  "recorded": [],
+  "reason": "The fix clamps a log-only read: handleQbLimitReached() logged the first 64 bytes of c->querybuf via sdscatrepr(bytes, c->querybuf, 64), reading past the string's logical length when the query-buffer limit was tripped with a short buffer (reachable only inside MULTI, where queued argv_len_sums plus a tiny trailing command exceeds client-query-buffer-limit). The fix uses min(sdslen(c->querybuf), 64). In every reachable path a short querybuf is backed by thread_shared_qb (16 KB) or a big-arg sds (>=32 KB), so the 64-byte read always stays inside the heap allocation and reads only stale, zero-init"
+}

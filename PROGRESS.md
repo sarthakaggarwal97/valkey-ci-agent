@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-29T21:19+00:00.
+Updated 2026-12-29T21:21+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2761 | 0 | #12477 (2023-08-14) | 9 | 2.7 |
+| valkey-io/valkey | 2763 | 0 | #12477 (2023-08-14) | 11 | 3.0 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 759 | 0 | f8106e72e984 (2024-11-27) | 2 | 0.9 |
@@ -13,8 +13,10 @@ Updated 2026-12-29T21:19+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-29T20:21:45+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52605810933): 0 merge(s) tested, 0 without a code change.
+[2026-12-29T21:21:59+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52611313236): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5552](https://github.com/valkey-io/valkey/pull/5552) ([tests](tests/valkey/5552-c9ff6de1c/)): src/socket.c: fix compiling on macOS < 10.11 (#5552): declined: The change only adds `&& defined(TCP_CONNECTION_INFO)` to the `__APPLE__` preprocessor branch of connTcpSocketIsClosing in src/socket.c, fixing compilation on macOS < 10.11. It is a build fix with no behaviour change on any platform where the code previously compiled, and the fuzzer runs o
+- [valkey-io/valkey#6107](https://github.com/valkey-io/valkey/pull/6107) ([tests](tests/valkey/6107-dba2cf3d4/)): Fix query buffer limit log reading past the client's buffer (#6107): declined: The fix clamps a log-only read: handleQbLimitReached() logged the first 64 bytes of c->querybuf via sdscatrepr(bytes, c->querybuf, 64), reading past the string's logical length when the query-buffer limit was tripped with a short buffer (reachable only inside MULTI, where queued argv_len_s
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +38,7 @@ Updated 2026-12-29T21:19+00:00.
 - Merges whose tests reached the change: 1139 of 1804 tested (63%)
 - Changed-line coverage: median 100% of 1223 merge(s) measured, 73 under 50%
 - Recall: 315 parents flagged of 466 fix merges
-- Claude: $34.10 in the last 24 hours, $114.75 in the last 7 days, $12951.26 in all
+- Claude: $38.80 in the last 24 hours, $119.46 in the last 7 days, $12955.96 in all
 - Issues filed: 93
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

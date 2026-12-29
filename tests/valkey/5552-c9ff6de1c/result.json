@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "c9ff6de1c617a0d5f903afd16bf516f94b7a4476",
+  "parent": "143686c93af1decf0f92032af23925d29ca41f3b",
+  "pr": 5552,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "src/socket.c: fix compiling on macOS < 10.11 (#5552)",
+  "date": "2026-12-29",
+  "unstable": "dba2cf3d4b37d3f61b8cd67368013559bcffcaaa",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2619,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only adds `&& defined(TCP_CONNECTION_INFO)` to the `__APPLE__` preprocessor branch of connTcpSocketIsClosing in src/socket.c, fixing compilation on macOS < 10.11. It is a build fix with no behaviour change on any platform where the code previously compiled, and the fuzzer runs on Linux, where the __APPLE__ branch is never compiled at all \u2014 both builds produce identical code. There is no runtime path a scenario could reach."
+}
