@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-29T19:11+00:00.
+Updated 2026-12-29T19:12+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-29T19:11+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-29T19:11:21+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52581802233): 1 merge(s) tested, 0 without a code change.
+[2026-12-29T19:12:31+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52593605780): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5739](https://github.com/valkey-io/valkey/pull/5739) ([tests](tests/valkey/5739-dda9128cf/)): Make aof-disable-auto-gc a public config (#5739): 6 of 9 test(s) reached the change, coverage 100%
-- model `persistence` for [valkey-io/valkey#5739](https://github.com/valkey-io/valkey/pull/5739): no model change: Rule checked: the model's manifest abstraction and the rewrite-completion order. `man` holds exactly the entries a restart loads — the base and the incremental files (`Named`, `LoadAof` mirror `loadAppendOnlyFiles`, which reads only `base_aof_info` and `incr_aof_list`, never HISTORY
 
 ### valkey-io/valkey-bloom
 
