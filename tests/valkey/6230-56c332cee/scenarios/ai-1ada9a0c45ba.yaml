@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 88be786fa237..56c332ceeb61.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-1ada9a0c45ba
+seed: 62301
+experiment:
+  id: proposed.siphash-nocase-equivalence
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

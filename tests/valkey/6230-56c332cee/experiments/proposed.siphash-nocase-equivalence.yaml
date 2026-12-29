@@ -1,0 +1,69 @@
+extends: [valkey.liveness]
+id: proposed.siphash-nocase-equivalence
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    siphash_nocase's 8-byte lowercase was rewritten as branchless SWAR; it backs every
+    case-insensitive hash table (command and subcommand sets, config names, script
+    SHA1s, function and library names, ACL command rules). This sequence drives case-variant
+    lookups through each of those dicts, with names that put A-Z, a-z and the adjacent
+    boundary bytes ('-' 0x2d, '_' 0x5f, hex digits) and a non-ASCII byte inside the
+    8-byte SWAR words, and names whose length mixes the SWAR loop with the siptlw
+    tail. Replies must match the parent build exactly: any divergence or a libraryUnlink
+    assertion crash is a finding.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: nocase
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [SET, k1, hello], expect: {equals: OK}}
+    - {command: [GETRANGE, k1, 0, -1], expect: {equals: hello}}
+    - {command: [getrange, k1, 0, -1], expect: {equals: hello}}
+    - {command: [GeTrAnGe, k1, 0, 0], expect: {equals: h}}
+    - {command: [SETRANGE, k1, 5, " world"], expect: {equals: 11}}
+    - {command: [sEtRaNgE, k1, 0, H], expect: {equals: 11}}
+    - {command: [GETRANGE, k1, 0, -1], expect: {equals: "Hello world"}}
+    - {command: [PERSIST, k1], expect: {equals: 0}}
+    - {command: [INCRBYFLOAT, f, 1.5], expect: {equals: "1.5"}}
+    - {command: [iNcRbYfLoAt, f, 1.5], expect: {equals: "3"}}
+    - {command: [CLIENT, NO-EVICT, on], expect: {equals: OK}}
+    - {command: [client, No-EvIcT, off], expect: {equals: OK}}
+    - {command: [CLIENT, NO-TOUCH, ON], expect: {equals: OK}}
+    - {command: [CONFIG, SET, MAXMEMORY-POLICY, allkeys-lru], expect: {equals: OK}}
+    - {command: [CONFIG, SET, MaxMemory-Policy, noeviction], expect: {equals: OK}}
+    - {command: [CONFIG, GET, maxmemory-policy], expect: {exists: true}}
+    - {command: [CONFIG, SET, Proto-Max-Bulk-Len, "536870912"], expect: {equals: OK}}
+    - {command: [CONFIG, SET, LAZYFREE-LAZY-EXPIRE, "yes"], expect: {equals: OK}}
+    - {command: [SCRIPT, LOAD, "return 1"], expect: {equals: e0e1f9fabfc9d4800c877a703b823ac0578ff831}}
+    - {command: [EVALSHA, E0E1F9FABFC9D4800C877A703B823AC0578FF831, "0"], expect: {
+        equals: 1}}
+    - {command: [FUNCTION, LOAD, "#!lua name=siphashlib\nserver.register_function('My_Test_Function_Alpha',\
+          \ function(keys, args) return 7 end)"], expect: {equals: siphashlib}}
+    - {command: [FCALL, my_test_function_alpha, "0"], expect: {equals: 7}}
+    - {command: [FCALL, MY_TEST_FUNCTION_ALPHA, "0"], expect: {equals: 7}}
+    - {command: [FCALL, mY_tEsT_fUnCtIoN_aLpHa, "0"], expect: {equals: 7}}
+    - {command: [FUNCTION, LOAD, "#!lua name=siphashlib2\nserver.register_function('MY_TEST_FUNCTION_alpha',\
+          \ function(keys, args) return 8 end)"], expect: {error: true}}
+    - {command: [FUNCTION, LOAD, "#!lua name=siphashlib3\nserver.register_function('Fn_CaseDup_Xy',\
+          \ function(keys, args) return 1 end)\nserver.register_function('FN_CASEDUP_XY',\
+          \ function(keys, args) return 2 end)"], expect: {error: true}}
+    - {command: [ACL, SETUSER, tester, on, ">secretpw", "~*", "+GETRANGE", "+SeTrAnGe",
+        "+iNcRbYfLoAt"], expect: {equals: OK}}
+    - {command: [!!binary "wUJDREVGR0g=", x], expect: {error: true}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [nocase.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: nocase}

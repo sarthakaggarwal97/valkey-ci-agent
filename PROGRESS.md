@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-29T21:56+00:00.
+Updated 2026-12-29T22:06+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2763 | 0 | #12477 (2023-08-14) | 11 | 3.0 |
+| valkey-io/valkey | 2765 | 0 | #12477 (2023-08-14) | 13 | 3.3 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 759 | 0 | f8106e72e984 (2024-11-27) | 2 | 0.9 |
@@ -13,10 +13,11 @@ Updated 2026-12-29T21:56+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-29T21:21:59+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52611313236): 2 merge(s) tested, 0 without a code change.
+[2026-12-29T22:06:58+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52616558439): 2 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5552](https://github.com/valkey-io/valkey/pull/5552) ([tests](tests/valkey/5552-c9ff6de1c/)): src/socket.c: fix compiling on macOS < 10.11 (#5552): declined: The change only adds `&& defined(TCP_CONNECTION_INFO)` to the `__APPLE__` preprocessor branch of connTcpSocketIsClosing in src/socket.c, fixing compilation on macOS < 10.11. It is a build fix with no behaviour change on any platform where the code previously compiled, and the fuzzer runs o
-- [valkey-io/valkey#6107](https://github.com/valkey-io/valkey/pull/6107) ([tests](tests/valkey/6107-dba2cf3d4/)): Fix query buffer limit log reading past the client's buffer (#6107): declined: The fix clamps a log-only read: handleQbLimitReached() logged the first 64 bytes of c->querybuf via sdscatrepr(bytes, c->querybuf, 64), reading past the string's logical length when the query-buffer limit was tripped with a short buffer (reachable only inside MULTI, where queued argv_len_s
+- [valkey-io/valkey#5952](https://github.com/valkey-io/valkey/pull/5952) ([tests](tests/valkey/5952-88be786fa/)): Prefer forkless over dual channel (#5952): 1 of 7 test(s) reached the change, coverage 87%
+- [valkey-io/valkey#6230](https://github.com/valkey-io/valkey/pull/6230) ([tests](tests/valkey/6230-56c332cee/)): perf(siphash): vectorize 8-byte lowercase in siphash_nocase via SWAR (#6230): 0 of 2 test(s) reached the change, coverage 100%
+- model `replication` for [valkey-io/valkey#5952](https://github.com/valkey-io/valkey/pull/5952): no model change: Rule checked: the model's channel-choice guards and the ID rules behind the properties — DualFork fires iff DualChannel /\ CanSync(r) /\ ~CanPartial(r, p), which is syncCommand's "+DUALCHANNELSYNC on a failed PSYNC from a dual-channel-capable replica"; FullSync is guarded by ~DualCh
 
 ### valkey-io/valkey-bloom
 
@@ -35,10 +36,10 @@ Updated 2026-12-29T21:56+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1139 of 1804 tested (63%)
-- Changed-line coverage: median 100% of 1223 merge(s) measured, 73 under 50%
+- Merges whose tests reached the change: 1140 of 1806 tested (63%)
+- Changed-line coverage: median 100% of 1225 merge(s) measured, 73 under 50%
 - Recall: 315 parents flagged of 466 fix merges
-- Claude: $38.80 in the last 24 hours, $119.46 in the last 7 days, $12955.96 in all
+- Claude: $60.76 in the last 24 hours, $141.41 in the last 7 days, $12977.92 in all
 - Issues filed: 93
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -133,7 +134,7 @@ Updated 2026-12-29T21:56+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 32 asked for, 29 with no model change, 0 rejected, 0 failed; 3 pull request(s)
+- Model updates: 33 asked for, 30 with no model change, 0 rejected, 0 failed; 3 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/273

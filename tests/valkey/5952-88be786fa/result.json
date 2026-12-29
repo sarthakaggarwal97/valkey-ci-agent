@@ -1,0 +1,37 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "88be786fa23717d248ccc56cbf44bee0730f5916",
+  "parent": "dba2cf3d4b37d3f61b8cd67368013559bcffcaaa",
+  "pr": 5952,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Prefer forkless over dual channel (#5952)",
+  "date": "2026-12-29",
+  "unstable": "56c332ceeb614d01781aabf0fd57dd95752809ee",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 7,
+  "proven": 1,
+  "hunted": 7,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 64,
+    "executed": 56,
+    "percent": 87,
+    "uncovered": [
+      "src/rdb.c:1878",
+      "src/rdb.c:1883",
+      "src/replication.c:1494",
+      "src/replication.c:1497",
+      "src/replication.c:1502",
+      "src/replication.c:1505",
+      "src/replication.c:1597",
+      "src/replication.c:1722"
+    ],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 8.2092,
+  "findings": [],
+  "recorded": []
+}

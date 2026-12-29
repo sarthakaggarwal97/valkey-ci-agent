@@ -1,0 +1,43 @@
+extends: [valkey.liveness]
+id: proposed.psync-forkless-over-dual-channel
+deployment:
+  modes: [standalone]
+metadata:
+  description: A dual-channel-capable PSYNC gets a forkless full sync (+FULLRESYNC)
+    instead of +DUALCHANNELSYNC when forkless is preferred and can serve it; fallback
+    cohorts (no inband-repl, compression) still get +DUALCHANNELSYNC
+components:
+- use: valkey.action.commands
+  id: psync
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      forkless-infrastructure-enabled: "yes"
+      forkless-policy: prefer-forkless
+      dual-channel-replication-enabled: "yes"
+      repl-diskless-sync: "yes"
+      repl-diskless-sync-delay: "0"
+    timeout_s: 20
+    commands:
+    - {command: [SET, seed-key, v], expect: {equals: OK}}
+    - {connection: c1, command: [REPLCONF, capa, eof, capa, psync2, capa, dual-channel,
+        capa, inband-repl], expect: {equals: OK}}
+    - {connection: c1, command: [PSYNC, "?", "-1"], expect_difference: true, expect: {
+        contains: FULLRESYNC}}
+    - {connection: c2, command: [REPLCONF, capa, eof, capa, psync2, capa, dual-channel],
+      expect: {equals: OK}}
+    - {connection: c2, command: [PSYNC, "?", "-1"], expect: {contains: DUALCHANNELSYNC}}
+    - {command: [CONFIG, SET, repl-compression, lz4], expect: {equals: OK}}
+    - {connection: c3, command: [REPLCONF, capa, eof, capa, psync2, capa, dual-channel,
+        capa, inband-repl, capa, lz4], expect: {equals: OK}}
+    - {connection: c3, command: [PSYNC, "?", "-1"], expect: {contains: DUALCHANNELSYNC}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [psync.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: psync}

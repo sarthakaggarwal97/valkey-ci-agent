@@ -1,0 +1,41 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "56c332ceeb614d01781aabf0fd57dd95752809ee",
+  "parent": "88be786fa23717d248ccc56cbf44bee0730f5916",
+  "pr": 6230,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "perf(siphash): vectorize 8-byte lowercase in siphash_nocase via SWAR (#6230)",
+  "date": "2026-12-29",
+  "unstable": "56c332ceeb614d01781aabf0fd57dd95752809ee",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 2,
+  "proven": 0,
+  "hunted": 2,
+  "dropped": 0,
+  "recall": false,
+  "coverage": {
+    "lines": 7,
+    "executed": 7,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.1926,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-1ada9a0c45ba",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'nocase' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] ABFC9D4800C877A703B823AC0578FF831 0) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-053f0746018b",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'nocase' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] ABFC9D4800C877A703B823AC0578FF831 0) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}
