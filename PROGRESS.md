@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-29T22:13+00:00.
+Updated 2026-12-29T22:14+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2026-12-29T22:13+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-29T22:13:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52624088326): 1 merge(s) tested, 0 without a code change.
+[2026-12-29T22:14:28+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52625140008): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5323](https://github.com/valkey-io/valkey/pull/5323) ([tests](tests/valkey/5323-a3b46ec5c/)): Replace flaky replication flow-control test with unit test (#5323): declined: The change only moves test coverage: it deletes tests/integration/replication-flow-control.tcl and adds a unit test in src/unit/test_io_threads.cpp verifying that a replica's primary-link client is never offloaded to I/O threads. No production code (networking.c, io_threads.c, replication,
 
 ### valkey-io/valkey-bloom
 
