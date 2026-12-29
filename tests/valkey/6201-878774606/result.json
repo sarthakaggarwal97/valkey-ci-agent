@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "878774606247eef6791bb22d7c43bbe002e688c2",
+  "parent": "1008509b591a42bd3847d99b3bc74c2ab52cb86c",
+  "pr": 6201,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Check the string2l result when listing thread ids in the crash report (#6201)",
+  "date": "2026-12-29",
+  "unstable": "878774606247eef6791bb22d7c43bbe002e688c2",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.4726,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is a one-line defensive hardening in the crash-report code (src/debug.c get_ready_to_signal_threads_tids): skip /proc/<pid>/task entries whose names fail string2l instead of using an uninitialized tid. The condition is unreachable in practice \u2014 the kernel only creates numeric tid directories under /proc/<pid>/task, and '.'/'..' are already filtered \u2014 so string2l never fails on a real system and the two builds behave identically on every possible input. The code also only executes inside the fatal-signal handler while the server is already crashing, a path the fuzzer cannot exercise "
+}
