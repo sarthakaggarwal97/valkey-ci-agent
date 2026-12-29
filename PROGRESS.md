@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-29T22:06+00:00.
+Updated 2026-12-29T22:13+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2765 | 0 | #12477 (2023-08-14) | 13 | 3.3 |
+| valkey-io/valkey | 2766 | 0 | #12477 (2023-08-14) | 14 | 3.4 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 759 | 0 | f8106e72e984 (2024-11-27) | 2 | 0.9 |
@@ -13,11 +13,9 @@ Updated 2026-12-29T22:06+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-29T22:06:58+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52616558439): 2 merge(s) tested, 0 without a code change.
+[2026-12-29T22:13:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52624088326): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5952](https://github.com/valkey-io/valkey/pull/5952) ([tests](tests/valkey/5952-88be786fa/)): Prefer forkless over dual channel (#5952): 1 of 7 test(s) reached the change, coverage 87%
-- [valkey-io/valkey#6230](https://github.com/valkey-io/valkey/pull/6230) ([tests](tests/valkey/6230-56c332cee/)): perf(siphash): vectorize 8-byte lowercase in siphash_nocase via SWAR (#6230): 0 of 2 test(s) reached the change, coverage 100%
-- model `replication` for [valkey-io/valkey#5952](https://github.com/valkey-io/valkey/pull/5952): no model change: Rule checked: the model's channel-choice guards and the ID rules behind the properties — DualFork fires iff DualChannel /\ CanSync(r) /\ ~CanPartial(r, p), which is syncCommand's "+DUALCHANNELSYNC on a failed PSYNC from a dual-channel-capable replica"; FullSync is guarded by ~DualCh
+- [valkey-io/valkey#5323](https://github.com/valkey-io/valkey/pull/5323) ([tests](tests/valkey/5323-a3b46ec5c/)): Replace flaky replication flow-control test with unit test (#5323): declined: The change only moves test coverage: it deletes tests/integration/replication-flow-control.tcl and adds a unit test in src/unit/test_io_threads.cpp verifying that a replica's primary-link client is never offloaded to I/O threads. No production code (networking.c, io_threads.c, replication,
 
 ### valkey-io/valkey-bloom
 
@@ -39,7 +37,7 @@ Updated 2026-12-29T22:06+00:00.
 - Merges whose tests reached the change: 1140 of 1806 tested (63%)
 - Changed-line coverage: median 100% of 1225 merge(s) measured, 73 under 50%
 - Recall: 315 parents flagged of 466 fix merges
-- Claude: $60.76 in the last 24 hours, $141.41 in the last 7 days, $12977.92 in all
+- Claude: $61.05 in the last 24 hours, $141.70 in the last 7 days, $12978.21 in all
 - Issues filed: 93
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

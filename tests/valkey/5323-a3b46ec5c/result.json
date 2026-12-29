@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "a3b46ec5c37171cc4ca0f0254d52894e0c6bcc0a",
+  "parent": "56c332ceeb614d01781aabf0fd57dd95752809ee",
+  "pr": 5323,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Replace flaky replication flow-control test with unit test (#5323)",
+  "date": "2026-12-29",
+  "unstable": "a3b46ec5c37171cc4ca0f0254d52894e0c6bcc0a",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2914,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only moves test coverage: it deletes tests/integration/replication-flow-control.tcl and adds a unit test in src/unit/test_io_threads.cpp verifying that a replica's primary-link client is never offloaded to I/O threads. No production code (networking.c, io_threads.c, replication, etc.) is modified, so the change and parent builds have identical runtime behaviour and no scenario can distinguish or exercise anything new."
+}
