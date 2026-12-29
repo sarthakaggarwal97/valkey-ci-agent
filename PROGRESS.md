@@ -1,13 +1,13 @@
 # Fuzzer walk
 
-Updated 2026-12-29T03:06+00:00.
+Updated 2026-12-29T03:09+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
 | valkey-io/valkey | 2752 | 0 | #12477 (2023-08-14) | 0 | 2.0 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
-| valkey-io/valkey-search | 758 | 0 | f8106e72e984 (2024-11-27) | 2 | 0.7 |
+| valkey-io/valkey-search | 759 | 0 | f8106e72e984 (2024-11-27) | 3 | 0.9 |
 
 ## Last runs
 
@@ -28,16 +28,16 @@ Updated 2026-12-29T03:06+00:00.
 
 ### valkey-io/valkey-search
 
-[2026-12-29T01:17:23+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52398379256): 1 merge(s) tested, 0 without a code change.
+[2026-12-29T03:09:30+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52423888668): 1 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey-search#1800](https://github.com/valkey-io/valkey-search/pull/1800) ([tests](tests/valkey-search/1800-d0e8a0185/)): Validate every field of index schemas loaded from outside the module (#1800): 3 of 8 test(s) reached the change, 1 skipped (the run could not start: runner execution failed during deployment.provision: LocalDeploymentError: Instance valkey-0 exited with code 1 after 0.2s, b […] gent/walk-work/merge/.build-release/libsearch.so (version 66304) | 31922:M 29 Dec 2026 01:16:53.324 # Unused Module Configuration: search.use-co); [crash, introduced by #1800](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/278)
+- [valkey-io/valkey-search#1788](https://github.com/valkey-io/valkey-search/pull/1788) ([tests](tests/valkey-search/1788-5522c2430/)): Release parked writers to a time-quota-ignoring holder (#1783) (#1788): 0 of 4 test(s) reached the change
 
 ## Totals
 
-- Merges whose tests reached the change: 1138 of 1801 tested (63%)
+- Merges whose tests reached the change: 1138 of 1802 tested (63%)
 - Changed-line coverage: median 100% of 1221 merge(s) measured, 73 under 50%
 - Recall: 315 parents flagged of 466 fix merges
-- Claude: $38.57 in the last 24 hours, $97.27 in the last 7 days, $12928.70 in all
+- Claude: $45.72 in the last 24 hours, $104.42 in the last 7 days, $12935.85 in all
 - Issues filed: 93
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

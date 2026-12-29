@@ -1,0 +1,86 @@
+extends: [valkey.liveness]
+id: proposed.search-multiexec-ingest-stress
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    FT.SEARCH inside Lua triggers ProcessMultiQueue, which takes the index's time-sliced
+    mutex as a quota-ignoring writer and blocks the main thread until the writer pool
+    drains the multi-mutation queue, while concurrent HSET ingestion and FT.SEARCH
+    queries park writer-pool threads on the exceeded 1ms write quota. Parked writers
+    must join the quota-ignoring holder (change 5522c243) or the main thread deadlocks
+    and the server stops answering.
+inputs:
+  required: [module]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "the module build under test, {$ref: artifacts.module.path}"
+    writer_threads: {type: integer, minimum: 1, maximum: 16, default: 1}
+    reader_threads: {type: integer, minimum: 1, maximum: 16, default: 2}
+    eval_clients: {type: integer, minimum: 1, maximum: 128, default: 8}
+    hset_clients: {type: integer, minimum: 1, maximum: 128, default: 4}
+    search_clients: {type: integer, minimum: 1, maximum: 128, default: 8}
+    stress_s: {type: number, minimum: 1, maximum: 300, default: 30}
+startup_overlays:
+- overlay_id: search-module
+  server_config:
+    loadmodule: {$ref: inputs.module}
+    search.writer-threads: {$ref: inputs.writer_threads}
+    search.reader-threads: {$ref: inputs.reader_threads}
+components:
+- use: valkey.action.commands
+  id: setup
+  timeout_s: 180
+  config:
+    instances: primary
+    timeout_s: 120
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, "1", "doc:", SCHEMA, t, TAG, n,
+        NUMERIC], expect: {equals: OK}}
+    - {command: [EVAL, "for i=1,100 do redis.call('HSET','doc:'..i,'t','x','n',i)\
+          \ end return 'OK'", "0"], expect: {equals: OK}}
+    - {command: [FT.SEARCH, idx, "@t:{x}", LIMIT, "0", "0"], wait_s: 60, expect: {
+        equals: [100]}}
+- use: valkey.workload.benchmark
+  id: hset-load
+  depends_on: [setup]
+  config:
+    instances: primary
+    clients: {$ref: inputs.hset_clients}
+    command: [HSET, "doc:hot", n, "7"]
+- use: valkey.workload.benchmark
+  id: search-load
+  depends_on: [setup]
+  config:
+    instances: primary
+    clients: {$ref: inputs.search_clients}
+    command: [FT.SEARCH, idx, "@t:{x}", LIMIT, "0", "0"]
+- use: valkey.workload.benchmark
+  id: multi-flush
+  depends_on: [setup]
+  config:
+    instances: primary
+    clients: {$ref: inputs.eval_clients}
+    command: [EVAL, "redis.call('HSET',KEYS[1],'t','x','n',ARGV[1]) return redis.call('FT.SEARCH','idx','@t:{x}','LIMIT','0','0')",
+      "1", "doc:lua", "9"]
+- use: valkey.action.sleep
+  id: stress
+  depends_on: [setup]
+  config:
+    seconds: {$ref: inputs.stress_s}
+- use: valkey.action.commands
+  id: verify
+  depends_on: [stress]
+  timeout_s: 180
+  config:
+    instances: primary
+    timeout_s: 60
+    commands:
+    - {command: [PING], expect: {equals: PONG}}
+    - {command: [FT.SEARCH, idx, "@t:{x}", LIMIT, "0", "0"], wait_s: 90, expect: {
+        equals: [101]}}
+required_events: [setup.completed, verify.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: verify}

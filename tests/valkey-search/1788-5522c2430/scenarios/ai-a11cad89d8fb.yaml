@@ -1,0 +1,19 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search d0e8a0185a6c..5522c2430e6a.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-a11cad89d8fb
+seed: 303
+experiment:
+  id: proposed.search-multiexec-ingest-stress
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    writer_threads: 4
+    reader_threads: 4
+    eval_clients: 16
+    hset_clients: 8
+    search_clients: 16
+    stress_s: 30
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

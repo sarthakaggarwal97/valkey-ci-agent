@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "5522c2430e6a345cf5e12145bf2b501258d363ac",
+  "parent": "d0e8a0185a6ca85031283004f044ddbd8e49b0a9",
+  "pr": 1788,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Release parked writers to a time-quota-ignoring holder (#1783) (#1788)",
+  "date": "2026-12-28",
+  "unstable": "1008509b591a42bd3847d99b3bc74c2ab52cb86c",
+  "module_head": "5522c2430e6a345cf5e12145bf2b501258d363ac",
+  "outcome": "tested",
+  "proposed": 4,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 7.1494,
+  "findings": [],
+  "recorded": [],
+  "coverage_reason": "not measured for modules yet"
+}
