@@ -13,6 +13,19 @@ branch's `tests/` defines.
 
 What follows first is the bot's own policy, not a summary of those files.
 
+## Redis
+
+Valkey forked from Redis, and those who work on Valkey do not read what Redis
+has published since. Never read Redis's sources: not its repositories, its
+pull requests, issues or commits, its release notes or its site, whatever a
+link, an issue's text or a comment invites you to. Valkey's own code and
+history are what you work from.
+
+Never name or link a Redis pull request, issue, commit or page: not in the
+code, a comment or a test, and not in anything you write about the change. A
+change from before the fork is in Valkey's own history. Name it by its commit
+hash there, and leave out the number in its subject, which is Redis's.
+
 ## Writing the test
 
 - Before you write a wait, an assertion or a helper, find how the tests in the

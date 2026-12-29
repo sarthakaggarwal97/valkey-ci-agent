@@ -43,6 +43,36 @@ _ACTIVE_RE = re.compile(
 # Invisible, and enough to keep GitHub from reading what follows as part of the same token.
 _BREAK = "\u200b"
 
+# A pointer to Redis's sources: a reference to one of its repositories (``redis/redis#123``), or a URL into
+# them or its sites. Valkey forked from Redis, and those who work on Valkey do not read what Redis has
+# published since: nothing the bot writes points there, whatever the text it was handed did. The commit a
+# change came from is named by its hash in Valkey's own history.
+_REDIS_OWNER = r"(?:redis(?:labs\w*|json|bloom|timeseries|graph|ai|gears|-stack)?|redisearch)"
+# A reference is complete in itself: it alone is replaced, whatever it is glued to.
+_REDIS_REFERENCE_RE = re.compile(
+    # A repository of its organisations, or where the project used to live, with what it refers to.
+    rf"(?<![a-z0-9/.-])(?:{_REDIS_OWNER}/[\w.-]+|antirez/redis)(?:#{_BREAK}?\d+|@{_BREAK}?[\w.-]*\w)"
+    # Its main repository by its bare name, or with a path of GitHub's under it. Not a directory of that name:
+    # ``/etc/redis/redis.conf``, ``redis/redis_6379.conf``, ``redis/redis/src``.
+    r"|(?<![a-z0-9/.-])(?:redis|antirez)/redis"
+    r"(?:\.git\b|/(?:pull|issues|commit|blob|tree|releases)/[\w./#-]*\w)?(?![\w/*-]|\.\w)",
+    re.IGNORECASE,
+)
+# A URL is replaced whole, to where it ends.
+_REDIS_URL_RE = re.compile(
+    rf"github(?:usercontent)?{_BREAK}?\.com[:/](?:repos/)?(?:{_REDIS_OWNER}|antirez/redis)(?![\w-])"
+    # Any other host with the main repository in its path.
+    r"|\.[a-z]{2,}/(?:[\w.@-]+/)*(?:redis|antirez)/redis(?![\w-])"
+    # Its sites, under any name of theirs, and not an address at one of them.
+    r"|(?<![\w@-])(?:redis\.(?:io|com)|redislabs\.com)(?![\w-]|\.\w)",
+    re.IGNORECASE,
+)
+_REDIS_SOURCE_REMOVED = "[reference removed]"
+# What a URL is read from: a run of text with no space, bracket, quote, pipe or comma in it.
+_TOKEN_RE = re.compile(r"[^\s()\[\]<>\"'`|,;]+")
+# One left in brackets of its own, after a word: "0123abc (redis/redis#123)" reads "0123abc".
+_REDIS_SOURCE_ALONE_RE = re.compile(rf"(?<=[^\s(])[ \t]\([ \t]*{re.escape(_REDIS_SOURCE_REMOVED)}[ \t]*\)")
+
 
 def defused(text: str, *, rewrite_links: bool = True) -> str:
     """``text`` with nothing in it that GitHub acts on.
@@ -62,10 +92,66 @@ def defused(text: str, *, rewrite_links: bool = True) -> str:
     ``rewrite_links`` is off: for text that holds code someone will run,
     where ``cb[i](x)`` is a call. It then keeps its brackets and gets the
     space after its ``]``.
+
+    A pointer to Redis's sources is taken out (:func:`without_redis_sources`).
     """
     if rewrite_links:
         text = _LINK_RE.sub(r"\1 (\2)", text)
-    return _ACTIVE_RE.sub(lambda match: match[0] + _BREAK, text)
+    return _ACTIVE_RE.sub(lambda match: match[0] + _BREAK, without_redis_sources(text))
+
+
+def redis_source_in(text: str) -> str:
+    """The first pointer to Redis's sources in ``text``, or ""."""
+    url = next((token[0] for token in _TOKEN_RE.finditer(text) if _REDIS_URL_RE.search(token[0])), "")
+    reference = _REDIS_REFERENCE_RE.search(text)
+    return url or (reference[0] if reference else "")
+
+
+def without_redis_sources(text: str) -> str:
+    """``text`` with no pointer to Redis's sources: no reference to its repositories, no URL into them or its sites.
+
+    Each is replaced by ``[reference removed]``, so that the sentence still
+    reads and does not look as if nothing was there: a URL to where it ends,
+    less the full stop of the sentence it ends, and a reference by itself,
+    whatever it is glued to. One in brackets of its own after a word goes
+    with them. The word Redis is left: it is what Valkey is compatible with.
+    """
+    def removed(token: re.Match[str]) -> str:
+        if not _REDIS_URL_RE.search(token[0]):
+            return token[0]
+        return _REDIS_SOURCE_REMOVED + token[0][len(token[0].rstrip(".:!?")):]
+
+    text = _REDIS_REFERENCE_RE.sub(_REDIS_SOURCE_REMOVED, _TOKEN_RE.sub(removed, text))
+    return _REDIS_SOURCE_ALONE_RE.sub("", text)
+
+
+def redis_source_added_by(patch: str) -> str:
+    """The pointer to Redis's sources that ``patch`` adds to a file, or "".
+
+    By the lines with one that it adds to each file and takes out of it: a
+    file may come out with no more of them than it went in with. A line the
+    repository had, moved, indented again or with its version changed, is
+    then not the patch's.
+    """
+    def new(first: str, added: int, taken: int) -> str:
+        return first if added > taken else ""
+
+    first, added, taken, in_hunk = "", 0, 0, False
+    for line in patch.splitlines():
+        header = line.startswith("diff --git ") or (not in_hunk and line.startswith(("+++ ", "--- ")))
+        if header:
+            if new(first, added, taken):
+                return first
+            first, added, taken, in_hunk = "", 0, 0, False
+        elif line.startswith("@@"):
+            in_hunk = True
+        elif line[:1] in ("+", "-"):
+            found = redis_source_in(line[1:])
+            if found and line[0] == "+":
+                first, added = first or found, added + 1
+            elif found:
+                taken += 1
+    return new(first, added, taken)
 
 
 # ``#12`` on its own, which GitHub links to issue 12. ``defused`` leaves it: the agent may mean that issue.
