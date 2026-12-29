@@ -1,0 +1,67 @@
+extends: [valkey.liveness]
+id: proposed.ft-schema-save-reload
+deployment:
+  modes: [standalone]
+metadata:
+  description: Every schema FT.CREATE accepts must reload from a SAVEd RDB under the
+    new load-time validation, including hash-tagged names, empty-prefix indexes and
+    every index type
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+components:
+- use: valkey.action.commands
+  id: reload
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: 2
+    timeout_s: 20
+    commands:
+    - {command: [FT.CREATE, "{tg}idx", ON, HASH, SCHEMA, tagf, TAG, SEPARATOR, "|",
+        numf, NUMERIC, vecf, VECTOR, HNSW, 6, TYPE, FLOAT32, DIM, 4, DISTANCE_METRIC,
+        L2], expect: {equals: OK}}
+    - {command: [FT.CREATE, idx2, ON, HASH, PREFIX, 2, "p:", "q:", PUNCTUATION, ",.",
+        SCHEMA, t1, TEXT, tg2, TAG], expect: {equals: OK}}
+    - {command: [FT.CREATE, "{t2}idx3", ON, HASH, PREFIX, 2, "{t2}a:", "b:{t2}", SCHEMA,
+        ff, NUMERIC], expect: {equals: OK}}
+    - {command: [HSET, k1, tagf, "x|y", numf, 10, vecf, !!binary "AACAPwAAgD8AAIA/AACAPw=="],
+      expect: {equals: 3}}
+    - {command: [HSET, k2, tagf, y, numf, 20, vecf, !!binary "AAAAQAAAAEAAAABAAAAAQA=="],
+      expect: {equals: 3}}
+    - {command: [HSET, "p:1", t1, "hello world", tg2, x], expect: {equals: 2}}
+    - {command: [HSET, "q:2", t1, "another document", tg2, y], expect: {equals: 2}}
+    - {command: [HSET, "{t2}a:1", ff, 5], expect: {equals: 1}}
+    - {command: [FT.SEARCH, "{tg}idx", "@numf:[0 100]", LIMIT, 0, 0], wait_s: 30,
+      expect: {equals: [2]}}
+    - {command: [FT.SEARCH, idx2, "@tg2:{y}", LIMIT, 0, 0], wait_s: 30, expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, "{t2}idx3", "@ff:[0 100]", LIMIT, 0, 0], wait_s: 30, expect: {
+        equals: [1]}}
+    - {command: [SAVE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [FT.SEARCH, "{tg}idx", "@numf:[0 100]", LIMIT, 0, 0], wait_s: 60,
+      expect: {equals: [2]}}
+    - {command: [FT.SEARCH, idx2, "@tg2:{y}", LIMIT, 0, 0], wait_s: 60, expect: {
+        equals: [1]}}
+    - {command: [FT.SEARCH, "{t2}idx3", "@ff:[0 100]", LIMIT, 0, 0], wait_s: 60, expect: {
+        equals: [1]}}
+    - {command: [FT._LIST], compare: unordered, expect: {contains: idx2}}
+    - {command: [FT.INFO, "{tg}idx"], compare: skip}
+    - {command: [CONFIG, SET, search.max-name-length, 1000], expect_difference: true,
+      expect: {equals: OK}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [reload.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: reload}

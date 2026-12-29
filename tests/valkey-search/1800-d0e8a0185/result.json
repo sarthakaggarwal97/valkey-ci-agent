@@ -1,0 +1,64 @@
+{
+  "repo": "valkey-io/valkey-search",
+  "sha": "d0e8a0185a6ca85031283004f044ddbd8e49b0a9",
+  "parent": "8017f0c409338e08e77d66a7150f93e648fc1c0c",
+  "pr": 1800,
+  "pr_repo": "valkey-io/valkey-search",
+  "subject": "Validate every field of index schemas loaded from outside the module (#1800)",
+  "date": "2026-12-28",
+  "unstable": "1008509b591a42bd3847d99b3bc74c2ab52cb86c",
+  "module_head": "d0e8a0185a6ca85031283004f044ddbd8e49b0a9",
+  "outcome": "tested",
+  "proposed": 8,
+  "proven": 3,
+  "hunted": 7,
+  "dropped": 1,
+  "recall": true,
+  "coverage": null,
+  "cost_usd": 11.5356,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: 26401:S 29 Dec 2026 00:44:47.263 # Short read or OOM loading DB. Unrecoverable error, aborting now.",
+      "scenario": "ai-c91c9973dab9",
+      "seed": 101,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "introduced by #1800",
+      "fingerprint": "9150aea33e4d8820f271",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/278"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: 27722:S 29 Dec 2026 00:46:56.111 # Short read or OOM loading DB. Unrecoverable error, aborting now.",
+      "scenario": "ai-772f965d0ab7",
+      "seed": 102,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "introduced by #1800",
+      "fingerprint": "9150aea33e4d8820f271",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/278"
+    }
+  ],
+  "recorded": [
+    {
+      "scenario": "ai-59b48a72773b",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'reload' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] 00] LIMIT 0 0), 17 (FT.INFO {tg}idx) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-ba47fa35d14c",
+      "build": "merge",
+      "status": "SKIP_UNSUPPORTED",
+      "reason": "the run could not start: runner execution failed during deployment.provision: LocalDeploymentError: Instance valkey-0 exited with code 1 after 0.2s, before answering a PING (process output from /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/runs/ai-ba47fa35d14c-merge-108/artifacts/data/logs/108-419a91ee-valkey-0.stdio.log and /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/runs/ai-ba47fa35d14c-merge-108/artifacts/data/logs/108-419a91ee-valkey-0.log: 31922:M 29 Dec 2026 01:16:53.324 # <search> [notice], tid: 140700018773056, /src/valkey_search.cc:1408: Json not supported! | 31922:M 29 Dec 2026 01:16:53.324 # <search> [notice], tid: 140700018773056, /vmsdk/src/module.cc:162: search module was successfully loaded! | 31922:M 29 Dec 2026 01:16:53.324 * Module 'search' loaded from /home/runner/work/valkey-ci-agent/valkey-ci-agent/walk-work/merge/.build-release/libsearch.so (version 66304) | 31922:M 29 Dec 2026 01:16:53.324 # Unused Module Configuration: search.use-co"
+    }
+  ],
+  "coverage_reason": "not measured for modules yet"
+}

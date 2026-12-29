@@ -1,0 +1,60 @@
+extends: [valkey.liveness]
+id: proposed.ft-create-name-limits
+deployment:
+  modes: [standalone]
+metadata:
+  description: search.max-name-length supersedes the tag/numeric identifier limits
+    and applies to index names, identifiers and aliases
+inputs:
+  required: [module, module_parent]
+  properties:
+    module:
+      type: environment_reference
+      reference_kinds: [artifacts]
+    module_parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: limits
+  config:
+    modules: [{$ref: inputs.module}]
+    modules_parent: [{$ref: inputs.module_parent}]
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [FT.CREATE, tag_long, ON, HASH, PREFIX, 1, "a:", SCHEMA, ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff,
+        TAG], expect_difference: true, expect: {equals: OK}}
+    - {command: [FT.CREATE, num_long, ON, HASH, PREFIX, 1, "b:", SCHEMA, nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn,
+        NUMERIC], expect_difference: true, expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.max-tag-field-length, 5], expect: {equals: OK}}
+    - {command: [FT.CREATE, tagdep, ON, HASH, PREFIX, 1, "c:", SCHEMA, abcdef, TAG],
+      expect_difference: true, expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.max-numeric-field-length, 5], expect: {equals: OK}}
+    - {command: [FT.CREATE, numdep, ON, HASH, PREFIX, 1, "d:", SCHEMA, abcdef, NUMERIC],
+      expect_difference: true, expect: {equals: OK}}
+    - {command: [CONFIG, SET, search.max-name-length, 16], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [CONFIG, GET, search.max-name-length], expect_difference: true, expect: {
+        exists: true}}
+    - {command: [FT.CREATE, index_name_longer_than_sixteen, ON, HASH, PREFIX, 1, "e:",
+        SCHEMA, f1, TAG], expect_difference: true, expect: {error: "An index name\
+          \ can have a maximum length"}}
+    - {command: [FT.CREATE, idx9, ON, HASH, PREFIX, 1, "g:", SCHEMA, identifier_that_is_long,
+        TAG], expect_difference: true, expect: {error: "An identifier can have a maximum\
+          \ length"}}
+    - {command: [FT.CREATE, idx10, ON, HASH, PREFIX, 1, "h:", SCHEMA, f2, AS, alias_longer_than_16,
+        NUMERIC], expect_difference: true, expect: {error: "An attribute name can\
+          \ have a maximum length"}}
+    - {command: [FT.CREATE, sixteen_bytes_ok, ON, HASH, PREFIX, 1, "i:", SCHEMA, f3,
+        TEXT], expect: {equals: OK}}
+    checks:
+      acl: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [limits.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: limits}

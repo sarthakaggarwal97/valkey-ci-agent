@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 8017f0c40933..d0e8a0185a6c.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-28b348627fdc
+seed: 106
+experiment:
+  id: proposed.search-node-kill-schema-reload
+  inputs:
+    signal: SIGTERM
+    target: replica
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7500
+  server_config:
+    loadmodule:
+      $ref: artifacts.module.path

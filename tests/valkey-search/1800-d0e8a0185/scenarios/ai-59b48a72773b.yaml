@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey-search 8017f0c40933..d0e8a0185a6c.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-59b48a72773b
+seed: 103
+experiment:
+  id: proposed.ft-schema-save-reload
+  inputs:
+    module:
+      $ref: artifacts.module.path
+    module_parent:
+      $ref: artifacts.module_parent.path
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

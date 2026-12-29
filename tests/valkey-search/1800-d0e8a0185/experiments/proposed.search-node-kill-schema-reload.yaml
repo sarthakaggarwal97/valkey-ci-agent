@@ -1,0 +1,64 @@
+extends: [valkey.base]
+id: proposed.search-node-kill-schema-reload
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Kill and restart a node while valkey-search holds a populated index;
+    restart and resync must revalidate and reload the schema with no index or acknowledged
+    write lost
+inputs:
+  properties:
+    signal: {type: string, enum: [SIGKILL, SIGTERM], default: SIGKILL}
+    target: {type: string, enum: [replica, primary], default: replica}
+components:
+- use: valkey.action.commands
+  id: create-index
+  depends_on: [writes]
+  config:
+    instances: primary
+    timeout_s: 30
+    commands:
+    - {command: [FT.CREATE, idx, ON, HASH, PREFIX, 1, "ftdoc:", SCHEMA, tagf, TAG,
+        numf, NUMERIC, textf, TEXT, vecf, VECTOR, HNSW, 6, TYPE, FLOAT32, DIM, 4,
+        DISTANCE_METRIC, L2], expect: {equals: OK}}
+    - {command: [HSET, "ftdoc:1", tagf, red, numf, 1, textf, "alpha beta", vecf, !!binary "AACAPwAAgD8AAIA/AACAPw=="],
+      expect: {equals: 4}}
+    - {command: [HSET, "ftdoc:2", tagf, green, numf, 2, textf, "beta gamma", vecf,
+        !!binary "AAAAQAAAAEAAAABAAAAAQA=="], expect: {equals: 4}}
+    - {command: [HSET, "ftdoc:3", tagf, blue, numf, 3, textf, gamma, vecf, !!binary "AACAPwAAgD8AAIA/AACAPw=="],
+      expect: {equals: 4}}
+    - {command: [FT.SEARCH, idx, "@numf:[0 100]", LIMIT, 0, 0], wait_s: 60, expect: {
+        equals: [3]}}
+- use: valkey.fault.process-signal
+  id: kill-node
+  config:
+    when_event: warm-up.completed
+    instance: {$ref: inputs.target}
+    signal: {$ref: inputs.signal}
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: warm-up
+  depends_on: [create-index, kill-node]
+  config: {seconds: 3}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [warm-up]
+  config: {seconds: 10}
+- use: valkey.action.commands
+  id: verify
+  depends_on: [settle]
+  config:
+    instances: all
+    timeout_s: 30
+    commands:
+    - {command: [FT._LIST], wait_s: 90, expect: {contains: idx}}
+    - {command: [FT.SEARCH, idx, "@numf:[0 100]", LIMIT, 0, 0], wait_s: 90, expect: {
+        equals: [3]}}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [warm-up.completed, verify.completed]
+required_evidence:
+- {evidence_id: valkey.fault.injected, source: kill-node}
+- {evidence_id: valkey.command.sequence, source: verify}
