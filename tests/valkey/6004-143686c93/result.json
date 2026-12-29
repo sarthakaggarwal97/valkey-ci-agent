@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "143686c93af1decf0f92032af23925d29ca41f3b",
+  "parent": "4cf3eb2c6354c4b11ab13629ebb981e7c8410e1d",
+  "pr": 6004,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Build fpconv with -O3 instead of -Os (#6004)",
+  "date": "2026-12-29",
+  "unstable": "143686c93af1decf0f92032af23925d29ca41f3b",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2826,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only switches the compiler optimization flag for the vendored fpconv library from -Os to -O3 in deps/fpconv/Makefile. No source code, algorithm, config, or protocol behaviour changes: -O3 preserves standard IEEE floating-point semantics (it does not enable -ffast-math), so double-to-string output is bit-identical. This is a build/performance change with no behaviour change, and any miscompilation it could hypothetically expose is a compiler issue outside what these scenarios can meaningfully target."
+}

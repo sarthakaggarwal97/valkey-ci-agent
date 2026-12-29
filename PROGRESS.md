@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-29T20:17+00:00.
+Updated 2026-12-29T20:20+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2760 | 0 | #12477 (2023-08-14) | 8 | 2.6 |
+| valkey-io/valkey | 2761 | 0 | #12477 (2023-08-14) | 9 | 2.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 759 | 0 | f8106e72e984 (2024-11-27) | 2 | 0.9 |
@@ -13,8 +13,9 @@ Updated 2026-12-29T20:17+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-29T19:44:10+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52599130690): 0 merge(s) tested, 5 without a code change.
+[2026-12-29T20:20:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52604685825): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#6004](https://github.com/valkey-io/valkey/pull/6004) ([tests](tests/valkey/6004-143686c93/)): Build fpconv with -O3 instead of -Os (#6004): declined: The change only switches the compiler optimization flag for the vendored fpconv library from -Os to -O3 in deps/fpconv/Makefile. No source code, algorithm, config, or protocol behaviour changes: -O3 preserves standard IEEE floating-point semantics (it does not enable -ffast-math), so doubl
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-29T20:17+00:00.
 - Merges whose tests reached the change: 1139 of 1804 tested (63%)
 - Changed-line coverage: median 100% of 1223 merge(s) measured, 73 under 50%
 - Recall: 315 parents flagged of 466 fix merges
-- Claude: $33.81 in the last 24 hours, $114.47 in the last 7 days, $12950.98 in all
+- Claude: $34.10 in the last 24 hours, $114.75 in the last 7 days, $12951.26 in all
 - Issues filed: 93
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
