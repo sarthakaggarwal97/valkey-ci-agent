@@ -1,0 +1,19 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8ad19dca408c..dda9128cfd7c.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-389484c57622
+seed: 573905
+experiment:
+  id: valkey.replication-full-resync
+  inputs:
+    pause_s: 4
+    mutation_rate: 2000
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7400
+  server_config:
+    appendonly: 'yes'
+    aof-use-rdb-preamble: 'yes'
+    repl-diskless-sync: 'no'
+    repl-diskless-load: disabled
+    aof-disable-auto-gc: 'yes'

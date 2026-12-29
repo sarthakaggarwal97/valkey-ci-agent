@@ -1,0 +1,56 @@
+extends: [valkey.liveness]
+id: proposed.aof-history-gc-missing-and-undeletable
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    aofDelHistoryFiles meets a HISTORY entry whose file was removed externally (ENOENT,
+    dropped from the manifest) and one whose name exceeds NAME_MAX so unlink fails
+    with ENAMETOOLONG (warning branch), at boot when the config starts off and at
+    runtime when CONFIG SET re-enables auto-GC.
+inputs:
+  required: [gc_at_start]
+  properties:
+    gc_at_start: {type: string, enum: ["yes", "no"]}
+components:
+- use: valkey.action.commands
+  id: gc
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: 2
+    timeout_s: 30
+    server_config:
+      appendonly: "yes"
+      aof-disable-auto-gc: {$ref: inputs.gc_at_start}
+    files:
+      appendonlydir/appendonly.aof.manifest: |
+        file appendonly.aof.1.base.rdb seq 1 type h
+        file appendonly.aof.1.incr.aof seq 1 type h
+        file xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx seq 2 type h
+        file appendonly.aof.2.incr.aof seq 2 type i
+      appendonlydir/appendonly.aof.1.incr.aof: ""
+      appendonlydir/appendonly.aof.2.incr.aof: ""
+    commands:
+    - {command: [SET, k, v1], expect: {equals: OK}}
+    - {command: [CONFIG, SET, aof-disable-auto-gc, "yes"], expect: {equals: OK}}
+    - {command: [CONFIG, GET, "aof-disable-auto-g*"], expect_difference: true, expect: {
+        equals: [aof-disable-auto-gc, "yes"]}}
+    - {command: [CONFIG, SET, aof-disable-auto-gc, "no"], expect: {equals: OK}}
+    - {command: [CONFIG, GET, aof-disable-auto-gc], expect: {equals: [aof-disable-auto-gc,
+          "no"]}}
+    - {command: [BGREWRITEAOF], expect: {equals: "Background append only file rewriting\
+          \ started"}}
+    - {command: [INFO, persistence], wait_s: 30, compare: skip, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [INFO, persistence], compare: skip, expect: {contains: "aof_last_bgrewrite_status:ok"}}
+    - {restart: true, expect: {equals: OK}}
+    - {command: [GET, k], expect: {equals: v1}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [gc.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: gc}

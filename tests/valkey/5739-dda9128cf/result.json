@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "dda9128cfd7cc3be733dd3a9178cc0ddf925c4bd",
+  "parent": "8ad19dca408c630922f6cf97d4959642704b6827",
+  "pr": 5739,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Make aof-disable-auto-gc a public config (#5739)",
+  "date": "2026-12-29",
+  "unstable": "dda9128cfd7cc3be733dd3a9178cc0ddf925c4bd",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 9,
+  "proven": 6,
+  "hunted": 9,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 19,
+    "executed": 19,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 11.4357,
+  "findings": [],
+  "recorded": []
+}

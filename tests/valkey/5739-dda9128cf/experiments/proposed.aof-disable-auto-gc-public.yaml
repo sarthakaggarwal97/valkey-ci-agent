@@ -1,0 +1,52 @@
+extends: [valkey.liveness]
+id: proposed.aof-disable-auto-gc-public
+deployment:
+  modes: [standalone]
+metadata:
+  description: aof-disable-auto-gc is now public (glob CONFIG GET finds it), keeps
+    AOF history across rewrites and restarts, and setting it back to no deletes the
+    history without breaking the manifest
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: gc
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {appendonly: "yes"}
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [CONFIG, GET, "aof-disable-auto*"], expect_difference: true, expect: {
+        contains: aof-disable-auto-gc}}
+    - {command: [CONFIG, SET, aof-disable-auto-gc, "yes"], expect: {equals: OK}}
+    - {command: [CONFIG, GET, aof-disable-auto-gc], expect: {contains: "yes"}}
+    - {command: [SET, k1, v1], expect: {equals: OK}}
+    - {command: [BGREWRITEAOF], compare: skip}
+    - {command: [INFO, persistence], compare: skip, wait_s: 30, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [SET, k2, v2], expect: {equals: OK}}
+    - {command: [CONFIG, REWRITE], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [GET, k1], expect: {equals: v1}}
+    - {command: [GET, k2], expect: {equals: v2}}
+    - {command: [CONFIG, GET, "aof-disable-auto*"], expect_difference: true, expect: {
+        contains: aof-disable-auto-gc}}
+    - {command: [BGREWRITEAOF], compare: skip}
+    - {command: [INFO, persistence], compare: skip, wait_s: 30, expect: {contains: "aof_rewrite_in_progress:0"}}
+    - {command: [CONFIG, SET, aof-disable-auto-gc, "no"], expect: {equals: OK}}
+    - {command: [GET, k1], expect: {equals: v1}}
+    - {command: [SET, k3, v3], expect: {equals: OK}}
+    - {restart: true}
+    - {command: [GET, k3], expect: {equals: v3}}
+    - {command: [PING], expect: {equals: PONG}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [gc.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: gc}
