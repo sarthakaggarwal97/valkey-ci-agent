@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 878774606247..8ad19dca408c.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-e164c079ebb4
+seed: 61871
+experiment:
+  id: proposed.acl-role-selector-iteration
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

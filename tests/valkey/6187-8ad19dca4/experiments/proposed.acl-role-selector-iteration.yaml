@@ -1,0 +1,61 @@
+extends: [valkey.liveness]
+id: proposed.acl-role-selector-iteration
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    ACL permission checks walk a user's own selectors and then the selectors of each
+    assigned role in order. The rewritten aclSelectorIterator must grant and deny
+    exactly as before for users with no roles, one role, several roles, and roles
+    with several selectors, and must still feed getUpcomingChannelList when a role
+    grant is withdrawn. The sequence is a pure equivalence check: no reply is meant
+    to change, so no command is marked expect_difference.
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: aclroles
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [ACL, SETROLE, r1, "~k1:*", +get, +set], expect: {equals: OK}}
+    - {command: [ACL, SETROLE, r2, "&chan:*", +subscribe, "(~k2:* +del)"], expect: {
+        equals: OK}}
+    - {command: [ACL, GETROLE, r2], expect: {exists: true}}
+    - {command: [ACL, SETUSER, alice, on, ">pw", "~own:*", +get, "+acl|whoami", "(~sel:*\
+          \ +incr)", "role=r1,r2"], expect: {equals: OK}}
+    - {command: [ACL, GETUSER, alice], expect: {exists: true}}
+    - {command: [SET, "own:x", hello], expect: {equals: OK}}
+    - {command: [AUTH, alice, pw], connection: alice, expect: {equals: OK}}
+    - {command: [ACL, WHOAMI], connection: alice, expect: {equals: alice}}
+    - {command: [GET, "own:x"], connection: alice, expect: {equals: hello}}
+    - {command: [SET, "own:x", v], connection: alice, expect: {error: NOPERM}}
+    - {command: [INCR, "sel:1"], connection: alice, expect: {equals: 1}}
+    - {command: [SET, "k1:a", v1], connection: alice, expect: {equals: OK}}
+    - {command: [GET, "k1:a"], connection: alice, expect: {equals: v1}}
+    - {command: [DEL, "k2:none"], connection: alice, expect: {equals: 0}}
+    - {command: [GET, "k2:none"], connection: alice, expect: {error: NOPERM}}
+    - {command: [DEL, "k1:a"], connection: alice, expect: {error: NOPERM}}
+    - {command: [LPUSH, k3, v], connection: alice, expect: {error: NOPERM}}
+    - {command: [SUBSCRIBE, "chan:1"], connection: alice, expect: {exists: true}}
+    - {command: [SUBSCRIBE, "other:1"], connection: alice, expect: {error: NOPERM}}
+    - {command: [ACL, DELROLE, r1], expect: {error: true}}
+    - {command: [ACL, SETUSER, alice, resetroles], expect: {equals: OK}}
+    - {command: [PING], connection: alice, expect: {exists: false}}
+    - {command: [AUTH, alice, pw], connection: alice2, expect: {equals: OK}}
+    - {command: [GET, "k1:a"], connection: alice2, expect: {error: NOPERM}}
+    - {command: [GET, "own:x"], connection: alice2, expect: {equals: hello}}
+    - {command: [ACL, DELROLE, r1, r2], expect: {equals: 2}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [aclroles.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: aclroles}
