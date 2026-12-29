@@ -222,7 +222,10 @@ if [ ! -f .build-release/libsearch.so ] && [ -f .build-release/valkeysearch.so ]
 fi""",
         note="For valkey-search, FT.SEARCH returns its results in no fixed order: give it `compare: unordered`. "
              "Indexing is asynchronous: after writing the documents, send FT.INFO with `wait_s` and an `expect` "
-             "on its num_docs or indexing state before any FT.SEARCH.",
+             "on its num_docs or indexing state before any FT.SEARCH. Never set search.use-coordinator or "
+             "another hidden module config in server_config: the module does not register it with Valkey, so "
+             "every server exits at startup with 'Unused Module Configuration' and the test is skipped whole; "
+             "coordinator-only code is unreachable here.",
     ),
     "valkey-bloom": Module(
         branch="unstable", file="target/release/libvalkey_bloom.so",

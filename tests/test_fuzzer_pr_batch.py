@@ -268,6 +268,14 @@ def test_valkey_search_build_builds_the_grpc_header_after_the_pre_172_race(tmp_p
     assert (src / "attempts").read_text() == "attempt\n"
 
 
+def test_valkey_search_note_warns_off_hidden_module_configs():
+    """search.use-coordinator is a hidden module config the module never registers with Valkey: a server
+    whose config file sets it exits with 'Unused Module Configuration' and the test is skipped whole
+    (valkey-search #1800's walk lost one of its eight tests to it)."""
+    note = pr_batch_mod.MODULES["valkey-search"].note
+    assert "search.use-coordinator" in note and "Unused Module Configuration" in note
+
+
 def test_valkey_search_setup_installs_libsystemd_for_older_commits():
     """Older valkey-search commits (#75 to #85 at least) find_library systemd while configuring."""
     assert "libsystemd-dev" in pr_batch_mod.MODULES["valkey-search"].setup
