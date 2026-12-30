@@ -24,18 +24,21 @@ from github.GithubException import GithubException
 from scripts.agent_fix.agent import fix_still_needed
 from scripts.backport import ci_sweep
 from scripts.backport.candidate_apply import apply_candidate
+from scripts.backport.eligibility_evidence import missing_prerequisites
 from scripts.backport.git_commands import head_sha
 from scripts.backport.git_commands import run_git as _run_git
 from scripts.backport.mark_done import prs_present_in_history
+from scripts.backport.missing_test_adaptation import is_test_path
 from scripts.backport.models import CandidateOutcome, ResolutionResult
 from scripts.backport.source_plan import SourceChangeError, SourceChangePlan, prepare_source_change
 from scripts.backport.sweep_git import (
+    BRANCH_PREFIX,
     branch_has_changes,
     clone_target_branch,
     has_changes_since,
-    has_unsigned_commits,
     list_already_applied,
     list_applied_prs_on_branch,
+    list_reverted_on_branch,
     push_backport_branch,
     safe_tmp_component,
 )
@@ -45,6 +48,8 @@ from scripts.backport.sweep_models import (
     DETAIL_ALREADY_ON_TARGET,
     DETAIL_EMPTY_ON_TARGET,
     DETAIL_RESOLVED_BY_AI,
+    DETAIL_REVERTED_ON_SWEEP_BRANCH,
+    DETAIL_TESTS_PASS_WITHOUT_CHANGE,
     BranchSweepResult,
     CandidateResult,
     PreparedBranchSweep,
@@ -57,9 +62,11 @@ from scripts.backport.sweep_reporting import (
     validation_failure_detail,
 )
 from scripts.backport.sweep_validation import (
+    passes_without_source_change,
     run_test_commands,
     validate_branch_with_optional_repair,
 )
+from scripts.backport.utils import STATUS_FIELD, TO_BACKPORT_STATUS
 from scripts.common.git_auth import GitAuth, github_https_url
 from scripts.common.job_summary import emit_job_summary
 from scripts.common.logging_utils import (
@@ -80,9 +87,46 @@ _DEFAULT_BRANCH_FIELDS = (
     "Backport Branch", "Target Branch", "Release Branch",
     "Branch", "Version", "Release", "Folder",
 )
-_DEFAULT_STATUS_FIELD = "Status"
-_DEFAULT_STATUS_VALUE = "To be backported"
-_BRANCH_PREFIX = "agent/backport/sweep"
+
+
+def _reverted_on_branch(item: CandidateResult, backport_branch: str) -> CandidateResult:
+    """``item`` recorded, and logged, as a change reverted on the sweep branch."""
+    logger.info(
+        "BACKPORT SKIPPED: PR #%d | %s | reverted on %s",
+        item.source_pr_number,
+        compact_log_value(item.source_pr_title),
+        backport_branch,
+    )
+    item.outcome = "skipped-existing"
+    item.detail = DETAIL_REVERTED_ON_SWEEP_BRANCH
+    item.skip_reason = (
+        "Reverted on this branch, so it was not picked again. The board still lists it: take it off, or "
+        "the next sweep after a squash merge of this one picks it again; a merge commit marks it done instead."
+    )
+    return item
+
+
+def _note_prerequisites(
+    item: CandidateResult,
+    repo_dir: str,
+    sha: str,
+    test_path_patterns: tuple[str, ...] | list[str] | None,
+    on_board: set[int],
+) -> None:
+    """Add to ``item``'s detail the merged upstream changes its pick leans on that the branch lacks; never fails the sweep.
+
+    For a pick that did not apply as it was merged, so that its reviewer
+    reads which change to backport first, not only that it was adapted.
+    """
+    try:
+        notes = missing_prerequisites(
+            repo_dir, sha, lambda path: is_test_path(path, test_path_patterns),
+            applied=item.outcome == "applied", on_board=on_board,
+        )
+    except Exception as exc:  # noqa: BLE001 - the pick stands without the note
+        logger.warning("Could not look for the upstream changes PR #%d leans on: %s", item.source_pr_number, exc)
+        return
+    item.detail = "; ".join(part for part in (item.detail, *notes) if part)
 
 
 def _log_existing_sweep_pr(
@@ -109,8 +153,8 @@ class ProjectBackportDiscovery:
         project_number: int,
         source_repo: str,
         project_owner_type: str = "organization",
-        status_field: str = _DEFAULT_STATUS_FIELD,
-        status_value: str = _DEFAULT_STATUS_VALUE,
+        status_field: str = STATUS_FIELD,
+        status_value: str = TO_BACKPORT_STATUS,
         branch_fields: list[str] | None = None,
         implicit_target_branch: str | None = None,
     ) -> None:
@@ -217,12 +261,12 @@ def run_backport_sweep(
     repo_entry: "RepoEntry",
     branch_entry: "BranchEntry",
     github_token: str,
-    status_field: str = _DEFAULT_STATUS_FIELD,
-    status_value: str = _DEFAULT_STATUS_VALUE,
+    status_field: str = STATUS_FIELD,
+    status_value: str = TO_BACKPORT_STATUS,
     branch_fields: list[str] | None = None,
     test_commands_override: list[str] | None = None,
     discover_only: bool = False,
-    max_candidates: int = 5,
+    max_candidates: int = 0,
 ) -> BranchSweepResult:
     """Run both phases with one token for compatibility with direct callers."""
     result, prepared = prepare_backport_sweep(
@@ -247,12 +291,12 @@ def prepare_backport_sweep(
     repo_entry: "RepoEntry",
     branch_entry: "BranchEntry",
     github_token: str,
-    status_field: str = _DEFAULT_STATUS_FIELD,
-    status_value: str = _DEFAULT_STATUS_VALUE,
+    status_field: str = STATUS_FIELD,
+    status_value: str = TO_BACKPORT_STATUS,
     branch_fields: list[str] | None = None,
     test_commands_override: list[str] | None = None,
     discover_only: bool = False,
-    max_candidates: int = 5,
+    max_candidates: int = 0,
     work_root: str | None = None,
 ) -> tuple[BranchSweepResult, PreparedBranchSweep | None]:
     """Prepare and validate a local branch without publishing it."""
@@ -293,15 +337,7 @@ def prepare_backport_sweep(
     candidates = discovery.discover([target_branch]).get(target_branch, [])
     candidates.sort(key=lambda candidate: candidate.merged_at or "")
 
-    if max_candidates > 0:
-        logger.info(
-            "Branch %s: %d candidate(s) found, will apply up to %d successful cherry-pick(s)",
-            target_branch,
-            len(candidates),
-            max_candidates,
-        )
-    else:
-        logger.info("Branch %s: %d candidate(s)", target_branch, len(candidates))
+    logger.info("Branch %s: %d candidate(s)", target_branch, len(candidates))
 
     if discover_only:
         for candidate in candidates:
@@ -436,7 +472,7 @@ def _prepare_branch(
     preserve_repo = False
 
     try:
-        backport_branch = f"{_BRANCH_PREFIX}/{target_branch}"
+        backport_branch = f"{BRANCH_PREFIX}/{target_branch}"
         with GitAuth(
             github_token,
             prefix="backport-sweep-prepare-git-askpass-",
@@ -475,14 +511,8 @@ def _prepare_branch(
                 _run_git(tmpdir, "fetch", "push_target", backport_branch, env=git_env)
                 _run_git(tmpdir, "checkout", f"push_target/{backport_branch}")
                 _run_git(tmpdir, "checkout", "-B", backport_branch)
-                rebase = ["git", "rebase", f"origin/{target_branch}"]
-                if has_unsigned_commits(tmpdir, f"origin/{target_branch}"):
-                    # A branch from before backports were signed off: its
-                    # commits are signed off once, here. --signoff rewrites
-                    # every commit, so it is not passed to a signed branch.
-                    rebase.insert(2, "--signoff")
                 rebase_result = subprocess.run(
-                    rebase,
+                    ["git", "rebase", f"origin/{target_branch}"],
                     cwd=tmpdir,
                     capture_output=True,
                     text=True,
@@ -507,6 +537,11 @@ def _prepare_branch(
                 target_branch,
                 backport_branch,
             )
+            reverted = list_reverted_on_branch(
+                tmpdir,
+                target_branch,
+                backport_branch,
+            )
             # The board lags a merged sweep until the next reconcile, so the
             # release branch history, not the board, decides what is missing.
             on_target = prs_present_in_history(
@@ -522,7 +557,7 @@ def _prepare_branch(
             source_plans, plan_errors = _prepare_source_plans(
                 tmpdir,
                 candidates,
-                already_applied | {str(number) for number in on_target},
+                already_applied | reverted | {str(number) for number in on_target},
                 git_env,
             )
 
@@ -543,6 +578,7 @@ def _prepare_branch(
 
         logger.info("Already on %s: %s", backport_branch,
                     ", ".join(f"#{n}" for n in sorted(already_applied, key=int)) or "nothing yet")
+        on_board = {candidate.source_pr_number for candidate in candidates}
         applied_count = 0
         for index, candidate in enumerate(candidates):
             if max_applied > 0 and applied_count >= max_applied:
@@ -553,6 +589,19 @@ def _prepare_branch(
                     len(candidates) - index,
                 )
                 break
+
+            if str(candidate.source_pr_number) in reverted:
+                result.results.append(
+                    _reverted_on_branch(
+                        CandidateResult(
+                            source_pr_number=candidate.source_pr_number,
+                            source_pr_title=candidate.source_pr_title,
+                            outcome="skipped-existing",
+                        ),
+                        backport_branch,
+                    )
+                )
+                continue
 
             if str(candidate.source_pr_number) in already_applied:
                 logger.info(
@@ -624,7 +673,10 @@ def _prepare_branch(
                     f"candidate #{candidate.source_pr_number} could not "
                     "restore the worktree; aborting this branch"
                 )
+            source_sha = source_plans[candidate.source_pr_number].commits[0]
             if candidate_result.outcome != "applied":
+                if candidate_result.outcome == "skipped-conflict":
+                    _note_prerequisites(candidate_result, tmpdir, source_sha, test_path_patterns, on_board)
                 logger.log(
                     logging.ERROR if candidate_result.outcome == "error" else logging.WARNING,
                     "BACKPORT NOT APPLIED: PR #%d | %s | %s%s",
@@ -656,6 +708,7 @@ def _prepare_branch(
                 candidate_result.outcome = "skipped-validation-failed"
                 candidate_result.detail = validation_failure_detail(output)
                 _run_git(tmpdir, "reset", "--hard", pre_candidate_head)
+                _note_prerequisites(candidate_result, tmpdir, source_sha, test_path_patterns, on_board)
                 logger.warning(
                     "BACKPORT REJECTED: PR #%d | %s | target=%s | "
                     "validation failed; removed candidate and continuing | %s",
@@ -705,6 +758,39 @@ def _prepare_branch(
                         )
                         if part
                     )
+
+            # A clean cherry-pick is kept as it is. One that needed adapting
+            # may fix a fault this branch never had. Its own tests can hint at
+            # that and cannot prove it, so the pick stays and its line says so.
+            if candidate_result.conflicting_files or candidate_result.resolved_by_ai:
+                try:
+                    hinted = passes_without_source_change(
+                        tmpdir,
+                        pre_candidate_head,
+                        test_commands,
+                        validation_rules or [],
+                        validation_profile=validation_profile,
+                        test_path_patterns=test_path_patterns,
+                        run_git=_run_git,
+                    )
+                except Exception as exc:  # noqa: BLE001 - the pick stands without the note
+                    logger.warning(
+                        "Could not run PR #%d's tests without its source change: %s", candidate.source_pr_number, exc,
+                    )
+                    # The run may have stopped with the source put back: the candidate is what the sweep carries on.
+                    _run_git(tmpdir, "reset", "--hard", "HEAD")
+                    hinted = False
+                if hinted:
+                    candidate_result.detail = "; ".join(
+                        part for part in (candidate_result.detail, DETAIL_TESTS_PASS_WITHOUT_CHANGE) if part
+                    )
+                    logger.info(
+                        "PR #%d: the tests it adds passed on %s without its source "
+                        "change; it is kept, and its line in the description says so",
+                        candidate.source_pr_number,
+                        target_branch,
+                    )
+                _note_prerequisites(candidate_result, tmpdir, source_sha, test_path_patterns, on_board)
             logger.info(
                 "BACKPORT ACCEPTED: PR #%d | %s | target=%s",
                 candidate.source_pr_number,
@@ -712,6 +798,15 @@ def _prepare_branch(
                 target_branch,
             )
             applied_count += 1
+
+        if applied_count:
+            # A candidate applied in this run may itself be a revert of a change
+            # on the branch: that change is reported reverted now, not one sweep
+            # later when the branch history is read again.
+            reverted_now = list_reverted_on_branch(tmpdir, target_branch, backport_branch) - reverted
+            for item in result.results:
+                if str(item.source_pr_number) in reverted_now and result_is_on_backport_branch(item):
+                    _reverted_on_branch(item, backport_branch)
 
         committed = [
             item for item in result.results
@@ -1224,25 +1319,35 @@ _OUTCOME_WORDS = {
 }
 
 
+def _outcome_word(item: CandidateResult) -> str:
+    """The summary's word for ``item``: a reverted change is not "already on the branch"."""
+    if item.outcome == "skipped-existing" and item.detail == DETAIL_REVERTED_ON_SWEEP_BRANCH:
+        return "reverted on the branch"
+    return _OUTCOME_WORDS.get(item.outcome, item.outcome)
+
+
 def sweep_outcome(result: BranchSweepResult) -> tuple[int, str]:
     """The sweep's result as one sentence and the log level it deserves."""
     if result.error:
         return logging.ERROR, f"Backport sweep of {result.target_branch} failed: {result.error}"
     if not result.candidates_found:
         return logging.INFO, f"Backport sweep of {result.target_branch}: nothing to backport"
-    counts: dict[str, int] = {}
+    counts: dict[tuple[str, str], int] = {}
     for item in result.results:
-        counts[item.outcome] = counts.get(item.outcome, 0) + 1
+        key = (item.outcome, _outcome_word(item))
+        counts[key] = counts.get(key, 0) + 1
     errored = [f"#{item.source_pr_number}" for item in result.results
                if item.outcome == "error" and item.source_pr_number]
-    parts = [f"{n} {_OUTCOME_WORDS.get(k, k)}" for k, n in sorted(counts.items())]
+    parts = [f"{n} {word}" for (_, word), n in sorted(counts.items())]
     text = (f"Backport sweep of {result.target_branch}: {result.candidates_found} "
             f"candidate(s)" + (f", {', '.join(parts)}" if parts else "")
             + (f" (errored: {', '.join(errored)})" if errored else "")
             + (f"; PR {result.pr_url}" if result.pr_url else "; no PR change"))
     if errored and len(errored) == len(result.results):
         return logging.ERROR, text
-    needs_look = errored or counts.get("skipped-conflict") or counts.get("skipped-validation-failed")
+    needs_look = errored or any(
+        outcome in {"skipped-conflict", "skipped-validation-failed"} for outcome, _ in counts
+    )
     return (logging.WARNING if needs_look else logging.INFO), text
 
 
@@ -1274,8 +1379,8 @@ def main() -> None:
     parser.add_argument(
         "--target-token", default="", help="GitHub token (defaults to TARGET_TOKEN)"
     )
-    parser.add_argument("--status-field", default=_DEFAULT_STATUS_FIELD)
-    parser.add_argument("--status-value", default=_DEFAULT_STATUS_VALUE)
+    parser.add_argument("--status-field", default=STATUS_FIELD)
+    parser.add_argument("--status-value", default=TO_BACKPORT_STATUS)
     parser.add_argument("--branch-fields", default=",".join(_DEFAULT_BRANCH_FIELDS))
     parser.add_argument(
         "--test-commands",
@@ -1285,8 +1390,8 @@ def main() -> None:
     parser.add_argument(
         "--max-candidates",
         type=int,
-        default=5,
-        help="Cap the number of applied cherry-picks per branch (0 = unlimited)",
+        default=0,
+        help="Apply at most this many cherry-picks per branch (0 = every validated candidate)",
     )
     state_mode = parser.add_mutually_exclusive_group()
     state_mode.add_argument(
@@ -1320,7 +1425,7 @@ def main() -> None:
             repo_full_name=repo_entry.repo,
             push_repo=repo_entry.effective_push_repo,
             target_branch=branch_entry.branch,
-            backport_branch=f"{_BRANCH_PREFIX}/{branch_entry.branch}",
+            backport_branch=f"{BRANCH_PREFIX}/{branch_entry.branch}",
             backport_label=repo_entry.backport_label,
             llm_conflict_label=repo_entry.llm_conflict_label,
         )

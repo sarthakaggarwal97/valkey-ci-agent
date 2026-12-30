@@ -17,7 +17,8 @@ name: Agent Fix Run
 # it has one, after its own checkouts, setup and build (the plan's setup.sh).
 # Then, instead of its tests, the agent fixes the failure and code verifies
 # the fix with the job's own build and test commands (scripts/agent_fix/job.sh).
-# A job that cannot host the fix is replaced by the same steps on the bot's
+# A job that cannot host the fix, or that stops before the fix starts, is
+# replaced by the same steps on the bot's
 # own runner. A backport sweep's fix of the bot's own, for a test the default
 # branch has too, is then made for the default branch, in that branch's own
 # job of the same name, or on the bot's runner when that job cannot host it
@@ -80,6 +81,10 @@ jobs:
       ci_changes: ${{ steps.plan.outputs.ci_changes }}
       upstream: ${{ steps.plan.outputs.upstream }}
       push_repo: ${{ steps.plan.outputs.push_repo }}
+      # The attempt of this run the plan was made in. A result is named by
+      # it: when the run is started again and its new fix job uploads
+      # nothing, publish finds no result, not the one of the plan before.
+      attempt: ${{ github.run_attempt }}
     steps:
       - name: Check out agent repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -124,15 +129,9 @@ jobs:
           FRONT_DOOR: ${{ inputs.front_door }}
           REQUEST: ${{ inputs.request }}
           KEY: ${{ inputs.key }}
-          # A labelled issue's change: a patch commented on the issue (the
-          # default) or 'draft-pr', and the bot's own fork its branch is
-          # pushed to, if it has one (scripts/agent_fix/labelled.py).
-          AGENT_FIX_PUBLISH: ${{ vars.AGENT_FIX_PUBLISH }}
+          # The bot's own fork a labelled issue's branch is pushed to, if it
+          # has one (scripts/agent_fix/labelled.py).
           AGENT_FIX_PUSH_REPO: ${{ vars.AGENT_FIX_PUSH_REPO }}
-          # The cap on the bot's open fixes into the default branch, if set.
-          AGENT_FIX_UPSTREAM_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_UPSTREAM_MAX_OPEN_PRS }}
-          # The most labelled runs at once, which a labelled run started by hand keeps to too.
-          AGENT_FIX_MAX_RUNS: ${{ vars.AGENT_FIX_MAX_RUNS }}
         run: |
           python -m scripts.agent_fix.run plan --front-door "${FRONT_DOOR}" \
             --request "${REQUEST}" --out agent-fix-plan --key "${KEY}"
@@ -157,7 +156,7 @@ jobs:
     uses: ./.github/workflows/agent-fix-job.yml
     with:
       plan: agent-fix-plan-${{ inputs.key }}
-      result: agent-fix-result-${{ inputs.key }}
+      result: agent-fix-result-${{ inputs.key }}-${{ needs.plan.outputs.attempt }}
       mode: ${{ needs.plan.outputs.mode }}
       job: ${{ needs.plan.outputs.job }}
       runs_on: ${{ needs.plan.outputs.runs_on }}
@@ -194,6 +193,8 @@ jobs:
       extra_repository: ${{ steps.plan.outputs.extra_repository }}
       extra_ref: ${{ steps.plan.outputs.extra_ref }}
       extra_path: ${{ steps.plan.outputs.extra_path }}
+      # For the default branch's job, which needs this job alone.
+      attempt: ${{ needs.plan.outputs.attempt }}
     steps:
       - name: Check out agent repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -227,7 +228,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
-          name: agent-fix-result-${{ inputs.key }}
+          name: agent-fix-result-${{ inputs.key }}-${{ needs.plan.outputs.attempt }}
           path: agent-fix-result
 
       - name: Plan the fix for the default branch
@@ -252,7 +253,7 @@ jobs:
         if: always() && hashFiles('agent-fix-upstream-result/outcome.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: agent-fix-upstream-result-${{ inputs.key }}
+          name: agent-fix-upstream-result-${{ inputs.key }}-${{ needs.plan.outputs.attempt }}
           path: agent-fix-upstream-result/
           retention-days: 30
           overwrite: true
@@ -267,7 +268,7 @@ jobs:
     uses: ./.github/workflows/agent-fix-job.yml
     with:
       plan: agent-fix-upstream-plan-${{ inputs.key }}
-      result: agent-fix-upstream-result-${{ inputs.key }}
+      result: agent-fix-upstream-result-${{ inputs.key }}-${{ needs.plan-upstream.outputs.attempt }}
       mode: ${{ needs.plan-upstream.outputs.mode }}
       job: ${{ needs.plan-upstream.outputs.job }}
       runs_on: ${{ needs.plan-upstream.outputs.runs_on }}
@@ -312,7 +313,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
         with:
-          name: ${{ needs.plan.outputs.upstream == 'true' && format('agent-fix-upstream-result-{0}', inputs.key) || format('agent-fix-result-{0}', inputs.key) }}
+          name: ${{ needs.plan.outputs.upstream == 'true' && format('agent-fix-upstream-result-{0}-{1}', inputs.key, needs.plan.outputs.attempt) || format('agent-fix-result-{0}-{1}', inputs.key, needs.plan.outputs.attempt) }}
           path: agent-fix-result
 
       - name: Generate target repository token
@@ -389,23 +390,18 @@ jobs:
         shell: bash
         env:
           TARGET_TOKEN: ${{ steps.ci-token.outputs.token || steps.target-token.outputs.token }}
-          # A detector issue's fix: a patch commented on the issue (the
-          # default), or 'draft-pr' (scripts/agent_fix/models.py IssuePublication).
-          AGENT_FIX_CI_ISSUES_PUBLISH: ${{ vars.AGENT_FIX_CI_ISSUES_PUBLISH }}
-          # The same for a labelled issue's change, and where its branch goes.
-          AGENT_FIX_PUBLISH: ${{ vars.AGENT_FIX_PUBLISH }}
+          # Where a labelled issue's branch goes.
           AGENT_FIX_PUSH_REPO: ${{ vars.AGENT_FIX_PUSH_REPO }}
-          # Publishing checks the caps on open pull requests again, and the pause this lifts.
-          AGENT_FIX_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_MAX_OPEN_PRS }}
-          AGENT_FIX_UPSTREAM_MAX_OPEN_PRS: ${{ vars.AGENT_FIX_UPSTREAM_MAX_OPEN_PRS }}
-          AGENT_FIX_REVIEWED_THROUGH: ${{ vars.AGENT_FIX_REVIEWED_THROUGH }}
+          # As the fix job has it: the commit names the model its session ran (scripts/ai/claude_code.py).
+          CI_AGENT_CLAUDE_MODEL: ${{ vars.CI_AGENT_CLAUDE_MODEL }}
           PUSH_TOKEN: ${{ steps.push-token.outputs.token }}
         run: |
           set -euo pipefail
           python -m scripts.agent_fix.run publish --plan agent-fix-plan --outcome agent-fix-result
 
       # The plan is the ledger of failed attempts. One whose fix job failed
-      # before the engine started is marked so, and is not counted.
+      # before the engine started is marked so, and is counted apart by the
+      # front doors that read it.
       - name: Record an attempt that never started
         if: always() && steps.publish.outputs.never_started == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

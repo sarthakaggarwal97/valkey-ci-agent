@@ -479,7 +479,7 @@ def _target(
     )
 
 
-def _plan(monkeypatch, target, reason="actionable", *, upstream_open: int = 0):
+def _plan(monkeypatch, target, reason="actionable"):
     monkeypatch.setattr(
         ci_followup, "load_registry",
         lambda _path: SimpleNamespace(get_branch=lambda repo, branch: (_entry(), None)),
@@ -487,10 +487,6 @@ def _plan(monkeypatch, target, reason="actionable", *, upstream_open: int = 0):
     monkeypatch.setattr(ci_followup, "find_followup_target", lambda *_args, **_kwargs: (target, reason))
     client = MagicMock()
     client.get_repo.return_value.default_branch = "unstable"
-    # The bot's open pull requests into the default branch.
-    client.get_repo.return_value.requester.graphql_query.return_value = {}, {"data": {"search": {"nodes": [
-        {"number": n, "headRefName": f"agent/fix/upstream/{n}"} for n in range(upstream_open)
-    ]}}}
     return ci_followup.plan_request(
         client, None, {"repo": "valkey-io/valkey", "branch": "9.0"}, bot_login=_BOT,
     )
@@ -500,13 +496,6 @@ def test_a_sweep_fix_is_run_on_the_default_branch_too(monkeypatch) -> None:
     plan = _plan(monkeypatch, _target(_pr()))
 
     assert plan.task.target.upstream_branch == "unstable"
-
-
-def test_while_the_bot_has_its_most_pull_requests_into_the_default_branch_open_a_sweep_waits(monkeypatch) -> None:
-    result = _plan(monkeypatch, _target(_pr()), upstream_open=3)
-
-    assert result == {"repo": "valkey-io/valkey", "branch": "9.0", "action": "skipped",
-                      "reason": "upstream-pr-cap-reached"}
 
 
 def test_a_fix_opened_into_the_default_branch_is_a_line_on_the_sweep_pr_and_its_job_waits(monkeypatch) -> None:
@@ -607,6 +596,12 @@ def test_a_refusal_says_whether_the_fixer_declined_or_a_prepared_fix_went_unpubl
 
     assert " outcome=refused reason=declined -->" in declined.posted[0]
     assert " outcome=refused -->" in unpublished.posted[0]
+    # A fix that passed its tests and not its last round, posted and not pushed, counts as declined too:
+    # another head would only bring another like it.
+    _report_, posted = _report(monkeypatch, ResultKind.SUGGESTED, candidate=FixCandidate(
+        CandidateAction.PATCH, draft_why="Not approved by the bot's reviewer: It waits on the log.",
+    ))
+    assert " outcome=suggested reason=declined -->" in posted.posted[0]
     assert ci_followup._MARKER_RE.search(declined.posted[0]).group("reason") == "declined"
 
 
@@ -929,13 +924,13 @@ def test_a_sweep_fix_is_a_line_on_the_sweep_pr_and_explained_on_the_ci_sweep_pr(
 
 
 
-def _suggest(monkeypatch, sweep, job: str, job_id: int):
+def _suggest(monkeypatch, sweep, job: str, job_id: int, candidate: FixCandidate | None = None, **result):
     gh = MagicMock()
     gh.get_repo.return_value.get_pull.return_value = sweep
     plan = _plan(monkeypatch, _target(sweep, job=FailedJob(job, id=job_id)))
-    candidate = FixCandidate(action=CandidateAction.PORT, port_commit="c" * 40)
+    candidate = candidate or FixCandidate(action=CandidateAction.PORT, port_commit="c" * 40)
     ci_followup.report_result(gh, plan, FixResult(
-        kind=ResultKind.SUGGESTED, summary="s", task=plan.task, candidate=candidate, pr_number=4726,
+        kind=ResultKind.SUGGESTED, summary="s", task=plan.task, candidate=candidate, pr_number=4726, **result,
     ))
 
 
@@ -959,6 +954,38 @@ def test_an_upstream_fix_is_suggested_once_however_many_failures_it_fixes(monkey
     (edited,) = edits
     assert edited.startswith(comment.body) and "It also fixes `test-alpine`." in edited
     assert edited.count("reason=backport") == 2
+
+    # A fix that was not opened because that pull request rewrites the same lines: the sweep waits for it all
+    # the same, and it is not said to fix a job nobody ran it on.
+    edits.clear()
+    patch = FixCandidate(action=CandidateAction.PATCH)
+    _suggest(monkeypatch, sweep, "test-fedora", 29, patch, open_upstream=True, same_lines="tests/unit/a.tcl")
+    (edited,) = edits
+    assert "A fix for `test-fedora` rewrites lines of `tests/unit/a.tcl` that it rewrites too" in edited
+    assert "fixes `test-fedora`" not in edited and edited.count("reason=backport") == 2
+
+
+def test_a_backport_the_agent_only_read_as_the_fix_is_suggested_as_a_reading(monkeypatch) -> None:
+    """A port was applied and run on the release branch. The commit a release branch's fix is held for was read
+    on the default branch, and the sweep was told it fixes the job all the same."""
+    comments: list = []
+    sweep = _pr(comments=comments)
+    sweep.create_issue_comment = lambda body: comments.append(SimpleNamespace(
+        user=SimpleNamespace(login="valkeyrie-ops[bot]"), body=body,
+    ))
+    held = FixCandidate(action=CandidateAction.PATCH, backport_commit="b" * 40)
+
+    _suggest(monkeypatch, sweep, "test-ubuntu-tls", 27, held)
+    (comment,) = comments
+    assert "since #4726, which `9.0` lacks. That is the agent's reading" in comment.body
+    assert "nothing was run to show it" in comment.body and "#4726 fixes" not in comment.body
+    # The sweep still waits for it, and does not take the job up again.
+    assert " outcome=suggested reason=backport -->" in comment.body
+
+    edits = []
+    comment.edit = lambda body: edits.append(body)
+    _suggest(monkeypatch, sweep, "test-alpine", 28, held)
+    assert "By the same reading, `test-alpine` does not fail there either." in edits[0]
 
 
 def test_a_failure_whose_upstream_fix_was_suggested_waits_for_the_backport(monkeypatch) -> None:

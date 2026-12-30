@@ -29,7 +29,6 @@ from scripts.agent_fix.models import (
     FixTarget,
     FixTask,
     FrontDoor,
-    IssuePublication,
     IssueRequest,
     ResultKind,
     TargetKind,
@@ -276,6 +275,52 @@ _RELEASE_FIX = FixCandidate(
 )
 
 
+def test_a_fix_that_opens_its_own_pull_request_is_shown_the_ones_already_open(front_door, workflows, tmp_path, monkeypatch):
+    """Only a sweep's fix was: a detector issue's fix opened a second pull request for a defect that had one."""
+    from scripts.agent_fix.models import OpenFix
+
+    asked = []
+    monkeypatch.setattr(run.upstream, "find_open_fixes", lambda _gh, task, tests: asked.append(task) or (
+        OpenFix(number=11, title="Fix it"),
+    ))
+    pr = _pr_plan()
+    draft = replace(pr, task=replace(pr.task, target=replace(pr.task.target, kind=TargetKind.DRAFT_PR)))
+
+    for planned, shown in ((_sweep_plan("test-ubuntu-latest"), True), (draft, True), (pr, False)):
+        front_door.planned = planned
+        _plan(tmp_path, planned)
+        saved = load(tmp_path / run.PLAN_FILE, FixPlan)
+        assert [fix.number for fix in saved.task.open_fixes] == ([11] if shown else []), planned.task.target
+
+
+def test_a_failed_jobs_record_in_ci_goes_to_the_fix_job_with_its_plan(front_door, workflows, tmp_path, monkeypatch):
+    """The fix job has no GitHub token: what the workflow's earlier runs show is looked up here or not at all."""
+    from scripts.agent_fix.models import CiHistory, CiRun
+
+    history = CiHistory(
+        workflow="ci", event="pull_request", branch="agent/fix/x", job="test-ubuntu-latest", caller="", tests=(),
+        runs=(CiRun(run_id=100, created="2026-03-01 00:10", sha=_HEAD, job="failure"),),
+    )
+    asked = []
+    monkeypatch.setattr(
+        run, "find_ci_history", lambda _gh, _artifacts, failure, tests: asked.append((failure, tests)) or history,
+    )
+    front_door.planned = _pr_plan()
+
+    _plan(tmp_path, front_door.planned)
+
+    assert load(tmp_path / run.PLAN_FILE, FixPlan).task.ci_history == history
+    # Of the failed job, and of the tests its log shows failing, as the engine reads them.
+    assert asked == [(front_door.planned.task.failure, (FailedTest("TTL expiration", "tests/integration/rdb.tcl"),))]
+
+    # A labelled issue and a revision have no failed job to look up.
+    monkeypatch.setattr(run, "find_ci_history", lambda *_args: pytest.fail("no job failed"))
+    for door, planned in ((FrontDoor.LABEL, _label_plan()), (FrontDoor.REVIEW, _review_plan())):
+        monkeypatch.setitem(run._FRONT_DOORS, door, (lambda *_a, planned=planned, **_k: planned, MagicMock()))
+        run.plan(MagicMock(), SimpleNamespace(download_job_log=lambda *_a: ""), door, {}, bot_login=_BOT, out=tmp_path)
+        assert load(tmp_path / run.PLAN_FILE, FixPlan).task.ci_history is None
+
+
 def test_a_sweeps_fix_is_planned_for_unstable_after_its_own(front_door, workflows, tmp_path):
     front_door.planned = _sweep_plan()
 
@@ -319,6 +364,18 @@ def test_a_sweeps_fix_is_made_for_unstable_in_unstables_own_job(workflows, tmp_p
     assert not (tmp_path / "result" / run.OUTCOME_FILE).exists()
 
 
+def test_a_fix_whose_test_has_a_pull_request_into_unstable_gets_no_job_there(workflows, tmp_path, monkeypatch):
+    settled = replace(_RELEASE_FIX, action=CandidateAction.REFUSE, open_fix=9)
+    asked = []
+    monkeypatch.setattr(run.upstream, "settled", lambda _gh, task, candidate, tests: asked.append(tests) or settled)
+
+    outputs = _plan_upstream(tmp_path, _unstable_repo())
+
+    assert outputs == {"mode": ""} and workflows == [] and asked == [(_SHARD_TEST,)]
+    assert load(tmp_path / "result" / run.OUTCOME_FILE, FixOutcome) == FixOutcome(candidate=settled, started=True)
+    assert not (tmp_path / "out" / run.PLAN_FILE).exists()
+
+
 def test_a_fix_for_a_test_unstable_lacks_is_published_as_it_is(workflows, tmp_path):
     outputs = _plan_upstream(tmp_path, _unstable_repo(files=()))
 
@@ -326,9 +383,35 @@ def test_a_fix_for_a_test_unstable_lacks_is_published_as_it_is(workflows, tmp_pa
     assert load(tmp_path / "result" / run.OUTCOME_FILE, FixOutcome) == FixOutcome(candidate=_RELEASE_FIX, started=True)
 
 
+@pytest.mark.parametrize("present", [_SHARD_TEST.file, "tests/unit/other.tcl"])
+def test_upstream_planning_checks_the_logged_file_before_the_authors_alternative(workflows, tmp_path, present):
+    other = FailedTest("Another test", "tests/unit/other.tcl")
+    plan = replace(_sweep_plan(), job_log=f"[err]: {_SHARD_TEST.name} in {_SHARD_TEST.file}")
+    gh = _unstable_repo(files=(present,))
+
+    result = _plan_upstream(tmp_path, gh, replace(_RELEASE_FIX, failing_tests=(other,)), plan)
+
+    assert result["mode"] == "job"
+    paths = [call.args[0] for call in gh.get_repo.return_value.get_contents.call_args_list]
+    assert paths == ([_SHARD_TEST.file] if present == _SHARD_TEST.file else [_SHARD_TEST.file, other.file])
+
+
+@pytest.mark.parametrize("location", ["src/unit/test_crc64.cpp:29: Failure\n", ""])
+def test_upstream_plans_a_gtest_whose_repo_path_the_log_does_not_establish(workflows, tmp_path, location):
+    log = f"[ RUN      ] Crc64Test.TestCrc64\n{location}[  FAILED  ] Crc64Test.TestCrc64 (0 ms)"
+    gh = _unstable_repo(files=())
+
+    outputs = _plan_upstream(tmp_path, gh, plan=replace(_sweep_plan(), job_log=log))
+
+    assert outputs["mode"] == "job"
+    gh.get_repo.return_value.get_contents.assert_not_called()
+
+
 @pytest.mark.parametrize("candidate", [
     None, replace(_RELEASE_FIX, adapts="c" * 40), replace(_RELEASE_FIX, not_run=True),
     replace(_RELEASE_FIX, action=CandidateAction.PORT), FixCandidate(action=CandidateAction.REFUSE),
+    # A product change is needed, but an open pull request already makes it.
+    FixCandidate(action=CandidateAction.REFUSE, needs_upstream="Drop it.", failing_tests=(_SHARD_TEST,), open_fix=2283),
 ])
 def test_only_a_run_fix_of_the_bots_own_is_made_for_unstable(workflows, tmp_path, candidate):
     gh = _unstable_repo()
@@ -336,6 +419,21 @@ def test_only_a_run_fix_of_the_bots_own_is_made_for_unstable(workflows, tmp_path
     assert _plan_upstream(tmp_path, gh, candidate) == {"mode": ""}
     assert load(tmp_path / "result" / run.OUTCOME_FILE, FixOutcome).candidate == candidate
     gh.get_repo.assert_not_called()
+
+
+def test_a_refusal_because_the_fix_is_a_product_change_is_tried_on_unstable(workflows, tmp_path):
+    refused = FixCandidate(
+        action=CandidateAction.REFUSE, summary="The fix is in the server.",
+        needs_upstream="clusterProcessPacket has to drop the packet.", failing_tests=_RELEASE_FIX.failing_tests,
+    )
+
+    outputs = _plan_upstream(tmp_path, _unstable_repo(), refused)
+    # After a review turned an earlier diagnosis down, too: the session then found the server at fault, as
+    # the review had, and the fix was not tried where it belongs.
+    assert _plan_upstream(tmp_path / "again", _unstable_repo(), replace(refused, undiagnosed=True))["mode"] == outputs["mode"]
+
+    assert outputs["mode"] == "job" and load(tmp_path / "out" / run.RELEASE_FILE, FixCandidate) == refused
+    assert not (tmp_path / "result" / run.OUTCOME_FILE).exists()
 
 
 def test_a_fix_whose_job_has_no_result_is_left_to_publish(tmp_path):
@@ -433,6 +531,22 @@ def test_the_fix_job_prepares_from_the_plan_alone_with_the_jobs_own_commands(mon
     assert seen["task"].target.branch == "agent/fix/issue-7-500"
 
 
+def test_a_fix_the_bots_runner_took_over_is_not_given_the_jobs_commands(monkeypatch, tmp_path):
+    """The plan was made for the failed job, which stopped before the fix started: its commands are not this runner's."""
+    save(tmp_path / run.PLAN_FILE, replace(_pr_plan(), job_log="the log"))
+    save(tmp_path / run.JOB_FILE, JobSpec(
+        job_id="j", name="j", runs_on="ubuntu-latest", container="alpine", timeout_minutes=10, env={},
+        steps=(), checkout=None, commands=JobCommands(build="make 32bit", runtest="./runtest --dump-logs"),
+    ))
+    seen = {}
+    monkeypatch.setattr(run, "prepare_fix", lambda *_args, **kwargs: seen.update(kwargs) or _CANDIDATE)
+
+    outcome = run.fix(tmp_path, tmp_path / "out")
+
+    assert seen == {"repo_dir": "", "job": None}
+    assert outcome == FixOutcome(candidate=_CANDIDATE, started=True)
+
+
 def test_the_fix_job_records_what_its_own_sessions_cost_and_publish_carries_it(front_door, monkeypatch, tmp_path):
     """Every outcome carries it, a failure's too; sessions run before the fix are not its own."""
     from scripts.ai import runtime as agent_runtime
@@ -452,7 +566,7 @@ def test_the_fix_job_records_what_its_own_sessions_cost_and_publish_carries_it(f
     assert load(tmp_path / "out" / run.OUTCOME_FILE, FixOutcome).cost_usd == 1.75
     assert _publish(tmp_path, tmp_path / "out") == {"action": "failed", "cost_usd": 1.75}
     # A fix job that never got to a session reports none.
-    run.record_failure(tmp_path / "setup", "setup failed")
+    save(tmp_path / "setup" / run.OUTCOME_FILE, FixOutcome(error="setup failed"))
     assert "cost_usd" not in _publish(tmp_path, tmp_path / "setup")
 
 
@@ -465,13 +579,6 @@ def test_a_fix_job_stopped_mid_fix_leaves_an_attempt_that_started(monkeypatch, t
 
     left = load(tmp_path / "out" / run.OUTCOME_FILE, FixOutcome)
     assert left.started and left.candidate is None and "stopped before the fix finished" in left.error
-
-
-def test_a_failure_before_the_fix_engine_is_recorded(tmp_path):
-    outcome = run.record_failure(tmp_path / "out", "setup replay failed")
-
-    assert outcome == FixOutcome(error="setup replay failed")
-    assert load(tmp_path / "out" / run.OUTCOME_FILE, FixOutcome) == outcome
 
 
 def test_a_setup_replay_failure_records_its_phase_and_run(tmp_path):
@@ -585,7 +692,7 @@ def test_only_an_attempt_whose_engine_never_started_is_marked_on_its_plan(
     save(tmp_path / run.PLAN_FILE, _pr_plan())
     monkeypatch.setattr(run, "prepare_fix", MagicMock(side_effect=RuntimeError("agent died")))
     run.fix(tmp_path, tmp_path / "crashed")
-    run.record_failure(tmp_path / "setup", "the failed job's setup and build replay failed")
+    save(tmp_path / "setup" / run.OUTCOME_FILE, FixOutcome(error="the failed job's setup and build replay failed"))
 
     _publish(tmp_path, tmp_path / "crashed")
     assert not load(tmp_path / run.PLAN_FILE, FixPlan).never_started and not outputs.exists()
@@ -610,62 +717,12 @@ def test_a_result_that_cannot_be_read_is_reported_as_failed(front_door, tmp_path
     assert not load(tmp_path / run.PLAN_FILE, FixPlan).never_started
 
 
-def _issue_plan() -> FixPlan:
-    """A detector issue's plan: the same task, published as a draft PR or a comment."""
-    plan = _pr_plan()
-    return replace(plan, task=replace(plan.task, target=replace(plan.task.target, kind=TargetKind.DRAFT_PR)))
-
-
-@pytest.mark.parametrize(("value", "mode"), [
-    ("", IssuePublication.COMMENT), ("comment", IssuePublication.COMMENT), ("draft-pr", IssuePublication.DRAFT_PR),
-])
-def test_how_an_issue_fix_is_published_is_the_repository_variables_choice(
-    front_door, monkeypatch, tmp_path, value, mode,
-):
-    save(tmp_path / run.PLAN_FILE, _issue_plan())
-    save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
-    monkeypatch.setenv(run.ISSUE_PUBLICATION_ENV, value)
-    seen = {}
-
-    def publish(_gh, task, candidate, *, git_env, issue_publication, pre_push_check=None):
-        seen["mode"] = issue_publication
-        return FixResult(kind=ResultKind.SUGGESTED, summary="s", task=task)
-
-    monkeypatch.setattr(run, "publish_candidate", publish)
-
-    assert _publish(tmp_path, tmp_path) == {"action": "suggested"}
-    assert seen["mode"] is mode
-
-
-def test_an_unknown_publication_mode_is_a_reported_failure_not_a_guess(front_door, monkeypatch, tmp_path):
-    save(tmp_path / run.PLAN_FILE, _issue_plan())
-    save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
-    monkeypatch.setenv(run.ISSUE_PUBLICATION_ENV, "pr")
-    monkeypatch.setattr(run, "publish_candidate", lambda *a, **k: pytest.fail("nothing is published"))
-
-    _publish(tmp_path, tmp_path)
-
-    (failed,) = front_door.reported
-    assert failed.kind is ResultKind.FAILED and "AGENT_FIX_CI_ISSUES_PUBLISH must be one of comment, draft-pr" in failed.summary
-
-
-def test_a_prs_fix_does_not_read_the_issue_publication_variable(front_door, monkeypatch, tmp_path):
-    save(tmp_path / run.PLAN_FILE, _pr_plan())
-    save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
-    monkeypatch.setenv(run.ISSUE_PUBLICATION_ENV, "pr")  # wrong, and irrelevant to a PR
-    monkeypatch.setattr(run, "publish_candidate", lambda _gh, task, *a, **k: FixResult(
-        kind=ResultKind.PUSHED, summary="p", task=task,
-    ))
-
-    assert _publish(tmp_path, tmp_path) == {"action": "pushed"}
-
-
 def test_the_candidate_is_published_as_its_target_says(front_door, monkeypatch, tmp_path):
     save(tmp_path / run.PLAN_FILE, _pr_plan())
     save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
     seen = {}
 
-    def publish(_gh, task, candidate, *, git_env, issue_publication, pre_push_check=None):
+    def publish(_gh, task, candidate, *, git_env, pre_push_check=None):
         seen.update(task=task, candidate=candidate)
         return FixResult(kind=ResultKind.OPENED, summary="opened", task=task)
 
@@ -701,22 +758,24 @@ def test_the_cli_fails_only_for_failed_publication(monkeypatch, action, exit_cod
 
 @pytest.mark.parametrize(("dispatched", "active", "planned"), [
     # Started by hand while as many labelled runs as may be are active: left to the dispatcher.
-    (False, 2, False),
-    (False, 1, True),
+    (False, run.issue_dispatch.MAX_RUNS, False),
+    (False, run.issue_dispatch.MAX_RUNS - 1, True),
     # The dispatcher kept to the cap when it started this run.
-    (True, 5, True),
+    (True, run.issue_dispatch.MAX_RUNS + 3, True),
 ])
 def test_a_labelled_run_started_by_hand_keeps_to_the_cap_on_runs(monkeypatch, tmp_path, dispatched, active, planned):
     runs = [SimpleNamespace(id=run_id, status="in_progress", display_title=f"Agent fix issue #{run_id}")
             for run_id in range(1, active + 1)]
     workflow = SimpleNamespace(get_runs=lambda **_kwargs: runs)
-    agent_repo = SimpleNamespace(get_workflow={"agent-fix-labelled.yml": workflow}.__getitem__)
+    detector = SimpleNamespace(get_runs=lambda **_kwargs: [])
+    agent_repo = SimpleNamespace(
+        get_workflow={"agent-fix-labelled.yml": workflow, "agent-fix-ci-issues.yml": detector}.__getitem__,
+    )
     outputs, plans = [], []
     monkeypatch.setenv("TARGET_TOKEN", "token")
     monkeypatch.setenv("AGENT_TOKEN", "agent-token")
     monkeypatch.setenv("GITHUB_REPOSITORY", "valkey-io/valkey-ci-agent")
     monkeypatch.setenv("GITHUB_RUN_ID", "100")
-    monkeypatch.delenv("AGENT_FIX_MAX_RUNS", raising=False)
     monkeypatch.setattr(run, "Github", lambda **_kwargs: SimpleNamespace(get_repo=lambda _name: agent_repo))
     monkeypatch.setattr(run, "ArtifactClient", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(run, "plan", lambda *_args, **_kwargs: plans.append(_args) or {"mode": "local"})
@@ -906,6 +965,74 @@ def test_a_labelled_issues_change_is_prepared_from_a_test_not_a_log(monkeypatch,
     assert seen == {"task": _label_plan().task, "repo_dir": "/checkout", "job": None}
 
 
+def test_a_ci_fix_is_written_without_a_link_from_a_count_in_the_log(monkeypatch, tmp_path):
+    from scripts.agent_fix.models import UpstreamRun
+
+    plan = _sweep_plan()
+    task = replace(plan.task, failure=replace(plan.task.failure, pr_number=77))
+    save(tmp_path / run.PLAN_FILE, replace(plan, task=task))
+    made = UpstreamRun(sha=_UNSTABLE, tests=(), verification="Review: node #2 is the one.", summary="Replica #5 lags.")
+    written = replace(_RELEASE_FIX, root_cause="Node #1 lost its epoch, as #77 and #4092 show.", upstream=made,
+                      failing_check="Node #1 never syncs")
+    monkeypatch.setattr(run, "prepare_fix", lambda *_a, **_k: written)
+
+    candidate = run.fix(tmp_path, tmp_path / "out", repo_dir="/checkout").candidate
+
+    # The first node, not issue 1; the sweep's own pull request and an upstream one are what they were.
+    assert candidate.root_cause == "Node #\u200b1 lost its epoch, as #77 and #4092 show."
+    assert candidate.failing_check == "Node #\u200b1 never syncs"
+    # What the same agent wrote of the fix for the default branch is read the same way.
+    assert candidate.upstream.summary == "Replica #\u200b5 lags."
+    assert candidate.upstream.verification == "Review: node #\u200b2 is the one."
+    assert candidate.patch == written.patch
+
+
+@pytest.mark.parametrize("plan", [_sweep_plan(), _label_plan()])
+def test_nothing_an_agent_wrote_about_a_change_points_to_redis_sources(monkeypatch, tmp_path, plan):
+    """An issue or a log may name a Redis pull request, and the agent repeats what it read."""
+    save(tmp_path / run.PLAN_FILE, plan)
+    written = replace(
+        _RELEASE_FIX, reasoning="The group is kept as it was before redis/redis#123.",
+        root_cause="Reprocessing dates from 0123abc (redis/redis#123).",
+    )
+    for prepare in ("prepare_fix", "prepare_change"):
+        monkeypatch.setattr(run, prepare, lambda *_a, **_k: written)
+
+    candidate = run.fix(tmp_path, tmp_path / "out", repo_dir="/checkout").candidate
+
+    assert candidate.reasoning == "The group is kept as it was before (reference removed)."
+    assert candidate.root_cause == "Reprocessing dates from 0123abc."
+
+
+def test_only_what_a_reviewer_the_bot_listens_to_wrote_is_a_reference_a_revision_may_repeat():
+    from scripts.agent_fix.models import ReviewThread, Revision, ThreadComment
+
+    thread = ReviewThread(
+        node_id="T1", comment_id=1, path="tests/unit/a.tcl", line=3, diff_hunk="@@ -1 +1 @@ test {Instance #5 synced} {",
+        comments=(ThreadComment("stranger", "Same as #13?"), ThreadComment("committer", "Do it as #12 did.", True)),
+    )
+    task = replace(_sweep_plan().task, revision=Revision(
+        title="Wait (#9)", body="| `--only 'Instance #5 synced'` | 40 |", base_sha=_HEAD, threads=(thread,),
+    ))
+
+    # Not the bot's own title and table, the diff, or a comment that asks for nothing.
+    assert run._referred(task) == {12, 5077, 0}
+
+
+def test_a_published_reports_change_is_written_without_a_link_to_an_issue_of_a_private_reports_number(monkeypatch, tmp_path):
+    plan = _label_plan()
+    save(tmp_path / run.PLAN_FILE, replace(plan, task=replace(plan.task, request=replace(plan.task.request, promoted=True))))
+    written = replace(_CANDIDATE, summary="Rejects a negative epoch, as #12 found.", title="Reject it (#12)")
+    monkeypatch.setattr(run, "prepare_change", lambda *_a, **_k: written)
+
+    outcome = run.fix(tmp_path, tmp_path / "out", repo_dir="/checkout")
+
+    assert outcome.candidate == replace(written, summary="Rejects a negative epoch, as #\u200b12 found.", title="Reject it (#\u200b12)")
+    # An issue a committer wrote and labelled: the agent's ``#12`` is that issue, and links.
+    save(tmp_path / run.PLAN_FILE, plan)
+    assert run.fix(tmp_path, tmp_path / "out", repo_dir="/checkout").candidate == written
+
+
 def test_a_crash_nobody_reported_ends_the_attempt_and_answers_the_issue(monkeypatch, tmp_path, caplog):
     """A [BUG] issue whose test crashes the server: the labelling is answered, in words that say nothing of it."""
     save(tmp_path / run.PLAN_FILE, _label_plan())
@@ -957,32 +1084,6 @@ def test_a_fix_job_that_was_stopped_is_a_failure_not_an_ending(monkeypatch, tmp_
     assert left.started and not left.ended
     (stopped,) = reported
     assert stopped.kind is ResultKind.FAILED and "stopped before the fix finished" in stopped.summary
-
-
-@pytest.mark.parametrize(("value", "mode"), [("", IssuePublication.COMMENT), ("draft-pr", IssuePublication.DRAFT_PR)])
-def test_how_a_labelled_issues_change_is_published_is_its_own_variables_choice(monkeypatch, tmp_path, value, mode):
-    save(tmp_path / run.PLAN_FILE, _label_plan())
-    save(tmp_path / run.OUTCOME_FILE, FixOutcome(candidate=_CANDIDATE))
-    monkeypatch.setenv("AGENT_FIX_PUBLISH", value)
-    # The detector's variable is for the detector's issues.
-    monkeypatch.setenv(run.ISSUE_PUBLICATION_ENV, "draft-pr" if not value else "comment")
-    monkeypatch.setitem(run._FRONT_DOORS, FrontDoor.LABEL, (MagicMock(), lambda _gh, _plan, result: result))
-    seen = {}
-
-    def publish(_gh, task, candidate, *, git_env, issue_publication, pre_push_check=None):
-        seen["mode"] = issue_publication
-        return FixResult(kind=ResultKind.SUGGESTED, summary="s", task=task)
-
-    monkeypatch.setattr(run, "publish_candidate", publish)
-    monkeypatch.setattr(run.labelled, "hold_reason", lambda _repo, _bot: "")
-
-    _publish(tmp_path, tmp_path)
-
-    assert seen["mode"] is mode
-    # As many pull requests are open as may be, since the run was dispatched: the change is posted instead.
-    monkeypatch.setattr(run.labelled, "hold_reason", lambda _repo, _bot: "5 are open")
-    _publish(tmp_path, tmp_path)
-    assert seen["mode"] is IssuePublication.COMMENT
 
 
 def _review_plan() -> FixPlan:

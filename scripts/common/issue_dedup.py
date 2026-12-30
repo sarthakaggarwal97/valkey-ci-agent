@@ -64,6 +64,7 @@ class IssueDedupPublisher:
         marker_namespace: str,
         closed_lookback: timedelta | None = None,
         filter_label: str | None = None,
+        creator: str | None = None,
     ) -> None:
         """`marker_namespace` should be a stable workflow-scoped string,
         e.g. ``"valkey-ci-agent:fuzzer-issue"``. It appears literally in
@@ -77,11 +78,16 @@ class IssueDedupPublisher:
         only issues carrying that label, reducing data volume on repos with
         many open issues. Pass the same label that `render()` attaches to
         new issues.
+
+        `creator`, when set, is the login whose issues alone are matched:
+        pass the publisher's own, so that an issue anyone else opens with a
+        copied marker is not taken for one of its own and updated.
         """
         self._gh = github_client
         self._ns = marker_namespace
         self._closed_lookback = closed_lookback
         self._filter_label = filter_label
+        self._creator = creator
         self._open_issues: dict[str, list[Any]] = {}
         self._recently_closed: dict[str, list[Any]] = {}
 
@@ -129,10 +135,7 @@ class IssueDedupPublisher:
         fallback applies to the recently-closed check, so a legacy issue
         closed within the lookback window also suppresses creation.
         """
-        repo = retry_github_call(
-            lambda: self._gh.get_repo(repo_name),
-            retries=2, description=f"get repo {repo_name}",
-        )
+        repo = retry_github_call(lambda: self._gh.get_repo(repo_name), description=f"get repo {repo_name}")
         marker = f"<!-- {self._ns}:{fingerprint} -->"
         existing = self._find_existing(repo, repo_name, marker)
 
@@ -167,10 +170,7 @@ class IssueDedupPublisher:
             create_kwargs: dict[str, Any] = {"title": content.title, "body": body}
             if content.labels:
                 create_kwargs["labels"] = list(content.labels)
-            issue = retry_github_call(
-                lambda: repo.create_issue(**create_kwargs),
-                retries=2, description="create issue",
-            )
+            issue = retry_github_call(lambda: repo.create_issue(**create_kwargs), description="create issue")
             # Make the new issue visible to later upserts in this batch, so a
             # repeated fingerprint or title updates it instead of filing a
             # duplicate. _find_existing above guarantees the cache entry exists.
@@ -210,12 +210,10 @@ class IssueDedupPublisher:
                 new_body = f"{new_body}\n{replacement}"
         content = render(marker, count)
         retry_github_call(
-            lambda: existing.edit(body=new_body, title=content.title),
-            retries=2, description=f"update issue #{existing.number}",
+            lambda: existing.edit(body=new_body, title=content.title), description=f"update issue #{existing.number}",
         )
         retry_github_call(
-            lambda: existing.create_comment(body=content.comment),
-            retries=2, description=f"comment on issue #{existing.number}",
+            lambda: existing.create_comment(body=content.comment), description=f"comment on issue #{existing.number}",
         )
         logger.info("Updated issue #%s (occurrence %d)", existing.number, count)
         return "updated", existing.html_url
@@ -235,10 +233,9 @@ class IssueDedupPublisher:
             kwargs: dict[str, Any] = {"state": "open"}
             if self._filter_label is not None:
                 kwargs["labels"] = [self._filter_label]
-            issues = retry_github_call(
-                lambda: list(repo.get_issues(**kwargs)),
-                retries=2, description="list open issues",
-            )
+            if self._creator is not None:
+                kwargs["creator"] = self._creator
+            issues = retry_github_call(lambda: list(repo.get_issues(**kwargs)), description="list open issues")
             self._open_issues[repo_name] = _drop_pull_requests(issues)
             logger.info(
                 "Cached %d open issue(s) from %s for dedup matching",
@@ -258,9 +255,10 @@ class IssueDedupPublisher:
             kwargs: dict[str, Any] = {"state": "closed", "since": cutoff}
             if self._filter_label is not None:
                 kwargs["labels"] = [self._filter_label]
+            if self._creator is not None:
+                kwargs["creator"] = self._creator
             issues = retry_github_call(
-                lambda: list(repo.get_issues(**kwargs)),
-                retries=2, description="list recently closed issues",
+                lambda: list(repo.get_issues(**kwargs)), description="list recently closed issues",
             )
             self._recently_closed[repo_name] = [
                 issue for issue in _drop_pull_requests(issues)
@@ -323,10 +321,7 @@ class IssueDedupPublisher:
 
     def _reload(self, repo: Any, number: int) -> Any:
         """Reload an issue so the update path edits a fresh, mutable handle."""
-        return retry_github_call(
-            lambda: repo.get_issue(number),
-            retries=2, description=f"get issue #{number}",
-        )
+        return retry_github_call(lambda: repo.get_issue(number), description=f"get issue #{number}")
 
 
 def _drop_pull_requests(issues: list[Any]) -> list[Any]:

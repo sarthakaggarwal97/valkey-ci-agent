@@ -14,10 +14,11 @@ fixes, is somebody's already. And the text has to be the one the committer
 labelled: an issue edited since is labelled again. A request that fails one
 of these loses its label, with a comment that says why.
 
-The result is one comment on the issue: the change as a patch, or the draft
-pull request that carries it when ``AGENT_FIX_PUBLISH`` is ``draft-pr``, or
-why there is none, with the questions that are open and the failing test when
-there is one. The label then comes off, so applying it again asks again.
+The result is one comment on the issue: the pull request that carries
+the change (or the change as a patch, when it could not be run here and so is
+not pushed), or why there is none, with the questions that are open and the
+failing test when there is one. The label then comes off, so applying it
+again asks again.
 Nothing else is kept: what was asked and what was answered are the label
 events and the bot's comments on the issue.
 """
@@ -25,8 +26,8 @@ events and the bot's comments on the issue.
 from __future__ import annotations
 
 import logging
-import os
 import re
+from dataclasses import replace
 from datetime import datetime
 from itertools import islice
 from typing import Any, Callable, Iterable, Iterator
@@ -37,6 +38,7 @@ from scripts.agent_fix.comment import render_change
 from scripts.agent_fix.issue_state import (
     AGENT_LABEL,
     DECISION_LABEL,
+    PROMOTED_MARKER,
     Labelling,
     labelling,
     labels_of,
@@ -47,38 +49,27 @@ from scripts.agent_fix.issue_state import (
 from scripts.agent_fix.models import (
     MAX_FAILED_ATTEMPTS,
     Failure,
+    FixCandidate,
     FixPlan,
     FixPolicy,
     FixResult,
     FixTarget,
     FixTask,
     FrontDoor,
-    IssuePublication,
     IssueRequest,
     ResultKind,
     TargetKind,
 )
-from scripts.agent_fix.policy import CHANGE_BRANCH_PREFIX, ORG, number_from_env, push_repo
+from scripts.agent_fix.policy import CHANGE_BRANCH_PREFIX, ORG, push_repo
 from scripts.agent_fix.publish import reconcile_draft_pr
-from scripts.agent_fix.upstream import bot_pulls
+from scripts.agent_fix.upstream import find_named_changes
 from scripts.agent_fix.verification import shows_crash
 from scripts.common.git_clone import is_full_sha
 from scripts.common.github_client import retry_github_call
-from scripts.common.text_utils import compact_text
+from scripts.common.text_utils import compact_text, unlinked
 
 logger = logging.getLogger(__name__)
 
-# How a labelled issue's change is published (models.IssuePublication): a
-# repository variable, so that draft PRs are turned on without a change here.
-PUBLICATION_ENV = "AGENT_FIX_PUBLISH"
-# The most of the bot's pull requests for labelled issues that are open at once.
-MAX_OPEN_PRS = 5
-MAX_OPEN_PRS_ENV = "AGENT_FIX_MAX_OPEN_PRS"
-# This many of them closed without merging, in a row, and no more are opened
-# until someone has looked into why and said so: the variable below, set to
-# the number of the newest pull request that was looked at.
-PAUSE_AFTER_CLOSED = 3
-REVIEWED_THROUGH_ENV = "AGENT_FIX_REVIEWED_THROUGH"
 # The CI job of the target repository a change is made in: Valkey's pull
 # request job that builds with -Werror and runs the main test suite. Its
 # setup and build are replayed, so the change is built the way CI builds it.
@@ -93,6 +84,10 @@ _GAVE_UP = "No change was prepared: {attempts} attempts stopped with an error. A
 # and no more: not where it stopped, not the test, not the output.
 _ENDED = "No change was prepared: the attempt ended without a result. A maintainer should look at this issue."
 _MARKER_RE = re.compile(r"<!-- valkey-ci-agent:agent-fix label=(?P<label>\d+) outcome=(?P<outcome>[a-z]+) -->")
+# The outcome of an answer that names the open pull request a change was not opened beside (``publish.ASK_AGAIN``).
+_BESIDE = "beside"
+# The outcome of an answer given before any change was made: the labelling was not taken up.
+_NOT_TAKEN_UP = "untaken"
 _BRANCH_RE = re.compile(rf"^{re.escape(CHANGE_BRANCH_PREFIX)}(?P<issue>\d+)-(?P<label>\d+)$")
 _BUG_TITLE_RE = re.compile(r"^\s*\[(?:BUG|CRASH)\]", re.IGNORECASE)
 _CRASH_TITLE_RE = re.compile(r"^\s*\[CRASH\]", re.IGNORECASE)
@@ -121,7 +116,7 @@ def has_write_access(repo: Any, login: str) -> bool:
         return False
     try:
         permission = retry_github_call(
-            lambda: repo.get_collaborator_permission(login), retries=2, description=f"read {login}'s permission",
+            lambda: repo.get_collaborator_permission(login), description=f"read {login}'s permission",
         )
     except GithubException as exc:
         if exc.status == 404:
@@ -158,9 +153,7 @@ def bot_markers(comments: Iterable[Any], bot_login: str, marker: re.Pattern[str]
 
 def answered(issue: Any, label_event: int, bot_login: str) -> bool:
     """Whether the bot has reported on this labelling of ``issue``: a change, a refusal, or its last failure."""
-    comments = retry_github_call(
-        lambda: list(issue.get_comments()), retries=2, description=f"read issue #{issue.number} comments",
-    )
+    comments = retry_github_call(lambda: list(issue.get_comments()), description=f"read issue #{issue.number} comments")
     return any(int(match.group("label")) == label_event for match in bot_markers(comments, bot_login, _MARKER_RE))
 
 
@@ -174,6 +167,45 @@ def is_crash_report(title: str) -> bool:
     a test has crashed the unchanged code (:func:`reports_crash`).
     """
     return bool(_CRASH_TITLE_RE.match(title))
+
+
+def unlinked_candidate(candidate: FixCandidate, unlink: Callable[[str], str] = unlinked) -> FixCandidate:
+    """``candidate`` with no ``#12`` in what the agent wrote that would link issue 12.
+
+    With another ``unlink``, every text the agent wrote read by that rule
+    instead, as for a pointer to Redis's sources
+    (:func:`scripts.common.text_utils.without_redis_sources`).
+
+    For an issue the bot published from a private report
+    (``IssueRequest.promoted``): the issue's text keeps its references to
+    other private reports from linking, and the agent, which read them,
+    repeats them in what the bot then writes on the pull request, on the
+    issue and in the commit message. ``verification`` too: code assembles
+    it, but from the reviewer session's words among the checks. Not the
+    patch: a diff links nothing. ``unlink`` is what takes the links out, for
+    a caller with its own rule for which numbers link
+    (:func:`scripts.common.text_utils.counts_unlinked`); the fix made for the
+    default branch is written by the same agent, and is read the same way.
+    """
+    made = candidate.upstream
+    return replace(
+        candidate,
+        title=unlink(candidate.title), summary=unlink(candidate.summary), opening=unlink(candidate.opening),
+        root_cause=unlink(candidate.root_cause), reasoning=unlink(candidate.reasoning),
+        validation=unlink(candidate.validation), verification=unlink(candidate.verification),
+        criteria=tuple(unlink(item) for item in candidate.criteria),
+        questions=tuple(unlink(item) for item in candidate.questions),
+        replies=tuple(replace(reply, reply=unlink(reply.reply)) for reply in candidate.replies),
+        instead=unlink(candidate.instead), unaffected=unlink(candidate.unaffected),
+        failing_check=unlink(candidate.failing_check),
+        needs_upstream=unlink(candidate.needs_upstream), upstream_refusal=unlink(candidate.upstream_refusal),
+        draft_why=unlink(candidate.draft_why),
+        upstream=made and replace(
+            made, title=unlink(made.title), summary=unlink(made.summary), root_cause=unlink(made.root_cause),
+            reasoning=unlink(made.reasoning), validation=unlink(made.validation), verification=unlink(made.verification),
+            draft_why=unlink(made.draft_why),
+        ),
+    )
 
 
 def reports_crash(text: str) -> bool:
@@ -199,7 +231,6 @@ def open_requests(repo: Any, bot_login: str, *, limit: int) -> list[tuple[Any, L
     issues = retry_github_call(
         # islice, not a slice: PyGithub's slice raises IndexError when a page comes back short.
         lambda: list(islice(repo.get_issues(state="open", labels=[AGENT_LABEL]), limit)),
-        retries=2,
         description="list labelled issues",
     )
     waiting = []
@@ -210,65 +241,6 @@ def open_requests(repo: Any, bot_login: str, *, limit: int) -> list[tuple[Any, L
         if applied is not None and not answered(issue, applied.event, bot_login):
             waiting.append((issue, applied))
     return sorted(waiting, key=lambda item: not is_bug(item[0]))
-
-
-def publication() -> IssuePublication:
-    """How a labelled issue's change is published, from the environment; a comment unless told otherwise."""
-    return IssuePublication.from_env(PUBLICATION_ENV)
-
-
-def hold_reason(repo: Any, bot_login: str) -> str:
-    """Why no more pull requests are opened for labelled issues now, or "".
-
-    At most ``MAX_OPEN_PRS`` are open at once, or the number in
-    ``MAX_OPEN_PRS_ENV``: review time is what the project is short of. And
-    when the last ``PAUSE_AFTER_CLOSED`` were closed without merging, the bot
-    is producing changes nobody wants, and stops until one merges, or
-    someone has looked into why and sets ``REVIEWED_THROUGH_ENV`` to the
-    newest of them: the pull requests up to that number no longer count.
-    Both are counted from GitHub's search, which can lag a pull request
-    opened moments ago by a minute: the cap is a soft one, and runs that
-    publish together can overshoot it by their number.
-    """
-    most = number_from_env(MAX_OPEN_PRS_ENV, MAX_OPEN_PRS)
-    pulls = change_pulls(repo, bot_login, need=most)
-    if len(pulls) >= most:
-        return f"{len(pulls)} of the bot's pull requests for labelled issues are open (the most is {most})"
-    reviewed = os.environ.get(REVIEWED_THROUGH_ENV, "").strip()
-    if reviewed and not reviewed.isdigit():
-        raise ValueError(f"{REVIEWED_THROUGH_ENV} must be a pull request number, not {reviewed!r}")
-    closed = sorted(
-        change_pulls(repo, bot_login, "closed", need=PAUSE_AFTER_CLOSED, after=int(reviewed or 0)),
-        key=lambda pull: str(pull["closedAt"]), reverse=True,
-    )
-    last = closed[:PAUSE_AFTER_CLOSED]
-    if len(last) == PAUSE_AFTER_CLOSED and not any(pull["merged"] for pull in last):
-        numbers = ", ".join(f"#{pull['number']}" for pull in last)
-        return (
-            f"the last {PAUSE_AFTER_CLOSED} pull requests for labelled issues were closed without merging "
-            f"({numbers}); set {REVIEWED_THROUGH_ENV} to the newest once someone has looked into why"
-        )
-    return ""
-
-
-def change_pulls(
-    repo: Any, bot_login: str, state: str = "open", *, need: int | None = None, after: int = 0,
-) -> list[dict[str, Any]]:
-    """The bot's ``state`` pull requests for labelled issues into the default branch (:func:`upstream.bot_pulls`).
-
-    Those numbered above ``after`` only: the ones up to ``REVIEWED_THROUGH``
-    are counted out before anything else is, or one of them touched since
-    would take a place from the newest. The bot's CI fixes and backports
-    come from the same search, a page at a time: with ``need``, pages are
-    read until that many of these are found, or the search runs out.
-    """
-    def these(pulls: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        return [
-            pull for pull in pulls if is_change_branch(str(pull["headRefName"])) and int(pull["number"]) > after
-        ]
-
-    enough = None if need is None else (lambda pulls: len(these(pulls)) >= need)
-    return these(bot_pulls(repo, bot_login, repo.default_branch, state, enough=enough))
 
 
 def is_change_branch(branch: str) -> bool:
@@ -292,7 +264,7 @@ def plan_request(
     """The plan for one labelled issue (``{"repo", "issue", "attempt"}``), or the final result.
 
     A final result is a skip (not labelled now, or already answered), a
-    request turned down with a comment, or an earlier attempt's draft PR
+    request turned down with a comment, or an earlier attempt's PR
     recovered. With ``replay``, a commit, the issue is planned on that commit
     whatever its state and nothing is ever written: a closed issue replayed
     on the commit before its fix shows what the bot would have done.
@@ -306,15 +278,15 @@ def plan_request(
         raise ValueError("an explicit positive issue number is required")
     if replay and not is_full_sha(replay):
         raise ValueError(f"a replay names the full commit to make the change on, not {replay!r}")
-    repo = retry_github_call(lambda: gh.get_repo(repo_full_name), retries=2, description=f"get {repo_full_name}")
-    issue = retry_github_call(lambda: repo.get_issue(number), retries=2, description=f"get issue #{number}")
+    repo = retry_github_call(lambda: gh.get_repo(repo_full_name), description=f"get {repo_full_name}")
+    issue = retry_github_call(lambda: repo.get_issue(number), description=f"get issue #{number}")
     skipped = {"repo": repo_full_name, "issue": number, "action": "skipped"}
     if getattr(issue, "pull_request", None) is not None:
         return {**skipped, "reason": f"#{number} is a pull request"}
     if replay:
         # The job's setup and build replay with the runner's privileges: only a commit the project merged.
         merged = retry_github_call(
-            lambda: repo.compare(replay, repo.default_branch), retries=2, description=f"compare {replay[:12]}",
+            lambda: repo.compare(replay, repo.default_branch), description=f"compare {replay[:12]}",
         )
         if str(getattr(merged, "status", "") or "") not in ("ahead", "identical"):
             raise ValueError(f"a replay is made on a commit of {repo.default_branch}, which {replay[:12]} is not")
@@ -329,26 +301,30 @@ def plan_request(
     if answered(issue, applied.event, bot_login):
         return {**skipped, "reason": "the bot already answered this labelling"}
     plan = FixPlan(front_door=FrontDoor.LABEL, task=_task(repo, issue, applied, bot_login=bot_login), attempt=attempt)
-    if publication() is IssuePublication.DRAFT_PR:
-        # What an earlier attempt at this labelling got as far as: its pull request, whose answer on the
-        # issue was lost, or its branch, pushed before the pull request could be opened. Before the checks
-        # below, which would take the bot's own pull request for somebody else's.
-        recovered = reconcile_draft_pr(gh, plan.task)
-        if recovered is not None:
-            return report_result(gh, plan, recovered)
+    # What an earlier attempt at this labelling got as far as: its pull request, whose answer on the
+    # issue was lost, or its branch, pushed before the pull request could be opened. Before the checks
+    # below, which would take the bot's own pull request for somebody else's.
+    recovered = reconcile_draft_pr(gh, plan.task)
+    if recovered is not None:
+        return report_result(gh, plan, recovered)
     rejection = _intake_rejection(repo, issue, applied, bot_login)
     if rejection:
-        _answer(issue, applied.event, ResultKind.REFUSED, f"No change was prepared. {rejection}")
+        _answer(issue, applied.event, ResultKind.REFUSED, f"No change was prepared. {rejection}", _NOT_TAKEN_UP)
         return {"repo": repo_full_name, "issue": number, "action": ResultKind.REFUSED.value, "summary": rejection}
-    return plan
+    # Somebody's open pull request may change the code the issue is about without saying it fixes the issue.
+    # The session is shown those: the job it runs in holds no token to look with. Anyone can open one, so only
+    # a committer's or the bot's own is shown with what its author wrote.
+    is_committer = committer_check(repo)
+    shown = find_named_changes(gh, plan.task, lambda login: login == bot_login or is_committer(login))
+    return replace(plan, task=replace(plan.task, open_fixes=shown))
 
 
 def give_up(issue: Any, applied: Labelling, attempts: int) -> None:
     """Answer ``issue``'s labelling with the attempts at it that failed, and take the label off.
 
     The dispatcher's, for a labelling it stops dispatching: a run that died
-    before it could answer (a connect timeout at its first request, as fork
-    trial issue 659's did) would otherwise leave the label on with no answer
+    before it could answer (a connect timeout at its first request, as one
+    run's did) would otherwise leave the label on with no answer
     under it. The run's own last attempt reports the same way when it gets
     as far as publishing (:func:`report_result`).
     """
@@ -357,7 +333,7 @@ def give_up(issue: Any, applied: Labelling, attempts: int) -> None:
 
 def _intake_rejection(repo: Any, issue: Any, applied: Labelling, bot_login: str) -> str:
     """Why this labelling is not acted on, or ""."""
-    if not has_write_access(repo, applied.actor):
+    if not (_published_by_bot(issue, applied, bot_login) or has_write_access(repo, applied.actor)):
         return (
             f"The `{AGENT_LABEL}` label was applied by {applied.actor or 'someone'}, who does not have write "
             "access to this repository. A committer applies it."
@@ -376,11 +352,39 @@ def _intake_rejection(repo: Any, issue: Any, applied: Labelling, bot_login: str)
     return ""
 
 
+def asked_beside_open(issue: Any, bot_login: str) -> bool:
+    """Whether the bot's last answer to a change on ``issue`` was that it was not opened beside an open pull request.
+
+    Every answer takes the label off, so the label put on after that one is
+    a committer's asking for the bot's change all the same (``publish.ASK_AGAIN``).
+    It asks for one change: after any other answer to one, the next is held
+    to the rule again. Attempts that failed or ended, and a labelling that was
+    not taken up, answered none.
+    By the marker the bot ends its own answers with, and not by their words,
+    which repeat what the issue says.
+    """
+    comments = retry_github_call(lambda: list(issue.get_comments()), description=f"read issue #{issue.number} comments")
+    outcomes = [match.group("outcome") for match in bot_markers(comments, bot_login, _MARKER_RE)]
+    no_change = {ResultKind.FAILED.value, ResultKind.ENDED.value, _NOT_TAKEN_UP}
+    of_a_change = [outcome for outcome in outcomes if outcome not in no_change]
+    return of_a_change[-1:] == [_BESIDE]
+
+
+def _published_by_bot(issue: Any, applied: Labelling, bot_login: str) -> bool:
+    """Whether the bot published ``issue`` from a private report and labelled it itself.
+
+    Such a report was classed a bug where it was made
+    (:mod:`scripts.agent_fix.promote`), and that stands in for a committer's
+    label. Who wrote an issue and who labelled it are GitHub's word. The
+    marker in its text, which anyone can write, is not enough by itself.
+    """
+    author = str(getattr(getattr(issue, "user", None), "login", "") or "")
+    return applied.actor == bot_login == author and PROMOTED_MARKER in str(getattr(issue, "body", "") or "")
+
+
 def edited_since(repo: Any, issue: Any, moment: datetime) -> bool:
     """Whether the issue's title or text changed after ``moment``."""
-    events = retry_github_call(
-        lambda: list(issue.get_events()), retries=2, description=f"read issue #{issue.number} events",
-    )
+    events = retry_github_call(lambda: list(issue.get_events()), description=f"read issue #{issue.number} events")
     moment = utc(moment)
     if any(str(getattr(event, "event", "") or "") == "renamed" and utc(event.created_at) > moment for event in events):
         return True
@@ -389,7 +393,6 @@ def edited_since(repo: Any, issue: Any, moment: datetime) -> bool:
         lambda: repo.requester.graphql_query(
             _LAST_EDIT_QUERY, {"owner": owner, "name": name, "number": int(issue.number)},
         ),
-        retries=2,
         description=f"read when issue #{issue.number} was last edited",
     )
     # Read as it is: an answer without it must not pass for an issue nobody edited.
@@ -402,9 +405,12 @@ def _task(repo: Any, issue: Any, applied: Labelling, replay: str = "", *, bot_lo
     repo_full_name, number = str(repo.full_name), int(issue.number)
     branch = str(repo.default_branch)
     sha = replay or str(retry_github_call(
-        lambda: repo.get_branch(branch), retries=2, description=f"get {repo_full_name}:{branch}",
+        lambda: repo.get_branch(branch), description=f"get {repo_full_name}:{branch}",
     ).commit.sha)
-    request = issue_request(repo, issue, applied.event, bot_login, replay=bool(replay))
+    request = replace(
+        issue_request(repo, issue, applied.event, bot_login, replay=bool(replay)),
+        asked_beside_open=not replay and asked_beside_open(issue, bot_login),
+    )
     target = FixTarget(
         kind=TargetKind.DRAFT_PR, repo_full_name=push_repo() or repo_full_name, base_repo_full_name=repo_full_name,
         branch=f"{CHANGE_BRANCH_PREFIX}{number}-{applied.event}", expected_sha=sha,
@@ -424,6 +430,7 @@ def issue_request(repo: Any, issue: Any, label_event: int, bot_login: str, *, re
         crash_report=is_crash_report(title), reports_crash=reports_crash(f"{title}\n{body}"),
         decision_approved=decision_approved(repo, issue),
         comments=() if replay else committer_comments(repo, issue, bot_login), replay=replay,
+        promoted=PROMOTED_MARKER in body,
     )
 
 
@@ -459,7 +466,7 @@ def committer_comments(repo: Any, issue: Any, bot_login: str) -> tuple[str, ...]
     issue it is the newest comments that are read: what was settled last.
     """
     comments = retry_github_call(
-        lambda: list(islice(issue.get_comments().reversed, _SCANNED_COMMENTS))[::-1], retries=2,
+        lambda: list(islice(issue.get_comments().reversed, _SCANNED_COMMENTS))[::-1],
         description=f"read issue #{issue.number} comments",
     )
     is_committer = committer_check(repo)
@@ -495,7 +502,7 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
         logger.info("Issue #%s: the attempt failed; nothing is posted: %s", request.number, result.summary)
         return record
     issue = retry_github_call(
-        lambda: gh.get_repo(task.failure.repo_full_name).get_issue(request.number), retries=2,
+        lambda: gh.get_repo(task.failure.repo_full_name).get_issue(request.number),
         description=f"get issue #{request.number}",
     )
     if result.kind is not ResultKind.OPENED and (
@@ -511,21 +518,20 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
         body = _ENDED
     else:
         body = render_change(result)
-    _answer(issue, request.label_event, result.kind, body)
+    _answer(issue, request.label_event, result.kind, body, _BESIDE if result.same_lines else "")
     return record
 
 
-def _answer(issue: Any, label_event: int, kind: ResultKind, body: str) -> None:
+def _answer(issue: Any, label_event: int, kind: ResultKind, body: str, outcome: str = "") -> None:
     """Post the bot's answer to one labelling, and take the label off: the request is done."""
-    marker = _MARKER.format(label=label_event, outcome=kind.value)
+    marker = _MARKER.format(label=label_event, outcome=outcome or kind.value)
     retry_github_call(
-        lambda: issue.create_comment(f"{body}\n\n{marker}"), retries=2,
+        lambda: issue.create_comment(f"{body}\n\n{marker}"),
         description=f"answer the labelling of issue #{issue.number}",
     )
     try:
         retry_github_call(
-            lambda: issue.remove_from_labels(AGENT_LABEL), retries=2,
-            description=f"remove the label from issue #{issue.number}",
+            lambda: issue.remove_from_labels(AGENT_LABEL), description=f"remove the label from issue #{issue.number}",
         )
     except Exception as exc:  # noqa: BLE001 - the comment's marker already keeps the labelling from another run
         logger.warning("Could not remove `%s` from issue #%s: %s", AGENT_LABEL, issue.number, exc)
