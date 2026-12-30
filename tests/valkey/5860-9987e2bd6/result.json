@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "9987e2bd6ee2ffa4283f68f968e117a78406ce93",
+  "parent": "a3b46ec5c37171cc4ca0f0254d52894e0c6bcc0a",
+  "pr": 5860,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Generate release.h in the CMake build folder (#5860)",
+  "date": "2026-12-29",
+  "unstable": "9987e2bd6ee2ffa4283f68f968e117a78406ce93",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.3502,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change is a pure build-system refactor: CMake writes the generated release.h into the build directory instead of src/, an INTERFACE library (valkey_release_header) replaces add_dependencies to carry the include path, sources switch from #include \"release.h\" to #include <release.h>, the Makefile adds -I. so its module builds still find the header, and mkreleasehdr.sh gains a RELEASE_H_DIR env var for the output location. The generated header's content and every runtime code path are unchanged, so the built binaries behave identically; correctness is verified by the build compiling at all, w"
+}
