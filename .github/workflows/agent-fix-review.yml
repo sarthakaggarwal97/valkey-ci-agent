@@ -20,7 +20,7 @@ on:
         description: "PR repository, e.g. valkey-io/valkey"
         required: true
         type: string
-        default: valkey-io/valkey
+        default: sarthakaggarwal97/valkey  # Fork rehearsal only, do not merge
       pr:
         description: "PR number"
         required: true
@@ -30,7 +30,7 @@ permissions: {}
 
 jobs:
   review:
-    if: github.repository == 'valkey-io/valkey-ci-agent'
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'  # Fork rehearsal only, do not merge
     permissions:
       actions: read
       contents: read
@@ -46,7 +46,4 @@ jobs:
       front_door: review
       request: ${{ toJSON(inputs) }}
       key: review-${{ inputs.pr }}
-    secrets:
-      VALKEYRIE_BOT_APP_ID: ${{ secrets.VALKEYRIE_BOT_APP_ID }}
-      VALKEYRIE_BOT_PRIVATE_KEY: ${{ secrets.VALKEYRIE_BOT_PRIVATE_KEY }}
-      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+    secrets: inherit  # Fork rehearsal only, do not merge: the PAT stands in for the App

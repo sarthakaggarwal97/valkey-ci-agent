@@ -1,0 +1,93 @@
+name: Rehearsal Replay
+
+# Fork rehearsal only, do not merge. Runs scripts/agent_fix/replay.py on a
+# runner: one fix session a case on the case's real upstream job log, with
+# nothing built, run or published. The pull request under test adds
+# replay.py and says a workflow for it needs the fix job's isolated account;
+# this sets that account up the way the fix job on the bot's runner does
+# (scripts/agent_fix/job.sh stage). It reads valkey-io/valkey (the clone and
+# the job logs) and writes nothing anywhere. Only the treatment branch has
+# replay.py: start it with --ref rehearsal/factory-trial-5.
+on:
+  workflow_dispatch:
+    inputs:
+      case:
+        description: "One case of scripts/agent_fix/replay_cases.json by name, e.g. 6071 (empty = all of them)"
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  replay:
+    name: "Replay ${{ inputs.case || 'every case' }}"
+    if: github.repository == 'sarthakaggarwal97/valkey-ci-agent'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the agent
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: .agent-fix
+          persist-credentials: false
+      - name: Set up the agent
+        uses: ./.agent-fix/.github/actions/setup-agent
+        with:
+          path: .agent-fix
+          install-claude: 'true'
+          install-clang-format: 'true'
+      - name: Stage the isolated account
+        shell: bash
+        run: bash .agent-fix/scripts/agent_fix/job.sh stage
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: rehearsal-replay-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+          role-duration-seconds: 18000
+      - name: Replay
+        shell: bash
+        env:
+          CI_AGENT_CLAUDE_MODEL: ${{ vars.CI_AGENT_CLAUDE_MODEL }}
+          PAT: ${{ secrets.REHEARSAL_PAT }}
+          CASE: ${{ inputs.case }}
+        run: |
+          set -euo pipefail
+          # What job.sh run exports for the fix engine, read from the state job.sh stage wrote.
+          state="${RUNNER_TEMP}/agent-fix-sandbox-state"
+          TMPDIR="$(sed -n 3p "${state}")"
+          AGENT_FIX_USER="$(sed -n 5p "${state}")"
+          export TMPDIR AGENT_FIX_USER
+          export CI_AGENT_EVIDENCE_DIR="${RUNNER_TEMP}/agent-fix-out/agent-evidence"
+          mkdir -p "${RUNNER_TEMP}/agent-fix-out"
+          args=(--logs "${RUNNER_TEMP}/replay-logs")
+          if [[ -n "${CASE}" ]]; then
+            args+=(--case "${CASE}")
+          fi
+          cd "${RUNNER_TEMP}/agent-fix"
+          TARGET_TOKEN="${PAT}" python -m scripts.agent_fix.replay logs "${args[@]}"
+          python -m scripts.agent_fix.replay run "${args[@]}" --out "${RUNNER_TEMP}/agent-fix-out/replay.json"
+      - name: Clean up the isolated account
+        if: always()
+        shell: bash
+        run: |
+          if [[ -x "${RUNNER_TEMP}/agent-fix/scripts/agent_fix/job.sh" ]]; then
+            bash "${RUNNER_TEMP}/agent-fix/scripts/agent_fix/job.sh" cleanup
+          elif [[ -x .agent-fix/scripts/agent_fix/job.sh ]]; then
+            bash .agent-fix/scripts/agent_fix/job.sh cleanup
+          fi
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rehearsal-replay-${{ inputs.case || 'all' }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/agent-fix-out/
+          if-no-files-found: warn
+          retention-days: 90

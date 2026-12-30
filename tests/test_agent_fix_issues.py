@@ -654,6 +654,23 @@ def test_an_issue_from_a_manually_started_run_is_refused_with_why(monkeypatch):
     assert "Daily run triggered by workflow_dispatch" in result["summary"]
 
 
+def test_the_rehearsal_takes_a_dispatched_daily_run_as_the_scheduled_one(monkeypatch):
+    # Fork rehearsal only, do not merge: the fork's Daily runs nothing on schedule.
+    monkeypatch.setenv("E2E_ACCEPT_DISPATCHED_DAILY", "1")
+    issue = _issue()
+    _gh_, _repo, run = _gh(issue, event="workflow_dispatch")
+    failure = issues_mod.parse_issue(issue)
+
+    source, rejection = issues_mod._validate_scheduled_run(run, "o/r", failure)
+
+    assert source is issues_mod.Source.DAILY
+    assert rejection == ""
+    run.event = "pull_request"
+    source, rejection = issues_mod._validate_scheduled_run(run, "o/r", failure)
+    assert source is None
+    assert "triggered by pull_request" in rejection
+
+
 def test_a_fix_published_as_a_comment_is_the_patch_on_the_issue_and_closes_the_occurrence(monkeypatch):
     issue = _issue()
     gh, _repo, _run_ = _gh(issue)
