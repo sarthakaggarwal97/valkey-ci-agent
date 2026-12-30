@@ -1,0 +1,50 @@
+extends: [valkey.liveness]
+id: proposed.script-debug-allowed-cli
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    valkey-cli LDB flows against a server that allows SCRIPT DEBUG (the deployment,
+    enable-script-debug set in its server_config) and against private servers that
+    refuse it by default, plus the refused MODULE protected-command message, the tools
+    of both builds compared.
+inputs:
+  required: [parent, port]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    port:
+      type: integer
+      description: "The deployment's valkey-0 client port (the scenario's base_port);\
+        \ the deployment must set enable-script-debug to yes or local"
+components:
+- use: valkey.action.tools
+  id: cli-ldb
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 60
+    files:
+      script.lua: "return 1"
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, SCRIPT, DEBUG, YES], expect_difference: true,
+      expect: {stdout: {contains: "SCRIPT DEBUG command not allowed"}}}
+    - {tool: valkey-cli, args: [-p, $port], stdin: "script debug yes\neval \"return\
+        \ 1\" 0\n", compare: skip, expect: {exit: {equals: 0}, stdout: {contains: "enable-script-debug"}}}
+    - {tool: valkey-cli, args: [-p, {$ref: inputs.port}], stdin: "script debug yes\n\
+        eval \"return 1\" 0\ncontinue\nquit\n", compare: skip, expect: {exit: {equals: 0},
+        stdout: {contains: "Lua debugging session ended"}}}
+    - {tool: valkey-cli, args: [-p, {$ref: inputs.port}, --ldb, --eval, script.lua],
+      stdin: "continue\nquit\n", compare: skip, expect: {exit: {equals: 0}, stdout: {
+          contains: "Lua debugging session ended"}}}
+    - {tool: valkey-cli, args: [-p, {$ref: inputs.port}, --ldb-sync-mode, --eval,
+        script.lua], stdin: "continue\nquit\n", compare: skip, expect: {exit: {equals: 0},
+        stdout: {contains: "Lua debugging session ended"}}}
+    - {tool: valkey-cli, args: [-p, $port, MODULE, LOAD, nosuch.so], expect: {exit: {
+          equals: 0}, stdout: {contains: "MODULE command not allowed"}}}
+    - {tool: valkey-cli, args: [-p, $port, MODULE, UNLOAD, nosuchmodule], expect: {
+        exit: {equals: 0}, stdout: {contains: "MODULE command not allowed"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-ldb}

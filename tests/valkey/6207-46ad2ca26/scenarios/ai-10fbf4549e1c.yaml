@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b422e072fe5b..46ad2ca26fea.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-10fbf4549e1c
+seed: 103
+experiment:
+  id: proposed.script-debug-cli-ldb
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  base_port: 7200

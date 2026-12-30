@@ -1,0 +1,35 @@
+extends: [valkey.liveness]
+id: proposed.script-debug-cli-ldb
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli --ldb exits 1 and does not run the script when the server
+    refuses SCRIPT DEBUG, and a refused SCRIPT DEBUG does not arm debug mode for the
+    next EVAL
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: ldb
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 30
+    files:
+      script.lua: "return server.call('set', KEYS[1], 'bar')"
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, --ldb, --eval, script.lua, foo], expect_difference: true,
+      expect: {exit: {equals: 1}, stderr: {contains: "Can't start debugging session"}}}
+    - {tool: valkey-cli, args: [-p, $port, EXISTS, foo], expect: {stdout: {contains: "0"}}}
+    - {tool: valkey-cli, args: [-p, $port], stdin: "script debug yes\neval \"return\
+        \ 1\" 0\n", expect_difference: true, expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-p, $port, --ldb-sync-mode, --eval, script.lua, foo],
+      expect_difference: true, expect: {exit: {equals: 1}, stderr: {contains: "Can't\
+            \ start debugging session"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: ldb}

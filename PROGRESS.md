@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-30T12:55+00:00.
+Updated 2026-12-30T13:16+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2768 | 0 | #12477 (2023-08-14) | 16 | 3.3 |
+| valkey-io/valkey | 2769 | 0 | #12477 (2023-08-14) | 17 | 3.4 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 759 | 0 | f8106e72e984 (2024-11-27) | 0 | 0.9 |
@@ -13,8 +13,9 @@ Updated 2026-12-30T12:55+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-30T11:24:57+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52739793523): 0 merge(s) tested, 1 without a code change.
+[2026-12-30T13:16:16+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52744680682): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#6207](https://github.com/valkey-io/valkey/pull/6207) ([tests](tests/valkey/6207-46ad2ca26/)): Add enable-script-debug config and disable SCRIPT DEBUG by default (#6207): 5 of 7 test(s) reached the change, coverage 100%; [check, introduced by #6207](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/279); [crash, shown by ASan on unstable, the one build with it](https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/81)
 
 ### valkey-io/valkey-bloom
 
@@ -33,11 +34,11 @@ Updated 2026-12-30T12:55+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1140 of 1806 tested (63%)
-- Changed-line coverage: median 100% of 1225 merge(s) measured, 73 under 50%
+- Merges whose tests reached the change: 1141 of 1807 tested (63%)
+- Changed-line coverage: median 100% of 1226 merge(s) measured, 73 under 50%
 - Recall: 315 parents flagged of 466 fix merges
-- Claude: $42.72 in the last 24 hours, $131.01 in the last 7 days, $12978.56 in all
-- Issues filed: 93
+- Claude: $64.12 in the last 24 hours, $152.42 in the last 7 days, $12999.97 in all
+- Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/102
@@ -82,6 +83,7 @@ Updated 2026-12-30T12:55+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/275
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/277
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/278
+  - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/279
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/40
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/42
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/43

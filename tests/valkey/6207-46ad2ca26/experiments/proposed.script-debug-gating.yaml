@@ -1,0 +1,64 @@
+extends: [valkey.liveness]
+id: proposed.script-debug-gating
+deployment:
+  modes: [standalone]
+metadata:
+  description: SCRIPT DEBUG is refused by default with the enable-script-debug error,
+    other SCRIPT subcommands and the DEBUG/MODULE gates unchanged, and the new config
+    registers as immutable
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: gate
+  config:
+    compare_with: {$ref: inputs.parent}
+    server_config: {enable-debug-command: no}
+    resp: {$ref: inputs.resp}
+    timeout_s: 10
+    commands:
+    - {command: [SCRIPT, DEBUG, YES], expect_difference: true, expect: {error: "enable-script-debug"}}
+    - {command: [SCRIPT, DEBUG, SYNC], expect_difference: true, expect: {error: "SCRIPT\
+          \ DEBUG command not allowed"}}
+    - {command: [SCRIPT, DEBUG, NO], expect_difference: true, expect: {error: "not\
+          \ allowed"}}
+    - {command: [SCRIPT, DEBUG, bogus], expect_difference: true, expect: {error: "not\
+          \ allowed"}}
+    - {command: [SCRIPT, DEBUG, YES, nosuchengine], expect_difference: true, expect: {
+        error: "not allowed"}}
+    - {command: [SCRIPT, DEBUG], expect: {error: "wrong number of arguments"}}
+    - {command: [SCRIPT, LOAD, "return 1"], expect: {exists: true}}
+    - {command: [EVAL, "return 1", 0], expect: {equals: 1}}
+    - {command: [SCRIPT, EXISTS, e0e1f9fabfc9d4800c877a703b823ac0578ff831], expect: {
+        exists: true}}
+    - {command: [SCRIPT, FLUSH], expect: {equals: OK}}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [SCRIPT, DEBUG, YES], expect_difference: true, expect: {error: "not\
+          \ allowed"}}
+    - {command: [EVAL, "return 2", 0], expect: {equals: QUEUED}}
+    - {command: [EXEC], expect_difference: true, expect: {error: "EXECABORT"}}
+    - {command: [SCRIPT, DEBUG, NO], expect_difference: true, expect: {error: "not\
+          \ allowed"}}
+    - {command: [COMMAND, INFO, "script|debug"], expect: {exists: true}}
+    - {command: [DEBUG, JMAP], expect: {error: "enable-debug-command"}}
+    - {command: [MODULE, LIST], expect: {error: "enable-module-command"}}
+    - {command: [CONFIG, GET, enable-script-debug], expect_difference: true, expect: {
+        exists: true}}
+    - {command: [CONFIG, SET, enable-script-debug, yes], expect_difference: true,
+      expect: {error: "immutable"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [gate.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: gate}

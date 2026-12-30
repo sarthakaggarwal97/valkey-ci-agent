@@ -1,0 +1,99 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "46ad2ca26fea3ea78babd1f2254d6a4972f89a55",
+  "parent": "b422e072fe5b79b50108d502434669af20908509",
+  "pr": 6207,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Add enable-script-debug config and disable SCRIPT DEBUG by default (#6207)",
+  "date": "2026-12-30",
+  "unstable": "46ad2ca26fea3ea78babd1f2254d6a4972f89a55",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 7,
+  "proven": 5,
+  "hunted": 7,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 18,
+    "executed": 18,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 21.408,
+  "findings": [
+    {
+      "rule": "check",
+      "detail": "acl-bypass: command 0 (SCRIPT DEBUG YES) as the user 'default +@all -@scripting' ran, though its rule refuses it: {\"error\":\"ERR SCRIPT DEBUG command not allowed. If the enable-script-debug option is set to \\\"local\\\", you can run it from a local connection, otherwise you need to set this option in th",
+      "scenario": "ai-31b68200e91f",
+      "seed": 101,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "introduced by #6207",
+      "fingerprint": "941eefac637e58ad5042",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/279"
+    },
+    {
+      "rule": "check",
+      "detail": "acl-bypass: command 0 (SCRIPT DEBUG YES) as the user 'default +@all -@scripting' ran, though its rule refuses it: {\"error\":\"ERR SCRIPT DEBUG command not allowed. If the enable-script-debug option is set to \\\"local\\\", you can run it from a local connection, otherwise you need to set this option in th",
+      "scenario": "ai-5bd96d6edcce",
+      "seed": 102,
+      "builds": {
+        "parent": false,
+        "merge": true,
+        "unstable": true
+      },
+      "verdict": "introduced by #6207",
+      "fingerprint": "941eefac637e58ad5042",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/279"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: LeakSanitizer: detected",
+      "scenario": "ai-10fbf4549e1c",
+      "seed": 103,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": true
+      },
+      "verdict": "shown by ASan on unstable, the one build with it",
+      "fingerprint": "407cf7f564b273e3887a",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/81"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: LeakSanitizer: detected",
+      "scenario": "ai-11da930caff3",
+      "seed": 6207,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": true
+      },
+      "verdict": "shown by ASan on unstable, the one build with it",
+      "fingerprint": "407cf7f564b273e3887a",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/81"
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: LeakSanitizer: detected",
+      "scenario": "ai-4a4b31397828",
+      "seed": 6208,
+      "builds": {
+        "parent": false,
+        "merge": false,
+        "unstable": true
+      },
+      "verdict": "shown by ASan on unstable, the one build with it",
+      "fingerprint": "407cf7f564b273e3887a",
+      "issue": "https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/81"
+    }
+  ],
+  "recorded": []
+}

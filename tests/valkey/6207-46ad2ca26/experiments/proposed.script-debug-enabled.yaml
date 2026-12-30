@@ -1,0 +1,26 @@
+extends: [valkey.liveness]
+id: proposed.script-debug-enabled
+deployment:
+  modes: [standalone]
+metadata:
+  description: With enable-script-debug yes or local, SCRIPT DEBUG works from a local
+    connection, its own argument errors are reachable again, and EVAL runs normally
+    after SCRIPT DEBUG NO
+components:
+- use: valkey.action.commands
+  id: allowed
+  config:
+    timeout_s: 10
+    commands:
+    - {command: [SCRIPT, DEBUG, YES], expect: {equals: OK}}
+    - {command: [SCRIPT, DEBUG, NO], expect: {equals: OK}}
+    - {command: [SCRIPT, DEBUG, SYNC], expect: {equals: OK}}
+    - {command: [SCRIPT, DEBUG, NO], expect: {equals: OK}}
+    - {command: [SCRIPT, DEBUG, bogus], expect: {error: "Use SCRIPT DEBUG YES/SYNC/NO"}}
+    - {command: [SCRIPT, DEBUG, YES, nosuchengine], expect: {error: "No scripting\
+          \ engine"}}
+    - {command: [EVAL, "return 1", 0], expect: {equals: 1}}
+    - {command: [CONFIG, GET, enable-script-debug], expect: {exists: true}}
+required_events: [allowed.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: allowed}

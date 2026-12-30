@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b422e072fe5b..46ad2ca26fea.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-aaa73a2a8e38
+seed: 105
+experiment:
+  id: proposed.script-debug-enabled
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7400
+  server_config:
+    enable-script-debug: local

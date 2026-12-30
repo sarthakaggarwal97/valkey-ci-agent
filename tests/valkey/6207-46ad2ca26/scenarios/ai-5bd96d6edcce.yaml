@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b422e072fe5b..46ad2ca26fea.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-5bd96d6edcce
+seed: 102
+experiment:
+  id: proposed.script-debug-gating
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 3
+deployment:
+  mode: standalone
+  base_port: 7100
