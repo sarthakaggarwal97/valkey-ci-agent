@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import Optional
 
@@ -25,37 +24,15 @@ class TargetKind(str, Enum):
     DRAFT_PR = "draft-pr"
 
 
-class IssuePublication(str, Enum):
-    """How a fix for a detector issue is published.
-
-    ``comment`` posts the patch on the issue for a maintainer to apply;
-    ``draft-pr`` pushes a branch and opens a draft PR. The
-    ``AGENT_FIX_CI_ISSUES_PUBLISH`` repository variable chooses; comment is the
-    default while the bot earns its PRs.
-    """
-
-    COMMENT = "comment"
-    DRAFT_PR = "draft-pr"
-
-    @classmethod
-    def from_env(cls, variable: str) -> "IssuePublication":
-        """The mode the environment variable ``variable`` names; a comment unless told otherwise."""
-        value = os.environ.get(variable, "").strip().lower()
-        if not value:
-            return cls.COMMENT
-        try:
-            return cls(value)
-        except ValueError:
-            choices = ", ".join(mode.value for mode in cls)
-            raise ValueError(f"{variable} must be one of {choices}, not {value!r}") from None
-
-
 class CandidateAction(str, Enum):
     """The concrete action proposed by the fix agent."""
 
     PATCH = "patch"
     PORT = "port"
     REFUSE = "refuse"
+    # Not an answer yet: the session asks for its change to be built and its test run, and goes on from
+    # what that shows.
+    CHECK = "check"
 
 
 class ResultKind(str, Enum):
@@ -174,7 +151,7 @@ class Failure:
 
 @dataclass(frozen=True)
 class FixTarget:
-    """A bot branch, contributor PR, or new draft PR destination."""
+    """A bot branch, contributor PR, or new PR destination."""
 
     kind: TargetKind
     repo_full_name: str
@@ -213,8 +190,57 @@ class OpenFix:
 
     number: int
     title: str
-    # Its diff to the files the failure names, or its whole diff, shortened.
+    # Its diff to the files the failure names, or its whole diff, shortened; of one found by what it
+    # changes, its hunks that change the failing test.
     diff: str = ""
+    # For a labelled issue's change: the functions it changes that the issue names, or that the change is in too.
+    # There ``title`` and ``diff`` are a committer's or the bot's own, and "" for anyone else's pull request.
+    where: str = ""
+
+
+@dataclass(frozen=True)
+class CiRun:
+    """One run of the failed job's workflow, as a :class:`CiHistory` lists it."""
+
+    run_id: int
+    # When it was created (UTC, to the minute).
+    created: str
+    # Its commit, a pull request's head where one started the run; "" where the job did not test that commit: a
+    # job of a workflow the run calls may be given another branch to check out, as a run of every release
+    # branch gives each of its jobs.
+    sha: str
+    # How the failed job, by name, ended in it, as GitHub says (``success``, ``failure``, ``skipped``); "" when
+    # it has no result there: the run had no such job, or the job had not ended.
+    job: str
+    # For each of ``CiHistory.tests``, in their order: the jobs whose log shows it failing.
+    failed_in: tuple[tuple[str, ...], ...] = ()
+    # Of ``CiHistory.tests``, the ones the failed job's log shows passing, where the job failed in this run too: one
+    # that failed before it ran a test says nothing about the test.
+    passed: tuple[FailedTest, ...] = ()
+    # The failed jobs whose log was not read: it has expired or could not be had, or the lookup had read as
+    # many as it reads.
+    unread: tuple[str, ...] = ()
+    # Which of the run's attempts this is. Of a run that was run again, only the last is read.
+    attempt: int = 1
+
+
+@dataclass(frozen=True)
+class CiHistory:
+    """The failed job's record, and its failing tests', in the runs of its workflow up to the failed one
+    (:mod:`scripts.agent_fix.ci_history`). Facts, as the agent is shown them: nothing in it says why a test fails."""
+
+    # The workflow, without ``.yml``, the event that started the runs and the branch they were started on.
+    workflow: str
+    event: str
+    branch: str
+    # The failed job by its own name. When the run calls the workflow it is in, the job that calls it
+    # (``run-daily-for-release-branches (8.0)``): only that caller's jobs are then listed.
+    job: str
+    caller: str
+    # The tests the failed job's log shows failing, or the one its detector issue records.
+    tests: tuple[FailedTest, ...]
+    # Newest first: the failed run, then the ones created before it.
+    runs: tuple[CiRun, ...]
 
 
 @dataclass(frozen=True)
@@ -249,6 +275,15 @@ class IssueRequest:
     reports_crash: bool = False
     # A replay of a closed issue on the commit before its fix: nothing is published.
     replay: bool = False
+    # The bot published the issue from a report made in private
+    # (``scripts.agent_fix.promote``), by the marker in its text. Its ``#12``
+    # is another private report: what the agent writes about the issue is
+    # kept from linking an issue of that number (``labelled.unlinked_candidate``).
+    promoted: bool = False
+    # The bot's last answer on the issue was that an open pull request rewrites the lines its change rewrites,
+    # and how a committer asks for the change all the same (``publish.ASK_AGAIN``). The label came off with that
+    # answer, so this labelling is a committer's asking: the change is opened beside that pull request.
+    asked_beside_open: bool = False
     # A committer put ``major-decision-approved`` on the issue: the project
     # decided to do what it asks for, so a new command it asks for may be added.
     decision_approved: bool = False
@@ -264,21 +299,23 @@ class UpstreamRun:
     tests: tuple[FailedTest, ...]
     # What code established there, for the pull request.
     verification: str
-    # The change on the default branch: the release branch's own patch when
-    # it applies there and passes, else the agent's adaptation of it.
+    # The change on the default branch, and what the agent wrote of it there:
+    # its commit subject, the pull request's opening, its diagnosis and notes.
     patch: str = ""
     changed_paths: tuple[str, ...] = ()
-    # Set for an adaptation: its commit subject, and why it is the change.
     title: str = ""
+    summary: str = ""
+    root_cause: str = ""
     reasoning: str = ""
-
-    @property
-    def adapted(self) -> bool:
-        return bool(self.title or self.reasoning)
+    # ``FixCandidate.draft_why`` of the fix made there.
+    draft_why: str = ""
+    validation: str = ""
 
 
 # One revision answers at most this many review threads; the rest wait for the next.
 MAX_REVIEW_THREADS = 20
+# At most this many of a job's failing tests are read from an answer, searched for and verified.
+MAX_TESTS = 3
 
 
 @dataclass(frozen=True)
@@ -295,20 +332,29 @@ class ThreadComment:
 
 @dataclass(frozen=True)
 class ReviewThread:
-    """An unresolved review thread on the bot's own pull request, as the agent is shown it."""
+    """A review request or an inline conversation included with a review summary."""
 
     node_id: str
-    # The thread's first comment, which a reply answers; 0 for what a
-    # maintainer added to the command that asked for the revision.
+    # The thread's first comment, which a reply answers; 0 for a request
+    # with no place in the diff, which the pull request's own comment
+    # answers: a review's summary, or what a maintainer added to the command
+    # that asked for the revision.
     comment_id: int
     path: str
     # 0 when the line it was left on has since changed.
     line: int
     diff_hunk: str
-    # Oldest first; the last one is the maintainer's comment to address.
+    # Oldest first. In a thread awaiting a reply, the last comment is the request.
     comments: tuple[ThreadComment, ...]
     # When that comment was made (ISO 8601): attempts are counted from it.
     asked_at: str = ""
+    # For a request left on a commit that is no longer the pull request's
+    # head: the commits pushed since, oldest first, each as its short SHA and
+    # subject. The head may already do what it asks.
+    pushed_since: tuple[str, ...] = ()
+    # A summary includes the conversations its review participated in.
+    inline: tuple["ReviewThread", ...] = ()
+    resolved: bool = False
 
 
 @dataclass(frozen=True)
@@ -323,6 +369,10 @@ class Revision:
     threads: tuple[ReviewThread, ...]
 
 
+# Before a reply that took a title or description edit for made, when it was not, or not all of it.
+WRITTEN_BEFORE = "Written before the edit was tried:"
+
+
 @dataclass(frozen=True)
 class ThreadReply:
     """The agent's answer to one review thread."""
@@ -331,6 +381,10 @@ class ThreadReply:
     # The patch makes the change the thread asks for.
     addressed: bool
     reply: str
+    # Whether the reply relies on a title or description edit succeeding. None
+    # when its author did not say: read as relying on one where an edit was
+    # not made, and as claiming none where no edit was supplied.
+    depends_on_pr_edit: Optional[bool] = None
 
 
 @dataclass(frozen=True)
@@ -341,11 +395,16 @@ class FixTask:
     target: FixTarget
     policy: FixPolicy
     # Other open detector issues whose test this patch may also fix. Each is
-    # verified on its own before the draft PR claims to fix it.
+    # verified on its own before the PR claims to fix it.
     other_issues: tuple[OtherIssue, ...] = ()
     # Open pull requests into ``target.upstream_branch`` that name the failing
-    # test or close its detector issue: one may already fix the failure.
+    # test, close its detector issue or change it: one may already fix the
+    # failure. For a labelled issue, the ones into its branch that change the
+    # code the issue names and, once its change is made, the ones that change
+    # the same code.
     open_fixes: tuple[OpenFix, ...] = ()
+    # For a failed job: its record in CI up to the failed run, when it could be looked up.
+    ci_history: Optional[CiHistory] = None
     # Set for a labelled issue, which has no failed job: ``failure`` then
     # names the commit the change is made on and the CI job that hosts it.
     request: Optional[IssueRequest] = None
@@ -370,6 +429,11 @@ class FixCandidate:
     validation: str = ""
     # The agent's commit subject for a patch: what the change does.
     title: str = ""
+    # For a revision's patch: the paragraphs that open the pull request's
+    # description, written again for the change as the patch leaves it; ""
+    # while the ones it has still hold. ``title`` is then what the whole
+    # pull request does, and its title too.
+    opening: str = ""
     # The merged upstream commit a patch adapts to this branch, checked by
     # code; set only where an upstream change comes first (FixContext.upstream_first).
     adapts: str = ""
@@ -378,7 +442,8 @@ class FixCandidate:
     # or a test client's exception, names no test on its result line.
     failing_tests: tuple[FailedTest, ...] = ()
     # What code established about the candidate (local test runs and the
-    # review), for the maintainer report. Never written by the agent.
+    # review), for the maintainer report. Assembled by code, which quotes
+    # in it what the reviewer session wrote for the pull request's readers.
     verification: str = ""
     # Other detector issues whose test the patch changed, without showing
     # that it fixes them. Never written by the agent.
@@ -388,6 +453,12 @@ class FixCandidate:
     # A patch like that is posted for a person to apply, never pushed. Never
     # written by the agent.
     not_run: bool = False
+    # Why a patch that passed its own tests is opened as a draft and not for
+    # review: what its last round did not get past, a label and then the
+    # reason (``engine.NOT_PROVEN``, ``engine.NOT_APPROVED``). Where no pull
+    # request of its own can be opened, it is posted and not pushed. Never
+    # written by the agent.
+    draft_why: str = ""
     # An open pull request into the default branch (one of
     # ``FixTask.open_fixes``) that the agent says fixes the failure, on a
     # refusal; checked by code.
@@ -401,8 +472,43 @@ class FixCandidate:
     # Why no fix for the default branch, whose failing test it shares, could
     # be made. Never written by the agent.
     upstream_refusal: str = ""
+    # The default branch's commit the release branch needs in place of its
+    # own fix, the pull request of which is to be backported. Never written
+    # by the agent.
+    backport_commit: str = ""
     # For a revision: the agent's answer to each review thread it was shown.
     replies: tuple[ThreadReply, ...] = ()
+    # For a revision the agent gave up (its ``withdraw``): the review showed
+    # that the pull request is not needed, or that its approach is wrong. A
+    # refusal, with what should happen in the pull request's place, which its
+    # report names. The bot closes nothing: a maintainer decides.
+    withdrawn: bool = False
+    instead: str = ""
+    # On the default branch, for a release branch's failure: what in this
+    # branch's code shows it does not have the fault. Only this sends the
+    # release branch's fix alone (``engine.prepare_upstream``).
+    unaffected: str = ""
+    # With it: the hash of the commit, of those code found changing the
+    # functions the release branch's diagnosis names, that is why
+    # (``FixContext.function_changes``).
+    unaffected_since: str = ""
+    # For a refusal on a release branch: the product source change the fix
+    # needs, which that branch takes only from a commit merged upstream. The
+    # fix is then tried on the default branch (``run.plan_upstream``).
+    needs_upstream: str = ""
+    # From a release branch's session: the C functions the failing behaviour
+    # goes through, whatever its fix changes. A fix in a test names none in
+    # its diagnosis, and the default branch's fix is often a change to one
+    # (``engine.prepare_upstream``).
+    server_functions: str = ""
+    # For a patch that leaves product source alone: what the server did in the
+    # failing run, where, and why that is correct. Such a patch says the
+    # server is right, and the reviewer checks that it says why.
+    server_behaviour: str = ""
+    # A refusal that follows a review rejecting the diagnosis: the agent
+    # looked again and made no fix. That is not a finding that the branch
+    # needs none.
+    undiagnosed: bool = False
     # For a labelled issue. Whether it asks for new behaviour, not a bug fix,
     # and the acceptance criteria the agent read from it; on a refusal, the
     # questions it could not answer without guessing.
@@ -412,20 +518,49 @@ class FixCandidate:
     # The test that code saw fail before any change, as a patch: on a
     # refusal, what the next person starts from. Never written by the agent.
     test_patch: str = ""
+    # For a labelled issue's change its session gave up for its test (its
+    # ``retest``): the test code saw fail does not show what the issue
+    # reports. A refusal, whose summary says what is wrong with the test: it
+    # goes back to the session that wrote it (``change.prepare_change``).
+    retest: bool = False
+
+    def with_pr_edit_result(self, message: str, *, complete: bool = False) -> FixCandidate:
+        """Say in each reply that relies on a title or description edit what became of it, beside the reply's own
+        answer: one reply may answer a question and ask for the edit, and replaced whole it lost the answer.
+
+        Code says it, and not the reply's author, which writes before any
+        edit is made. With ``complete`` every edit asked for was made: what
+        was changed follows the reply that says it relies on one. Otherwise
+        the outcome comes first and the reply is given as written before
+        it, in one that does not say what it relies on too, and none counts
+        as addressed. However the reply words what it took to be done, the
+        reader is told first what was.
+        """
+        def told(reply: ThreadReply) -> ThreadReply:
+            said = reply.reply.rstrip()
+            if complete:
+                return replace(reply, reply=f"{said}{'' if said.endswith(('.', '!', '?')) else '.'} {message}")
+            return replace(reply, addressed=False, reply=f"{message} {WRITTEN_BEFORE} {said}")
+
+        relies = (True,) if complete else (True, None)
+        return replace(self, replies=tuple(
+            told(reply) if reply.depends_on_pr_edit in relies else reply for reply in self.replies
+        ))
 
 
 @dataclass(frozen=True)
 class FixContext:
     """What code established before the agent starts, for it and the reviewer."""
 
-    # Merged changes that may already fix the failure (``prior_fixes``), and
-    # whether the failure gave the search anything to look for.
-    prior_fixes: str = ""
+    # The merged changes that name the failing test, its files or its issue
+    # (``prior_fixes``), as a list for the agent: nothing ranks them.
     prior_fixes_detail: str = ""
-    prior_fixes_searched: bool = False
     # The failing test file's recent commits, with the diff of the one that
-    # added the test (the edit agent has no git).
+    # added the test (a session with no shell has no git).
     test_history: str = ""
+    # The failed job's record in CI, and its failing tests' (``FixTask.ci_history``), with the commits between
+    # the last run in which the failure did not show and the first in which it did.
+    ci_history: str = ""
     # The default branch's commits to the failure's files that the checkout
     # lacks, when one of those may fix it (``upstream_first``).
     unported_changes: str = ""
@@ -441,9 +576,16 @@ class FixContext:
     # Open pull requests into the default branch that may fix the failure
     # (``FixTask.open_fixes``), with their diffs.
     open_fixes: str = ""
+    # For a labelled issue: the open pull requests, anyone's, that change the
+    # code the issue names (``FixTask.open_fixes``), with their diffs.
+    open_changes: str = ""
     # On the default branch: the fix made for the release branch that
-    # failed, to make the same fix here (``engine.prepare_upstream``).
+    # failed, as evidence for the fix here (``engine.prepare_upstream``).
     release_fix: str = ""
+    # With it: the commits here that the release branch lacks and that change a
+    # function its diagnosis names, or one that function calls, each with its
+    # change to the function (``prior_fixes.function_changes``).
+    function_changes: str = ""
     # For a revision: the pull request's whole change, which the working
     # commit already holds, and the review threads to address, as JSON
     # (``engine.prepare_revision``).
@@ -452,6 +594,8 @@ class FixContext:
     # How code verifies a candidate, and whether it does.
     verification: str = ""
     verified_by_code: bool = False
+    # The job that failed and the branch it ran on, for the reviewer.
+    failed_job: str = ""
     # A change already merged upstream comes first: a port, or a patch that
     # adapts one; a fix of the branch's own only where none fixes the failure.
     # Set on a backport branch, and for a failure no command here can run.
@@ -490,6 +634,11 @@ class FixResult:
     # fixes the failure, one this attempt opened or one already open: the
     # sweep backports it once it merges.
     open_upstream: bool = False
+    # The file whose lines ``pr_number``, an open pull request, already
+    # rewrites and this fix rewrites too: no second one was opened.
+    same_lines: str = ""
+    # Publisher's report on changes to the pull request title and description.
+    described: str = ""
 
 
 @dataclass(frozen=True)
@@ -552,7 +701,11 @@ class FixPlan:
     markers: tuple[str, ...] = ()
     # Set by the publish job when the fix job failed before the engine started
     # (a runner that could not install or build): such an attempt says nothing
-    # about the failure, so no front door counts it.
+    # about the failure. The front doors that read their earlier plans count
+    # it apart, to a bound of its own (``ci_followup.MAX_UNSTARTED_PER_HEAD``).
+    # An issue's dispatcher and the review poller read no plan, and count
+    # its failed run like any other (``issue_dispatch.failed_attempts``,
+    # ``review_poll.why_not_started``).
     never_started: bool = False
     # LABEL: which attempt at the labelling this is. Only the last one's failure is reported.
     attempt: int = 0

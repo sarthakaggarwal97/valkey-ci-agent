@@ -27,9 +27,10 @@ A backport sweep's fix of the bot's own, for a test the default branch has
 too, is made for the default branch before it is published:
 ``plan-upstream`` (:func:`plan_upstream`) resolves the default branch's own
 job of the same name, and a second ``fix`` job, that one (or the bot's
-runner, when it cannot host a fix), makes the same fix there
+runner, when it cannot host a fix), writes the fix there
 (:func:`scripts.agent_fix.engine.prepare_upstream`). Its outcome is the one
-published.
+published. A fix whose test already has a pull request into the default
+branch gets no second job (:func:`scripts.agent_fix.upstream.settled`).
 
 The plan, the resolved job and the fix's outcome pass between the jobs as
 JSON (:mod:`scripts.agent_fix.state`).
@@ -41,6 +42,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import shutil
 from dataclasses import replace
 from pathlib import Path
@@ -51,6 +53,7 @@ from github import Auth, Github, GithubException
 from scripts.agent_fix import comment, issue_dispatch, issues, labelled, review, upkeep, upstream
 from scripts.agent_fix import main as pr_command
 from scripts.agent_fix.change import UnexpectedCrash, prepare_change, prepare_own_fix, prepare_review
+from scripts.agent_fix.ci_history import find_ci_history
 from scripts.agent_fix.ci_job import JobSpec, NothingToFix, Unsupported, resolve, setup_script, workflow_source
 from scripts.agent_fix.engine import (
     failed_tests,
@@ -67,17 +70,17 @@ from scripts.agent_fix.models import (
     FixResult,
     FixTask,
     FrontDoor,
-    IssuePublication,
     ResultKind,
     TargetKind,
 )
-from scripts.agent_fix.policy import allows_ci_changes, number_from_env, push_repo
+from scripts.agent_fix.policy import allows_ci_changes, push_repo
 from scripts.agent_fix.publish import publish_candidate
 from scripts.agent_fix.state import decode, load, save
 from scripts.ai.runtime import spent_usd
 from scripts.backport import ci_followup
 from scripts.common.git_auth import GitAuth
-from scripts.common.identity import APP_LOGIN
+from scripts.common.identity import APP_BOT_LOGIN
+from scripts.common.text_utils import counts_unlinked, without_redis_sources
 from scripts.common.workflow_artifacts import ArtifactClient
 
 logger = logging.getLogger(__name__)
@@ -91,9 +94,6 @@ RELEASE_FILE = "release.json"
 # And the default branch's commit it is made on.
 SHA_FILE = "sha"
 _PRIOR_PLAN_ARTIFACTS = 20
-# How a detector issue's fix is published (models.IssuePublication): a
-# repository variable, so that the draft PRs can be turned on without a change.
-ISSUE_PUBLICATION_ENV = "AGENT_FIX_CI_ISSUES_PUBLISH"
 
 Planner = Callable[..., "FixPlan | dict[str, Any]"]
 Reporter = Callable[..., "dict[str, Any]"]
@@ -174,10 +174,17 @@ def _plan_job(gh: Any, artifact_client: Any, planned: FixPlan, out: Path) -> dic
         artifact_client.download_job_log(failure.repo_full_name, failure.job_id) or ""
     )
     fix_plan = replace(planned, job_log=job_log)
-    if fix_plan.task.target.upstream_branch:
+    target = fix_plan.task.target
+    # A fix that becomes a pull request of its own, into the default branch for a sweep or into the
+    # branch that failed: one already open may be that fix. A labelled issue has its own lookup.
+    if fix_plan.task.request is None and (target.upstream_branch or target.kind is TargetKind.DRAFT_PR):
         # Read from the log, as the engine reads them: the fix job has no GitHub token.
         open_fixes = upstream.find_open_fixes(gh, fix_plan.task, failed_tests(fix_plan.task, job_log))
         fix_plan = replace(fix_plan, task=replace(fix_plan.task, open_fixes=open_fixes))
+    if fix_plan.task.request is None and job_log:
+        # What the workflow's earlier runs show of the job and its failing tests: the fix job cannot look them up.
+        history = find_ci_history(gh, artifact_client, failure, failed_tests(fix_plan.task, job_log))
+        fix_plan = replace(fix_plan, task=replace(fix_plan.task, ci_history=history))
     save(out / PLAN_FILE, fix_plan)
     return {
         **_job_outputs(gh, fix_plan.task, out),
@@ -231,7 +238,12 @@ def plan_upstream(gh: Any, plan_dir: Path, outcome_dir: Path, out: Path, result_
     branch's fix (``RELEASE_FILE``) and the branch's tip (``SHA_FILE``), and
     ``mode`` is ``job``, or ``local`` when the job cannot host a fix, which
     is then made on the bot's runner. Otherwise the outcome for publish, the
-    release branch's as it is, is in ``result_dir``.
+    release branch's as it is, is in ``result_dir``. A refusal that says the
+    fix is a product change (``FixCandidate.needs_upstream``) is planned the
+    same way: only the default branch takes such a change. A fix whose test
+    already has a pull request into the default branch is not made there
+    again: the outcome in ``result_dir`` says what becomes of it
+    (:func:`scripts.agent_fix.upstream.settled`).
     """
     fix_plan = load(plan_dir / PLAN_FILE, FixPlan)
     source = outcome_dir / OUTCOME_FILE
@@ -247,18 +259,31 @@ def plan_upstream(gh: Any, plan_dir: Path, outcome_dir: Path, out: Path, result_
         return {"mode": ""}
     candidate, task = outcome.candidate, fix_plan.task
     branch = task.target.upstream_branch
-    tests = (candidate.failing_tests or failed_tests(task, fix_plan.job_log)) if candidate else ()
-    if not (
-        candidate and branch and tests and candidate.action is CandidateAction.PATCH
-        and not candidate.adapts and not candidate.not_run
-    ):
+    tests = (*failed_tests(task, fix_plan.job_log), *candidate.failing_tests) if candidate else ()
+    # The bot's own patch, or its refusal because the fix is a product change, which only the default branch takes.
+    own = candidate is not None and (
+        candidate.action is CandidateAction.PATCH and not candidate.adapts and not candidate.not_run
+        # Not one that an open pull request already fixes. One made after a review turned an earlier
+        # diagnosis down goes on too: the default branch's attempt is diagnosed and reviewed on its own.
+        or candidate.action is CandidateAction.REFUSE and bool(candidate.needs_upstream)
+        and not candidate.open_fix
+    )
+    if not (candidate and branch and tests and own):
         save(result_dir / OUTCOME_FILE, outcome)
         return {"mode": ""}
     repo = gh.get_repo(task.failure.repo_full_name)
     sha = repo.get_branch(branch).commit.sha
-    if not all(_has_file(repo, test.file, sha) for test in tests if test.file):
+    # A Google Test basename or a name without a file needs the checkout.
+    paths = dict.fromkeys(test.file for test in tests)
+    if all("/" in path and not _has_file(repo, path, sha) for path in paths):
         logger.info("%s does not have the failing test: the fix is %s's own", branch, task.failure.base_branch)
         save(result_dir / OUTCOME_FILE, outcome)
+        return {"mode": ""}
+    settled = upstream.settled(gh, task, candidate, tests)
+    if settled is not None:
+        # Its test has a pull request into the branch already: what becomes of the fix is known without making it there.
+        logger.info("%s already has a pull request for the failing test: no fix is made there", branch)
+        save(result_dir / OUTCOME_FILE, replace(outcome, candidate=settled))
         return {"mode": ""}
     outputs = _job_outputs(gh, upstream_task(task, sha), out)
     save(out / PLAN_FILE, fix_plan)
@@ -322,6 +347,23 @@ def job_for(gh: Any, task: FixTask) -> JobSpec | None:
         return None
 
 
+def _referred(task: FixTask) -> frozenset[int]:
+    """The issues and pull requests a CI fix's ``task`` is about: its own, and each ``#N`` its reviewers wrote.
+
+    What a reviewer whose word the bot takes wrote with a hash sign is a
+    reference the answer may repeat. Nothing else of the pull request is
+    read, nor the job's log: their numbers may count things.
+    """
+    asked = "\n".join(
+        comment.body for thread in (task.revision.threads if task.revision is not None else ())
+        for comment in thread.comments if comment.authorized
+    )
+    return frozenset({
+        *(int(number) for number in re.findall(r"#(\d+)", asked)),
+        task.failure.pr_number, task.failure.issue_number, *(found.number for found in task.open_fixes),
+    })
+
+
 def fix(plan_dir: Path, out: Path, *, repo_dir: str = "") -> FixOutcome:
     """Prepare the planned fix, in the failed job's checkout ``repo_dir`` or a clone.
 
@@ -332,7 +374,8 @@ def fix(plan_dir: Path, out: Path, *, repo_dir: str = "") -> FixOutcome:
     # What a job that is stopped mid-fix leaves behind: an attempt that started.
     save(out / OUTCOME_FILE, FixOutcome(error="the fix job stopped before the fix finished", started=True))
     try:
-        job = load(plan_dir / JOB_FILE, JobSpec).commands if (plan_dir / JOB_FILE).exists() else None
+        # The job's commands are for its own checkout: a fix the bot's runner took over from it has none.
+        job = load(plan_dir / JOB_FILE, JobSpec).commands if repo_dir and (plan_dir / JOB_FILE).exists() else None
         if (plan_dir / RELEASE_FILE).exists():
             release = load(plan_dir / RELEASE_FILE, FixCandidate)
             sha = (plan_dir / SHA_FILE).read_text(encoding="utf-8").strip()
@@ -346,6 +389,15 @@ def fix(plan_dir: Path, out: Path, *, repo_dir: str = "") -> FixOutcome:
         else:
             own = labelled.is_change_branch(fix_plan.task.target.branch)
             candidate = (prepare_own_fix if own else prepare_fix)(fix_plan.task, fix_plan.job_log, repo_dir=repo_dir, job=job)
+        if fix_plan.task.request is not None and fix_plan.task.request.promoted:
+            # The issue's ``#12`` is a private report: what the agent wrote about it must not link issue 12.
+            candidate = labelled.unlinked_candidate(candidate)
+        if fix_plan.task.request is None:
+            # "Node #1" in a job's log is the first node: published as the agent repeats it, it would link issue 1.
+            referred = _referred(fix_plan.task)
+            candidate = labelled.unlinked_candidate(candidate, lambda text: counts_unlinked(text, referred))
+        # An issue or a log may point to Redis's sources, and the agent repeats what it read: nothing it wrote does.
+        candidate = labelled.unlinked_candidate(candidate, without_redis_sources)
         outcome = FixOutcome(candidate=candidate, started=True)
     except UnexpectedCrash as exc:
         # Ended by a rule, not failed: publish answers the request, and says no more than this.
@@ -358,13 +410,6 @@ def fix(plan_dir: Path, out: Path, *, repo_dir: str = "") -> FixOutcome:
     # run's, not the change's, and says nothing about the issue.
     outcome = replace(outcome, cost_usd=round(spent_usd() - spent, 4))
     logger.info("Agent-fix sessions cost $%.2f", outcome.cost_usd)
-    save(out / OUTCOME_FILE, outcome)
-    return outcome
-
-
-def record_failure(out: Path, error: str) -> FixOutcome:
-    """Save a failure that happened before the fix engine could write one."""
-    outcome = FixOutcome(error=error)
     save(out / OUTCOME_FILE, outcome)
     return outcome
 
@@ -411,23 +456,10 @@ def publish_and_report(
 
 def _published(gh: Any, fix_plan: FixPlan, candidate: FixCandidate, *, git_env: dict[str, str]) -> FixResult:
     """Publish ``candidate`` as its target says, after what only its front door can recheck."""
-    task, request = fix_plan.task, fix_plan.task.request
-    # Only an issue's fix reads the variable: a bad value cannot stop a PR's.
-    mode = IssuePublication.DRAFT_PR
-    if task.target.kind is TargetKind.DRAFT_PR and request is None:
-        mode = issue_publication()
-    elif task.target.kind is TargetKind.DRAFT_PR and request is not None and not request.replay:
-        mode = labelled.publication()
-        if mode is IssuePublication.DRAFT_PR and candidate.action is not CandidateAction.REFUSE:
-            # As many are open as may be, since this one was dispatched: its change is posted on the issue.
-            held = labelled.hold_reason(gh.get_repo(task.failure.repo_full_name), upstream.BOT_LOGIN)
-            if held:
-                logger.info("No pull request is opened: %s", held)
-                mode = IssuePublication.COMMENT
     # A pull request the bot looks after is rechecked for a committer taking it over right before the push, with
     # the clone, the apply and the commit done: a review that lands during those is seen too.
     taken_over = (lambda: upkeep.taken_over_since(gh, fix_plan)) if fix_plan.front_door is FrontDoor.UPKEEP else None
-    return publish_candidate(gh, task, candidate, git_env=git_env, issue_publication=mode, pre_push_check=taken_over)
+    return publish_candidate(gh, fix_plan.task, candidate, git_env=git_env, pre_push_check=taken_over)
 
 
 def load_prior_plans(
@@ -467,11 +499,6 @@ def load_prior_plans(
     return tuple(plans)
 
 
-def issue_publication() -> IssuePublication:
-    """How a detector issue's fix is published, from the environment; a comment unless told otherwise."""
-    return IssuePublication.from_env(ISSUE_PUBLICATION_ENV)
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -491,12 +518,6 @@ def main(argv: list[str] | None = None) -> int:
     fix_.add_argument("--plan", required=True, type=Path)
     fix_.add_argument("--out", required=True, type=Path)
     fix_.add_argument("--repo-dir", default="", help="the failed job's own checkout, if it hosts the fix")
-    failed_ = commands.add_parser(
-        "record-failure",
-        help="record a fix-job failure that happened before the fix engine ran",
-    )
-    failed_.add_argument("--out", required=True, type=Path)
-    failed_.add_argument("--error", required=True)
     publish_ = commands.add_parser("publish", help="publish the fix and report it")
     publish_.add_argument("--plan", required=True, type=Path)
     publish_.add_argument("--outcome", required=True, type=Path)
@@ -507,15 +528,12 @@ def main(argv: list[str] | None = None) -> int:
         outcome = fix(args.plan, args.out, repo_dir=args.repo_dir)
         # An attempt the engine ended is no failure: its outcome is saved, and publish answers the request.
         return 0 if outcome.candidate is not None or outcome.ended else 1
-    if args.command == "record-failure":
-        record_failure(args.out, args.error)
-        return 0
 
     token = os.environ.get("TARGET_TOKEN", "")
     if not token:
         parser.error("TARGET_TOKEN is required")
     gh = Github(auth=Auth.Token(token))
-    bot_login = f"{APP_LOGIN}[bot]"
+    bot_login = APP_BOT_LOGIN
     if args.command == "plan":
         try:
             request = json.loads(args.request)
@@ -527,13 +545,12 @@ def main(argv: list[str] | None = None) -> int:
         agent_token = os.environ.get("AGENT_TOKEN", "")
         agent_repo = os.environ.get("GITHUB_REPOSITORY", "")
         if FrontDoor(args.front_door) is FrontDoor.LABEL and not request.get("dispatched") and agent_token and agent_repo:
-            # A run started by hand keeps to the dispatcher's cap too. The label stays on, for the dispatcher.
-            workflow = Github(auth=Auth.Token(agent_token)).get_repo(agent_repo).get_workflow(
-                issue_dispatch.LABELLED_WORKFLOW,
-            )
+            # A run started by hand keeps to the dispatcher's bound too, the detector queue's runs counted with
+            # the labelled queue's. The label stays on, for the dispatcher.
+            agent = Github(auth=Auth.Token(agent_token)).get_repo(agent_repo)
             held = issue_dispatch.deferral(
-                workflow, max_runs=number_from_env(issue_dispatch.MAX_RUNS_ENV, issue_dispatch.MAX_RUNS),
-                run_id=int(os.environ.get("GITHUB_RUN_ID", "0") or 0),
+                agent.get_workflow(issue_dispatch.LABELLED_WORKFLOW), agent.get_workflow(issue_dispatch.WORKFLOW),
+                max_runs=issue_dispatch.MAX_RUNS, run_id=int(os.environ.get("GITHUB_RUN_ID", "0") or 0),
             )
             if held:
                 logger.info("Issue #%s is left to the dispatcher, with its label: %s", request.get("issue"), held)

@@ -6,20 +6,26 @@ import logging
 import os
 import shutil
 import subprocess
+from dataclasses import replace
+from functools import partial
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
 
+from scripts.ai.claude_code import assisted_by
 from scripts.backport import candidate_apply
 from scripts.backport.candidate_apply import apply_candidate
+from scripts.backport.missing_test_adaptation import adapt_target_missing_tests_with_claude
 from scripts.backport.models import (
     BackportCandidate,
     ResolutionResult,
 )
 from scripts.backport.source_plan import SourceChangePlan
 from scripts.backport.sweep_git import list_applied_prs_on_branch
-from scripts.common.identity import COMMIT_EMAIL, COMMIT_NAME, SIGN_OFF
+from scripts.backport.utils import pr_numbers_from_commit_messages
+from scripts.common.identity import COMMIT_EMAIL, COMMIT_NAME
 from scripts.common.logging_utils import LOG_HIGHLIGHT_RULE
 
 
@@ -395,6 +401,7 @@ def test_cleanup_failure_is_contained_as_an_error(tmp_path: Path) -> None:
 def test_automatic_resolution_is_not_reported_as_ai(tmp_path: Path) -> None:
     (tmp_path / "shared.txt").write_text("conflict\n", encoding="utf-8")
     head_shas = iter(("starting-head", "resolved-head", "amended-head"))
+    trailers: list[str] = []
 
     def run_process(cmd, **_kwargs):
         if cmd == ["git", "rev-parse", "HEAD"]:
@@ -447,6 +454,7 @@ def test_automatic_resolution_is_not_reported_as_ai(tmp_path: Path) -> None:
             "--amend",
             "--no-edit",
         ]:
+            trailers.append(cmd[-1])
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
         raise AssertionError(cmd)
 
@@ -481,6 +489,8 @@ def test_automatic_resolution_is_not_reported_as_ai(tmp_path: Path) -> None:
     assert result.resolved_by_ai is False
     assert result.resolved_commit_sha == "amended-head"
     assert "Claude Code" not in result.detail
+    # No session wrote any of it: the commit names its source PR, and no model.
+    assert trailers == ["Backport-Source-PR: 42"]
 
 
 @pytest.mark.parametrize("has_staged_changes", [False, True])
@@ -615,10 +625,105 @@ def test_preexisting_untracked_file_is_not_allowed_or_committed(
     assert "validation-output.txt" not in _git(
         repo, "show", "--pretty=", "--name-only", "HEAD"
     ).splitlines()
-    # The backport is signed off as the App, after its source PR.
-    assert _git(repo, "log", "-1", "--format=%B").rstrip().endswith(f"Backport-Source-PR: 42\n{SIGN_OFF}")
-    # The App is its committer, not the identity the checkout's config has.
+    # A session resolved its conflict: it names the model, then its source PR, which is still read from it.
+    # Nobody has signed it off.
+    message = _git(repo, "log", "-1", "--format=%B").rstrip()
+    assert message.endswith(f"\n\n{assisted_by()}\nBackport-Source-PR: 42")
+    assert "Signed-off-by" not in message
+    assert pr_numbers_from_commit_messages([message]) == {42}
+    # The App is its committer, not the identity the checkout's config has, and its author is still its author.
     assert _git(repo, "log", "-1", "--format=%cn <%ce>").strip() == f"{COMMIT_NAME} <{COMMIT_EMAIL}>"
+    assert _git(repo, "log", "-1", "--format=%an <%ae>").strip() == "Test <test@example.com>"
+
+
+def test_in_a_sweep_only_the_backport_a_session_resolved_names_a_model(tmp_path: Path) -> None:
+    """Two backports on one branch: the one that applied cleanly is its author's alone."""
+    repo = tmp_path / "repo"
+    _init_repo(repo)
+    _commit(repo, "shared.txt", "base\n", "base")
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "checkout", "-q", "-b", "source")
+    clean_sha = _commit(repo, "other.txt", "other\n", "clean change\n\nSigned-off-by: Test <test@example.com>")
+    conflict_sha = _commit(repo, "shared.txt", "source\n", "conflicting change")
+    _git(repo, "checkout", "-q", "-b", "release", base)
+    _commit(repo, "shared.txt", "release\n", "release change")
+
+    for number, sha in ((41, clean_sha), (42, conflict_sha)):
+        result = apply_candidate(
+            str(repo),
+            replace(_candidate(merge_commit_sha=None, commit_shas=[sha]), source_pr_number=number),
+            "example/repo",
+            dict(os.environ),
+            resolve_conflicts=lambda *_args, **_kwargs: [
+                ResolutionResult(
+                    path="shared.txt", resolved_content="resolved\n", resolution_summary="resolved",
+                ),
+            ],
+            source_plan=SourceChangePlan(
+                strategy="single", commits=(sha,), merge_commit_sha=None, source_commits=(sha,),
+                aggregate_patch_id="patch",
+            ),
+        )
+        assert result.outcome == "applied"
+
+    clean, resolved = (_git(repo, "log", "-1", "--format=%B", ref).rstrip() for ref in ("HEAD~1", "HEAD"))
+    # The clean cherry-pick is as its author wrote it, with its source PR: no model, and no sign-off but the author's.
+    assert clean == "clean change\n\nSigned-off-by: Test <test@example.com>\nBackport-Source-PR: 41"
+    assert resolved == f"conflicting change\n\n{assisted_by()}\nBackport-Source-PR: 42"
+    assert _git(repo, "log", "-2", "--format=%an").split() == ["Test", "Test"]
+
+
+def test_a_test_file_the_branch_lacks_is_ported_into_an_existing_one_and_its_line_names_the_upstream_file(
+    tmp_path: Path,
+) -> None:
+    """A makefile that globbed its Tcl files only to list them let a new regression test be written at
+    its upstream path, where ``make test`` never ran it. The test goes into a file the branch has, and
+    the pick's line names the upstream file, for a reviewer to decide whether to bring it over."""
+    repo = tmp_path / "repo"
+    _init_repo(repo)
+    _commit(repo, "src/expire.c", "int ttl;\n", "base")
+    _commit(repo, "tests/unit/Makefile", "test:\n\t@tclsh smoke.tcl\nlist-sources:\n\t@echo *.tcl\n", "list tests")
+    _commit(repo, "tests/unit/smoke.tcl", "test {server starts} {}\n", "a smoke test")
+    base = _git(repo, "rev-parse", "HEAD")
+    _git(repo, "checkout", "-q", "-b", "source")
+    # Upstream, a change the release branch does not take brings the test file, and a fix changes it.
+    _commit(repo, "tests/unit/expire_regression.tcl", "test {TTL is kept} {}\n", "Keep the TTL on rename (#40)")
+    (repo / "src/expire.c").write_text("int ttl = 1;\n", encoding="utf-8")
+    _git(repo, "add", "src/expire.c")
+    restart = "test {TTL survives a restart} {}\n"
+    fix = _commit(repo, "tests/unit/expire_regression.tcl", "test {TTL is kept} {}\n" + restart, "Fix TTL (#42)")
+    _git(repo, "checkout", "-q", "-b", "release", base)
+    prompts: list[str] = []
+
+    def agent(_profile, prompt, *, cwd):
+        prompts.append(prompt)
+        Path(cwd, "tests/unit/smoke.tcl").write_text("test {server starts} {}\n" + restart, encoding="utf-8")
+        return SimpleNamespace(returncode=0, stdout='{"type":"result","result":"adapted"}\n', stderr="")
+
+    result = apply_candidate(
+        str(repo),
+        _candidate(merge_commit_sha=None, commit_shas=[fix]),
+        "example/repo",
+        dict(os.environ),
+        resolve_conflicts=lambda *_args, **_kwargs: pytest.fail("no conflict is left to resolve"),
+        adapt_missing_tests=partial(adapt_target_missing_tests_with_claude, run_agent_func=agent),
+        source_plan=SourceChangePlan(
+            strategy="single", commits=(fix,), merge_commit_sha=None, source_commits=(fix,),
+            aggregate_patch_id="patch",
+        ),
+    )
+
+    assert result.outcome == "applied"
+    assert result.detail == (
+        "dropped target-missing test file(s): tests/unit/expire_regression.tcl; "
+        "ported target-missing test coverage to: tests/unit/smoke.tcl"
+    )
+    assert _git(repo, "ls-tree", "--name-only", "HEAD", "tests/unit/") == "tests/unit/Makefile\ntests/unit/smoke.tcl"
+    assert _git(repo, "show", "HEAD:src/expire.c") == "int ttl = 1;"
+    assert "Do not create new files." in prompts[0]
+    # The agent is shown the whole upstream file, for the fixtures its tests lean on, not only the lines that changed.
+    assert "+test {TTL survives a restart} {}" in prompts[0]
+    assert "The whole upstream file after the change:\ntest {TTL is kept} {}" in prompts[0]
 
 
 def test_failed_resolution_removes_only_candidate_created_untracked_files(

@@ -4,9 +4,8 @@ It validates one detector-authored issue, binds one exact failed job of the
 scheduled Daily run it records, and plans a fix on the branch that run
 tested. The fix runs like every other (:mod:`scripts.agent_fix.run`); this
 module also rechecks the issue right before publication, and reports the
-result on it. By default the fix is posted on the issue as a patch for a
-maintainer to apply; with ``AGENT_FIX_CI_ISSUES_PUBLISH=draft-pr`` it opens as a
-draft PR instead.
+result on it. The fix opens as a PR; one the bot could not run here is
+posted on the issue as a patch for a maintainer to apply instead.
 
 The target repository's ordinary pull-request CI and human review are the
 verification authority. Each detector occurrence has one deterministic
@@ -26,7 +25,8 @@ from typing import Any, Optional
 
 from github.GithubException import GithubException
 
-from scripts.agent_fix.comment import candidate_context, candidate_patch, check_items, sentence
+from scripts.agent_fix import upstream
+from scripts.agent_fix.comment import candidate_context, candidate_patch, check_items, prose, sentence
 from scripts.agent_fix.github_runs import (
     FailedJob,
     failed_jobs,
@@ -312,7 +312,6 @@ def open_detector_issues(repo: Any, bot_login: str, *, limit: int) -> list[tuple
     issues = retry_github_call(
         # islice, not a slice: PyGithub's slice raises IndexError when a page comes back short.
         lambda: list(islice(repo.get_issues(state="open", labels=[LABEL_NAME]), limit)),
-        retries=2,
         description="list open detector issues",
     )
     found = []
@@ -367,11 +366,7 @@ def fixed_tests(repo: Any, branch: str) -> tuple[FailedTest, ...]:
     number = issue_of_branch(branch)
     if not number:
         return ()
-    issue = retry_github_call(
-        lambda: repo.get_issue(number),
-        retries=2,
-        description=f"get issue #{number}",
-    )
+    issue = retry_github_call(lambda: repo.get_issue(number), description=f"get issue #{number}")
     parsed = parse_issue(issue)
     return parsed.failed_tests if parsed is not None else ()
 
@@ -382,6 +377,10 @@ _LEGACY_RESULT_HEADING = "**Automatic CI fix \u2014 "
 # The marker keeps the name it had before the package was renamed, so the
 # results already on issues still count.
 _RESULT_MARKER = "<!-- valkey-ci-agent:ci-fix-result run={run} outcome={outcome} -->"
+# On a result that is a session's answer, a fix or its refusal to make one, and on the bot's own
+# pull request for the test named in place of a second one. Not on one code gave before any session
+# ran for want of something to read (the run's logs have expired, the branch is gone), which is no attempt.
+_ANSWER_MARKER = "<!-- valkey-ci-agent:ci-fix-answer -->"
 _RESULT_MARKER_RE = re.compile(r"<!-- valkey-ci-agent:ci-fix-result run=(?P<run>\d+) outcome=(?P<outcome>[a-z]+) -->")
 
 def _run_link(repo_full_name: str, failure: IssueFailure) -> str:
@@ -390,34 +389,49 @@ def _run_link(repo_full_name: str, failure: IssueFailure) -> str:
     return f"[run {failure.run_id}]({run_url})"
 
 
-def fix_reported(issue: Any, failure: IssueFailure, *, repo_full_name: str, bot_login: str) -> bool:
-    """Whether the bot is done with ``failure``'s occurrence.
+# The answers of the bot's own, other than failed attempts, that one issue gets before a person
+# has to say something on it. A test that fails again is the same defect, not new evidence: the
+# bot refused or opened a pull request for it again on every occurrence.
+MAX_ANSWERS = 2
+
+
+def fix_reported(issue: Any, failure: IssueFailure, *, repo_full_name: str, bot_login: str) -> str:
+    """Why the bot is done with ``failure``'s occurrence, or "" when it is not.
 
     It is once it reported a fix or a refusal for it, or after
     ``MAX_FAILED_ATTEMPTS`` attempts that failed. The detector records a newer
     occurrence in the issue when the test fails again, which makes the issue
-    worth another attempt.
+    worth another attempt, until ``MAX_ANSWERS`` sessions have answered it
+    with a fix or a refusal: after that it waits for a comment from a person.
+    The next attempt is not shown that comment: it is the sign that someone
+    wants another try.
     """
-    comments = retry_github_call(
-        lambda: list(issue.get_comments()),
-        retries=2,
-        description=f"read issue #{issue.number} comments",
-    )
+    comments = retry_github_call(lambda: list(issue.get_comments()), description=f"read issue #{issue.number} comments")
     legacy_source = f"Source: {_run_link(repo_full_name, failure)}"
-    failed = 0
+    done = f"the bot is done with run {failure.run_id}"
+    failed = answers = 0
     for comment in comments:
-        if str(getattr(getattr(comment, "user", None), "login", "") or "") != bot_login:
+        login = str(getattr(getattr(comment, "user", None), "login", "") or "")
+        if login != bot_login:
+            if login and not login.endswith("[bot]"):
+                answers = 0
             continue
         body = str(getattr(comment, "body", "") or "")
         if body.startswith(_LEGACY_RESULT_HEADING) and legacy_source in body:
-            return True
+            return done
+        # One answer a comment: a fix for a test that failed again while it was made records both runs.
+        answers += _ANSWER_MARKER in body
         for match in _RESULT_MARKER_RE.finditer(body):
             if int(match.group("run")) != failure.run_id:
                 continue
             if match.group("outcome") != ResultKind.FAILED.value:
-                return True
+                return done
             failed += 1
-    return failed >= MAX_FAILED_ATTEMPTS
+    if failed >= MAX_FAILED_ATTEMPTS:
+        return done
+    if answers >= MAX_ANSWERS:
+        return f"the bot answered this issue {answers} times since a person last commented on it"
+    return ""
 
 
 def _terminal_comment(
@@ -433,6 +447,7 @@ def _terminal_comment(
     checked: str = "",
     candidate: Optional[FixCandidate] = None,
     newer_run: int = 0,
+    answer: bool = False,
 ) -> None:
     # A failed attempt says nothing about the test, only about the bot: it
     # stays in the agent repository's run, and its failed run is what the
@@ -454,21 +469,24 @@ def _terminal_comment(
         return
     if action == ResultKind.OPENED.value:
         link = f"[#{pr_number}]({pr_url})" if pr_url else f"#{pr_number}"
-        message = f"Opened draft PR {link} with a fix. Its CI and a maintainer's review decide whether it merges."
+        message = (
+            f"Opened PR {link} as a draft, with a fix that passed its tests. {sentence(prose(candidate.draft_why, 600))}"
+            if candidate is not None and candidate.draft_why else
+            f"Opened PR {link} with a fix. Its CI and a maintainer's review decide whether it merges."
+        )
     else:
         message = f"No fix was opened. {sentence(summary)}"
     body = f"{message}\n\n{source}."
     checks = check_items(checked)
     if checks and action == ResultKind.OPENED.value:
-        # The draft PR shows them too; here they are for whoever looks at the issue.
+        # The PR shows them too; here they are for whoever looks at the issue.
         body += "\n\n<details><summary>What the bot checked</summary>\n\n" + "\n".join(checks) + "\n\n</details>"
     elif checks:
         body += "\n\n**What the bot checked**\n\n" + "\n".join(checks)
-    body += "\n\n" + _RESULT_MARKER.format(run=failure.run_id, outcome=action) + again
+    body += "\n\n" + (f"{_ANSWER_MARKER}\n" if candidate is not None or answer else "")
+    body += _RESULT_MARKER.format(run=failure.run_id, outcome=action) + again
     retry_github_call(
-        lambda: issue.create_comment(body),
-        retries=2,
-        description=f"record agent-fix result on issue #{issue.number}",
+        lambda: issue.create_comment(body), description=f"record agent-fix result on issue #{issue.number}",
     )
 
 
@@ -492,12 +510,13 @@ def _suggestion_comment(
         if candidate.port_commit:
             lines += [f"It ports `{candidate.port_commit[:12]}`.", ""]
         lines += candidate_patch(candidate)
-    lines += [f"{source}.", "", _RESULT_MARKER.format(run=failure.run_id, outcome=ResultKind.SUGGESTED.value) + again]
+    lines += [
+        f"{source}.", "",
+        f"{_ANSWER_MARKER}\n" + _RESULT_MARKER.format(run=failure.run_id, outcome=ResultKind.SUGGESTED.value) + again,
+    ]
     body = "\n".join(lines)
     retry_github_call(
-        lambda: issue.create_comment(body),
-        retries=2,
-        description=f"post the agent-fix patch on issue #{issue.number}",
+        lambda: issue.create_comment(body), description=f"post the agent-fix patch on issue #{issue.number}",
     )
 
 
@@ -550,9 +569,7 @@ def report_result(gh: Any, plan: FixPlan, result: FixResult) -> dict[str, Any]:
         raise ValueError("an issue fix plan names its issue")
     repo_full_name = task.failure.repo_full_name
     issue = retry_github_call(
-        lambda: gh.get_repo(repo_full_name).get_issue(failure.number),
-        retries=2,
-        description=f"get issue #{failure.number}",
+        lambda: gh.get_repo(repo_full_name).get_issue(failure.number), description=f"get issue #{failure.number}",
     )
     _terminal_comment(
         issue,
@@ -591,21 +608,13 @@ def prepare_issue(
     """Validate one detector issue and build its fix task, or the final result.
 
     A final result is a skip, a refusal (commented on the issue), or an
-    earlier attempt's draft PR recovered.
+    earlier attempt's PR recovered.
     """
     if issue_number <= 0:
         raise ValueError("an explicit positive issue number is required")
 
-    repo = retry_github_call(
-        lambda: gh.get_repo(repo_full_name),
-        retries=2,
-        description=f"get {repo_full_name}",
-    )
-    issue = retry_github_call(
-        lambda: repo.get_issue(issue_number),
-        retries=2,
-        description=f"get issue #{issue_number}",
-    )
+    repo = retry_github_call(lambda: gh.get_repo(repo_full_name), description=f"get {repo_full_name}")
+    issue = retry_github_call(lambda: repo.get_issue(issue_number), description=f"get issue #{issue_number}")
     failure, rejection = validate_issue(
         issue,
         bot_login=bot_login,
@@ -621,12 +630,13 @@ def prepare_issue(
     # Rechecked here, not only when the run was dispatched: a dispatch whose
     # response was lost is retried, and its twin must not try the occurrence
     # again, nor post a second patch.
-    if fix_reported(issue, failure, repo_full_name=repo_full_name, bot_login=bot_login):
+    done = fix_reported(issue, failure, repo_full_name=repo_full_name, bot_login=bot_login)
+    if done:
         return {
             "repo": repo_full_name,
             "issue": issue_number,
             "action": "skipped",
-            "reason": f"the bot is done with run {failure.run_id}",
+            "reason": done,
         }
     # A crash from here on is a failed attempt. Nothing is posted on the
     # issue, but the run fails, and the dispatcher counts failed runs
@@ -650,11 +660,7 @@ def _plan_occurrence(
     bot_login: str,
 ) -> FixPlan | dict[str, Any]:
     """The fix plan for a validated issue's occurrence, or the final result."""
-    run = retry_github_call(
-        lambda: repo.get_workflow_run(failure.run_id),
-        retries=2,
-        description=f"get run {failure.run_id}",
-    )
+    run = retry_github_call(lambda: repo.get_workflow_run(failure.run_id), description=f"get run {failure.run_id}")
     source, rejection = _validate_scheduled_run(run, repo_full_name, failure)
     if rejection or source is None:
         return _refuse(issue, failure, repo_full_name, rejection)
@@ -663,11 +669,7 @@ def _plan_occurrence(
     # can recover an earlier attempt's branch even after the logs expire.
     branch = str(run.head_branch)
     try:
-        current = retry_github_call(
-            lambda: repo.get_branch(branch),
-            retries=2,
-            description=f"get {repo_full_name}:{branch}",
-        )
+        current = retry_github_call(lambda: repo.get_branch(branch), description=f"get {repo_full_name}:{branch}")
     except GithubException as exc:
         if exc.status != 404:
             raise
@@ -732,6 +734,23 @@ def _plan_occurrence(
             "action": "skipped",
             "reason": f"issue #{issue.number} already has an open linked pull request",
         }
+
+    # The bot's pull request for this test, opened for a release branch that failed it too, is open into this
+    # branch: one pull request a test, whichever front door asks. Said once an occurrence, and counted with
+    # the sessions' answers (``MAX_ANSWERS``), so that a test that keeps failing does not keep being told.
+    # When it cannot be looked up, the issue is planned as before.
+    owner, tests = repo_full_name.split("/", 1)[0], failure.failed_tests
+    try:
+        earlier = upstream.earlier_pull(repo, owner, tests) if tests else None
+    except Exception as exc:  # noqa: BLE001 - not a reason to fail the attempt
+        logger.warning("Could not look for the bot's pull request for issue #%s's test: %s", failure.number, exc)
+        earlier = None
+    if earlier is not None and str(earlier.state) == "open" and str(earlier.base.ref) == branch:
+        summary = f"#{int(earlier.number)}, open on `{branch}`, is the bot's pull request for this test."
+        _terminal_comment(
+            issue, failure, repo_full_name=repo_full_name, action=ResultKind.REFUSED.value, summary=summary, answer=True,
+        )
+        return _result_dict(repo_full_name, failure, action=ResultKind.REFUSED.value, summary=summary)
 
     try:
         jobs = _failing_jobs(gh, artifact_client, repo_full_name, run, failure, ignored_jobs)

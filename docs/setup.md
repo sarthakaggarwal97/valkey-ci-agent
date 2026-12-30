@@ -24,17 +24,18 @@ These repository variables adjust its behaviour:
 |---|---|
 | `AWS_REGION` | The AWS region to use, for example `us-east-1`. |
 | `CI_AGENT_CLAUDE_MODEL` | Use a different model, for example `opus`. Unset means the default. |
-| `AGENT_FIX_CI_ISSUES_AUTO_DISPATCH` | Set to `false` to stop the CI fix bot from starting on detector issues by itself. |
-| `AGENT_FIX_CI_ISSUES_MAX_RUNS` | How many detector issue fixes can run at once. Defaults to 2. |
-| `AGENT_FIX_CI_ISSUES_PUBLISH` | How a detector issue's fix is shared: `comment` (the default) or `draft-pr`. |
 | `AGENT_FIX_DISPATCH` | Set to `true` to have the bot pick up issues labelled `needs-agent-fix`. |
-| `AGENT_FIX_MAX_OPEN_PRS` | How many of the bot's pull requests for labelled issues can be open at once. Defaults to 5. |
-| `AGENT_FIX_MAX_RUNS` | How many labelled issues are worked on at once. Defaults to 2. |
-| `AGENT_FIX_PUBLISH` | How a labelled issue's change is shared: `comment` (the default) or `draft-pr`. |
 | `AGENT_FIX_PUSH_REPO` | The bot's own fork of Valkey, `owner/name`, to push a labelled issue's branch to. Unset, it is pushed to `valkey-io/valkey`. |
-| `AGENT_FIX_UPSTREAM_MAX_OPEN_PRS` | How many of the bot's fixes into `unstable` can be open at once. Defaults to 3. While that many are open, a sweep's CI failures wait. |
-| `AGENT_FIX_REVIEWED_THROUGH` | A pull request number: the bot's pull requests for labelled issues up to it no longer count towards its pause. |
+| `AGENT_FIX_MAX_PER_DAY` | The most of anything the bot starts on its own in a day. Defaults to 5. |
 | `CI_HEALTH_PAGES` | Set to `true` to publish the CI health dashboard to GitHub Pages, once Pages is enabled for this repository with GitHub Actions as its source. |
+
+`AGENT_FIX_DISPATCH` is the one switch for everything the bot does on its own
+schedule: picking up labelled issues, starting fixes for detector issues,
+looking after the pull requests it opened, and publishing the private
+repository's `impact:bug` reports. Unset, none of that runs, and a
+repository that had the detector fixes running on their own sets it to `true`
+to keep them. To stop one of these alone, disable its workflow in the Actions
+tab.
 
 ### The model
 
@@ -59,6 +60,7 @@ permissions below.
 | `valkey-fuzzer` | read actions and contents; write issues | the fuzzer monitor |
 | `valkey-container` | write actions; read contents and metadata | starting CVE rebuilds |
 | `valkey-ci-agent` | write actions, contents, issues and pull requests; read metadata | release tracking issues, registry PRs, and starting the release PR review watchers and their edits |
+| `valkey-security`, and each repository a report can be published in | write issues; read pull requests and metadata | publishing the bug reports made in private, and comparing each with the open pull requests and issues first |
 | `valkey-release-automation` | read actions, contents and metadata | release automation |
 | the organization | read members; read and write organization projects | checking who may ask for fixes and releases, and reading and updating backport boards |
 
@@ -81,13 +83,13 @@ securing releases, including the tag ruleset.
 | Workflow | When (UTC) | More |
 |---|---|---|
 | Backport Sweep | every day at 09:00 | [Backports](backport.md) |
-| Backport Poll | every hour, and again half an hour later | [Backports](backport.md#keeping-the-next-pull-request-coming) |
 | Backport CI Follow-up | every hour at :20 | [Backports](backport.md#when-a-backport-prs-own-ci-fails) |
 | Backport Mark Done Poll | every hour at :30 | [Backports](backport.md#how-a-fix-gets-backported) |
-| Backport Eligibility | every day at 00:30 | [Backports](backport.md#suggesting-backports) |
+| Backport Eligibility | every day at 00:30 | [Backports](backport.md#queueing-backports) |
 | Agent Fix Comment Poll | every hour; also starts Agent Fix Review for the bot's fix PRs with unanswered review comments | [Fixing CI failures](ci-fix.md#asking-for-a-fix) |
 | Agent Fix CI Issue Dispatch | every hour at :23, once switched on | [Fixing CI failures](ci-fix.md#fixing-detector-issues) |
 | Agent Fix Labelled Dispatch | every hour at :41, once switched on | [Making the change an issue asks for](labelled-issues.md) |
+| Agent Fix Promote | every day at 09:17, once switched on | [Making the change an issue asks for](labelled-issues.md) |
 | Test Failure Detector | every day at 23:00 | [Test Failure Detector](test-failure-detector.md) |
 | CI Health | every day at 06:00 | [CI health](ci-health.md) |
 | Monitor Valkey Fuzzer Runs | every four hours at :41 | [Fuzzer monitor](fuzzer-monitor.md) |
@@ -95,6 +97,7 @@ securing releases, including the tag ruleset.
 | Restart Release PR Watchers | every six hours at :23 | [Release notes](release-notes.md#applying-review-comments) |
 | Refresh Release Progress | every hour, checking every five minutes | [Release automation](release-automation.md) |
 | CVE Scan | Mondays at 06:00 | [CVE scan](cve-scan.md) |
+| Learning from Review | Mondays at 05:17; the reflection, the changes and the report once switched on | [Learning from review](learning.md) |
 
 These only run when started, by a person or by another workflow: Manual
 Backport, Manual Revert Commit, Agent Fix Bot, Agent Fix Review, Agent Fix CI

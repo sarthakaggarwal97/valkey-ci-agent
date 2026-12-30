@@ -15,6 +15,8 @@ from functools import partial
 
 import pytest
 
+from scripts.ai.claude_code import assisted_by
+from scripts.common.identity import SIGN_BEFORE_MERGE
 from scripts.release_notes import code_age as code_age_mod
 from scripts.release_notes import pipeline as pipeline_mod
 from scripts.release_notes import projects
@@ -647,6 +649,28 @@ class TestCutOrchestration:
         assert len(created) == 1
         assert created[0]["head"].startswith("agent/release-cut/")
         assert created[0]["base"] == "9.1"
+        # Its commit's notes are a session's: it names the model, and nobody has signed it off.
+        assert [call for call in calls if call[:1] == ("commit",)] == [(
+            "commit", "-m", commit_title("9.1.0", "rc1"), "--trailer", assisted_by(),
+        )]
+        assert created[0]["body"].count(SIGN_BEFORE_MERGE) == 1
+
+    def test_a_cut_with_no_notes_names_no_model(self, monkeypatch, clone):
+        """A heading and a version bump are code's: no session wrote any of the commit."""
+        from unittest.mock import MagicMock
+        calls = self._setup(monkeypatch, clone, line_exists={"9.1": True}, bullets=False, had_prs=False)
+        repo = MagicMock()
+        repo.get_pulls.return_value = []
+        repo.create_pull.return_value = MagicMock(number=1, html_url="https://x/1")
+        monkeypatch.setattr(rc.publish_mod, "retry_github_call", lambda op, **k: op())
+
+        assert rc.cut(
+            repo, repo_full_name="valkey-io/valkey", source_clone_dir=clone,
+            profile=projects.VALKEY_PROFILE, version="9.1.0", stage="rc1",
+            urgency="LOW", date="2026-06-25", tag_glob=None, base_ref=None, contrib_base_ref=None,
+            security_fixes=None, token="t", git_env={}, dry_run=False,
+        ) == 0
+        assert [call for call in calls if call[:1] == ("commit",)] == [("commit", "-m", commit_title("9.1.0", "rc1"))]
 
     def test_included_prs_but_no_bullets_aborts_without_pr(self, monkeypatch, clone):
         # The cut()-level guard: PRs were included but generation produced no
@@ -1971,13 +1995,14 @@ class TestDedupAgainstDestination:
         assert not any("(#44)" in line for line in all_lines)
         assert captured["already"] == [44]
 
-    def test_alignment_results_for_a_dropped_pr_are_not_reported(self, clone, monkeypatch) -> None:
-        # Alignment ran before the already-credited drop. A carry or a
-        # contradiction for the dropped #44 must neither appear in the PR body
-        # nor hold the cut over a note it no longer publishes.
+    def test_reports_on_a_dropped_note_are_not_made(self, clone, monkeypatch) -> None:
+        # Alignment ran before the already-credited drop, and so did the checks
+        # that flag a note. A carry, a contradiction, a flag or a second bullet
+        # for the dropped #44 must neither appear in the PR body nor hold the
+        # cut over a note it no longer publishes.
         from scripts.release_notes import pipeline as pipeline_mod
         from scripts.release_notes import render as render_mod
-        from scripts.release_notes.models import CategorizedBullet
+        from scripts.release_notes.models import CategorizedBullet, UncertainNote
         from scripts.release_notes.pipeline import (
             AlignedNote,
             DeclinedAlignment,
@@ -1993,6 +2018,11 @@ class TestDedupAgainstDestination:
             lambda *a, **k: RegenResult(
                 base_tag="unstable", grouped=grouped,
                 included=1, bullet_count=1, skipped=(), triage=(), had_prs=True,
+                duplicate_prs=(44,),
+                uncertain=(UncertainNote(
+                    pr_number=44, category="Bug Fixes",
+                    reason="names what this release line does not have: IFNE",
+                ),),
                 prior_lines_read=("9.0",),
                 aligned=(AlignedNote(
                     pr_number=44, release_line="9.0", release_heading="Valkey 9.0.1",
@@ -2046,8 +2076,12 @@ class TestDedupAgainstDestination:
         assert regen.aligned == ()
         assert regen.declined_alignments == ()
         assert regen.consistent_alignments == ()
+        assert regen.uncertain == ()
+        assert regen.duplicate_prs == ()
         reasons = rc._hold_reasons(self._GA_PLAN, captured["meta"])
         assert "release lines contradict each other about a note" not in reasons
+        assert "notes flagged low-confidence" not in reasons
+        assert "a PR was noted more than once" not in reasons
 
 
 
@@ -2417,6 +2451,7 @@ class TestBodyNamesProfileVersionFile:
         )
         assert "`CMakeLists.txt`" in body
         assert "src/version.h" not in body
+        assert SIGN_BEFORE_MERGE in body
 
     def test_empty_notes_section(self) -> None:
         section = rc._empty_notes_section(self._meta(), self._PLAN, self._JSON)
@@ -2653,7 +2688,7 @@ class TestWordingAlignmentSections:
             ],
             categories=projects.VALKEY_PROFILE.categories,
         )
-        regen = rc._alignment_for_noted_prs(
+        regen = rc._reports_for_noted_prs(
             self._regen(
                 aligned=(self._aligned(pr_number=40), self._aligned(pr_number=42)),
                 declined_alignments=(self._declined(pr_number=40, needs_review=True),),

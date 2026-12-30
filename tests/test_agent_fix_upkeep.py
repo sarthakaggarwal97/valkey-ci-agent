@@ -33,6 +33,8 @@ _HEAD = "a" * 40
 _TIP = "b" * 40
 _BRANCH = "agent/fix/issue-7-500"
 _AT = datetime(2026, 11, 20, 12, tzinfo=timezone.utc)
+# A page of GitHub's search, as ``upstream.bot_pulls`` asks for it.
+_SEARCH_PAGE = 100
 # The bots can push too: a bot's review takes nothing over because it is a bot's.
 _PERMISSIONS = {"committer": "write", "triager": "read", "copilot[bot]": "write", "valkeyrie-ops[bot]": "write"}
 
@@ -126,14 +128,19 @@ def _gh(pull, issue=None, *, runs=(), checks=(), last_edited=None):
         return list(by_path.values())
 
     def graphql(_query, variables):
-        # The search for the bot's own open pull requests answers with what ``get_pulls`` holds.
+        # The search for the bot's own open pull requests answers with what ``get_pulls`` holds, a page at a time.
+        searches.append(variables)
+        listed = repo.get_pulls(state="open")
+        start = int(variables.get("after") or 0)
         return {}, {"data": {
             "repository": {"issue": {"lastEditedAt": last_edited}},
-            "search": {"nodes": [
-                {"number": listed.number, "headRefName": listed.head.ref, "closedAt": None, "merged": False}
-                for listed in repo.get_pulls(state="open" if "is:open" in variables.get("search", "") else "closed")
-            ]},
+            "search": {
+                "nodes": [{"number": pull.number, "headRefName": pull.head.ref} for pull in listed[start:start + _SEARCH_PAGE]],
+                "pageInfo": {"hasNextPage": start + _SEARCH_PAGE < len(listed), "endCursor": str(start + _SEARCH_PAGE)},
+            },
         }}
+
+    searches: list[dict] = []
 
     repo = SimpleNamespace(
         full_name=_REPO, default_branch="unstable",
@@ -148,6 +155,7 @@ def _gh(pull, issue=None, *, runs=(), checks=(), last_edited=None):
         get_workflows=workflows,
         get_commit=lambda _sha: SimpleNamespace(get_check_runs=lambda: list(checks)),
         requester=SimpleNamespace(graphql_query=graphql),
+        searches=searches,
     )
     return SimpleNamespace(get_repo=lambda _name: repo)
 
@@ -182,7 +190,7 @@ def _plan(gh, prior_plans=()):
 @pytest.mark.parametrize("commits", [
     # What the bot pushed it committed: a commit of its own, and its port of somebody else's.
     (COMMIT_NAME, ("committer", COMMIT_NAME)),
-    # A pull request from before #180: the bot's own commits, under its old identity.
+    # A pull request from before the bot had the App's identity: its own commits, under the old one.
     ((BOT_NAME, BOT_NAME), ("committer", BOT_NAME)),
 ])
 def test_a_pull_request_only_the_bot_has_touched_is_still_the_bots(commits):
@@ -204,11 +212,31 @@ def test_a_committers_review_or_anyone_elses_push_takes_it_over(pull):
 def test_a_push_is_rechecked_against_a_committer_taking_over_during_the_run():
     """The run took hours: a review that arrived meanwhile stops the push."""
     def plan_for(pull):
-        task = SimpleNamespace(failure=SimpleNamespace(repo_full_name=_REPO, pr_number=77))
+        task = SimpleNamespace(
+            failure=SimpleNamespace(repo_full_name=_REPO, pr_number=77), target=SimpleNamespace(replaces=""),
+        )
         return upkeep.taken_over_since(_gh(pull), SimpleNamespace(task=task))
 
     assert plan_for(_pull()) == ""
     assert "A committer has reviewed this pull request or pushed to it since." == plan_for(_pull(reviewers=("committer",)))
+
+
+@pytest.mark.parametrize(("issue", "last_edited", "refused"), [
+    (_issue(), None, ""),
+    (_issue(state="closed"), None, "Its issue was closed or edited since."),
+    (_issue(), "2026-11-20T13:00:00Z", "Its issue was closed or edited since."),
+])
+def test_a_change_made_again_is_rechecked_against_its_issue_changing_during_the_run(issue, last_edited, refused):
+    """It was made from the issue's text as a committer labelled it, hours ago. A fix for the pull request's own
+    CI is not made from that text, and is pushed whatever became of the issue."""
+    def plan_for(replaces):
+        task = SimpleNamespace(
+            failure=SimpleNamespace(repo_full_name=_REPO, pr_number=77), target=SimpleNamespace(replaces=replaces),
+        )
+        return upkeep.taken_over_since(_gh(_pull(), issue, last_edited=last_edited), SimpleNamespace(task=task))
+
+    assert plan_for(_HEAD) == refused
+    assert plan_for("") == ""
 
 
 def test_a_pull_request_a_committer_has_is_left_alone(monkeypatch):
@@ -375,6 +403,24 @@ def test_a_pull_request_whose_branch_the_run_cannot_push_to_is_left_alone(monkey
         assert _plan(_gh(pull, runs=[_run()]))["reason"] == "#77: its branch is not where the bot pushes now"
 
 
+def test_a_draft_that_says_what_its_fix_did_not_get_past_is_not_marked_ready(monkeypatch):
+    """Every green draft of the bot's was marked ready, whyever it was a draft."""
+    _jobs(monkeypatch, {
+        10: [FailedJob("test-ubuntu-latest", id=3)], 20: [FailedJob("test-ubuntu-latest", id=9)],
+    })
+    for lead in ("**Not approved by the bot's reviewer:** It waits on the log.",
+                 "**Not proven:** no test here fails every run without the change to `src/a.c` and passes with it."):
+        pull = _pull()
+        pull.body = f"It waits.\n\nFixes #9\n\n## AI generated details\n\n{lead}\n"
+        result = _plan(_gh(pull, runs=[_run(), _run(20, sha=_TIP, branch="unstable")]))
+        assert pull.ready == [] and "a person marks it ready" in result["reason"]
+    # What the checks showed of a fix that was accepted is no such line.
+    pull = _pull()
+    pull.body = "## AI generated details\n\n**Not proven:** Without the fix, the same 40 loops did not fail either.\n"
+    _plan(_gh(pull, runs=[_run(), _run(20, sha=_TIP, branch="unstable")]))
+    assert pull.ready == [True]
+
+
 def test_a_failure_the_base_branch_has_too_is_not_the_pull_requests_to_fix(monkeypatch):
     _jobs(monkeypatch, {
         10: [FailedJob("test-ubuntu-latest", id=3)], 20: [FailedJob("test-ubuntu-latest", id=9)],
@@ -525,6 +571,27 @@ def test_the_pull_requests_are_walked_oldest_first_and_no_green_draft_waits_on_t
     assert isinstance(plan, FixPlan) and plan.task.failure.pr_number == 77
 
 
+def test_a_pull_request_past_the_first_page_of_the_search_is_looked_after_too(monkeypatch):
+    """The bot's backports and CI fixes share the search and fill its first page; the labelled change that has
+    waited longest is on the next, and is still marked ready."""
+    _jobs(monkeypatch, {})
+    green = _pull()
+    backports = []
+    for number in range(100, 100 + _SEARCH_PAGE):
+        backport = _pull()
+        backport.number, backport.head.ref = number, f"agent/backport/sweep/{number}"
+        backports.append(backport)
+    gh = _gh(green, runs=[_run(conclusion="success")])
+    repo = gh.get_repo(_REPO)
+    repo.get_pulls = lambda state="open", **_kwargs: [*backports, green] if state == "open" else []
+
+    plan = _plan(gh)
+
+    assert [variables.get("after") for variables in repo.searches] == [None, "100"]
+    assert green.ready == [True]
+    assert plan["reason"] == "#77: its CI is green: marked ready for review"
+
+
 def test_the_detector_issues_green_drafts_are_marked_ready_in_the_same_pass(monkeypatch):
     """A fork trial left 11 green CI-fix drafts unmarked: upkeep walked the labelled issues' pull requests alone.
     Every green draft of both kinds is marked in one pass, and the one fix still goes to a labelled issue's."""
@@ -563,7 +630,7 @@ def test_a_detector_issues_red_draft_is_only_waited_on(monkeypatch):
 
     result = _plan(gh)
 
-    assert result == {"repo": _REPO, "action": "skipped", "reason": "#71: a detector issue's fix, marked ready once its CI is green"}
+    assert result == {"repo": _REPO, "action": "skipped", "reason": "#71: a detector issue's fix, which gets nothing here but a draft marked ready"}
     assert red_ci.ready == [] and red_ci.posted == []
 
 

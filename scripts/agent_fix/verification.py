@@ -14,9 +14,12 @@ its own top-level block, then its whole file once.
 
 from __future__ import annotations
 
+import os
 import re
 import shlex
+from collections import Counter
 from dataclasses import dataclass, replace
+from itertools import dropwhile, takewhile
 from pathlib import Path
 from typing import Optional
 
@@ -52,7 +55,13 @@ _FAILURE_LINE_RE = re.compile(
 _OK_LINE_RE = re.compile(r"\[ok\]:|\[       OK \]|^\[\d+/\d+\] \S+ \(\d+ ms\)$")
 _TEST_FRAME_RE = re.compile(r"\btest [\"{]")
 _MAX_FAILURE_LINES = 200
-_MAX_OK_LINES = 2_000
+MAX_OK_LINES = 20_000
+# The passing results kept for one test: more than a looped run prints for it, so the loops a test
+# finished can be counted whatever else its command ran. Cut by lines alone, a report of a looped
+# block kept the first tests' results and none of the last one's.
+_MAX_OK_PER_TEST = 400
+# What differs between two results of one test: gtest-parallel's place in the run, and the time taken.
+_RESULT_NOISE_RE = re.compile(r"^\[\d+/\d+\] | \(\d+ ms\)$")
 # runtest's no-progress watchdog (``--timeout``) in verification: the job's
 # own, up to the cap, else 600s rather than runtest's 20-minute default (a
 # hang without valgrind shows well before 600s). Daily's valgrind jobs pass
@@ -61,7 +70,10 @@ _MAX_OK_LINES = 2_000
 # runtest can report it as ``[TIMEOUT]``; past the cap, the notes say a
 # ``[TIMEOUT]`` may be verification's own.
 _RUNTEST_TIMEOUT_S = 600
-_MAX_RUNTEST_TIMEOUT_S = 2400
+MAX_RUNTEST_TIMEOUT_S = 2400
+# The memory a test Valkey tags ``large-memory`` is run with: its CI runs them on GitHub's 16 GB runners, which
+# report a little less, and they are sized to fit there. Such a test is skipped without ``--large-memory``.
+LARGE_MEMORY_GIB = 15
 
 @dataclass(frozen=True)
 class VerifyPlan:
@@ -85,7 +97,8 @@ class VerifyPlan:
     # count: a valgrind or sanitizer report cannot be told apart from theirs.
     attributed: bool = False
     # The test command as a report quotes it, when the one that runs is not
-    # for reading (the isolated plan writes its file with an inline script).
+    # for reading (the isolated plan writes its file with an inline script,
+    # and runs it under a name that no reader has).
     shown: str = ""
 
     def command(self, loops: int) -> str:
@@ -162,7 +175,7 @@ _CRASH_REPORT_RE = re.compile(r"=== \w+ BUG REPORT START.*?BUG REPORT END[^\n]*\
 # macOS's), a sanitizer's error, runtime error or summary.
 _CRASH_LINE_RE = re.compile(
     r"=== .*BUG REPORT (?:START|END)|=== ASSERTION FAILED ===|^\s*==> \S+\.[ch]:\d+ |^\s*------ [A-Z][A-Z /]+ ------\s*$|"
-    r"\(\+?\w*\+?0x[0-9a-f]+\)\s*\[0x[0-9a-f]+\]|==\d+==\s*(?:ERROR|WARNING): |^\s*#\d+ 0x[0-9a-f]+ |"
+    r"\(\+?\w*\+?0x[0-9a-f]+\)\s*\[0x[0-9a-f]+\]|==\d+==\s*(?:ERROR|WARNING): |^\s*#\u200b?\d+ 0x[0-9a-f]+ |"
     r"^\s*\d+\s+\S+\s+0x[0-9a-f]+ \w+ \+ \d+|: runtime error: |"
     r"SUMMARY: \w*Sanitizer|Guru Meditation|(?:crashed|killed) by signal: \d+",
     re.MULTILINE,
@@ -221,12 +234,17 @@ def failure_report(output: str) -> str:
     """The lines of ``output`` that say which tests failed and how, then which passed."""
     failures: list[str] = []
     passed: list[str] = []
+    kept: Counter[str] = Counter()
     for line in output.splitlines():
         if _FAILURE_LINE_RE.search(line):
             failures.append(line.strip())
         elif _OK_LINE_RE.search(line):
-            passed.append(line.strip())
-    return "\n".join(failures[:_MAX_FAILURE_LINES] + passed[:_MAX_OK_LINES])
+            text = line.strip()
+            test = _RESULT_NOISE_RE.sub("", text)
+            kept[test] += 1
+            if kept[test] <= _MAX_OK_PER_TEST and len(passed) < MAX_OK_LINES:
+                passed.append(text)
+    return "\n".join(failures[:_MAX_FAILURE_LINES] + passed)
 
 
 def ran_tests(report: str, tests: tuple[FailedTest, ...]) -> bool:
@@ -253,6 +271,23 @@ def _is(result: ResultLine, test: FailedTest) -> bool:
     if test.whole_file:
         return result.name == FILE_TIMEOUT_TEST_NAME and result.file == test.file
     return result.name == test.name and result.file in ("", test.file)
+
+
+def loop_counts(report: str, test: FailedTest, loops: int) -> tuple[int, int]:
+    """Of ``loops`` loops run to the end, how many ``report`` shows ``test`` failing, and how many finishing.
+
+    A loop that passed prints the test's result once. One that failed prints
+    it twice (runtest lists every failure again when it ends, and
+    gtest-parallel adds its own line to the test's), so no more loops failed
+    than did not pass. A run that stopped early (runtest's watchdog) finished
+    fewer loops than it was asked for. A test its file runs more than once a
+    loop passes more often than there are loops, and none of its failures
+    can be given a loop.
+    """
+    results = [result for result in map(parse_result_line, report.splitlines()) if result and _is(result, test)]
+    passed = sum(result.status == "ok" for result in results)
+    failed = min(sum(result.status in ("err", "TIMEOUT") for result in results), max(loops - passed, 0))
+    return failed, passed + failed
 
 
 def shows_failure_of(report: str, tests: tuple[FailedTest, ...], *, attributed: bool = False) -> bool:
@@ -295,6 +330,10 @@ def plan_for(
     ``make`` and ``runtest`` stand in for them; scheduled runs pass
     ``--accurate``. The module API tests run through ``runtest-moduleapi``,
     which builds the test modules; a plan runs one suite, the first test's.
+    A test that runs only with ``--large-memory`` is run with it where the
+    job did not pass it, and is not planned where the memory for it is not
+    there (:func:`lacks_memory`): a command that skips the test shows
+    nothing of it.
     """
     unit_tests = tuple(test for test in tests if test.is_unit_test)
     tcl_tests = tuple(test for test in tests if _in_main_suite(test.file))
@@ -315,18 +354,26 @@ def plan_for(
         return None
     # runtest keeps the last --timeout.
     job_timeout = _job_timeout(base)
-    options = ["--timeout", str(min(job_timeout or _RUNTEST_TIMEOUT_S, _MAX_RUNTEST_TIMEOUT_S))]
-    if job_timeout > _MAX_RUNTEST_TIMEOUT_S:
+    options = ["--timeout", str(min(job_timeout or _RUNTEST_TIMEOUT_S, MAX_RUNTEST_TIMEOUT_S))]
+    if job_timeout > MAX_RUNTEST_TIMEOUT_S:
         notes.append(
-            f"The job's --timeout {job_timeout} was lowered to {_MAX_RUNTEST_TIMEOUT_S}s for verification: "
-            f"a test that times out at {_MAX_RUNTEST_TIMEOUT_S}s may be slow here, not hung."
+            f"The job's --timeout {job_timeout} was lowered to {MAX_RUNTEST_TIMEOUT_S}s for verification: "
+            f"a test that times out at {MAX_RUNTEST_TIMEOUT_S}s may be slow here, not hung."
         )
-    if "--clients" not in base.split() and any(_runs_solo(repo_dir, test) for test in tests):
+    large = "--large-memory" not in base.split() and any(_large_memory(repo_dir, test) for test in tests)
+    if large:
+        if lacks_memory(repo_dir, tests):
+            return None
+        options += ["--large-memory"]
+        notes.append("A test the command runs is tagged large-memory, so it runs with --large-memory, one loop at a time.")
+    if "--clients" not in base.split() and (large or any(_runs_solo(repo_dir, test) for test in tests)):
         # Under --loops, runtest runs a run_solo block inline, so with several
         # clients its copies would run side by side: a race of the bot's own
-        # making, which no fix could pass.
+        # making, which no fix could pass. And several copies of a large-memory
+        # test would not fit in the memory one of them is sized for.
         options += ["--clients", "1"]
-        notes.append("A planned file uses run_solo, so its loops run one at a time.")
+        if not large:
+            notes.append("A file the command runs uses run_solo, so its loops run one at a time.")
     selection = _selection(repo_dir, tests, notes)
     if default:
         notes.append("The failed job could not host the fix, so plain make and runtest stand in for it.")
@@ -385,12 +432,20 @@ def _unit_test_plan(
         notes.append("The failed job could not host the fix, so a plain build stands in for it.")
     if job is not None and not job.unittest:
         notes.append("The job's unit-test step was not found, so the tests run without its arguments.")
+    if "--large-memory" not in test_args and any(_large_memory(repo_dir, test) for test in tests):
+        if lacks_memory(repo_dir, tests):
+            return None
+        test_args.append("--large-memory")
+        notes.append("A test the command runs skips itself without large_memory, so it runs with --large-memory.")
     fallback = " ".join([UNIT_TEST_BUILD, *make_vars])
     build = f"{_one_line_build(build)} && {{ test -x {UNIT_TEST_BINARY} || {_one_line_build(fallback)}; }}"
     names = ":".join(test.name for test in tests)
     if (Path(repo_dir) / UNIT_TEST_RUNNER).is_file():
         command = " ".join([
             f"(cd src/unit && python3 ../../{UNIT_TEST_RUNNER} ./valkey-unit-gtests",
+            # One at a time: gtest-parallel starts the repeats side by side, and they would not fit in the
+            # memory one of them is sized for.
+            *(["--workers 1"] if "--large-memory" in test_args else []),
             f"--timeout_per_test {_UNIT_TEST_TIMEOUT_S} --repeat={LOOPS} --gtest_filter={shlex.quote(names)}",
             *(["--", *test_args] if test_args else []),
         ]) + ")"
@@ -441,7 +496,7 @@ def _selection(repo_dir: str, tests: tuple[FailedTest, ...], notes: list[str]) -
     for unit in dict.fromkeys(test.unit for test in tests):
         selection += ["--single", shlex.quote(unit)]
     if any(test.whole_file for test in tests):
-        notes.append("A test client timed out outside any named test; the whole files run.")
+        notes.append("No single test could be named for a file; the whole files run.")
     elif any(test.name.startswith("/") for test in tests):
         # ``--only`` would read a leading "/" as a regexp; run the files whole.
         notes.append("A test name starts with '/', which runtest reads as a regexp; the whole files run.")
@@ -527,16 +582,20 @@ def _isolated_plan(
         f"{shlex.quote(source)} {' '.join(shlex.quote(test.name) for test in tests)} > {shlex.quote(copy)}"
     )
     fastfail = ["--fastfail"] if _runtest_supports(repo_dir, "--fastfail") else []
-    run = " ".join([base, "--single", shlex.quote(unit), *fastfail, "--loops", LOOPS, *options])
-    test = f"{{ {generate} && {run}; }}; agent_fix_status=$?; rm -f {shlex.quote(copy)}; exit $agent_fix_status"
+
+    def run(unit: str) -> str:
+        return " ".join([base, "--single", shlex.quote(unit), *fastfail, "--loops", LOOPS, *options])
+
+    test = f"{{ {generate} && {run(unit)}; }}; agent_fix_status=$?; rm -f {shlex.quote(copy)}; exit $agent_fix_status"
     return VerifyPlan(
         build=_one_line_build(build), test=test, valgrind="--valgrind" in base.split(),
-        notes=(*notes, f"With --only, {source} failed before reaching the test, so the test runs in its own "
-                       f"top-level block of the file, whole ({copy}, regenerated for each run)."),
+        notes=(*notes, f"With --only, {source} failed before reaching the test, so the test's command runs a copy "
+                       "of its own top-level block of the file, whole, and not the rest of the file."),
         tests=tuple(replace(test, file=copy) for test in tests),
         fallback=_whole_file_plan(repo_dir, tests, base, options, build, notes),
         attributed=True,
-        shown=run,
+        # By the file's own name: the copy is written for the run and removed after it, and nobody else has it.
+        shown=run(source.removeprefix("tests/").removesuffix(".tcl")),
     )
 
 
@@ -631,6 +690,98 @@ def _runs_solo(repo_dir: str, test: FailedTest) -> bool:
         return "run_solo" in (Path(repo_dir) / test.file).read_text(encoding="utf-8", errors="replace")
     except OSError:
         return False
+
+
+# A block's ``large-memory`` tag, as ``start_server {tags {"bitops large-memory"}}`` or ``tags {"large-memory"}``
+# writes it: not a ``run_solo`` block's own name.
+_LARGE_MEMORY_TAG_RE = re.compile(r"\btags\s+\{[^{}]*(?<![\w:-])large-memory(?![\w:-])")
+# A test's own, last on the line its body closes on and after the result it expects, as
+# ``} {1} {large-memory needs:debug}`` writes it: not a word of that result, nor of a comment.
+_OWN_LARGE_MEMORY_TAG_RE = re.compile(
+    r"\s*(?=[^\s;])(?:(?!;\s*#).)+\s\{[^{}]*(?<![\w:-])large-memory(?![\w:-])[^{}]*\}\s*(?:;|$)"
+)
+_BRACE_RE = re.compile(r"\\.|[{}]")
+
+
+def _large_memory(repo_dir: str, test: FailedTest) -> bool:
+    """Whether ``test`` runs only with ``--large-memory``, by Valkey's convention for a test over 100MB.
+
+    A Tcl test in a block tagged ``large-memory``, or tagged so itself,
+    which runtest skips without the option; a C unit test that skips itself
+    unless ``large_memory`` is set. Such a test ran in no job that did not
+    pass the option, so passing it runs no failing test another way than its
+    job did: not one that only reads ``large_memory`` for its size, nor a
+    file run whole, whose other tests run as the job runs them.
+    """
+    if test.whole_file:
+        return False
+    try:
+        source = (Path(repo_dir) / test.file).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return False
+    if test.is_unit_test:
+        suite, _, case = test.name.partition(".")
+        starts = re.compile(rf"\s*TEST(?:_F)?\(\s*{re.escape(suite)}\s*,\s*{re.escape(case)}\s*\)")
+        body = takewhile(lambda line: not line.startswith("}"), dropwhile(lambda line: not starts.match(line), source))
+        return any("large_memory" in line and "GTEST_SKIP" in line for line in body)
+    name = re.escape(test.name)
+    starts = re.compile(rf'\s*test\s+(?:"{name}"|\{{{name}\}})')
+    # The line that opened each block still open: the blocks the test is in, once its own line is reached.
+    opened: list[str] = []
+    for number, line in enumerate(source):
+        named = starts.match(line)
+        if named:
+            in_block = any(_LARGE_MEMORY_TAG_RE.search(opener) for opener in opened)
+            return in_block or _tagged_itself(source[number:], named.end())
+        for brace in _BRACE_RE.findall(line):
+            if brace == "{":
+                opened.append(line)
+            elif brace == "}" and opened:
+                opened.pop()
+    return False
+
+
+def _tagged_itself(lines: list[str], begin: int) -> bool:
+    """Whether the test whose name ends at ``begin`` of the first of ``lines`` has ``large-memory`` among its own tags.
+
+    They are the test's last argument, on the line its body closes on: a
+    test may be tagged there and the block it is in not.
+    """
+    depth = 0
+    for line in lines:
+        for brace in _BRACE_RE.finditer(line, begin):
+            depth += {"{": 1, "}": -1}.get(brace.group(), 0)
+            if brace.group() == "}" and depth <= 0:
+                return bool(_OWN_LARGE_MEMORY_TAG_RE.match(line, brace.end()))
+        begin = 0
+    return False
+
+
+def _memory_gib() -> float:
+    """The machine's memory in GiB, or 0 where it cannot be read."""
+    try:
+        return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30
+    except (AttributeError, OSError, ValueError):
+        return 0.0
+
+
+def lacks_memory(repo_dir: str, tests: tuple[FailedTest, ...]) -> str:
+    """Why code does not run ``tests`` on this machine for want of memory, or "".
+
+    Code passes ``--large-memory`` for a test that runs only with it
+    (:func:`_large_memory`) where Valkey's own CI could run the test. On
+    less, a run that the kernel ends for want of memory would be read as
+    the test failing.
+    """
+    large = [test for test in tests if _large_memory(repo_dir, test)]
+    memory = _memory_gib()
+    if not large or memory >= LARGE_MEMORY_GIB:
+        return ""
+    return (
+        ", ".join(f"`{test.name}`" for test in large) + " runs only with `--large-memory`, and this machine has "
+        f"{int(memory)} GiB of memory, less than the {LARGE_MEMORY_GIB} GiB such a test is sized for, so no command "
+        "here can run it."
+    )
 
 
 def _runtest_supports(repo_dir: str, option: str) -> bool:
