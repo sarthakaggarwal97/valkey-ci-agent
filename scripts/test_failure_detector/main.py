@@ -89,7 +89,7 @@ def _build_job_summary(
             "### Failed jobs with no recorded cause (not filed)",
             "",
             f"{len(unexplained)} failed job(s) printed no test failure, exception, or "
-            "valgrind or sanitizer report (a unit test, a build break, a crash, an outage):",
+            "valgrind or sanitizer report, or failed C unit test (a build break, a crash, an outage):",
             "",
         ])
         lines.extend(f"- `{_one_line(name)}`" for name in unexplained)
@@ -151,9 +151,7 @@ def run(
     else:
         logger.info("Using specified run ID: %d", run_id)
         source_run = retry_github_call(
-            lambda: gh.get_repo(repo_full_name).get_workflow_run(run_id),
-            retries=3,
-            description=f"get run {run_id}",
+            lambda: gh.get_repo(repo_full_name).get_workflow_run(run_id), description=f"get run {run_id}",
         )
     run_attempt = max(1, int(getattr(source_run, "run_attempt", 1) or 1))
 
@@ -337,6 +335,9 @@ def run(
         unique_failures,
         run_id=run_id,
         job_failures=job_failures,
+        # A new issue names what the branch has gained since this commit that may fix it.
+        tested_sha=str(getattr(source_run, "head_sha", "") or ""),
+        branch=str(getattr(source_run, "head_branch", "") or ""),
     )
     emit_job_summary(_build_job_summary(
         run_id, repo_full_name, len(unique_failures), result, damaged, len(job_failures), unread, unexplained,

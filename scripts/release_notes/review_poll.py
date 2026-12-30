@@ -19,11 +19,12 @@ from typing import Any
 
 from github import Auth, Github
 
+from scripts.agent_fix.gate import is_authorized
+from scripts.agent_fix.policy import AUTH_TEAM, ORG
 from scripts.backport.sweep_graphql import GitHubGraphQLClient
-from scripts.ci_fix.gate import is_authorized
 from scripts.common.github_client import retry_github_call
 from scripts.common.logging_utils import configure_logging
-from scripts.common.polling import env_int, env_seconds, run_poll_loop
+from scripts.common.polling import LIVE, MAX_POLL_SECONDS, env_int, env_seconds, lined_up, run_poll_loop
 from scripts.release_notes.review import (
     REPOSITORIES,
     BatchMarker,
@@ -43,7 +44,6 @@ from scripts.release_notes.review import (
 
 logger = logging.getLogger(__name__)
 
-_MAX_LOOP_SECONDS = 55 * 60
 _ADDRESSING_LEASE = timedelta(minutes=90)
 DispatchFn = Callable[[ReleasePR, int], None]
 
@@ -54,9 +54,6 @@ WATCH_WORKFLOW = "release-notes-review-watch.yml"
 # live hours to a couple of days; this bounds the runner a forgotten one
 # would otherwise hold around the clock. Start the watcher by hand to go on.
 DEFAULT_MAX_AGE_HOURS = 72
-# A run waiting on the watcher's per-PR concurrency group, or for a runner.
-_WAITING = frozenset({"queued", "pending", "waiting", "requested"})
-_LIVE = _WAITING | {"in_progress"}
 
 
 def _authorizer(
@@ -87,15 +84,9 @@ def load_release_pr(gh: Github, repo_full_name: str, number: int) -> tuple[Any, 
     it rather than poll for an hour.
     """
     repo = retry_github_call(
-        lambda: gh.get_repo(repo_full_name),
-        retries=3,
-        description=f"get release-review repository {repo_full_name}",
+        lambda: gh.get_repo(repo_full_name), description=f"get release-review repository {repo_full_name}",
     )
-    pr = retry_github_call(
-        lambda: repo.get_pull(number),
-        retries=3,
-        description=f"get {repo_full_name}#{number}",
-    )
+    pr = retry_github_call(lambda: repo.get_pull(number), description=f"get {repo_full_name}#{number}")
     if str(getattr(pr, "state", "")).lower() != "open":
         logger.info("%s#%s is %s; the watch ends", repo_full_name, number, getattr(pr, "state", "?"))
         return None
@@ -111,8 +102,8 @@ def poll_pr(
     bot_login: str,
     dispatch: DispatchFn,
     authorize: Callable[[str], bool] | None = None,
-    org: str = "valkey-io",
-    team_slug: str = "contributors",
+    org: str = ORG,
+    team_slug: str = AUTH_TEAM,
 ) -> tuple[int, bool]:
     """Process one release PR; return (batches dispatched, PR still open)."""
     loaded = load_release_pr(gh, repo_full_name, number)
@@ -138,8 +129,8 @@ def poll_once(
     bot_login: str,
     dispatch: DispatchFn,
     authorize: Callable[[str], bool] | None = None,
-    org: str = "valkey-io",
-    team_slug: str = "contributors",
+    org: str = ORG,
+    team_slug: str = AUTH_TEAM,
 ) -> int:
     """Scan all open PRs and dispatch every complete actionable batch."""
 
@@ -172,14 +163,10 @@ def _open_release_prs(gh: Github, repositories: tuple[str, ...]) -> list[tuple[s
     for repo_full_name in repositories:
         try:
             repo = retry_github_call(
-                lambda: gh.get_repo(repo_full_name),
-                retries=3,
-                description=f"get release-review repository {repo_full_name}",
+                lambda: gh.get_repo(repo_full_name), description=f"get release-review repository {repo_full_name}",
             )
             pulls = retry_github_call(
-                lambda: list(repo.get_pulls(state="open")),
-                retries=3,
-                description=f"list open PRs in {repo_full_name}",
+                lambda: list(repo.get_pulls(state="open")), description=f"list open PRs in {repo_full_name}",
             )
         except Exception as exc:  # noqa: BLE001 - continue with sibling repos
             logger.warning("Could not scan %s: %s", repo_full_name, exc)
@@ -211,7 +198,6 @@ def _process_pr(
     )
     comments = retry_github_call(
         lambda: list(pr.get_issue_comments()),
-        retries=3,
         description=f"list status comments on {release.repo_full_name}#{release.number}",
     )
 
@@ -240,11 +226,7 @@ def _process_pr(
             def update_recovered_status() -> Any:
                 return comment.edit(recovered_body)
 
-            retry_github_call(
-                update_recovered_status,
-                retries=3,
-                description="recover published release-review status",
-            )
+            retry_github_call(update_recovered_status, description="recover published release-review status")
         if not _needs_reconciliation(marker, threads):
             continue
         _replied, _resolved, failures = reconcile_review_targets(
@@ -303,7 +285,6 @@ def _process_pr(
                 targets=review_targets(reviews),
             )
         ),
-        retries=3,
         description=f"post status on {release.repo_full_name}#{release.number}",
     )
     status_id = getattr(status, "id", 0)
@@ -324,7 +305,6 @@ def _process_pr(
                     targets=review_targets(reviews),
                 )
             ),
-            retries=3,
             description="mark failed release-review dispatch",
         )
         raise
@@ -387,15 +367,9 @@ def _dispatch_workflow(
 ) -> None:
     """Start *workflow* in the agent repository with *agent_gh*, a client that may only do that."""
     target = retry_github_call(
-        lambda: agent_gh.get_repo(agent_repo).get_workflow(workflow),
-        retries=3,
-        description=f"get workflow {workflow}",
+        lambda: agent_gh.get_repo(agent_repo).get_workflow(workflow), description=f"get workflow {workflow}",
     )
-    retry_github_call(
-        lambda: target.create_dispatch(ref, inputs),
-        retries=3,
-        description=description,
-    )
+    retry_github_call(lambda: target.create_dispatch(ref, inputs), description=description)
 
 
 def dispatch_release_review(
@@ -429,20 +403,15 @@ def live_watcher_runs(
     """Every waiting or running watcher run for this PR, newest first."""
     workflow = retry_github_call(
         lambda: agent_gh.get_repo(agent_repo).get_workflow(WATCH_WORKFLOW),
-        retries=3,
         description=f"get workflow {WATCH_WORKFLOW}",
     )
-    runs = retry_github_call(
-        lambda: list(itertools.islice(workflow.get_runs(), 200)),
-        retries=3,
-        description="list watcher runs",
-    )
+    runs = retry_github_call(lambda: list(itertools.islice(workflow.get_runs(), 200)), description="list watcher runs")
     title = watch_run_title(repo_name, number)
     return [
         run
         for run in runs
         if (getattr(run, "display_title", "") or "") == title
-        and getattr(run, "status", "") in _LIVE
+        and getattr(run, "status", "") in LIVE
     ]
 
 
@@ -465,12 +434,13 @@ def ensure_watcher(
     hour boundary has no gap, and only a run already waiting makes it
     redundant.
     """
-    live = live_watcher_runs(agent_gh, repo_name, number, agent_repo=agent_repo)
-    blocking = [run for run in live if not successor or getattr(run, "status", "") in _WAITING]
-    if blocking:
+    blocking = lined_up(
+        live_watcher_runs(agent_gh, repo_name, number, agent_repo=agent_repo), successor=successor,
+    )
+    if blocking is not None:
         logger.info(
             "A watcher for %s#%d is already %s (run %s); not starting another",
-            repo_name, number, getattr(blocking[0], "status", "?"), getattr(blocking[0], "id", "?"),
+            repo_name, number, getattr(blocking, "status", "?"), getattr(blocking, "id", "?"),
         )
         return False
     _dispatch_workflow(
@@ -489,11 +459,7 @@ def stop_watcher(agent_gh: Github, repo_name: str, number: int, *, agent_repo: s
     """Cancel every waiting or running watcher run for this PR; return how many."""
     live = live_watcher_runs(agent_gh, repo_name, number, agent_repo=agent_repo)
     for run in live:
-        retry_github_call(
-            run.cancel,
-            retries=3,
-            description=f"cancel watcher run {getattr(run, 'id', '?')}",
-        )
+        retry_github_call(run.cancel, description=f"cancel watcher run {getattr(run, 'id', '?')}")
         logger.info("Cancelled watcher run %s for %s#%d", getattr(run, "id", "?"), repo_name, number)
     if not live:
         logger.info("No watcher is running for %s#%d", repo_name, number)
@@ -566,7 +532,7 @@ def main(argv: list[str] | None = None) -> int:
     agent_gh = gh if agent_token == token else Github(auth=Auth.Token(agent_token))
     interval = env_seconds("RELEASE_NOTES_REVIEW_POLL_INTERVAL_SECONDS", 0, minimum=0)
     duration = env_seconds(
-        "RELEASE_NOTES_REVIEW_POLL_DURATION_SECONDS", 0, minimum=0, maximum=_MAX_LOOP_SECONDS
+        "RELEASE_NOTES_REVIEW_POLL_DURATION_SECONDS", 0, minimum=0, maximum=MAX_POLL_SECONDS
     )
 
     if args.restart_missing:

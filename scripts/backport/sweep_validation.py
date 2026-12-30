@@ -13,6 +13,10 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any, Callable, Iterable, Union
 
+from scripts.agent_fix.engine import added_tests, checkout_tests
+from scripts.agent_fix.models import FailedTest
+from scripts.agent_fix.verification import ran_tests
+from scripts.ai.claude_code import assisted_by
 from scripts.ai.runtime import run_agent
 from scripts.backport.git_commands import (
     has_staged_changes,
@@ -35,6 +39,7 @@ from scripts.backport.validation import (
 )
 from scripts.common.build_validator import run_build_commands
 from scripts.common.proc import git_output
+from scripts.common.valkey_ci import parse_result_line
 
 logger = logging.getLogger(__name__)
 
@@ -291,6 +296,116 @@ def validate_branch_with_optional_repair(
         remove_validation_log_path(log_path)
 
 
+def passes_without_source_change(
+    repo_dir: str,
+    base_ref: str,
+    test_commands: list[str],
+    validation_rules: list[Any],
+    *,
+    validation_profile: str = "",
+    test_path_patterns: tuple[str, ...] | list[str] | None = None,
+    run_git: RunGit = run_git_default,
+) -> bool:
+    """Whether a run shows the tests a candidate adds passing on the branch without the rest of its change.
+
+    A fix can be picked onto a branch that never had the fault, and its own
+    tests are the place to look: every file it changes outside the tests'
+    directories goes back to ``base_ref``, and the commands those tests
+    select run once more. Files beside the tests stay, since a list of tests
+    or a generated header there may decide whether a test runs.
+
+    The commands passing is not the answer. A test that a file outside its
+    directory enables does not run once that file has gone back, and the
+    commands pass without it. So the answer is yes only when the run's own
+    result lines show every test the candidate adds finishing, read as the
+    fix engine reads them (``added_tests``, ``ran_tests``). Where they name
+    no test the candidate adds, or no command is selected by the tests
+    alone, nothing is run and the answer is no. A runtest ``[ok]`` line
+    names no file, so a test of the same name elsewhere can stand in for one
+    the run did not reach: where another file has a test by that name the
+    answer is no, as the change may decide which of them run. One whose name
+    is built at run time is not found that way, so the same commands then
+    run once with the whole change, and each test the candidate adds has to
+    pass as many times in both runs. A yes is one run's: a test that fails
+    only some of the time passes this way too.
+
+    The worktree is put back to the candidate before returning.
+    """
+    status = git_output(repo_dir, "diff", "--no-renames", "--name-status", "-z", base_ref, "HEAD").split("\0")
+    changed = dict(zip(status[1::2], status[::2]))
+    tests = tuple(
+        path for path in changed if is_test_path(path, test_path_patterns) and Path(repo_dir, path).is_file()
+    )
+    test_dirs = {Path(path).parent for path in tests}
+    source = tuple(
+        path for path in changed
+        if not is_test_path(path, test_path_patterns) and Path(path).parent not in test_dirs
+    )
+    if not tests or not source:
+        return False
+    added = added_tests(
+        git_output(repo_dir, "diff", "--no-ext-diff", "--no-renames", base_ref, "HEAD", "--", *tests), limit=None,
+    )
+    if not added:
+        return False
+    # Either of two tests by one name could be the one an ``[ok]`` line is for, whichever of them the change runs.
+    # Each test by its path: a unit test comes by its file's bare name as well, as a log names it.
+    named = {(test.name, test.file) for test in checkout_tests(repo_dir) if test.name and "/" in test.file}
+    if any(name == test.name and file != test.file for test in added for name, file in named):
+        logger.info("Another file has a test named as one the candidate adds, so no result line can show which ran")
+        return False
+
+    def select(paths: tuple[str, ...]) -> list[str]:
+        return select_validation_commands(
+            test_commands, validation_rules, paths,
+            validation_profile=validation_profile, repo_dir=repo_dir, base_ref=base_ref,
+        )
+
+    commands = select(tests)
+    if not set(commands) - set(select(())):
+        return False
+    logger.info(
+        "Running %d changed test file(s) without the %d other file(s) the candidate changes",
+        len(tests), len(source),
+    )
+    log_path = create_validation_log_path()
+    try:
+        new = [path for path in source if changed[path] == "A"]
+        if new:
+            run_git(repo_dir, "rm", "-q", "-f", "--", *new)
+        if len(new) < len(source):
+            run_git(repo_dir, "checkout", base_ref, "--", *(path for path in source if changed[path] != "A"))
+        ok, _output = run_test_commands(repo_dir, commands, log_path=log_path)
+        without = _read_text_file(Path(log_path))
+        ran = ok and ran_tests(without, added)
+    finally:
+        run_git(repo_dir, "reset", "--hard", "HEAD")
+        remove_validation_log_path(log_path)
+    if ok and not ran:
+        logger.info("The commands passed without running every test the candidate adds, which shows nothing")
+    if not ran:
+        return False
+    log_path = create_validation_log_path()
+    try:
+        run_test_commands(repo_dir, commands, log_path=log_path)
+        whole = _read_text_file(Path(log_path))
+    finally:
+        run_git(repo_dir, "reset", "--hard", "HEAD")
+        remove_validation_log_path(log_path)
+    if any(_passed(without, test) != _passed(whole, test) for test in added):
+        logger.info("A test of the same name passed in place of one the candidate adds, which shows nothing")
+        return False
+    return True
+
+
+def _passed(report: str, test: FailedTest) -> int:
+    """How many result lines in ``report`` show a test named as ``test`` is passing; an ``[ok]`` line names no file."""
+    return sum(
+        1 for result in map(parse_result_line, report.splitlines())
+        if result and result.status == "ok" and result.name == test.name
+    )
+
+
 def repair_validation_failure_with_claude(
     repo_dir: str,
     target_branch: str,
@@ -308,6 +423,7 @@ def repair_validation_failure_with_claude(
     changed_paths_func: ChangedPaths = worktree_changed_paths,
     changed_paths_since_base_func: ChangedPathsSinceBase = changed_paths_since_base,
     has_staged_changes_func: HasStagedChanges = has_staged_changes,
+    backport_changes_func: Callable[[str, str], str] | None = None,
 ) -> ValidationOutcome:
     """Give Claude Code one scoped attempt at the validation failure.
 
@@ -346,14 +462,20 @@ def repair_validation_failure_with_claude(
 
     owns_log_path = validation_log_path is None
     log_path = validation_log_path or create_validation_log_path()
+    changes_path = ""
     try:
         if owns_log_path:
             Path(log_path).write_text(validation_output, encoding="utf-8")
+        changes = (backport_changes_func or backport_changes)(repo_dir, comparison_ref)
+        if changes:
+            changes_path = create_validation_log_path(suffix=".diff")
+            Path(changes_path).write_text(changes, encoding="utf-8")
 
         prompt = build_validation_repair_prompt(
             target_branch,
             changed_paths,
             log_path,
+            changes_path,
         )
         logger.info(
             "Calling Claude Code to repair validation failure on %s "
@@ -419,6 +541,8 @@ def repair_validation_failure_with_claude(
             "commit",
             "-m",
             "Repair backport validation failure",
+            "--trailer",
+            assisted_by(),
         )
 
         validate_kwargs: dict[str, str] = {}
@@ -490,6 +614,8 @@ def repair_validation_failure_with_claude(
                     "commit",
                     "-m",
                     "Repair backport validation failure",
+                    "--trailer",
+                    assisted_by(),
                 )
             retained_paths = tuple(
                 path
@@ -532,6 +658,28 @@ def repair_validation_failure_with_claude(
     finally:
         if owns_log_path:
             remove_validation_log_path(log_path)
+        remove_validation_log_path(changes_path)
+
+
+def backport_changes(repo_dir: str, base_ref: str) -> str:
+    """The commits the backport branch has over ``base_ref``, and their diff; "" when they cannot be read.
+
+    For the repair agent, which has no shell: it is asked to keep what the
+    source pull requests meant, and can see neither which they were nor what
+    they changed.
+    """
+    try:
+        commits = git_output(repo_dir, "log", "--no-merges", "--format=%h %s", f"{base_ref}..HEAD")
+        diff = git_output(repo_dir, "diff", "--no-ext-diff", "--no-textconv", base_ref, "HEAD")
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
+        logger.info("Could not read what the backport changes over %s: %s", base_ref, exc)
+        return ""
+    if not diff.strip():
+        return ""
+    return (
+        f"# Commits this branch has over {base_ref}, newest first\n\n{commits.rstrip()}\n\n"
+        f"# Their combined diff\n\n{diff}"
+    )
 
 
 def adapt_added_tests_for_target(
@@ -650,6 +798,8 @@ def adapt_added_tests_for_target(
             "commit",
             "-m",
             "Adapt tests for target branch",
+            "--trailer",
+            assisted_by(),
         )
         ok, output = validate_func(
             repo_dir,
@@ -1008,10 +1158,10 @@ def validation_output_with_diagnosis(
     )
 
 
-def create_validation_log_path() -> str:
+def create_validation_log_path(suffix: str = ".log") -> str:
     log_fd, log_path = tempfile.mkstemp(
         prefix="backport-validation-",
-        suffix=".log",
+        suffix=suffix,
     )
     os.close(log_fd)
     return log_path
@@ -1030,8 +1180,18 @@ def build_validation_repair_prompt(
     target_branch: str,
     changed_paths: tuple[str, ...],
     validation_log_path: str,
+    changes_path: str = "",
 ) -> str:
     path_list = "\n".join(f"- {path}" for path in changed_paths)
+    changes = (
+        "What the backport changed is at:\n"
+        f"  {changes_path}\n\n"
+        "It lists the commits this branch has over the release branch, each "
+        "with the source PR number in its subject, and their combined diff. "
+        "You cannot run git: read that file to see what each source PR meant "
+        "to change before you adapt it.\n\n"
+        if changes_path else ""
+    )
     return (
         "You are repairing a failed automated backport validation run.\n\n"
         f"Target branch: {target_branch}\n\n"
@@ -1041,6 +1201,7 @@ def build_validation_repair_prompt(
         "stage or commit changes, or run commands.\n\n"
         "Backport branch changed files:\n"
         f"{path_list}\n\n"
+        f"{changes}"
         "Full validation output is at:\n"
         f"  {validation_log_path}\n\n"
         "Read that file with the Read tool, and use Grep/Glob if needed to "

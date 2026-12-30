@@ -11,6 +11,8 @@ import datetime
 import re
 from typing import Dict, List, Optional, Sequence
 
+from scripts.common.text_utils import without_redis_sources
+
 # Canonical category order; dated sections render in this order.
 # Render order. Features lead: the notes open with what the release ADDS, per
 # maintainer review of the first 9.2.0-rc1 cut. Behavior Changes sits at the
@@ -187,12 +189,10 @@ def render_header(major: int, minor: int, display_name: str) -> str:
 
 
 def stage_heading(version: str, stage: str, display_name: str) -> str:
-    """The version part of a dated heading: ``<Name> M.m.p[-rcN| GA]``."""
+    """The version part of a dated heading: ``<Name> M.m.p[-rcN]``."""
     if stage == "ga":
-        # Valkey uses "GA" for the initial M.m.0 release, while patch release
-        # headings are simply "<Name> M.m.p".
-        _major, _minor, patch = parse_version(version)
-        return "{} {}{}".format(display_name, version, " GA" if patch == 0 else "")
+        parse_version(version)
+        return "{} {}".format(display_name, version)
     return "{} {}-{}".format(display_name, version, stage)
 
 
@@ -256,7 +256,9 @@ def render_version_section(
     def emit_category(name: str, bullets: Sequence[str]) -> None:
         out.append("### {}".format(name))
         for bullet in bullets:
-            out.append("* " + _strip_bullet(bullet))
+            # A note is a model's words over a pull request, or a security fix in the words of a maintainer or
+            # an advisory: of this release's, none points to Redis's sources.
+            out.append("* " + without_redis_sources(_strip_bullet(bullet)))
         out.append("")
 
     if security_fixes:

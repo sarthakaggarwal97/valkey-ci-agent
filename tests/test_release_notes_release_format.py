@@ -183,7 +183,7 @@ class TestRenderVersionSection:
         out = render_version_section(
             "9.1.0", "ga", "LOW", "2026-06-02", {"Bug Fixes": ["* fix (#1)"]}
         )
-        assert "Valkey 9.1.0 GA  -  Released Tue 02 June 2026" in out
+        assert "Valkey 9.1.0  -  Released Tue 02 June 2026" in out
         assert "This is the first stable release of Valkey 9.1." in out
         assert "### Bug Fixes\n* fix (#1)" in out
 
@@ -226,6 +226,15 @@ class TestRenderVersionSection:
         )
         assert "### Networking\n* net (#2)" in out
         assert out.index("### Bug Fixes") < out.index("### Networking")
+
+    def test_note_points_to_none_of_redis_sources(self) -> None:
+        # The model writes over a pull request that can cite them. The word Redis
+        # and a file of that name stay.
+        out = render_version_section(
+            "9.1.1", "ga", "LOW", "2026-06-02",
+            {"Bug Fixes": ["* Fix a crash loading redis.conf, as in redis/redis#123 by @alice (#1)"]},
+        )
+        assert "* Fix a crash loading redis.conf, as in (reference removed) by @alice (#1)\n" in out
 
 
 class TestRenderReleaseNotes:
@@ -309,7 +318,7 @@ class TestModuleRepoRendering:
             display_name="Valkey Search",
             categories=_SEARCH.categories,
         )
-        assert "Valkey Search 1.2.0 GA  -  Released Tue 02 June 2026" in out
+        assert "Valkey Search 1.2.0  -  Released Tue 02 June 2026" in out
         assert "This is the first stable release of Valkey Search 1.2." in out
 
     def test_module_rc_heading(self) -> None:
