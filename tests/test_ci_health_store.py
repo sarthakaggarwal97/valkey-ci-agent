@@ -203,12 +203,20 @@ class TestUnknownRuns:
         cache.store_failures(100, [_sample_failure(test_name="other")])
         assert self._unknown(cache) == 0
 
-    def test_a_parsed_job_with_no_row_does_not_make_the_run_unknown(self, temp_db_path: str) -> None:
+    def test_an_unparseable_job_does_not_hide_the_failures_of_the_others(self, temp_db_path: str) -> None:
         cache = Cache(temp_db_path)
         self._run_with_jobs(cache, 100, 101)
-        cache.store_failures(100, [])  # failed in a setup step: read, no row
+        cache.mark_unparseable(100)  # failed in a setup step
+        assert self._unknown(cache) == 1  # job 101 has no parse status
         cache.store_failures(101, [_sample_failure()])
         assert self._unknown(cache) == 0
+
+    def test_a_run_with_only_unparseable_jobs_is_unknown(self, temp_db_path: str) -> None:
+        cache = Cache(temp_db_path)
+        self._run_with_jobs(cache, 100, 101)
+        cache.mark_unparseable(100)
+        cache.mark_unparseable(101)
+        assert self._unknown(cache) == 1
 
     def test_a_job_that_passed_needs_no_parsed_log(self, temp_db_path: str) -> None:
         cache = Cache(temp_db_path)
@@ -263,13 +271,14 @@ class TestCacheFailures:
         assert len(results) == 1
         assert results[0]["test_name"] == "unit/auth -- test_acl"
 
-    def test_a_parse_that_finds_nothing_is_still_parsed(self, temp_db_path: str) -> None:
+    def test_mark_unparseable(self, temp_db_path: str) -> None:
         cache = Cache(temp_db_path)
         cache.store_runs([_sample_run(1)])
         cache.store_jobs(1, [_sample_job(100)])
-        cache.store_failures(100, [])
+        cache.mark_unparseable(100)
         assert cache.has_failures_for_job(100) is True
-        assert cache.query_failures(job_id=100) == []
+        results = cache.query_failures(job_id=100)
+        assert len(results) == 0  # no actual failures, just marked
 
     def test_query_failures_test_name_pattern(self, temp_db_path: str) -> None:
         cache = Cache(temp_db_path)

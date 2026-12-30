@@ -27,10 +27,12 @@ A night counts when its run was scheduled and ended in `success` or `failure`.
 Manual runs and cancelled, skipped or unfinished runs have no place in the
 history. A failed run that says nothing about which tests failed is `unknown`
 and is left out instead of counting as a clean night: it has no stored failure
-at all (the logs expired, or its jobs failed in a setup step), or one of its
-failed jobs has no parsed log (not yet, or expired). Storing the
-failures of a job again replaces the ones stored before, so a parser change
-applies to the jobs parsed after it; older nights keep their old names.
+at all (the logs expired, or its jobs failed in a setup step), or the log of
+one of its failed jobs was not read (not yet, or expired). A job whose log was
+read but names no failure is stored as `unparseable`, and the night keeps the
+failures of its other jobs. Storing the failures of a job again replaces the
+ones stored before, so a parser change applies to the jobs parsed after it;
+older nights keep their old names.
 
 The log parser reads a failed job's log with the detector's own reader,
 `findings_in_log` in `scripts/test_failure_detector/job_failures.py`, and names

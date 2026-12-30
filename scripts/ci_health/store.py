@@ -39,8 +39,8 @@ CREATE TABLE IF NOT EXISTS test_failures (
     UNIQUE(job_id, test_name)
 );
 
--- status: parsed or log_expired (GitHub keeps logs ~90 days). A log that was
--- read and showed no failure is parsed, with no test_failures row.
+-- status: parsed, unparseable (the log was read but names no failure), or
+-- log_expired (GitHub keeps logs ~90 days).
 CREATE TABLE IF NOT EXISTS parse_status (
     job_id    INTEGER PRIMARY KEY REFERENCES jobs(job_id),
     status    TEXT    NOT NULL,
@@ -150,14 +150,15 @@ class Cache:
             # A failed run that says nothing about which tests failed is neither
             # a clean night nor a failure of any test: no stored failure at all
             # (logs expired, or the jobs failed in a setup step), or a failed
-            # job whose log was not parsed (not yet, or expired).
+            # job whose log was not read (not yet, or expired). An unparseable
+            # log was read, so it does not hide the failures of the other jobs.
             " (status = 'failure'"
             "  AND (NOT EXISTS (SELECT 1 FROM jobs j JOIN test_failures tf ON tf.job_id = j.job_id"
             "                   WHERE j.run_id = workflow_runs.run_id)"
             "       OR EXISTS (SELECT 1 FROM jobs j"
             "                  WHERE j.run_id = workflow_runs.run_id AND j.conclusion IN (" + _FAILED_SQL + ")"
             "                    AND NOT EXISTS (SELECT 1 FROM parse_status ps"
-            "                                    WHERE ps.job_id = j.job_id AND ps.status = 'parsed')))) AS unknown"
+            "                                    WHERE ps.job_id = j.job_id AND ps.status IN ('parsed', 'unparseable'))))) AS unknown"
             " FROM workflow_runs"
             + where
             + " ORDER BY run_date DESC"
@@ -223,19 +224,14 @@ class Cache:
     # ------------------------------------------------------------------
 
     def has_failures_for_job(self, job_id: int) -> bool:
-        """True when the job has a parse_status row: parsed or log_expired."""
+        """True when the job has a parse_status row: parsed, unparseable or log_expired."""
         row = self._conn.execute(
             "SELECT 1 FROM parse_status WHERE job_id = ?", (job_id,)
         ).fetchone()
         return row is not None
 
     def store_failures(self, job_id: int, failures: List[Dict]) -> None:
-        """Replace the job's stored failures with *failures* (a re-parse replaces).
-
-        An empty list is a result too: the log was read and named no failure
-        (the job failed in a setup step), so the job is parsed and its run
-        stays a night as long as another job of it has a failure.
-        """
+        """Replace the job's stored failures with *failures* (a re-parse replaces)."""
         now = _now_iso()
         self._conn.execute("DELETE FROM test_failures WHERE job_id = ?", (job_id,))
         self._conn.executemany(
@@ -258,12 +254,24 @@ class Cache:
         )
         self._conn.commit()
 
+    def mark_unparseable(self, job_id: int) -> None:
+        """Record that a job's log was read but names no failure (it failed in a setup step).
+
+        The run keeps the failures of its other jobs (see query_runs).
+        """
+        self._conn.execute(
+            "INSERT OR REPLACE INTO parse_status (job_id, status, parsed_at) VALUES (?, 'unparseable', ?)",
+            (job_id, _now_iso()),
+        )
+        self._conn.commit()
+
     def mark_log_expired(self, job_id: int) -> None:
         """Record that a job's log is gone from GitHub (~90-day retention).
 
-        Stored in parse_status so the job is never re-fetched.
+        Stored in parse_status so the job is never re-fetched; distinct
+        from 'unparseable' (log present but no failure named).
         A failed run with such a job counts as unknown (see query_runs), as
-        does one with a failed job that has no parsed log, or with no stored
+        does one with a failed job whose log was not read, or with no stored
         failure at all. Use it only for an expired log, not for other
         download errors.
         """
