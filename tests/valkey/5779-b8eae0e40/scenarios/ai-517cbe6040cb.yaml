@@ -1,0 +1,10 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 432d7c23ab97..b8eae0e40c5d.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-517cbe6040cb
+seed: 5781
+experiment:
+  id: proposed.exec-noauth-module-event
+  inputs: {}
+deployment:
+  mode: standalone
+  base_port: 7200

@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-31T23:00+00:00.
+Updated 2026-12-31T23:21+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2784 | 0 | #12477 (2023-08-14) | 12 | 5.3 |
+| valkey-io/valkey | 2786 | 0 | #12477 (2023-08-14) | 14 | 5.6 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 760 | 0 | f8106e72e984 (2024-11-27) | 1 | 0.6 |
@@ -13,8 +13,10 @@ Updated 2026-12-31T23:00+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-31T22:21:24+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53047580514): 0 merge(s) tested, 0 without a code change.
+[2026-12-31T23:21:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53051256255): 2 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5779](https://github.com/valkey-io/valkey/pull/5779) ([tests](tests/valkey/5779-b8eae0e40/)): Refuse queued commands in EXEC once the client is logged out (#5779): 1 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#6261](https://github.com/valkey-io/valkey/pull/6261) ([tests](tests/valkey/6261-9b8bfb3bd/)): Fix small defects in the gtest unit tests (#6261): declined: The change only affects the gtest unit-test harness: it deletes unused testOnly* wrapper functions from intset.c and networking.c (test-only exports, never on any server code path), names a previously anonymous struct (aofReplTracker) purely so test_aof.cpp can use a typed prototype instea
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +35,10 @@ Updated 2026-12-31T23:00+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1143 of 1810 tested (63%)
-- Changed-line coverage: median 100% of 1229 merge(s) measured, 73 under 50%
+- Merges whose tests reached the change: 1144 of 1811 tested (63%)
+- Changed-line coverage: median 100% of 1230 merge(s) measured, 73 under 50%
 - Recall: 316 parents flagged of 467 fix merges
-- Claude: $39.57 in the last 24 hours, $153.08 in the last 7 days, $13039.54 in all
+- Claude: $46.42 in the last 24 hours, $159.93 in the last 7 days, $13046.39 in all
 - Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

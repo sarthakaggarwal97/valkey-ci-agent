@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 432d7c23ab97..b8eae0e40c5d.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-9d4730922daa
+seed: 5779
+experiment:
+  id: proposed.exec-noauth-logout
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

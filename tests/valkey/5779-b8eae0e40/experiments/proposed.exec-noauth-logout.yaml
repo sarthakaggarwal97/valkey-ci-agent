@@ -1,0 +1,56 @@
+extends: [valkey.liveness]
+id: proposed.exec-noauth-logout
+deployment:
+  modes: [standalone]
+metadata:
+  description: Commands queued in MULTI must be refused with NOAUTH once a queued
+    ACL DELUSER or requirepass change logs the client out; on the parent they run
+    as the unauthenticated default user
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: logout
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, requirepass, defpass], expect: {equals: OK}}
+    - {command: [AUTH, default, defpass], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, app, on, ">pw", "~app:*", "+@all"], expect: {equals: OK}}
+    - {command: [SET, secret, topsecret], expect: {equals: OK}}
+    - {connection: app, command: [AUTH, app, pw], expect: {equals: OK}}
+    - {connection: app, command: [MULTI], expect: {equals: OK}}
+    - {connection: app, command: [ACL, DELUSER, app], expect: {equals: QUEUED}}
+    - {connection: app, command: [SET, secret, changed], expect: {equals: QUEUED}}
+    - {connection: app, command: [SET, "app:k", v], expect: {equals: QUEUED}}
+    - {connection: app, command: [EXEC], compare: skip}
+    - {command: [GET, secret], expect_difference: true, expect: {equals: topsecret}}
+    - {command: [EXISTS, "app:k"], expect_difference: true, expect: {equals: 0}}
+    - {command: [ACL, SETUSER, app2, on, ">pw", "~app2:*", "+@all"], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, other, on, ">pw2", "~other:*", "+@all"], expect: {
+        equals: OK}}
+    - {connection: app2, command: [AUTH, app2, pw], expect: {equals: OK}}
+    - {connection: app2, command: [MULTI], expect: {equals: OK}}
+    - {connection: app2, command: [ACL, DELUSER, app2], expect: {equals: QUEUED}}
+    - {connection: app2, command: [AUTH, other, pw2], expect: {equals: QUEUED}}
+    - {connection: app2, command: [SET, "other:k", v], expect: {equals: QUEUED}}
+    - {connection: app2, command: [EXEC], compare: skip}
+    - {command: [GET, "other:k"], expect: {equals: v}}
+    - {command: [CONFIG, SET, requirepass, ""], expect: {equals: OK}}
+    - {connection: pc, command: [PING], expect: {equals: PONG}}
+    - {connection: pc, command: [MULTI], expect: {equals: OK}}
+    - {connection: pc, command: [CONFIG, SET, requirepass, newpw], expect: {equals: QUEUED}}
+    - {connection: pc, command: [SET, "pc:k", v], expect: {equals: QUEUED}}
+    - {connection: pc, command: [EXEC], expect_difference: true, expect: {exists: true}}
+    - {command: [EXISTS, "pc:k"], expect_difference: true, expect: {equals: 0}}
+    - {command: [CONFIG, SET, requirepass, ""], expect: {equals: OK}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [logout.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: logout}

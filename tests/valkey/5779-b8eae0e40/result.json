@@ -1,0 +1,41 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "b8eae0e40c5d9c77a030fd60e47a8e4293e7b2a3",
+  "parent": "432d7c23ab97d45729c6f633430b308ccb0e286a",
+  "pr": 5779,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Refuse queued commands in EXEC once the client is logged out (#5779)",
+  "date": "2026-12-31",
+  "unstable": "9b8bfb3bd791a7fdb1683d95741ff2aa534b6212",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 1,
+  "hunted": 2,
+  "dropped": 1,
+  "recall": true,
+  "coverage": {
+    "lines": 4,
+    "executed": 4,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 6.5271,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-9d4730922daa",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'logout' returned ERROR: expectations both builds violate alike, so they are not about  [\u2026] , 20 (GET other:k), 27 (EXISTS pc:k) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    },
+    {
+      "scenario": "ai-f654199da1d9",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "runner execution failed during action.run: RunnerError: action 'logout' returned ERROR: command 4 (AUTH app pw on connection app) got no reply: cannot [\u2026] SP protocol version at the same time (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}

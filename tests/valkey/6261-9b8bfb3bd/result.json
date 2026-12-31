@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "9b8bfb3bd791a7fdb1683d95741ff2aa534b6212",
+  "parent": "b8eae0e40c5d9c77a030fd60e47a8e4293e7b2a3",
+  "pr": 6261,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix small defects in the gtest unit tests (#6261)",
+  "date": "2026-12-31",
+  "unstable": "9b8bfb3bd791a7fdb1683d95741ff2aa534b6212",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.3228,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only affects the gtest unit-test harness: it deletes unused testOnly* wrapper functions from intset.c and networking.c (test-only exports, never on any server code path), names a previously anonymous struct (aofReplTracker) purely so test_aof.cpp can use a typed prototype instead of void*, fixes the quicklist gtest cases to loop over all fill values, and updates a comment. No runtime behaviour of valkey-server or its tools changes, so no fuzzer scenario can exercise it."
+}

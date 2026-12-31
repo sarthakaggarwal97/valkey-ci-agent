@@ -1,0 +1,37 @@
+extends: [valkey.liveness]
+id: proposed.exec-noauth-module-event
+deployment:
+  modes: [standalone]
+metadata:
+  description: EXEC refusing a queued command with NOAUTH after a mid-transaction
+    logout fires the module command-result acl_rejected event (subevent VALKEYMODULE_ACL_LOG_AUTH);
+    the parent fires nothing from EXEC
+components:
+- use: valkey.action.commands
+  id: aclrej
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    modules: [{$ref: artifacts.module.path}]
+    modules_parent: [{$ref: artifacts.module_parent.path}]
+    resp: 2
+    timeout_s: 15
+    commands:
+    - {command: [cmdresult.register, acl_rejected], expect: {equals: OK}}
+    - {command: [CONFIG, SET, requirepass, defpass], expect: {equals: OK}}
+    - {command: [AUTH, default, defpass], expect: {equals: OK}}
+    - {command: [ACL, SETUSER, app, on, ">pw", allkeys, allcommands], expect: {equals: OK}}
+    - {connection: app, command: [AUTH, app, pw], expect: {equals: OK}}
+    - {connection: app, command: [MULTI], expect: {equals: OK}}
+    - {connection: app, command: [ACL, DELUSER, app], expect: {equals: QUEUED}}
+    - {connection: app, command: [GET, somekey], expect: {equals: QUEUED}}
+    - {connection: app, command: [EXEC], compare: skip}
+    - {command: [cmdresult.stats], expect_difference: true, expect: {exists: true}}
+    - {command: [cmdresult.getlog, 1], expect_difference: true, expect: {exists: true}}
+    - {command: [cmdresult.unsubscribe], expect: {equals: OK}}
+    checks:
+      acl: true
+      compat: true
+      variants: true
+required_events: [aclrej.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: aclrej}
