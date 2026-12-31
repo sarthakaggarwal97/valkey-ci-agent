@@ -1,0 +1,60 @@
+extends: [valkey.base]
+id: proposed.replica-busy-scripts-under-replication
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: A replica runs yielding busy scripts while the primary streams writes
+    and a process fault hits; replicated commands parsed by IO threads during yields
+    must be deferred and applied in order, with no acknowledged write lost
+inputs:
+  properties:
+    signal: {type: string, enum: [SIGSTOP, SIGKILL], default: SIGSTOP}
+    fault_target: {type: string, enum: [primary, replica], default: replica}
+components:
+- use: valkey.fault.process-signal
+  id: hit
+  config:
+    when_event: warm-up.completed
+    instance: {$ref: inputs.fault_target}
+    signal: {$ref: inputs.signal}
+    pause_s: 1
+    restart_mode: immediate
+- use: valkey.action.sleep
+  id: warm-up
+  depends_on: [writes, hit]
+  config: {seconds: 2}
+- use: valkey.action.commands
+  id: busy-scripts
+  depends_on: [warm-up]
+  config:
+    instances: replicas
+    timeout_s: 60
+    commands:
+    - {command: [EVAL, "local x=0 for i=1,60000000 do x=x+1 end return x", 0], expect: {
+        equals: 60000000}}
+    - {command: [EVAL, "local x=0 for i=1,60000000 do x=x+1 end return x", 0], expect: {
+        equals: 60000000}}
+    - {command: [EVAL, "local x=0 for i=1,60000000 do x=x+1 end return x", 0], expect: {
+        equals: 60000000}}
+    - {command: [EVAL, "local x=0 for i=1,60000000 do x=x+1 end return x", 0], expect: {
+        equals: 60000000}}
+    - {command: [EVAL, "local x=0 for i=1,60000000 do x=x+1 end return x", 0], expect: {
+        equals: 60000000}}
+    - {command: [EVAL, "local x=0 for i=1,60000000 do x=x+1 end return x", 0], expect: {
+        equals: 60000000}}
+    - {command: [EVAL, "local x=0 for i=1,60000000 do x=x+1 end return x", 0], expect: {
+        equals: 60000000}}
+    - {command: [EVAL, "local x=0 for i=1,60000000 do x=x+1 end return x", 0], expect: {
+        equals: 60000000}}
+- use: valkey.action.sleep
+  id: settle
+  depends_on: [busy-scripts]
+  config: {seconds: 5}
+- use: valkey.oracle.ledger
+  id: data
+  config: {workload: writes, loss_window_s: 2.5}
+required_events: [warm-up.completed, busy-scripts.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: busy-scripts}
+- {evidence_id: valkey.fault.injected, source: hit}

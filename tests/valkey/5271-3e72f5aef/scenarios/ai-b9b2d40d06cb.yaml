@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 50bc6883834e..3e72f5aef564.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-b9b2d40d06cb
+seed: 22
+experiment:
+  id: proposed.batched-behind-busy-script
+  inputs:
+    resp: 3
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100

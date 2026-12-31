@@ -1,0 +1,50 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "3e72f5aef5647a4828caeabe9dada4c57dee93ab",
+  "parent": "50bc6883834e639c3f0ea8b94691b294e9b7878a",
+  "pr": 5271,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Process pending command batches while scripts yield (#5271)",
+  "date": "2026-12-30",
+  "unstable": "6b810b7c93c2a38c2c70654787792ec8cad93723",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 7,
+  "proven": 0,
+  "hunted": 4,
+  "dropped": 3,
+  "recall": false,
+  "coverage": {
+    "lines": 4,
+    "executed": 2,
+    "percent": 50,
+    "uncovered": [
+      "src/networking.c:4618",
+      "src/networking.c:4619"
+    ],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 14.9976,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-55cae1ba47e0",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "required evidence was not observed: valkey.command.sequence from busy-scripts, valkey.command.sequence from busy-probe; the run did not reach what it tests, so no trustworthy verdict is possible"
+    },
+    {
+      "scenario": "ai-61a4ae381fa2",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "required evidence was not observed: valkey.command.sequence from busy-scripts, valkey.command.sequence from busy-probe; the run did not reach what it tests, so no trustworthy verdict is possible"
+    },
+    {
+      "scenario": "ai-8d193f07b268",
+      "build": "merge",
+      "status": "ERROR",
+      "reason": "required evidence was not observed: valkey.command.sequence from busy-scripts, valkey.command.sequence from busy-probe; the run did not reach what it tests, so no trustworthy verdict is possible"
+    }
+  ]
+}

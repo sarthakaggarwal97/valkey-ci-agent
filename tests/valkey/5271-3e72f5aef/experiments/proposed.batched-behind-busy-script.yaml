@@ -1,0 +1,48 @@
+extends: [valkey.liveness]
+id: proposed.batched-behind-busy-script
+deployment:
+  modes: [standalone]
+metadata:
+  description: Commands an IO thread batched behind a busy script are served while
+    it yields; a batched SCRIPT KILL kills the script instead of waiting behind it
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: batched
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config:
+      io-threads: 2
+      io-threads-always-active: "yes"
+      busy-reply-threshold: 100
+    resp: {$ref: inputs.resp}
+    timeout_s: 30
+    commands:
+    - {command: [PING], connection: sleeper, expect: {equals: PONG}}
+    - {command: [PING], connection: script, expect: {equals: PONG}}
+    - {command: [PING], connection: probe, expect: {equals: PONG}}
+    - {command: [PING], connection: killer, expect: {equals: PONG}}
+    - {raw: "DEBUG SLEEP 4.5\r\n", connection: sleeper}
+    - {raw: "EVAL \"local x=0 for i=1,250000000 do x=x+1 end return x\" 0\r\n", connection: script}
+    - {raw: "PING\r\n", connection: probe}
+    - {raw: "SCRIPT KILL\r\n", connection: killer}
+    - {command: [PING], wait_s: 60, expect: {equals: PONG}}
+    - {read: true, connection: sleeper, expect: {equals: [OK]}}
+    - {read: true, connection: killer, expect_difference: true, expect: {equals: [
+          OK]}}
+    - {read: true, connection: script, expect_difference: true, expect: {not_equals: [
+          250000000]}}
+    - {read: true, connection: probe, expect_difference: true, expect: {not_equals: [
+          PONG]}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [batched.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: batched}

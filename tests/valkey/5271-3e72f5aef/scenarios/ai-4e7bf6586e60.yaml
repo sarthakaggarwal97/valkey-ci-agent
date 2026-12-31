@@ -1,0 +1,17 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 50bc6883834e..3e72f5aef564.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-4e7bf6586e60
+seed: 33
+experiment:
+  id: proposed.replica-busy-scripts-under-replication
+  inputs:
+    signal: SIGSTOP
+    fault_target: replica
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7200
+  server_config:
+    io-threads: 2
+    io-threads-always-active: 'yes'
+    busy-reply-threshold: 50

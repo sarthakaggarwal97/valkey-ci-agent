@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-31T00:18+00:00.
+Updated 2026-12-31T00:42+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2772 | 0 | #12477 (2023-08-14) | 6 | 3.6 |
+| valkey-io/valkey | 2775 | 0 | #12477 (2023-08-14) | 9 | 4.0 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 759 | 0 | f8106e72e984 (2024-11-27) | 0 | 0.7 |
@@ -13,8 +13,9 @@ Updated 2026-12-31T00:18+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-30T22:10:01+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52850004308): 0 merge(s) tested, 1 without a code change.
+[2026-12-31T00:42:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52854927110): 1 merge(s) tested, 2 without a code change.
 
+- [valkey-io/valkey#5271](https://github.com/valkey-io/valkey/pull/5271) ([tests](tests/valkey/5271-3e72f5aef/)): Process pending command batches while scripts yield (#5271): 0 of 7 test(s) reached the change, coverage 50%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2026-12-31T00:18+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1141 of 1807 tested (63%)
-- Changed-line coverage: median 100% of 1226 merge(s) measured, 73 under 50%
+- Merges whose tests reached the change: 1141 of 1808 tested (63%)
+- Changed-line coverage: median 100% of 1227 merge(s) measured, 73 under 50%
 - Recall: 315 parents flagged of 466 fix merges
-- Claude: $21.76 in the last 24 hours, $113.91 in the last 7 days, $12999.97 in all
+- Claude: $36.76 in the last 24 hours, $128.91 in the last 7 days, $13014.97 in all
 - Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
