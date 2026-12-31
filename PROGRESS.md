@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2026-12-31T01:25+00:00.
+Updated 2026-12-31T01:27+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,10 +13,8 @@ Updated 2026-12-31T01:25+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-31T01:25:48+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52872671651): 2 merge(s) tested, 0 without a code change.
+[2026-12-31T01:27:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52878523259): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6296](https://github.com/valkey-io/valkey/pull/6296) ([tests](tests/valkey/6296-8cca7e283/)): Don't log async pushes as the next command's reply (#6296): declined: The change only affects the request/response debug log (logreqres.c), which is compiled out unless the LOG_REQ_RES build flag is set and enabled only via the hidden, immutable req-res-logfile config used by Valkey's own test suite. The fuzzer's builds are standard ones where reqresSaveClie
-- [valkey-io/valkey#6219](https://github.com/valkey-io/valkey/pull/6219) ([tests](tests/valkey/6219-509293c5b/)): Fix valkey-cli staying in transaction state after EXEC with conditions (#6219): 1 of 1 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
