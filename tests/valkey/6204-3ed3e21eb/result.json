@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "3ed3e21eb7450ed826e886324ca8a0eff85e4aba",
+  "parent": "7d8e6832a8d625bcd8f0a557e04212d4cf19b309",
+  "pr": 6204,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Check the string of a call reply in VM_CreateStringFromCallReply (#6204)",
+  "date": "2026-12-31",
+  "unstable": "3ed3e21eb7450ed826e886324ca8a0eff85e4aba",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 1.093,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change adds a NULL check on callReplyGetString's return inside VM_CreateStringFromCallReply, but on the three switch arms where it runs (STRING, SIMPLE_STRING, ERROR) callReplyGetString can never return NULL: it returns NULL only for other reply types, and the parser callbacks always set val.str to a non-NULL pointer into the reply buffer for those three types. The check is unreachable defensive hardening with no observable behaviour change on either build, so no compared sequence can mark a command expect_difference and no fault path is involved; no scenario is needed."
+}

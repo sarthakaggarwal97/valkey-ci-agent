@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2026-12-31T14:14+00:00.
+Updated 2026-12-31T14:32+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2779 | 0 | #12477 (2023-08-14) | 10 | 4.6 |
+| valkey-io/valkey | 2780 | 0 | #12477 (2023-08-14) | 11 | 4.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 760 | 0 | f8106e72e984 (2024-11-27) | 1 | 0.6 |
@@ -13,8 +13,9 @@ Updated 2026-12-31T14:14+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-31T13:53:26+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52976553107): 0 merge(s) tested, 0 without a code change.
+[2026-12-31T14:32:34+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/52981111112): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#6204](https://github.com/valkey-io/valkey/pull/6204) ([tests](tests/valkey/6204-3ed3e21eb/)): Check the string of a call reply in VM_CreateStringFromCallReply (#6204): declined: The change adds a NULL check on callReplyGetString's return inside VM_CreateStringFromCallReply, but on the three switch arms where it runs (STRING, SIMPLE_STRING, ERROR) callReplyGetString can never return NULL: it returns NULL only for other reply types, and the parser callbacks always s
 
 ### valkey-io/valkey-bloom
 
@@ -36,7 +37,7 @@ Updated 2026-12-31T14:14+00:00.
 - Merges whose tests reached the change: 1143 of 1810 tested (63%)
 - Changed-line coverage: median 100% of 1229 merge(s) measured, 73 under 50%
 - Recall: 316 parents flagged of 467 fix merges
-- Claude: $38.48 in the last 24 hours, $151.99 in the last 7 days, $13038.45 in all
+- Claude: $39.57 in the last 24 hours, $153.08 in the last 7 days, $13039.54 in all
 - Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
