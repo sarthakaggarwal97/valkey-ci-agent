@@ -1,0 +1,22 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b3ee39a73ae9..7d8e6832a8d6.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8fbbe5b001e5
+seed: 202
+experiment:
+  id: proposed.dual-channel-disk-load-cancel
+  inputs:
+    pause_s: 3
+    key_load_delay_us: 800
+    diskless_load: disabled
+    stable_keys: 5000
+    mutable_keys: 200
+    mutation_rate: 1000
+    value_size: 16384
+    operations: 5000
+deployment:
+  mode: standalone
+  replicas_per_primary: 1
+  base_port: 7100
+  server_config:
+    appendonly: 'yes'
+    appendfsync: everysec

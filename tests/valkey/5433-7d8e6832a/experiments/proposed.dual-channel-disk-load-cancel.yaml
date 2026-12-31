@@ -1,0 +1,81 @@
+extends: [valkey.drained-writes, valkey.links-up]
+id: proposed.dual-channel-disk-load-cancel
+deployment:
+  modes: [standalone]
+  replicas_per_primary: {minimum: 1}
+metadata:
+  description: Cancel a dual-channel sync while the replica loads the RDB from disk;
+    the replica must abort the load, stay up, and resync
+inputs:
+  properties:
+    pause_s: {type: number, minimum: 1, maximum: 60, default: 3}
+    key_load_delay_us: {type: integer, minimum: 0, maximum: 100000, default: 1000}
+    diskless_load: {type: string, enum: [disabled, on-empty-db, swapdb], default: disabled}
+startup_overlays:
+- overlay_id: dual-channel-tiny-backlog
+  server_config:
+    dual-channel-replication-enabled: "yes"
+    repl-diskless-sync: "yes"
+    repl-diskless-sync-delay: 0
+    repl-backlog-size: 16kb
+    client-output-buffer-limit: "replica 64kb 0 0"
+- overlay_id: slow-replica-load
+  selector: replicas
+  server_config:
+    repl-diskless-load: {$ref: inputs.diskless_load}
+    key-load-delay: {$ref: inputs.key_load_delay_us}
+    loading-process-events-interval-bytes: 1024
+components:
+- use: valkey.observer.log-trigger
+  id: load-watch
+  config:
+    instances: replicas
+    rules:
+    - {pattern: "Loading DB in memory", publish: load-watch.load-started, evidence_id: valkey.replication.load-started}
+- use: valkey.observer.log
+  id: logs
+  config:
+    instances: replicas
+    expect:
+    - {evidence_id: valkey.replication.load-aborted-logged, pattern: "RDB load aborted\
+        \ because the replication link was lost"}
+    - {evidence_id: valkey.replication.sync-load-failed-logged, pattern: "Failed trying\
+        \ to load the PRIMARY synchronization DB"}
+- use: valkey.fault.process-signal
+  id: stall-replica
+  config:
+    when_event: run-then-stall.completed
+    instance: replica
+    signal: SIGSTOP
+    pause_s: {$ref: inputs.pause_s}
+- use: valkey.action.sleep
+  id: run-then-stall
+  depends_on: [writes, load-watch, logs, stall-replica]
+  config: {seconds: 1.5}
+- use: valkey.action.wait-event
+  id: wait-load
+  depends_on: [run-then-stall]
+  config: {event: load-watch.load-started, timeout_s: 90}
+- use: valkey.action.poll
+  id: drop-link-mid-load
+  depends_on: [wait-load]
+  config:
+    instances: primaries
+    command: [CLIENT, KILL, TYPE, replica]
+    predicate: {min: 1}
+    timeout_s: 30
+    poll_interval_s: 0.05
+- id: links-up
+  depends_on: [drop-link-mid-load]
+- use: valkey.oracle.deployment-state
+  id: deployment-state
+  config:
+    validation: {stabilization_wait: 2, validation_timeout: 120}
+- use: valkey.oracle.ledger
+  id: data
+  config: {converge_timeout_s: 180}
+required_events: [load-watch.load-started]
+required_evidence:
+- {evidence_id: valkey.replication.load-started, source: load-watch}
+- {evidence_id: valkey.poll.satisfied, source: drop-link-mid-load}
+- {evidence_id: valkey.fault.injected, source: stall-replica}

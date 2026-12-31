@@ -1,0 +1,11 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey b3ee39a73ae9..7d8e6832a8d6.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-6fd36f865494
+seed: 101
+experiment:
+  id: proposed.dual-channel-disk-load-cancel-in-stream
+  inputs:
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

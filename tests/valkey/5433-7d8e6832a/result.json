@@ -1,0 +1,85 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "7d8e6832a8d625bcd8f0a557e04212d4cf19b309",
+  "parent": "b3ee39a73ae90932debdf7e9f09ef1e5e9132993",
+  "pr": 5433,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Don't exit a disk-loading replica when a dual-channel sync is cancelled during the RDB load (#5433)",
+  "date": "2026-12-31",
+  "unstable": "7d8e6832a8d625bcd8f0a557e04212d4cf19b309",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 8,
+  "proven": 3,
+  "hunted": 8,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 7,
+    "executed": 7,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 12.6542,
+  "findings": [
+    {
+      "rule": "crash",
+      "detail": "crash: Short read or OOM loading DB. Unrecoverable error, aborting now.",
+      "scenario": "ai-d29d4aa635f8",
+      "seed": 303,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5433",
+      "fingerprint": "122009cde7b63e1334c3",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: exited with status 0",
+      "scenario": "ai-6fd36f865494",
+      "seed": 101,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5433",
+      "fingerprint": "0983036c3f568781eccc",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: exited with status 0",
+      "scenario": "ai-d286fb63c06b",
+      "seed": 202,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5433",
+      "fingerprint": "0983036c3f568781eccc",
+      "issue": null
+    },
+    {
+      "rule": "crash",
+      "detail": "crash: exited with status 0",
+      "scenario": "ai-f21cc1eb280b",
+      "seed": 303,
+      "builds": {
+        "parent": true,
+        "merge": false,
+        "unstable": false
+      },
+      "verdict": "fixed by #5433",
+      "fingerprint": "0983036c3f568781eccc",
+      "issue": null
+    }
+  ],
+  "recorded": []
+}
