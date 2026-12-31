@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 8cca7e2838ce..509293c5be4e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-be6a58e4b165
+seed: 6219
+experiment:
+  id: proposed.cli-exec-conditions
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7000

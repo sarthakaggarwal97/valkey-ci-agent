@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "8cca7e2838ce0d60c7584924cdb16528ce50ccbf",
+  "parent": "6b810b7c93c2a38c2c70654787792ec8cad93723",
+  "pr": 6296,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Don't log async pushes as the next command's reply (#6296)",
+  "date": "2026-12-31",
+  "unstable": "509293c5be4e49fa1a626bb1d6e3584474da23f7",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.336,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only affects the request/response debug log (logreqres.c), which is compiled out unless the LOG_REQ_RES build flag is set and enabled only via the hidden, immutable req-res-logfile config used by Valkey's own test suite. The fuzzer's builds are standard ones where reqresSaveClientReplyOffset is an empty stub, and even on an instrumented build the fix changes only which bytes land in the log file, never any client reply, data, or replication state. No fuzzer oracle or compared command sequence can observe the log file, so no scenario can reach the changed behaviour."
+}

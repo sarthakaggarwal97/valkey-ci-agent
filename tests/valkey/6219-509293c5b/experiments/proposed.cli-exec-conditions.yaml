@@ -1,0 +1,56 @@
+extends: [valkey.liveness]
+id: proposed.cli-exec-conditions
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Interactive valkey-cli must leave its client-side transaction state after EXEC
+    with conditions (IFEQ/IFNE/NX/XX), whether the conditions match, fail, or are
+    malformed. A stuck TX state forces output_raw off, so the next INFO prints as
+    a quote-escaped string instead of raw text, which the compared stdout shows.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: cli-exec
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 60
+    runs:
+    - tool: valkey-cli
+      args: [-p, $port, --no-raw]
+      stdin: "set k 42\nmulti\nget k\nexec ifeq k 42\ninfo server\n"
+      expect_difference: true
+      expect: {exit: {equals: 0}, stdout: {contains: "# Server\r\n"}}
+    - tool: valkey-cli
+      args: [-p, $port, --no-raw]
+      stdin: "multi\nget k\nexec ifeq k 0\ninfo server\n"
+      expect_difference: true
+      expect: {exit: {equals: 0}, stdout: {contains: "# Server\r\n"}}
+    - tool: valkey-cli
+      args: [-p, $port, --no-raw]
+      stdin: "multi\nget k\nexec bad\ninfo server\n"
+      expect_difference: true
+      expect: {exit: {equals: 0}, stdout: {contains: "# Server\r\n"}}
+    - tool: valkey-cli
+      args: [-p, $port, -3, --no-raw]
+      stdin: "multi\nset k4 v\nexec nx k4\ninfo server\n"
+      expect_difference: true
+      expect: {exit: {equals: 0}, stdout: {contains: "# Server\r\n"}}
+    - tool: valkey-cli
+      args: [-p, $port, --no-raw]
+      stdin: "multi\nget k\nexec\nget k\n"
+      expect: {exit: {equals: 0}, stdout: {contains: "\"42\""}}
+    - tool: valkey-cli
+      args: [-p, $port]
+      stdin: "multi\nget k\nexec xx k\ninfo server\n"
+      expect_difference: true
+      expect: {exit: {equals: 0}, stdout: {contains: "# Server\r\n"}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli-exec}

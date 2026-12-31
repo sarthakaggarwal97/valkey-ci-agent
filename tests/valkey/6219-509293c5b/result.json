@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "509293c5be4e49fa1a626bb1d6e3584474da23f7",
+  "parent": "8cca7e2838ce0d60c7584924cdb16528ce50ccbf",
+  "pr": 6219,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix valkey-cli staying in transaction state after EXEC with conditions (#6219)",
+  "date": "2026-12-31",
+  "unstable": "509293c5be4e49fa1a626bb1d6e3584474da23f7",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 1,
+  "proven": 1,
+  "hunted": 1,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 1,
+    "executed": 1,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 10.0881,
+  "findings": [],
+  "recorded": []
+}
