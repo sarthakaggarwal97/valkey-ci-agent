@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2027-01-01T03:36+00:00.
+Updated 2027-01-01T03:37+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2027-01-01T03:36+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-01T03:36:00+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53080760178): 1 merge(s) tested, 0 without a code change.
+[2027-01-01T03:37:02+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53083106979): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6083](https://github.com/valkey-io/valkey/pull/6083) ([tests](tests/valkey/6083-a4a4e3f98/)): Use hashtableSize() for zset element counts (#6083): declined: The change swaps orderedIndexLength(zs->oi) for hashtableSize(zs->ht) at six read-only sites (zsetLength, zsetConvertToListpackIfNeeded, zuiLength, the Z*STORE emptiness check, lazyfreeGetFreeEffort, dismissZsetObject). The BTREE zset maintains its hashtable and ordered index in strict loc
 
 ### valkey-io/valkey-bloom
 
