@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2027-01-01T08:14+00:00.
+Updated 2027-01-01T08:38+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2793 | 0 | #12477 (2023-08-14) | 15 | 6.6 |
+| valkey-io/valkey | 2794 | 0 | #12477 (2023-08-14) | 16 | 6.7 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 760 | 0 | f8106e72e984 (2024-11-27) | 0 | 0.6 |
@@ -13,8 +13,9 @@ Updated 2027-01-01T08:14+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-01T07:37:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53107805150): 0 merge(s) tested, 0 without a code change.
+[2027-01-01T08:38:57+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53110939092): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5089](https://github.com/valkey-io/valkey/pull/5089) ([tests](tests/valkey/5089-cd9f4b3ea/)): Skip the redundant delete in GETDEL when the key does not exist (#5089): 3 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2027-01-01T08:14+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1146 of 1814 tested (63%)
-- Changed-line coverage: median 100% of 1233 merge(s) measured, 73 under 50%
+- Merges whose tests reached the change: 1147 of 1815 tested (63%)
+- Changed-line coverage: median 100% of 1234 merge(s) measured, 73 under 50%
 - Recall: 316 parents flagged of 467 fix merges
-- Claude: $110.54 in the last 24 hours, $249.87 in the last 7 days, $13136.34 in all
+- Claude: $115.66 in the last 24 hours, $254.99 in the last 7 days, $13141.45 in all
 - Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

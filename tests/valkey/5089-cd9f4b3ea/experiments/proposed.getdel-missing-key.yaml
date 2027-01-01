@@ -1,0 +1,75 @@
+extends: [valkey.liveness]
+id: proposed.getdel-missing-key
+deployment:
+  modes: [standalone]
+metadata:
+  description: GETDEL on a missing key skips the redundant delete - replies and wrong-type
+    behaviour unchanged, and hotkeys charges the miss once where the parent charged
+    it twice (lookup miss plus delete miss)
+inputs:
+  properties:
+    resp: {type: integer, enum: [2, 3], default: 2}
+    cluster: {type: boolean, default: false}
+components:
+- use: valkey.action.commands
+  id: getdel
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server_config: {hotkeys-sampling-percentage: 100, hotkeys-window-seconds: 2}
+    resp: {$ref: inputs.resp}
+    cluster: {$ref: inputs.cluster}
+    timeout_s: 30
+    commands:
+    - {command: [GETDEL, missing]}
+    - {command: [GETDEL, ""]}
+    - {command: [SET, k, v], expect: {equals: OK}}
+    - {command: [GETDEL, k], expect: {equals: v}}
+    - {command: [EXISTS, k], expect: {equals: 0}}
+    - {command: [GETDEL, k]}
+    - {command: [LPUSH, wt, x], expect: {equals: 1}}
+    - {command: [GETDEL, wt], expect: {error: WRONGTYPE}}
+    - {command: [EXISTS, wt], expect: {equals: 1}}
+    - {command: [SET, pk, v, PX, "50"], expect: {equals: OK}}
+    - {command: [DEBUG, SLEEP, "0.2"], expect: {equals: OK}}
+    - {command: [GETDEL, pk]}
+    - {command: [MULTI], expect: {equals: OK}}
+    - {command: [GETDEL, m1], expect: {equals: QUEUED}}
+    - {command: [EXEC]}
+    - {command: [CONFIG, SET, hotkeys-top-k, "10"], expect: {equals: OK}}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GETDEL, getdel_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [GET, get_miss_key]}
+    - {command: [DEBUG, SLEEP, "2.3"], expect: {equals: OK}}
+    - {command: [HOTKEYS, GET], expect_difference: true, expect: {exists: true}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [getdel.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: getdel}

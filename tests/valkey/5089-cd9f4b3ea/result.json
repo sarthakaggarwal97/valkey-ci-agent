@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "cd9f4b3eaea82038df1914373461ef10e7d15afd",
+  "parent": "e8741abf9d0e225fd24a7c2a54980e70f608b82e",
+  "pr": 5089,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Skip the redundant delete in GETDEL when the key does not exist (#5089)",
+  "date": "2027-01-01",
+  "unstable": "cd9f4b3eaea82038df1914373461ef10e7d15afd",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 6,
+    "executed": 6,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 5.1171,
+  "findings": [],
+  "recorded": []
+}

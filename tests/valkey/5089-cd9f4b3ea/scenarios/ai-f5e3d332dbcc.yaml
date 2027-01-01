@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey e8741abf9d0e..cd9f4b3eaea8.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-f5e3d332dbcc
+seed: 5091
+experiment:
+  id: proposed.getdel-missing-key
+  inputs:
+    resp: 2
+    cluster: true
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200
