@@ -1,0 +1,28 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "4bedfb5ad9eb37fa498284bef02d0419ce340da0",
+  "parent": "9b8bfb3bd791a7fdb1683d95741ff2aa534b6212",
+  "pr": 4970,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Keep raw 0xFF bytes in sdssplitargs arguments (#4970)",
+  "date": "2026-12-31",
+  "unstable": "030c62c9195164227543d99d7b6bc02311f184a6",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 3,
+  "proven": 3,
+  "hunted": 3,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 4,
+    "executed": 4,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 0
+  },
+  "cost_usd": 3.9277,
+  "findings": [],
+  "recorded": []
+}

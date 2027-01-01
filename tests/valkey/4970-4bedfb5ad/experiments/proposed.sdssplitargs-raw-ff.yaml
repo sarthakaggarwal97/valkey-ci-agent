@@ -1,0 +1,57 @@
+extends: [valkey.liveness]
+id: proposed.sdssplitargs-raw-ff
+deployment:
+  modes: [standalone]
+metadata:
+  description: Raw 0xFF bytes survive sdssplitargs in inline commands, ACL selectors,
+    the ACL file and REPLCONF rdb-filter-only
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: ff
+  config:
+    compare_with: {$ref: inputs.parent}
+    resp: {$ref: inputs.resp}
+    server_config: {aclfile: users.acl}
+    files:
+      users.acl: !!binary 'dXNlciBkZWZhdWx0IG9uIG5vcGFzcyB+KiAmKiArQGFsbAp1c2VyIGZmIG9uIG5vcGFzcyB+Yf9iICtnZXQK'
+    timeout_s: 10
+    commands:
+    - {raw: !!binary 'U0VUIGsxIGH/Yg0K', connection: inline, expect: {equals: OK}}
+    - {raw: !!binary 'U0VUIGsyICL/Ig0K', connection: inline, expect: {equals: OK}}
+    - {raw: !!binary 'U0VUIGszICJc/yINCg==', connection: inline, expect: {equals: OK}}
+    - {raw: !!binary 'U0VUIGs0ICf/Jw0K', connection: inline, expect: {equals: OK}}
+    - {command: [STRLEN, k1], expect_difference: true, expect: {equals: 3}}
+    - {command: [GET, k1], expect_difference: true, expect: {equals: !!binary 'Yf9i'}}
+    - {command: [STRLEN, k2], expect_difference: true, expect: {equals: 1}}
+    - {command: [STRLEN, k3], expect_difference: true, expect: {equals: 1}}
+    - {command: [STRLEN, k4], expect_difference: true, expect: {equals: 1}}
+    - {command: [ACL, SETUSER, u2, on, nopass, !!binary 'KCtnZXQgfmH/Yik='], expect: {
+        equals: OK}}
+    - {command: [ACL, DRYRUN, u2, GET, !!binary 'Yf9i'], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [ACL, DRYRUN, u2, GET, ab], expect_difference: true, expect: {contains: "no\
+          \ permissions"}}
+    - {command: [ACL, DRYRUN, ff, GET, !!binary 'Yf9i'], expect_difference: true,
+      expect: {equals: OK}}
+    - {command: [ACL, DRYRUN, ff, GET, ab], expect_difference: true, expect: {contains: "no\
+          \ permissions"}}
+    - {command: [REPLCONF, rdb-filter-only, !!binary 'ZnVuY3Rpb25z/w=='], connection: repl,
+      expect_difference: true, expect: {error: "Unsupported rdb-filter-only option"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [ff.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: ff}

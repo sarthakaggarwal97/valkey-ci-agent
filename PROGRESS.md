@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2027-01-01T02:35+00:00.
+Updated 2027-01-01T02:36+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2786 | 0 | #12477 (2023-08-14) | 9 | 5.6 |
+| valkey-io/valkey | 2788 | 0 | #12477 (2023-08-14) | 11 | 5.9 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 760 | 0 | f8106e72e984 (2024-11-27) | 1 | 0.6 |
@@ -13,10 +13,11 @@ Updated 2027-01-01T02:35+00:00.
 
 ### valkey-io/valkey
 
-[2026-12-31T23:21:25+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53051256255): 2 merge(s) tested, 0 without a code change.
+[2027-01-01T02:36:32+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53054721132): 2 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5779](https://github.com/valkey-io/valkey/pull/5779) ([tests](tests/valkey/5779-b8eae0e40/)): Refuse queued commands in EXEC once the client is logged out (#5779): 1 of 3 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#6261](https://github.com/valkey-io/valkey/pull/6261) ([tests](tests/valkey/6261-9b8bfb3bd/)): Fix small defects in the gtest unit tests (#6261): declined: The change only affects the gtest unit-test harness: it deletes unused testOnly* wrapper functions from intset.c and networking.c (test-only exports, never on any server code path), names a previously anonymous struct (aofReplTracker) purely so test_aof.cpp can use a typed prototype instea
+- [valkey-io/valkey#4970](https://github.com/valkey-io/valkey/pull/4970) ([tests](tests/valkey/4970-4bedfb5ad/)): Keep raw 0xFF bytes in sdssplitargs arguments (#4970): 3 of 3 test(s) reached the change, coverage 100%
+- [valkey-io/valkey#4399](https://github.com/valkey-io/valkey/pull/4399) ([tests](tests/valkey/4399-030c62c91/)): Rename client flag replica to replica_or_monitor (#4399): 0 of 6 test(s) reached the change, coverage 50%
+- model `replication` for [valkey-io/valkey#4399](https://github.com/valkey-io/valkey/pull/4399): no model change: Rule checked: CanContinue, the model's guard for PartialSync (primaryTryPartialResynchronization accepts PSYNC only on the primary's ID, or on its secondary ID up to second_replid_offset, and only from an offset the backlog holds), and NeedsId/SyncId in FullSync (syncCommand gives a
 
 ### valkey-io/valkey-bloom
 
@@ -35,10 +36,10 @@ Updated 2027-01-01T02:35+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1144 of 1811 tested (63%)
-- Changed-line coverage: median 100% of 1230 merge(s) measured, 73 under 50%
+- Merges whose tests reached the change: 1145 of 1813 tested (63%)
+- Changed-line coverage: median 100% of 1232 merge(s) measured, 73 under 50%
 - Recall: 316 parents flagged of 467 fix merges
-- Claude: $21.00 in the last 24 hours, $159.93 in the last 7 days, $13046.39 in all
+- Claude: $83.11 in the last 24 hours, $222.04 in the last 7 days, $13108.50 in all
 - Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101
@@ -134,7 +135,7 @@ Updated 2027-01-01T02:35+00:00.
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/95
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/96
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/98
-- Model updates: 33 asked for, 30 with no model change, 0 rejected, 0 failed; 3 pull request(s)
+- Model updates: 34 asked for, 31 with no model change, 0 rejected, 0 failed; 3 pull request(s)
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/270
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/271
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/pull/273

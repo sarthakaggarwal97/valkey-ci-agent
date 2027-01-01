@@ -1,0 +1,16 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 4bedfb5ad9eb..030c62c91951.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-fa44c851bb3a
+seed: 4
+experiment:
+  id: valkey.replication-full-resync
+  inputs:
+    pause_s: 4
+    value_size: 16384
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7300
+  server_config:
+    forkless-infrastructure-enabled: 'yes'
+    forkless-policy: prefer-forkless

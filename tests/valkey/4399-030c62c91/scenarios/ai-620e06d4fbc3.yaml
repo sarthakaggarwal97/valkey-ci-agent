@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey 4bedfb5ad9eb..030c62c91951.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-620e06d4fbc3
+seed: 3
+experiment:
+  id: valkey.replication-partial-resync
+  inputs:
+    disconnect_after_s: 2
+    mutation_rate: 800
+deployment:
+  mode: standalone
+  replicas_per_primary: 2
+  base_port: 7200

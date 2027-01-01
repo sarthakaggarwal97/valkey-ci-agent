@@ -1,0 +1,25 @@
+extends: [valkey.liveness]
+id: proposed.sdssplitargs-cli-ff
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli keeps raw 0xFF bytes when it splits an input line with sdssplitargs
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.tools
+  id: cli
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    runs:
+    - {tool: valkey-cli, args: [-p, $port], stdin: !!binary 'U0VUIGsxIGH/YgpTRVQgazIgIv8iClNUUkxFTiBrMQpTVFJMRU4gazIK',
+      expect_difference: true, expect: {exit: {equals: 0}, stdout: {equals: "OK\n\
+            OK\n3\n1\n"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: cli}
