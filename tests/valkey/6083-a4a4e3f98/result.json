@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "a4a4e3f98ee761d5fcebcbf3238f2b69e649e962",
+  "parent": "3842bed91ba5d4cfba847c476de5e0236634416b",
+  "pr": 6083,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Use hashtableSize() for zset element counts (#6083)",
+  "date": "2027-01-01",
+  "unstable": "a4a4e3f98ee761d5fcebcbf3238f2b69e649e962",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 5.4741,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change swaps orderedIndexLength(zs->oi) for hashtableSize(zs->ht) at six read-only sites (zsetLength, zsetConvertToListpackIfNeeded, zuiLength, the Z*STORE emptiness check, lazyfreeGetFreeEffort, dismissZsetObject). The BTREE zset maintains its hashtable and ordered index in strict lockstep on every mutation path: zsetAdd inserts into both with a serverAssert, zsetRemoveFromIndex and the zremrange per-item callbacks delete from both together, RDB/RESTORE load rejects as corrupt any payload whose element fails the hashtable duplicate check, and the union/inter/diff and GEO store paths fully"
+}
