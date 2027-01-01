@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2027-01-01T02:36+00:00.
+Updated 2027-01-01T02:42+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2788 | 0 | #12477 (2023-08-14) | 11 | 5.9 |
+| valkey-io/valkey | 2791 | 0 | #12477 (2023-08-14) | 14 | 6.3 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 760 | 0 | f8106e72e984 (2024-11-27) | 1 | 0.6 |
@@ -13,11 +13,9 @@ Updated 2027-01-01T02:36+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-01T02:36:32+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53054721132): 2 merge(s) tested, 0 without a code change.
+[2027-01-01T02:42:53+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53076854445): 1 merge(s) tested, 2 without a code change.
 
-- [valkey-io/valkey#4970](https://github.com/valkey-io/valkey/pull/4970) ([tests](tests/valkey/4970-4bedfb5ad/)): Keep raw 0xFF bytes in sdssplitargs arguments (#4970): 3 of 3 test(s) reached the change, coverage 100%
-- [valkey-io/valkey#4399](https://github.com/valkey-io/valkey/pull/4399) ([tests](tests/valkey/4399-030c62c91/)): Rename client flag replica to replica_or_monitor (#4399): 0 of 6 test(s) reached the change, coverage 50%
-- model `replication` for [valkey-io/valkey#4399](https://github.com/valkey-io/valkey/pull/4399): no model change: Rule checked: CanContinue, the model's guard for PartialSync (primaryTryPartialResynchronization accepts PSYNC only on the primary's ID, or on its secondary ID up to second_replid_offset, and only from an offset the backlog holds), and NeedsId/SyncId in FullSync (syncCommand gives a
+- [valkey-io/valkey#5990](https://github.com/valkey-io/valkey/pull/5990) ([tests](tests/valkey/5990-e27c1767f/)): Update installation and admin topics (#5990): declined: The change only edits documentation (docs/topics/admin.md, docs/topics/installation.md) and the spellchecker wordlist; no source code, command behaviour, config, or tool is modified, so there is no runtime behaviour for a scenario to reach.
 
 ### valkey-io/valkey-bloom
 
@@ -39,7 +37,7 @@ Updated 2027-01-01T02:36+00:00.
 - Merges whose tests reached the change: 1145 of 1813 tested (63%)
 - Changed-line coverage: median 100% of 1232 merge(s) measured, 73 under 50%
 - Recall: 316 parents flagged of 467 fix merges
-- Claude: $83.11 in the last 24 hours, $222.04 in the last 7 days, $13108.50 in all
+- Claude: $83.37 in the last 24 hours, $222.30 in the last 7 days, $13108.76 in all
 - Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

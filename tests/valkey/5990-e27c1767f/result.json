@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "e27c1767f55f8b6afa306e59dc7ca712411b0a73",
+  "parent": "a9a3cd11550e682a558f152207828fc5c4afbd26",
+  "pr": 5990,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Update installation and admin topics (#5990)",
+  "date": "2026-12-31",
+  "unstable": "3842bed91ba5d4cfba847c476de5e0236634416b",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 0.2612,
+  "findings": [],
+  "recorded": [],
+  "reason": "The change only edits documentation (docs/topics/admin.md, docs/topics/installation.md) and the spellchecker wordlist; no source code, command behaviour, config, or tool is modified, so there is no runtime behaviour for a scenario to reach."
+}
