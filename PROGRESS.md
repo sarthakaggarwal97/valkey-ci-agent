@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2027-01-01T08:38+00:00.
+Updated 2027-01-01T08:40+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2027-01-01T08:38+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-01T08:38:57+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53110939092): 1 merge(s) tested, 0 without a code change.
+[2027-01-01T08:40:35+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53114288093): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5089](https://github.com/valkey-io/valkey/pull/5089) ([tests](tests/valkey/5089-cd9f4b3ea/)): Skip the redundant delete in GETDEL when the key does not exist (#5089): 3 of 3 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
