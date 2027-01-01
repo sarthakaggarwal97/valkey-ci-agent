@@ -1,0 +1,13 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey a4a4e3f98ee7..e8741abf9d0e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-96b8b0b03d82
+seed: 101
+experiment:
+  id: proposed.script-error-priority
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  base_port: 7000

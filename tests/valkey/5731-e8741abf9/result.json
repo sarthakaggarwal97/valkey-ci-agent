@@ -1,0 +1,35 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "e8741abf9d0e225fd24a7c2a54980e70f608b82e",
+  "parent": "a4a4e3f98ee761d5fcebcbf3238f2b69e649e962",
+  "pr": 5731,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Restore script-mode error priority before cluster checks (#5731)",
+  "date": "2027-01-01",
+  "unstable": "e8741abf9d0e225fd24a7c2a54980e70f608b82e",
+  "module_head": null,
+  "outcome": "tested",
+  "proposed": 7,
+  "proven": 6,
+  "hunted": 7,
+  "dropped": 0,
+  "recall": true,
+  "coverage": {
+    "lines": 25,
+    "executed": 25,
+    "percent": 100,
+    "uncovered": [],
+    "unnoted": [],
+    "rounds": 1
+  },
+  "cost_usd": 22.0999,
+  "findings": [],
+  "recorded": [
+    {
+      "scenario": "ai-872f5eb92cf6",
+      "build": "merge",
+      "reason": "expect-disputed",
+      "summary": "runner execution failed during action.run: RunnerError: action 'killable' returned ERROR: expectations both builds violate alike, so they are not about the change: 2 (SCRIPT KILL), 3 (DBSIZE) (at /home/runner/work/_temp/fuzzer-venv/lib/python3.11/site-packages/valkey_fuzzer/runner.py:580 in invoke)"
+    }
+  ]
+}

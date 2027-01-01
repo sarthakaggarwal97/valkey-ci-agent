@@ -1,0 +1,69 @@
+extends: [valkey.liveness]
+id: proposed.script-error-priority
+deployment:
+  modes: [standalone]
+metadata:
+  description: Script-mode errors (READONLY replica, read-only script, NOREPLICAS)
+    now take priority over cluster non-local-key and cluster-down errors in server.call
+    from scripts
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: replica-priority
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 1, expect: {equals: OK}}
+    - {command: [INFO, replication], node: 1, wait_s: 60, expect: {contains: "master_link_status:up"},
+      compare: skip}
+    - {command: [READONLY], node: 1, expect: {equals: OK}}
+    - {command: [EVAL, "return server.call('del', KEYS[1])", 1, k1], node: 1, expect_difference: true,
+      expect: {error: "READONLY You can't write against a read only replica"}}
+    - {command: [EVAL_RO, "return server.call('del', KEYS[1])", 1, k1], node: 1, expect_difference: true,
+      expect: {error: "not allowed from read-only scripts"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+- use: valkey.action.commands
+  id: clusterdown-priority
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 1
+    resp: {$ref: inputs.resp}
+    timeout_s: 15
+    commands:
+    - {command: [CONFIG, SET, min-replicas-to-write, 1], expect: {equals: OK}}
+    - {command: [CLUSTER, DELSLOTS, 0], expect: {equals: OK}}
+    - {command: [CLUSTER, INFO], wait_s: 15, expect: {contains: "cluster_state:fail"},
+      compare: skip}
+    - {command: [EVAL, "return server.call('set','k1','v')", 0], expect_difference: true,
+      expect: {error: "NOREPLICAS"}}
+    - {command: [EVAL_RO, "return server.call('set','k1','v')", 0], expect_difference: true,
+      expect: {error: "not allowed from read-only scripts"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [replica-priority.completed, clusterdown-priority.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: replica-priority}
+- {evidence_id: valkey.command.sequence, source: clusterdown-priority}

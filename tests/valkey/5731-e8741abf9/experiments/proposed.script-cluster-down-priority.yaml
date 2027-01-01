@@ -1,0 +1,48 @@
+extends: [valkey.liveness]
+id: proposed.script-cluster-down-priority
+deployment:
+  modes: [standalone]
+metadata:
+  description: Scripted commands while the cluster is down reach the relocated CLUSTER_REDIR_DOWN_STATE
+    and DOWN_RO_STATE branches; read-only-script errors now take priority over them
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: down
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [EVAL, "return server.call('set', 'k1', 'x')", 0], expect: {equals: OK}}
+    - {command: [CLUSTER, DELSLOTS, 0], expect: {equals: OK}}
+    - {command: [EVAL, "return server.call('set', 'k1', 'y')", 0], wait_s: 15, expect: {
+        error: "while the cluster is down"}}
+    - {command: [EVAL, "return server.call('get', 'k1')", 0], expect: {error: "while\
+          \ the cluster is down"}}
+    - {command: [EVAL_RO, "return server.call('del', 'k1')", 0], expect_difference: true,
+      expect: {error: "Write commands are not allowed from read-only scripts"}}
+    - {command: [CONFIG, SET, cluster-allow-reads-when-down, yes], expect: {equals: OK}}
+    - {command: [EVAL, "return server.call('get', 'k1')", 0], expect: {equals: x}}
+    - {command: [EVAL, "return server.call('set', 'k1', 'y')", 0], expect: {error: "down\
+          \ and readonly"}}
+    - {command: [EVAL_RO, "return server.call('del', 'k1')", 0], expect_difference: true,
+      expect: {error: "Write commands are not allowed from read-only scripts"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [down.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: down}

@@ -1,0 +1,12 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey a4a4e3f98ee7..e8741abf9d0e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-872f5eb92cf6
+seed: 103
+experiment:
+  id: proposed.script-kill-after-rejected-write
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+deployment:
+  mode: standalone
+  base_port: 7200

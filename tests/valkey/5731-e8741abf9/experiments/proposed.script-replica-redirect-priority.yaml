@@ -1,0 +1,49 @@
+extends: [valkey.liveness]
+id: proposed.script-replica-redirect-priority
+deployment:
+  modes: [standalone]
+metadata:
+  description: On a cluster replica, script-mode errors (READONLY replica, read-only
+    script) now take priority over the relocated non-local-key cluster check; a successful
+    scripted write still sets the deferred dirty flag
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    resp: {type: integer, enum: [2, 3], default: 2}
+components:
+- use: valkey.action.commands
+  id: priority
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 2
+    resp: {$ref: inputs.resp}
+    timeout_s: 60
+    commands:
+    - {command: [EVAL, "return server.call('set', 'bar', 'v')", 0], node: 0, expect: {
+        equals: OK}}
+    - {command: [CLUSTER, REPLICATE, "<node.0.id>"], node: 1, expect: {equals: OK}}
+    - {command: [WAIT, 1, 100], node: 0, wait_s: 30, expect: {equals: 1}}
+    - {command: [EVAL, "return server.call('get', 'bar')", 0], node: 1, expect: {
+        error: "Attempted to access a non local key"}}
+    - {command: [READONLY], node: 1, expect: {equals: OK}}
+    - {command: [EVAL, "return server.call('get', 'bar')", 0], node: 1, wait_s: 30,
+      expect: {equals: v}}
+    - {command: [EVAL, "return server.call('del', 'bar')", 0], node: 1, expect_difference: true,
+      expect: {error: "READONLY You can't write against a read only replica"}}
+    - {command: [EVAL_RO, "return server.call('del', 'bar')", 0], node: 1, expect_difference: true,
+      expect: {error: "Write commands are not allowed from read-only scripts"}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [priority.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: priority}

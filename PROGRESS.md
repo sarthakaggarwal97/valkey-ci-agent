@@ -1,10 +1,10 @@
 # Fuzzer walk
 
-Updated 2027-01-01T07:13+00:00.
+Updated 2027-01-01T07:36+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2792 | 0 | #12477 (2023-08-14) | 15 | 6.4 |
+| valkey-io/valkey | 2793 | 0 | #12477 (2023-08-14) | 15 | 6.6 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 760 | 0 | f8106e72e984 (2024-11-27) | 0 | 0.6 |
@@ -13,8 +13,9 @@ Updated 2027-01-01T07:13+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-01T05:10:56+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53092658536): 0 merge(s) tested, 0 without a code change.
+[2027-01-01T07:36:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53095861669): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#5731](https://github.com/valkey-io/valkey/pull/5731) ([tests](tests/valkey/5731-e8741abf9/)): Restore script-mode error priority before cluster checks (#5731): 6 of 7 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
@@ -33,10 +34,10 @@ Updated 2027-01-01T07:13+00:00.
 
 ## Totals
 
-- Merges whose tests reached the change: 1145 of 1813 tested (63%)
-- Changed-line coverage: median 100% of 1232 merge(s) measured, 73 under 50%
+- Merges whose tests reached the change: 1146 of 1814 tested (63%)
+- Changed-line coverage: median 100% of 1233 merge(s) measured, 73 under 50%
 - Recall: 316 parents flagged of 467 fix merges
-- Claude: $88.85 in the last 24 hours, $227.77 in the last 7 days, $13114.24 in all
+- Claude: $110.54 in the last 24 hours, $249.87 in the last 7 days, $13136.34 in all
 - Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

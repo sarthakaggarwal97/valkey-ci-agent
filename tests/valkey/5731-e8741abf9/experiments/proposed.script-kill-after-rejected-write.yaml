@@ -1,0 +1,41 @@
+extends: [valkey.liveness]
+id: proposed.script-kill-after-rejected-write
+deployment:
+  modes: [standalone]
+metadata:
+  description: A server.pcall write rejected by the cross-slot check must not mark
+    the script write-dirty, so SCRIPT KILL replies OK instead of UNKILLABLE
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+components:
+- use: valkey.action.commands
+  id: killable
+  config:
+    compare_with: {$ref: inputs.parent}
+    cluster: true
+    nodes: 1
+    server_config: {busy-reply-threshold: 100}
+    timeout_s: 15
+    commands:
+    - connection: busy
+      raw: "*3\r\n$4\r\nEVAL\r\n$73\r\nserver.pcall('get','baz') server.pcall('set','bar','x')\
+        \ while true do end\r\n$1\r\n0\r\n"
+      expect: {exists: false}
+    - {command: [PING], wait_s: 10, expect: {error: "BUSY"}}
+    - {command: [SCRIPT, KILL], expect_difference: true, expect: {equals: OK}}
+    - {command: [DBSIZE], expect_difference: true, expect: {equals: 0}}
+    checks:
+      acl: true
+      compat: true
+      concurrency: 4
+      faults: true
+      replica: true
+      variants: true
+required_events: [killable.completed]
+required_evidence:
+- {evidence_id: valkey.command.sequence, source: killable}

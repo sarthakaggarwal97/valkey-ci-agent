@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey a4a4e3f98ee7..e8741abf9d0e.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-1973f35704c8
+seed: 5732
+experiment:
+  id: proposed.script-cluster-down-priority
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    resp: 2
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7100
