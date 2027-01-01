@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2027-01-01T07:36+00:00.
+Updated 2027-01-01T07:37+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2027-01-01T07:36+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-01T07:36:17+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53095861669): 1 merge(s) tested, 0 without a code change.
+[2027-01-01T07:37:11+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53107805150): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#5731](https://github.com/valkey-io/valkey/pull/5731) ([tests](tests/valkey/5731-e8741abf9/)): Restore script-mode error priority before cluster checks (#5731): 6 of 7 test(s) reached the change, coverage 100%
 
 ### valkey-io/valkey-bloom
 
