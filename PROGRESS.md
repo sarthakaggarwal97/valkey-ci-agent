@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2027-01-02T09:18+00:00.
+Updated 2027-01-02T09:20+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2027-01-02T09:18+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-02T09:18:48+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53275638606): 1 merge(s) tested, 0 without a code change.
+[2027-01-02T09:20:02+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53277480462): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#6316](https://github.com/valkey-io/valkey/pull/6316) ([tests](tests/valkey/6316-fa6875b53/)): Fix valkey-cli crash when moving slots in clusters older than 9.0 (#6316): declined: The fix adds a branch in valkey-cli's getDatabases() that runs only when CONFIG GET cluster-databases returns an empty array, which happens only against servers older than 9.0 that lack the cluster-databases config. The fuzzer can only start servers built from the change and its parent com
 
 ### valkey-io/valkey-bloom
 
