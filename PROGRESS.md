@@ -1,6 +1,6 @@
 # Fuzzer walk
 
-Updated 2027-01-02T11:02+00:00.
+Updated 2027-01-02T11:03+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
@@ -13,9 +13,8 @@ Updated 2027-01-02T11:02+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-02T11:02:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53280705326): 1 merge(s) tested, 0 without a code change.
+[2027-01-02T11:03:00+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53288200540): 0 merge(s) tested, 0 without a code change.
 
-- [valkey-io/valkey#2032](https://github.com/valkey-io/valkey/pull/2032) ([tests](tests/valkey/2032-b5c774397/)): Replace dependency `hiredis` with `libvalkey` (#2032): 0 of 9 test(s) reached the change, coverage 24%
 
 ### valkey-io/valkey-bloom
 
