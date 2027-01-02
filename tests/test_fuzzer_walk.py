@@ -627,6 +627,31 @@ def test_a_valkey_merge_unmeasured_silently_before_the_null_said_why_gets_one_mo
     assert _with_base(shas[-1], lambda: _jobs(plan(repo, walk.VALKEY_REPO, after, 5, "", now=NOW))) == []
 
 
+def test_a_valkey_merge_unmeasured_on_a_cut_diff_gets_one_more_walk(tmp_path):
+    # valkey #2032 was tested with the cut-short reason: the API's diff ended before its first changed C file
+    # under src/, so nothing was measured. The walk re-diffs the merge's fetched tree since: one more walk, by
+    # the fix's date; one recorded since, and one whose null keeps another reason, are left alone.
+    repo = _repo(tmp_path, "valkey", [("Base", "src/a.c"), ("Fix one (#1)", "src/b.c"), ("Fix two (#2)", "src/c.c"),
+                                      ("Fix three (#3)", "src/d.c")])
+    shas = _shas(repo)
+    state = initial_state(walk.VALKEY_REPO)
+    state["pointer"] = {"head": shas[0], "cursor": shas[-1], "end": shas[-1]}
+    cut = {"repo": walk.VALKEY_REPO, "outcome": "tested", "coverage": None,
+           "coverage_reason": walk.CUT_DIFF_REASON, "at": "2026-12-21T20:20:07+00:00"}
+    state["done"][shas[0]] = {**cut, "pr": 3, "at": "2027-01-03T00:00:00+00:00"}
+    state["done"][shas[1]] = {**cut, "pr": 2}
+    state["done"][shas[2]] = {**cut, "pr": 1, "coverage_reason": "gcov: exit 1"}
+    planned = _with_base(shas[-1], lambda: plan(repo, walk.VALKEY_REPO, state, 5, "", now=NOW))
+    assert _jobs(planned) == [2]
+
+    # Measured this time, the merge is done and the next plan leaves it alone.
+    redone = planned["merges"][0]
+    result = {**_result(redone), "coverage": {"percent": 75}}
+    after = update(state, {**planned, "merges": [redone], "skipped": []}, [result], now="2027-01-03T12:00:00+00:00")
+    assert after["done"][redone["sha"]]["coverage"] == 75
+    assert _with_base(shas[-1], lambda: _jobs(plan(repo, walk.VALKEY_REPO, after, 5, "", now=NOW))) == []
+
+
 def test_a_merge_skipped_whole_before_the_config_gate_gets_one_more_walk(json_repo):
     # valkey #2852 and #2753 were recorded "tested" with hunted 0: every test died at startup on a config the
     # builds predate (SKIP_UNSUPPORTED), so nothing of the merge ran. Proposals set only configs the checkout's
@@ -2267,24 +2292,34 @@ def test_a_coverage_of_no_measured_line_says_why(monkeypatch, tmp_path):
     assert result["coverage_reason"] == walk.COVERAGE_NO_CODE
 
 
-def test_a_diff_cut_short_before_any_changed_c_file_says_so(monkeypatch, tmp_path):
+def test_a_diff_cut_short_before_any_changed_c_file_is_rediffed_from_the_tree(monkeypatch, tmp_path):
     # valkey #2032 (1.8 MB, the vendored deps/ churn ahead of src/): the diff was cut at _MAX_DIFF_BYTES before
     # its first changed C file under src/, so "nothing to measure" was the cut's verdict, not the merge's, and
-    # the state kept a reasonless null forever.
+    # the state kept a reasonless null forever. The merge's tree is already fetched: the whole diff comes from
+    # git, and the changed lines are measured after all.
     test = _scenario("seed: 10\nexperiment: {id: proposed.lset}\ndeployment: {mode: standalone}\n")
+    cut = "diff --git a/deps/x.c b/deps/x.c\n@@ -1 +1,2 @@\n+x\n"
 
     def fuzz(fuzzer_bin, doc, seed, *, candidate, compare, core, experiment_dir, run_dir):
         return {"status": "PASS", "reason": None, "reached": True, "parent_exited": False,
                 "reached_commands": {("lset", 1)}, "found": {}}
 
-    result, _ = _walk_merge(monkeypatch, tmp_path / "cut", fuzz, (test,),
-                            diff="diff --git a/deps/x.c b/deps/x.c\n@@ -1 +1,2 @@\n+x\n", diff_truncated=True)
+    monkeypatch.setattr(walk, "whole_diff", lambda repo, merge, tree: DIFF)
+    result, _ = _walk_merge(monkeypatch, tmp_path / "cut", fuzz, (test,), diff=cut, diff_truncated=True,
+                            counts=lambda tree, path: {11: 1, 12: 0, 42: 1})
+    assert result["coverage"]["percent"] == 66 and "coverage_reason" not in result
+
+    # The re-diff failed (the parent's fetch): the cut's verdict is kept, never a reasonless null.
+    def failed(repo, merge, tree):
+        raise RuntimeError("git fetch failed")
+
+    monkeypatch.setattr(walk, "whole_diff", failed)
+    result, _ = _walk_merge(monkeypatch, tmp_path / "failed", fuzz, (test,), diff=cut, diff_truncated=True)
     assert result["coverage"] is None
-    assert result["coverage_reason"] == "the diff was cut short before any changed C file under src/"
+    assert result["coverage_reason"] == walk.CUT_DIFF_REASON
 
     # A whole diff without such a file really has nothing to measure.
-    result, _ = _walk_merge(monkeypatch, tmp_path / "whole", fuzz, (test,),
-                            diff="diff --git a/deps/x.c b/deps/x.c\n@@ -1 +1,2 @@\n+x\n")
+    result, _ = _walk_merge(monkeypatch, tmp_path / "whole", fuzz, (test,), diff=cut)
     assert result["coverage"] is None
     assert result["coverage_reason"] == "the merge adds no line to a C file under src/"
 

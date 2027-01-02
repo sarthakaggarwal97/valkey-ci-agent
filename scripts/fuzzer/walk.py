@@ -205,6 +205,12 @@ COVERAGE_RECORDED_SINCE = "2026-11-05"
 # ahead of src/), the cut's verdict recorded as a reasonless null too. A timestamp with slack past the fix's
 # record: ``at`` is when the run was recorded, and a job runs the walk it checked out when it started.
 NO_CODE_KEPT_SINCE = "2026-12-22T03:00:00+00:00"
+# What the record said while a diff cut short before its first changed C file under src/ left the coverage
+# unmeasured, and when coverage learnt to read the merge's whole diff from its fetched tree instead (valkey
+# #2032: 1.8 MB, the vendored deps/ churn ahead of src/): a merge recorded with the cut's reason before it
+# gets one more walk. A timestamp with slack past the fix: a job runs the walk it checked out when it started.
+CUT_DIFF_REASON = "the diff was cut short before any changed C file under src/"
+WHOLE_DIFF_SINCE = "2027-01-02T12:00:00+00:00"
 # When the proposal prompt learnt the rules every proposal of a merge once broke (valkey #5360: a cluster
 # deployment on an experiment without the mode; #5690: a sleep step; #2846: CONFIG SET of a harness-managed
 # option, of which the prompt named only a few; #1265 and #759: a bare or multi-channel UNSUBSCRIBE; #3848:
@@ -604,6 +610,14 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
         return any(added not in ("0", "-") and path.startswith("src/") and path.endswith(".c")
                    and not path.startswith("src/unit/") for added, _, path in rows)
 
+    def unmeasured_on_a_cut_diff(entry: dict[str, Any]) -> bool:
+        # Tested, but the API's diff was cut short before its first changed C file under src/ (valkey #2032),
+        # so nothing was measured: the walk now re-diffs the merge's fetched tree instead. One more walk each,
+        # by the fix's date: a later walk measures it or keeps another reason, so none is re-queued twice.
+        return (entry.get("outcome") == "tested" and entry.get("coverage") is None
+                and entry.get("coverage_reason") == CUT_DIFF_REASON
+                and str(entry.get("at") or "") < WHOLE_DIFF_SINCE)
+
     def skipped_whole_before_the_config_gate(entry: dict[str, Any]) -> bool:
         # "Tested", but every test died at startup on a config the builds predate (valkey #2852, #2753: each
         # recorded hunted 0 with only SKIP_UNSUPPORTED runs), so nothing of the merge ran. Proposals set only
@@ -635,6 +649,7 @@ def plan(repo_dir: Path, repo: str, state: dict[str, Any], max_jobs: int, valkey
                     or declined_bare_before_the_detail(entry)
                     or unmeasured_before_coverage_was_fixed(entry) or tested_before_coverage_was_recorded(entry)
                     or unmeasured_silently_before_the_null_said_why(sha, entry)
+                    or unmeasured_on_a_cut_diff(entry)
                     or skipped_whole_before_the_config_gate(entry)
                     or dropped_whole_before_the_drop_fixes(entry))
                     and sha not in state["failed"]):
@@ -884,6 +899,14 @@ def coverage_lines(diff: str) -> dict[str, list[int]]:
     added, _ = diff_lines(diff)
     return {path: lines for path, lines in added.items()
             if lines and path.startswith("src/") and path.endswith(".c") and not path.startswith("src/unit/")}
+
+
+def whole_diff(repo: str, merge: dict[str, Any], tree: Path) -> str:
+    """The merge's whole diff, from its fetched tree: the parent fetched beside HEAD, so a diff the API cut
+    short at _MAX_DIFF_BYTES still names every changed C file under src/ (valkey #2032: 1.8 MB, the vendored
+    deps/ churn ahead of src/)."""
+    _git(tree, "fetch", "-q", "--depth", "1", f"https://github.com/{repo}.git", merge["parent"])
+    return _git(tree, "diff", "FETCH_HEAD", "HEAD")
 
 
 def gcov_counts(text: str) -> dict[int, int]:
@@ -1803,13 +1826,24 @@ def _walk(merge: dict[str, Any], result: dict[str, Any], ask: Callable[[str, Pat
     tests = walk_tests(scenarios)
     all_started()
     changed = coverage_lines(change.diff) if core else {}
+    cut = core and change.diff_truncated
+    if cut:
+        # A diff cut short at _MAX_DIFF_BYTES loses the changed C files under src/ past the cut — all of them
+        # when the churn ahead comes first (valkey #2032: 1.8 MB, the vendored deps/ ahead of src/): the
+        # merge's tree is already fetched for its build, so the whole diff comes from git and every changed
+        # line is measured after all.
+        try:
+            changed = coverage_lines(whole_diff(repo, merge, work / "merge"))
+            cut = False
+        except RuntimeError as exc:
+            logger.warning("Could not re-diff the cut-short change: %s", exc)
+            cut = not changed
     if not core:
         result["coverage_reason"] = "not measured for modules yet"
-    elif not changed and change.diff_truncated:
-        # A diff cut short at _MAX_DIFF_BYTES can end before its first changed C file under src/ (valkey #2032:
-        # 1.8 MB, the vendored deps/ churn ahead of src/): "nothing to measure" would be the cut's verdict, not
-        # the merge's, and the state kept a reasonless null forever. Said instead, so it shows in PROGRESS.md.
-        result["coverage_reason"] = "the diff was cut short before any changed C file under src/"
+    elif cut:
+        # The re-diff failed too: said instead of "nothing to measure", so it shows in PROGRESS.md as the
+        # cut's verdict, not the merge's, never a reasonless null kept forever.
+        result["coverage_reason"] = CUT_DIFF_REASON
     elif not changed:
         result["coverage_reason"] = "the merge adds no line to a C file under src/"
     else:
