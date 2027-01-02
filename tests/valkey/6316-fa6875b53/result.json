@@ -1,0 +1,22 @@
+{
+  "repo": "valkey-io/valkey",
+  "sha": "fa6875b53985a2ff7c352bfe7fbb6ca3f2020b68",
+  "parent": "cd9f4b3eaea82038df1914373461ef10e7d15afd",
+  "pr": 6316,
+  "pr_repo": "valkey-io/valkey",
+  "subject": "Fix valkey-cli crash when moving slots in clusters older than 9.0 (#6316)",
+  "date": "2027-01-02",
+  "unstable": "fa6875b53985a2ff7c352bfe7fbb6ca3f2020b68",
+  "module_head": null,
+  "outcome": "declined",
+  "proposed": 0,
+  "proven": 0,
+  "hunted": 0,
+  "dropped": 0,
+  "recall": false,
+  "coverage": null,
+  "cost_usd": 3.7999,
+  "findings": [],
+  "recorded": [],
+  "reason": "The fix adds a branch in valkey-cli's getDatabases() that runs only when CONFIG GET cluster-databases returns an empty array, which happens only against servers older than 9.0 that lack the cluster-databases config. The fuzzer can only start servers built from the change and its parent commit, and both define cluster-databases (src/config.c:3653), so that query always returns two elements and neither the parent's assert() crash nor the fixed branch is reachable in any run the harness can construct: a compared valkey-cli --cluster reshard run behaves identically on both builds (unreached-change"
+}
