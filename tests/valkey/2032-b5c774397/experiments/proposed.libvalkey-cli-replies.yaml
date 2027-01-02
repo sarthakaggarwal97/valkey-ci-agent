@@ -1,0 +1,59 @@
+extends: [valkey.liveness]
+id: proposed.libvalkey-cli-replies
+deployment:
+  modes: [standalone]
+metadata:
+  description: valkey-cli of the libvalkey build and the hiredis parent compared across
+    reply types, RESP2/RESP3, pubsub push counting, tracking invalidations, stdin
+    modes, and connect errors
+components:
+- use: valkey.action.tools
+  id: replies
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 60
+    files:
+      script.lua: "return redis.call('GET', KEYS[1])"
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, SET, k1, hello], expect: {exit: {equals: 0},
+        stdout: {equals: "OK\n"}}}
+    - {tool: valkey-cli, args: [-s, $socket, GET, k1], expect: {stdout: {equals: "hello\n"}}}
+    - {tool: valkey-cli, args: [-p, $port, --eval, script.lua, k1], expect: {stdout: {
+          equals: "hello\n"}}}
+    - {tool: valkey-cli, args: [-p, $port, EVAL, "return {1,'two',{3,'three'},false,'tail'}",
+        0], expect: {exit: {equals: 0}, stdout: {contains: three}}}
+    - {tool: valkey-cli, args: [-p, $port, -e, INCR, k1], expect: {exit: {equals: 1},
+        stderr: {contains: "not an integer"}}}
+    - {tool: valkey-cli, args: [-p, $port, -3, CONFIG, GET, maxmemory], expect: {
+        stdout: {contains: maxmemory}}}
+    - {tool: valkey-cli, args: [-p, $port, ZADD, z, 1.5, m], expect: {stdout: {contains: "1"}}}
+    - {tool: valkey-cli, args: [-p, $port, -3, ZSCORE, z, m], expect: {stdout: {contains: "1.5"}}}
+    - {tool: valkey-cli, args: [-p, $port, HSET, h1, f1, v1, f2, v2], expect: {stdout: {
+          contains: "2"}}}
+    - {tool: valkey-cli, args: [-p, $port, -3, HGETALL, h1], expect: {stdout: {contains: v2}}}
+    - {tool: valkey-cli, args: [-p, $port, --json, HGETALL, h1], expect: {exit: {
+          equals: 0}, stdout: {contains: f1}}}
+    - {tool: valkey-cli, args: [-p, $port], stdin: "SET a 1\nINCR a\nTYPE a\nMULTI\n\
+        INCR a\nEXEC\nGET a\n", expect: {exit: {equals: 0}, stdout: {contains: "3"}}}
+    - {tool: valkey-cli, args: [-p, $port, -x, SET, kx], stdin: from-stdin, expect: {
+        stdout: {equals: "OK\n"}}}
+    - {tool: valkey-cli, args: [-p, $port, GET, kx], expect: {stdout: {contains: from-stdin}}}
+    - {tool: valkey-cli, args: [-p, $port, EVAL, "return redis.call('SET', KEYS[1],\
+          \ string.char(0,1)..'bin')", 1, bk], expect: {stdout: {equals: "OK\n"}}}
+    - {tool: valkey-cli, args: [-p, $port, --no-raw, GET, bk], expect: {stdout: {
+          contains: '\x00'}}}
+    - {tool: valkey-cli, args: [-p, $port, EVAL, "local t={} for i=1,10000 do t[i]=i\
+          \ end return t", 0], expect: {exit: {equals: 0}, stdout: {contains: "10000"}}}
+    - {tool: valkey-cli, args: [-p, $port], stdin: "SUBSCRIBE c1\nSUBSCRIBE c2\nUNSUBSCRIBE\
+        \ c1\nUNSUBSCRIBE c2\nECHO done\n", expect: {exit: {equals: 0}, stdout: {
+          contains: done}}}
+    - {tool: valkey-cli, args: [-p, $port, -3], stdin: "SUBSCRIBE c1\nPUBLISH c1 hi\n\
+        UNSUBSCRIBE c1\nECHO done\n", expect: {exit: {equals: 0}, stdout: {contains: done}}}
+    - {tool: valkey-cli, args: [-p, $port, -3], stdin: "CLIENT TRACKING on\nGET k1\n\
+        SET k1 fresh\nGET k1\nECHO done\n", expect: {exit: {equals: 0}, stdout: {
+          contains: done}}}
+    - {tool: valkey-cli, args: [-p, 1, PING], expect: {exit: {equals: 1}, stderr: {
+          contains: "Could not connect"}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: replies}

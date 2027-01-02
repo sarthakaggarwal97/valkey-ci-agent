@@ -1,0 +1,14 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey c79b5293d18f..b5c7743971df.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-5d0a8d21a248
+seed: 52003
+experiment:
+  id: proposed.libvalkey-pipe-conn-reset
+  inputs:
+    pipe_stdin: "PING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\n\
+      *abc\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\
+      \nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\nPING\r\n"
+deployment:
+  mode: standalone
+  replicas_per_primary: 0
+  base_port: 7200

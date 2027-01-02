@@ -1,0 +1,48 @@
+extends: [valkey.liveness]
+id: proposed.libvalkey-rawconn-tls
+deployment:
+  modes: [standalone]
+metadata:
+  description: >
+    Drives the libvalkey-backed raw connection wrappers the hiredis replacement rewrote
+    in cli_common.c: cliWriteConn via valkey-cli --pipe (blocking) and --rdb (SYNC
+    send, then readConn for the payload), the nonblocking VALKEY_OPT_NONBLOCK branches
+    of valkeyConnectWrapper and valkeyConnectUnixWrapper via valkey-benchmark's event-loop
+    clients, and cliSecureInit/cliSecureConnection via a --tls attempt against a plaintext
+    server. Each run compares against the hiredis parent build.
+inputs:
+  required: [parent]
+  properties:
+    parent:
+      type: environment_reference
+      reference_kinds: [artifacts]
+      description: "The parent commit's build, {$ref: artifacts.parent.binary}"
+    payload: {type: integer, default: 16384}
+    pipeline: {type: integer, default: 16}
+    requests: {type: integer, default: 5000}
+components:
+- use: valkey.action.tools
+  id: rawconn
+  config:
+    compare_with: {$ref: inputs.parent}
+    server: true
+    timeout_s: 120
+    ignore: ['^\d+:[A-Z] .*\n']
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, --pipe], stdin: "SET pk1 v1\r\nSET pk2\
+        \ v2\r\nSET pk3 v3\r\nINCR pctr\r\nINCR pctr\r\nRPUSH plist a b c\r\n", expect: {
+        exit: {equals: 0}, stdout: {contains: "errors: 0, replies: 6"}}}
+    - {tool: valkey-benchmark, args: [-p, $port, -c, 25, -n, {$ref: inputs.requests},
+        -P, {$ref: inputs.pipeline}, -d, {$ref: inputs.payload}, -r, 1000, -t, set,
+        -q], compare: skip, expect: {exit: {equals: 0}, stdout: {contains: requests
+            per second}}}
+    - {tool: valkey-benchmark, args: [-s, $socket, -c, 10, -n, 2000, -d, 64, -t, get,
+        -q], compare: skip, expect: {exit: {equals: 0}}}
+    - {tool: valkey-cli, args: [-p, $port, --rdb, sync-copy.rdb], compare: skip, expect: {
+        exit: {equals: 0}, stderr: {contains: Transfer finished with success}}}
+    - {tool: valkey-check-rdb, args: [sync-copy.rdb], compare: skip, expect: {exit: {
+          equals: 0}, stdout: {contains: RDB looks OK}}}
+    - {tool: valkey-cli, args: [--tls, -p, $port, PING], compare: skip, expect: {
+        exit: {min: 1}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: rawconn}

@@ -1,0 +1,15 @@
+# Proposed by valkey-ci-agent for valkey-io/valkey c79b5293d18f..b5c7743971df.
+# Checked with `valkey-fuzzer validate`; run it with `valkey-fuzzer run`.
+scenario_id: ai-8a8cc8a4cd42
+seed: 13
+experiment:
+  id: proposed.libvalkey-rawconn-tls
+  inputs:
+    parent:
+      $ref: artifacts.parent.binary
+    payload: 1
+    pipeline: 64
+    requests: 20000
+deployment:
+  mode: standalone
+  base_port: 7200

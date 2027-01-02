@@ -4,7 +4,7 @@ Updated 2027-01-02T11:02+00:00.
 
 | Repository | Done | Remaining | Backlog cursor | Last 24 hours | Last 7 days (per day) |
 |---|---|---|---|---|---|
-| valkey-io/valkey | 2795 | 0 | #12477 (2023-08-14) | 1 | 6.9 |
+| valkey-io/valkey | 2795 | 0 | #12477 (2023-08-14) | 2 | 7.0 |
 | valkey-io/valkey-bloom | 127 | 0 | ce516d0ef6e3 (2024-04-26) | 0 | 0.0 |
 | valkey-io/valkey-json | 74 | 0 | c1423d7e4b38 (2024-11-25) | 0 | 0.0 |
 | valkey-io/valkey-search | 760 | 0 | f8106e72e984 (2024-11-27) | 0 | 0.6 |
@@ -13,8 +13,9 @@ Updated 2027-01-02T11:02+00:00.
 
 ### valkey-io/valkey
 
-[2027-01-02T09:20:02+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53277480462): 0 merge(s) tested, 0 without a code change.
+[2027-01-02T11:02:13+00:00](https://github.com/sarthakaggarwal97/valkey-ci-agent/actions/runs/53280705326): 1 merge(s) tested, 0 without a code change.
 
+- [valkey-io/valkey#2032](https://github.com/valkey-io/valkey/pull/2032) ([tests](tests/valkey/2032-b5c774397/)): Replace dependency `hiredis` with `libvalkey` (#2032): 0 of 9 test(s) reached the change, coverage 24%
 
 ### valkey-io/valkey-bloom
 
@@ -34,9 +35,9 @@ Updated 2027-01-02T11:02+00:00.
 ## Totals
 
 - Merges whose tests reached the change: 1147 of 1815 tested (63%)
-- Changed-line coverage: median 100% of 1234 merge(s) measured, 73 under 50%
+- Changed-line coverage: median 100% of 1235 merge(s) measured, 74 under 50%
 - Recall: 316 parents flagged of 467 fix merges
-- Claude: $3.80 in the last 24 hours, $258.79 in the last 7 days, $13145.25 in all
+- Claude: $23.37 in the last 24 hours, $278.36 in the last 7 days, $13158.41 in all
 - Issues filed: 94
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/100
   - https://github.com/sarthakaggarwal97/valkey-fuzzer/issues/101

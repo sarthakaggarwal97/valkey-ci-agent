@@ -1,0 +1,35 @@
+extends: [valkey.liveness]
+id: proposed.libvalkey-pipe-conn-reset
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Drive the never-run error branch of cliWriteConn (src/cli_common.c:152): valkey-cli
+    --pipe streams a request whose first line is a protocol error, so the private
+    server replies -ERR and closes the connection (a TCP RST, since padding bytes
+    are still unread). The pipe loop's later cliWriteConn calls - remaining padding
+    and the trailing ECHO magic sent after stdin EOF - then hit valkeyBufferWrite
+    failing on the reset socket, exercising the errno=EAGAIN masking and the obuf
+    rollback that now runs libvalkey's buffer through Valkey's sds functions. Whichever
+    side of the close/write race wins, valkey-cli exits 1 (write error, read error,
+    or the counted -ERR reply), so exit status is asserted and the racy stderr text
+    is not compared. The stdin bytes are an input so scenarios can vary the trigger
+    and padding to vary the race timing.
+inputs:
+  required: [pipe_stdin]
+  properties:
+    pipe_stdin:
+      type: string
+      description: Raw bytes fed to valkey-cli --pipe on stdin.
+components:
+- use: valkey.action.tools
+  id: pipe-reset
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 20
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, --pipe, --pipe-timeout, 5], stdin: {$ref: inputs.pipe_stdin},
+      compare: skip, expect: {exit: {equals: 1}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: pipe-reset}

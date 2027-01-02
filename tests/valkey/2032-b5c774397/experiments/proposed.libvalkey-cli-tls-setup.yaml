@@ -1,0 +1,38 @@
+extends: [valkey.liveness]
+id: proposed.libvalkey-cli-tls-setup
+deployment:
+  modes: [standalone]
+metadata:
+  description: >-
+    Drive cliSecureConnection and cliSecureInit in src/cli_common.c, never run before:
+    the SSL_CTX setup error branches (bad CA file, bad cipher list, bad client cert/key),
+    the full success path through SSL_new, SNI and valkeyInitiateTLS against a plaintext
+    server, the valkeys:// URI branch of parseUri, and valkey-benchmark's cliSecureConnection
+    call. In a build without OpenSSL every run still exits 1 (--tls is an unrecognized
+    option, valkeys:// aborts in parseUri), so the exit expectation holds either way.
+    Handshake/error text comes from the swapped TLS library, so output is not compared;
+    the oracle is the exit status plus crash detection.
+components:
+- use: valkey.action.tools
+  id: tls
+  config:
+    compare_with: {$ref: artifacts.parent.binary}
+    server: true
+    timeout_s: 20
+    files:
+      bad.pem: "this is not a PEM certificate\n"
+    runs:
+    - {tool: valkey-cli, args: [-p, $port, --tls, --cacert, bad.pem, PING], compare: skip,
+      expect: {exit: {equals: 1}}}
+    - {tool: valkey-cli, args: [-p, $port, --tls, --insecure, --tls-ciphers, NOT-A-CIPHER,
+        PING], compare: skip, expect: {exit: {equals: 1}}}
+    - {tool: valkey-cli, args: [-p, $port, --tls, --insecure, --cert, bad.pem, --key,
+        bad.pem, PING], compare: skip, expect: {exit: {equals: 1}}}
+    - {tool: valkey-cli, args: [-p, $port, --tls, --insecure, --sni, localhost, PING],
+      compare: skip, expect: {exit: {equals: 1}}}
+    - {tool: valkey-cli, args: [-u, "valkeys://127.0.0.1:$port", --insecure, PING],
+      compare: skip, expect: {exit: {equals: 1}}}
+    - {tool: valkey-benchmark, args: [-p, $port, --tls, --cacert, bad.pem, -n, 1,
+        -c, 1, PING], compare: skip, expect: {exit: {equals: 1}}}
+required_evidence:
+- {evidence_id: valkey.tool.runs, source: tls}
